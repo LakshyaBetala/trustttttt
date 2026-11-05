@@ -7,7 +7,7 @@
     "test": "test"
   },
   "scripts": {
-    "test": "node test/levels.test.js && node test/custom.test.js && node test/economy.test.js && node test/run.js && node test/run.js --daily"
+    "test": "node test/levels.test.js && node test/custom.test.js && node test/economy.test.js && node test/run.js && node test/run.js --daily && node test/flow.test.js"
   },
   "keywords": [],
   "author": "",

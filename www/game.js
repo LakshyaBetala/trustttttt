@@ -995,14 +995,14 @@
     const moving = inPlay ? Math.abs(p.vx) > 30 : false, air = inPlay ? !p.onGround : false;
     const vy = inPlay ? p.vy * grav : 0, wall = inPlay && air ? wallSide(0) : 0, face = inPlay ? p.face : 1;
     sc *= 1.55; // a one-tile-tall hero: drawn taller than its forgiving 26px hit box; feet stay on the box bottom
-    const h = p.h * sc, foot = p.h / 2, headR = 5.2 * sc, lw = 2.2 * sc;
+    const h = p.h * sc, foot = p.h / 2, headR = 4.3 * sc, lw = 2.5 * sc; // one tile tall, limbs thick enough to read on a 6" phone
     const t = clock * (moving ? 11 : 2.2);
     ctx.save(); ctx.translate(cx, cy); if (rot) ctx.rotate(rot); if (inPlay && grav < 0) ctx.scale(1, -1);
     if (inPlay) ctx.scale(p.sx, p.sy);
     if (inPlay && p.onGround) { ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(0, foot + 1, 10 * sc, 2.5 * sc, 0, 0, Math.PI * 2); ctx.fill(); }
     if (sk.glow) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.drawImage(glowGold, -40 * sc, -40 * sc, 80 * sc, 80 * sc); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
     // joints (y grows downward), laid out from the figure's top: head, neck, shoulders, hips, feet on the box bottom
-    const top = foot - h, headY = top + headR, shY = top + 2 * headR + 0.5 * sc, hipY = shY + (foot - shY) * 0.5;
+    const top = foot - h, headY = top + headR, shY = top + 2 * headR + 0.6 * sc, hipY = shY + (foot - shY) * 0.45;
     // two-segment limbs: [thigh, shin] and [upper arm, forearm] angles from straight down, positive = forward (facing)
     let L1, L2, A1, A2, lean = 0, bob = 0;
     const s = Math.sin(t), s2 = Math.sin(t + Math.PI), speedK = inPlay ? Math.min(1, Math.abs(p.vx) / 330) : 0;
@@ -1059,17 +1059,17 @@
     ctx.fillStyle = hs; ctx.fill(); ctx.lineWidth = 0.35 * sc; ctx.globalAlpha = 0.6; ctx.stroke(); ctx.globalAlpha = 1;
     if (!sk.hood) { ctx.fillStyle = sk.hoodie || sk.ink; ctx.beginPath(); ctx.arc(0, headY, headR + 0.6, Math.PI + face * 0.2, Math.PI * 2 - face * 0.6, face < 0); ctx.fill(); }
     if (!sk.blank) {
-      const shut = p.blink < 0.12, look = face * 1.6 * sc;
+      const shut = p.blink < 0.12, look = face * 0.3 * headR;
       ctx.fillStyle = sk.face;
-      for (const ex of [-1.9, 1.9]) { if (shut) ctx.fillRect(ex * sc + look - 1 * sc, headY - 0.5 * sc, 2 * sc, 1 * sc); else { ctx.beginPath(); ctx.arc(ex * sc + look, headY - 0.8 * sc, 1 * sc, 0, Math.PI * 2); ctx.fill(); } }
-      ctx.strokeStyle = sk.face; ctx.lineWidth = 1 * sc; ctx.beginPath();
-      if (air) ctx.arc(look, headY + 2.2 * sc, 1.3 * sc, 0, Math.PI * 2); else ctx.arc(look, headY + 1.2 * sc, 2 * sc, 0.25, Math.PI - 0.25);
+      for (const ex of [-0.36, 0.36]) { if (shut) ctx.fillRect(ex * headR + look - 0.2 * headR, headY - 0.1 * headR, 0.4 * headR, 0.2 * headR); else { ctx.beginPath(); ctx.arc(ex * headR + look, headY - 0.15 * headR, 0.19 * headR, 0, Math.PI * 2); ctx.fill(); } }
+      ctx.strokeStyle = sk.face; ctx.lineWidth = 0.19 * headR; ctx.beginPath();
+      if (air) ctx.arc(look, headY + 0.42 * headR, 0.25 * headR, 0, Math.PI * 2); else ctx.arc(look, headY + 0.23 * headR, 0.38 * headR, 0.25, Math.PI - 0.25);
       ctx.stroke();
     }
     const gold = (y0, y1) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#fff3b0'); g.addColorStop(0.45, '#f0c43a'); g.addColorStop(1, '#9a6c0c'); return g; };
     if (sk.acc === 'shades') {
       // two dark lenses on a bridge, following the gaze, with a sliding glint
-      const lx = face * 1.6 * sc;
+      const lx = face * 0.3 * headR;
       ctx.fillStyle = '#060608'; ctx.strokeStyle = '#2a2a30'; ctx.lineWidth = 0.4 * sc;
       for (const ex of [-2.1, 2.1]) { ctx.beginPath(); ctx.ellipse(ex * sc + lx, headY - 0.9 * sc, 1.7 * sc, 1.25 * sc, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
       ctx.fillRect(-0.6 * sc + lx, headY - 1.6 * sc, 1.2 * sc, 0.45 * sc);
@@ -1368,6 +1368,20 @@
     crackCache.set(seed, segs); return segs;
   }
 
+  function drawSpring(tx, ty) {
+    const a = springAnim.get(ty * COLS + tx), sq = a === undefined ? 0 : Math.max(0, 1 - (clock - a) / 0.25);
+    const x = tx * T, base = ty * T + T, top = base - 16 + sq * 8;
+    ctx.fillStyle = '#2b2e34'; ctx.fillRect(x + 4, base - 4, T - 8, 4);
+    ctx.strokeStyle = '#9aa0aa'; ctx.lineWidth = 2.5; ctx.beginPath();
+    for (let i = 0; i <= 5; i++) { const yy = lerp(base - 4, top + 3, i / 5); ctx.lineTo(x + (i % 2 ? 11 : 29), yy); }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (let i = 0; i <= 5; i++) { const yy = lerp(base - 4, top + 3, i / 5); ctx.lineTo(x + (i % 2 ? 11 : 29) - 1, yy - 1); }
+    ctx.stroke();
+    const pl = ctx.createLinearGradient(0, top, 0, top + 6); pl.addColorStop(0, '#e24a3b'); pl.addColorStop(1, '#8e2419');
+    ctx.fillStyle = pl; rr(ctx, x + 3, top, T - 6, 6, 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(x + 5, top + 1, T - 10, 1.5);
+  }
+
   function drawMover(m) {
     ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(m.x + 3, m.y + m.h, m.w - 6, 4);
     const g = ctx.createLinearGradient(0, m.y, 0, m.y + m.h);
@@ -1493,10 +1507,11 @@
     ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(x + s * 0.06, y + s * 0.22, s * 0.2, s * 0.28); // poster
     // shoulders in a black hoodie, hood bunched behind the neck, drawstrings
     const sh = ctx.createLinearGradient(0, y + s * 0.7, 0, y + s); sh.addColorStop(0, '#2a2d36'); sh.addColorStop(1, '#101116');
-    ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(cx, y + s * 1.04, s * 0.5, s * 0.3, 0, Math.PI, 0); ctx.fill();
-    ctx.fillStyle = '#1a1c23'; ctx.beginPath(); ctx.ellipse(cx, y + s * 0.76, s * 0.2, s * 0.07, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(240,240,240,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx - s * 0.06, y + s * 0.8); ctx.lineTo(cx - s * 0.07, y + s * 0.95); ctx.moveTo(cx + s * 0.06, y + s * 0.8); ctx.lineTo(cx + s * 0.08, y + s * 0.94); ctx.stroke();
-    drawNarrFace(cx, y + s * 0.5, s / 60, true);
+    ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(cx, y + s * 1.12, s * 0.56, s * 0.3, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#1a1c23'; ctx.beginPath(); ctx.ellipse(cx, y + s * 0.86, s * 0.22, s * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(240,240,240,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx - s * 0.06, y + s * 0.9); ctx.lineTo(cx - s * 0.07, y + s * 1.02); ctx.moveTo(cx + s * 0.06, y + s * 0.9); ctx.lineTo(cx + s * 0.08, y + s * 1.02); ctx.stroke();
+    const breath = 1 + Math.sin(clock * 1.9) * 0.012;
+    drawNarrFace(cx + Math.sin(clock * 0.45) * s * 0.03, y + s * 0.52 + Math.sin(clock * 1.9) * s * 0.008, s / 52 * breath, true);
     // warm monitor glow from the front-left, then lens vignette
     const key = ctx.createLinearGradient(x, 0, x + s, 0); key.addColorStop(0, 'rgba(255,200,150,0.14)'); key.addColorStop(1, 'rgba(255,200,150,0)'); ctx.fillStyle = key; ctx.fillRect(x, y, s, s);
     const vg = ctx.createRadialGradient(cx, y + s / 2, s * 0.25, cx, y + s / 2, s * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)'); ctx.fillStyle = vg; ctx.fillRect(x, y, s, s);
@@ -1779,7 +1794,8 @@
   // shortcut: test hook for test/bot.js level-solver; harmless in release, remove if you want zero globals.
   window.__ti = {
     start: (i, v = -1) => { forcedVariant = v; loadLevel(i); }, step: n => { for (let i = 0; i < n; i++) update(STEP); },
-    load: (level, from) => loadCustom(level, from), worldClear: i => { li = i; worldClear(); },
+    load: (level, from) => loadCustom(level, from), worldClear: i => { li = i; worldClear(); }, render: () => render(),
+    get stateT() { return stateT; }, get lagT() { return lagT; }, get fade() { return fade; },
     variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return WORLD_SIZE; },
     get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
   };
@@ -1796,7 +1812,7 @@
     if (state === 'dead' && stateT < 0.3) dt *= 0.35; // slow-motion death: the clip moment
     acc += dt;
     if (portrait()) acc = 0; // paused behind the "rotate your phone" overlay
-    while (acc >= STEP) { update(STEP); acc -= STEP; }
+    try { while (acc >= STEP) { update(STEP); acc -= STEP; } } catch (e) { acc = 0; console.error(e); } // a bad tick must never freeze the game
     // fake lag: the sim keeps running, the picture freezes
     try {
       if (lagT > 0) { lagT -= dt; if (!lagShown) { render(); drawLag(); lagShown = true; } }

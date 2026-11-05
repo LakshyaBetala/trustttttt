@@ -177,6 +177,8 @@
     if (kind === 'share') { mk('Copy', () => { input.select(); try { navigator.clipboard.writeText(value); } catch (e) { document.execCommand('copy'); } api.toast('Copied.'); }, true); mk('Close', hideOverlay, false); }
     else if (kind === 'code') { mk('Play', () => { const c = C.decode(input.value); if (!c) { h.textContent = 'That code is not valid. Ask for it again.'; return; } hideOverlay(); const level = C.compile(c); level.rows = c.rows; api.playCode(level); }, true); mk('Cancel', hideOverlay, false); }
     else { mk('Save', () => { title = input.value.trim() || 'My trap'; save(); hideOverlay(); }, true); mk('Cancel', hideOverlay, false); }
+    // Escape closes, Enter presses the primary button (the game's own key handler ignores keys typed in here)
+    input.addEventListener('keydown', e => { if (e.key === 'Escape') hideOverlay(); else if (e.key === 'Enter' && kind !== 'share') { e.preventDefault(); row.firstChild.click(); } });
     box.append(h, input, row); o.appendChild(box); document.body.appendChild(o); overlay = o; setTimeout(() => input.focus(), 50);
   }
   function hideOverlay() { if (overlay) { overlay.remove(); overlay = null; } }
