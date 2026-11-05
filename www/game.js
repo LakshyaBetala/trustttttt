@@ -14,9 +14,10 @@
   const LEVELS = WORLDS.flatMap(w => w.levels);
   const worldOf = i => Math.floor(i / WORLD_SIZE), subOf = i => i % WORLD_SIZE;
   const TAUNTS = [
-    'Skill issue.', 'L + ratio + you fell.', "It's giving... dead.", 'Cooked.', 'No cap, that was on you.',
-    'Aura -5. Ouch.', 'Touch grass. Then retry.', 'Certified bozo moment.', '99% of players quit here.', "You're the 1%. The bottom 1%.",
-    'The floor says sorry. (It doesn\'t.)', 'Crying? Valid.', 'Clip that. Post it. Get ratioed.',
+    'skill issue. certified.', 'caught in 4k. by a floor.', "it's giving L.", 'cooked. medium rare.', 'bro thought he was him.',
+    'the floor said "bet".', 'npc behaviour, respectfully.', 'lowkey tragic. highkey funny.', 'delulu is not the solulu.', 'main character? nah. side quest.',
+    'that was a choice.', 'fanum taxed your aura.', 'lock in. or don\'t. i get paid either way.', 'mid jump. mid life.', 'no shot. and yet.',
+    'you fumbled a straight line.', 'rizzless. frictionless. lifeless.', 'crying is free. aura is not.', 'clip it. post it. get ratioed.',
   ];
   // In-game props only: styled as game cards, never as OS/system dialogs (store policy).
   const POPUPS = {
@@ -289,7 +290,7 @@
       state = 'worldclear'; stateT = 0; fade = 0; sfx.win();
       if (window.__editor && customFrom === 'editor') window.__editor.verified(custom);
       if (customFrom === 'daily') { const k = 'daily' + custom.daily, prev = store.get(k, null); if (prev === null || levelDeaths < prev) store.set(k, levelDeaths); if (prev === null) { aura += DAILY_AURA; saveMeta(); floatText(`+${DAILY_AURA} AURA · daily`, '#f2c400'); } }
-      else if (customFrom === 'title') { aura += 1; saveMeta(); floatText("+1 AURA · friend's level", '#f2c400'); }
+      else if (customFrom === 'title' && custom.rows) { const k = 'cl_' + (window.CUSTOM ? window.CUSTOM.hashRows(custom.rows) : custom.title); if (!store.get(k, false)) { store.set(k, true); aura += 5; saveMeta(); floatText("+5 AURA · friend's level", '#f2c400'); } }
       return;
     }
     const w = worldOf(li);
@@ -753,7 +754,7 @@
     for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2; gibs.push({ x: p.x + p.w / 2, y: p.y + p.h / 2, vx: Math.cos(a) * (150 + Math.random() * 300), vy: Math.sin(a) * (200 + Math.random() * 300), r: Math.random() * 6, vr: (Math.random() - 0.5) * 20, len: i === 0 ? 0 : 7 + Math.random() * 6, life: 1.4 }); }
     shake = 0.7; flash = 1; flashCol = '255,46,99'; sfx.die(); buzz(45);
     let line;
-    const RAGE = { 5: 'Five deaths. Same level. Same trap. Hmm.', 7: 'Seven. Your thumbs are lying to you too.', 10: 'Ten. Double digits. Your ancestors are watching.', 12: "Fine, a hint: it's a skill issue.", 15: 'Fifteen. I flipped the screen. You earned it.', 20: 'Twenty. I offered to make it easier. I lied.', 25: 'Twenty-five. Uninstalling is also a strategy.', 30: 'Thirty. The hardest game ever made says hi.' };
+    const RAGE = { 5: 'five. same trap. same you. it\'s giving loop.', 7: 'seven. your thumbs are also lying to you.', 10: 'ten. double digits. your ancestors just logged off.', 12: 'fine. a hint: skill issue.', 15: 'fifteen. i flipped the screen. you earned it.', 20: 'twenty. i said i\'d make it easier. i lied. shocker.', 25: 'twenty-five. uninstalling is a strategy too. no judgement. some judgement.', 30: 'thirty. hardest game ever made says hi. it\'s me. i\'m the game.' };
     if (RAGE[levelDeaths]) line = RAGE[levelDeaths];
     else if (aura < 0 && levelDeaths % 3 === 0) line = `Aura debt: ${aura}. The shop doesn't take IOUs.`;
     else if (levelDeaths === 1 && A.taunt) line = A.taunt;
@@ -1366,6 +1367,13 @@
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.beginPath(); ctx.ellipse(0, 9, 11, 6, 0, 0, Math.PI); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.32)'; ctx.beginPath(); ctx.ellipse(-6, -9.5, 4.5, 2.2, -0.6, 0, Math.PI * 2); ctx.fill();
+    // the drip: backwards cap between the horns, one earbud, a chain under the chin
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 16.4, Math.PI + 0.25, -0.25); ctx.lineTo(16, -9); ctx.lineTo(-16, -9); ctx.closePath(); ctx.clip();
+    ctx.fillStyle = '#17181d'; ctx.fillRect(-18, -20, 36, 12); ctx.fillStyle = '#2a2c34'; ctx.fillRect(-18, -11, 36, 2.5); ctx.restore();
+    ctx.fillStyle = '#17181d'; ctx.beginPath(); ctx.moveTo(-15, -10); ctx.lineTo(-22, -7); ctx.lineTo(-21, -4); ctx.lineTo(-14, -7); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#f4f1ea'; ctx.beginPath(); ctx.ellipse(15.5, 1, 1.8, 2.6, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(15.2, 2, 1.6, 4);
+    ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-10, 12); ctx.quadraticCurveTo(0, 20, 10, 12); ctx.stroke();
+    ctx.fillStyle = '#f2c400'; ctx.beginPath(); ctx.arc(0, 16.6, 2.2, 0, Math.PI * 2); ctx.fill();
     // eyes: whites, amber iris, pupil, glint; track the hero while playing, drift while idle
     const dx = state === 'play' || state === 'dead' ? clamp((p.x + p.w / 2 - cx) / 400, -1, 1) : Math.sin(clock * 1.3), dy = state === 'play' ? clamp((p.y - cy) / 500, -0.6, 1) : 0;
     const look = m === 'shock' ? 0 : dx * 1.8, lookY = m === 'shock' ? 0 : dy * 1.2, lid = m === 'sus' ? 1.7 : m === 'shock' ? 5 : 3.5;
@@ -1469,9 +1477,9 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     drawLogo(W / 2, 250, 1);
     ctx.font = `italic 600 24px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.8)';
-    ctx.fillText('the hardest game you will ever play. it lies. it changes every time you die.', W / 2, 410);
-    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(W / 2, 505, 30, 6, 0, 0, Math.PI * 2); ctx.fill();
-    drawPlayer(W / 2, 478 + Math.sin(clock * 3) * 4, 2.2, 0, SKINS[skin], 'idle');
+    ctx.fillText("hardest game ever made. you'll rage, quit, and be back in 10 seconds. bet.", W / 2, 392);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(W / 2 + 330, 512, 26, 5, 0, 0, Math.PI * 2); ctx.fill();
+    drawPlayer(W / 2 + 330, 492 + Math.sin(clock * 3) * 3, 1.7, 0, SKINS[skin], 'idle');
     button(W / 2 - 250, 530, 290, 56, `PLAY  ·  WORLD ${selWorld + 1}`, () => anyPress(), true);
     const dayN = window.DAILY ? window.DAILY.dayNumber() : 0, dailyBest = store.get('daily' + dayN, null);
     button(W / 2 + 50, 530, 200, 56, dailyBest === null ? `DAILY #${dayN}` : `DAILY ✓ ${dailyBest}☠`, () => { if (window.DAILY) { unlockAudio(); claimDaily(); loadCustom(window.DAILY.today(), 'daily'); } }, false);
@@ -1549,7 +1557,7 @@
   function pointerUp() { if (state === 'editor' && window.__editor) window.__editor.pointer('up', 0, 0); }
   // API handed to the level editor (www/editor.js): drawing helpers and ways back into the game.
   const ED = {
-    get ctx() { return ctx; }, get hits() { return hits; }, W, H, T, COLS, ROWS, FONT, button, rr, toast, get clock() { return clock; },
+    get ctx() { return ctx; }, get hits() { return hits; }, W, H, T, COLS, ROWS, FONT, DISPLAY, button, rr, toast, get clock() { return clock; },
     drawFigure: (x, y, sc) => drawPlayer(x, y, sc, 0, SKINS[skin], 'idle'), drawNarrFace, spikeSprite: () => spikeSprite,
     play: level => loadCustom(level, 'editor'), playCode: level => loadCustom(level, 'title'),
     exit: () => { state = 'title'; stateT = 0; }, unlockAudio, sfx,
