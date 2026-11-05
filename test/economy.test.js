@@ -1,5 +1,5 @@
 // Aura rules, enforced: start at 10, first launch pays no login, death −1 (never below −50), a sublevel's first clear pays +3 (never again),
-// a world clear pays +20 (first time) / +5 (again), editor tests are free, friend levels +5 capped at 3/day.
+// a world clear pays +40 (first time) / +10 (again), +100 once for all worlds, editor tests are free, friend levels +5 capped at 3/day.
 // Run: node test/economy.test.js
 'use strict';
 const assert = require('assert');
@@ -34,8 +34,8 @@ globalThis.__tiBot = (v, i) => { i.r = true; }; ti.load(friend(0), 'title'); for
 assert.strictEqual(aura(), 27, 'the same friend level never pays twice');
 
 // world clear: +20 the first time, +5 after; sublevels along the way pay nothing
-ti.worldClear(9); assert.strictEqual(aura(), 47, 'first world clear pays +20');
-ti.worldClear(9); assert.strictEqual(aura(), 52, 'a world re-clear pays +5');
+ti.worldClear(9); assert.strictEqual(aura(), 67, 'first world clear pays +40');
+ti.worldClear(9); assert.strictEqual(aura(), 77, 'a world re-clear pays +10');
 
 // debt floor: a fresh install seeded at -49 bottoms out at -50 and stays there
 {
@@ -49,10 +49,12 @@ ti.worldClear(9); assert.strictEqual(aura(), 52, 'a world re-clear pays +5');
 // skin audit: six tiers, prices climb 0 → 500, every skin has a tier, a 3-line blurb and exactly one named effect
 {
   const SK = ti.skins, ids = Object.keys(SK);
-  assert.deepStrictEqual(ids.map(k => SK[k].price), [0, 20, 50, 100, 200, 300, 500, 1000], 'skin prices');
+  assert.deepStrictEqual(ids.map(k => SK[k].price), [0, 20, 50, 100, 200, 500, 750, 1000], 'skin prices');
   for (const k of ids) { const s = SK[k]; assert.ok(s.tier && s.tierCol && s.effect && s.blurb.split('|').length === 3, `skin ${k} card data`); assert.ok(s.blurb.split('|').every(l => l.length <= 44), `skin ${k} blurb lines fit the card`); }
   assert.strictEqual(new Set(ids.map(k => SK[k].fx)).size, ids.length, 'every skin has its own single effect');
-  for (const k of ['sigma', 'rizz', 'goat']) { const l = SK[k].perk.split('|'); assert.ok(l.length === 3 && l.every(x => x.length <= 52), `${k} perk is three short lines`); }
-  for (const k of ['classic', 'npc', 'ohio', 'delulu', 'menace']) assert.ok(!SK[k].perk, `${k} has no perk`);
+  for (const k of ['sigma', 'rizz', 'goat', 'menace', 'delulu']) { const l = SK[k].perk.split('|'); assert.ok(l.length === 3 && l.every(x => x.length <= 52), `${k} perk is three short lines`); }
+  for (const k of ['classic', 'npc', 'ohio']) assert.ok(!SK[k].perk && !SK[k].perks, `${k} has no perk`);
+  const ranks = ['sigma', 'rizz', 'goat', 'menace', 'delulu'].map(k => SK[k].rank); assert.deepStrictEqual(ranks, [1, 2, 3, 4, 5], 'perks are ranked by price: each pricier skin helps more');
+  assert.ok(SK.delulu.perks.lives === 2 && SK.menace.perks.lives === 1 && SK.goat.perks.lives === 1, 'extra lives: GOAT 1, Menace 1, Delulu 2');
 }
 console.log('ok: economy rules + skin audit');

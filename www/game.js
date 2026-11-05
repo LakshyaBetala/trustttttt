@@ -21,6 +21,7 @@
     'the floor said "bet".', 'npc behaviour, respectfully.', 'lowkey tragic. highkey funny.', 'delulu is not the solulu.', 'main character? nah. side quest.',
     'that was a choice.', 'fanum taxed your aura.', 'lock in. or don\'t. i get paid either way.', 'mid jump. mid life.', 'no shot. and yet.',
     'you fumbled a straight line.', 'rizzless. frictionless. lifeless.', 'crying is free. aura is not.', 'clip it. post it. get ratioed.',
+    'the floor has a higher IQ. it stayed still.', 'your thumbs filed a complaint.', 'even the NPC is embarrassed for you.', 'that jump was a cry for help.', 'gravity: 1. you: still 0.', 'the spikes are getting bored of you.', 'skill issue is now a medical term.', 'your ancestors watched that. they logged off.', 'bro got cooked by a tutorial.', 'respawn speedrun any%. new record.',
   ];
   // In-game props only: styled as game cards, never as OS/system dialogs (store policy).
   const POPUPS = {
@@ -32,28 +33,37 @@
   // Stick-figure skins: ink = line colour, head = head fill, acc = accessory, extra = outfit detail.
   // Five skins; the first two are reachable with starter aura, the last is the grind.
   // Six skins, six tiers. price / tier / blurb (3 lines, each fits the card) / fx = the in-game cosmetic the skin brings.
+  // Skins. price ladder free → 1000. perks = what the skin does for you (flags, cumulative up the ladder):
+  //   lockIn (red rings + grace) < charm (chasers hesitate, cannons slower) < lives (extra lives per world run).
+  //   rank = how much it helps, 1–5 stars, shown on the card. Looks-only skins have no perks.
   const SKINS = {
-    // perk = the small gameplay help the three top skins bring (everything else is cosmetic)
     classic: { name: 'Classic', price: 0, tier: 'DEFAULT', tierCol: '#9aa0aa', ink: '#15161c', head: '#f3e6d3', face: '#15161c', fx: '',
       blurb: 'The OG. No drip, pure skill.|Respect the default. It has seen|things. Mostly spikes.', effect: 'classic motion trail. nothing else.' },
     npc: { name: 'NPC', price: 20, tier: 'NPC TIER', tierCol: '#8fa3c7', ink: '#6b7280', head: '#9ca3af', face: '#374151', blank: true, hood: '#4b5260', fx: 'npc',
       blurb: 'Grey. Blank. Feels nothing.|Walks into the saw. Relatable.|Head empty. No thoughts. Vibes.', effect: '"…" bubble when you stand still' },
     ohio: { name: 'Ohio', price: 50, tier: 'MID', tierCol: '#8cf542', ink: '#0f2a0a', head: '#d4ff7a', face: '#0f2a0a', hoodie: '#39b54a', glitch: true, fx: 'ohio',
       blurb: 'Only in Ohio. Glitches on purpose.|Physics is a suggestion there.|Lime hoodie. Cursed energy.', effect: 'glitch jitter + static trail' },
-    sigma: { name: 'Sigma', price: 100, tier: 'VALID', tierCol: '#c9ced6', ink: '#0b0b0f', head: '#e8d8c3', face: '#0b0b0f', acc: 'shades', suit: '#1a1a24', fx: 'sigma',
-      blurb: 'Shades on. Grindset activated.|Dies in silence. Retries in silence.|Suit stays clean. You don\'t.', effect: 'dark smoke trail while you move', perk: 'Danger shows a red ring before it hits you.|Close calls that would kill others miss you.|Small help. Still hard.' },
-    rizz: { name: 'Rizz', price: 200, tier: 'GOATED', tierCol: '#3ee0ff', ink: '#0e2a5a', head: '#f6d8c8', face: '#0e2a5a', acc: 'crown', hoodie: '#19c8ff', fx: 'rizz',
-      blurb: 'Electric fit. Crown. Unspoken rizz.|The narrator can\'t lie to this.|(It can. It will.)', effect: 'hearts float up when you chill', perk: 'Lasers and acid start a little later.|Cannons shoot a little slower.|More time to react. Hearts mean it works.' },
-    delulu: { name: 'Delulu', price: 300, tier: 'DELULU', tierCol: '#ffa6e8', ink: '#5a2a66', head: '#fff0f7', face: '#5a2a66', hoodie: '#ff8fd8', acc: 'star', fx: 'delulu',
-      blurb: 'Pink hoodie. Star clip. Zero evidence.|Believes the exit is real every time.|The solulu. Allegedly.', effect: 'pastel stars burst on every jump' },
-    goat: { name: 'GOAT', price: 500, tier: 'MYTHIC', tierCol: '#f2c400', ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: true, chain: true, fx: 'goat',
-      blurb: 'Touched grass. Came back glowing.|For whoever finished world 5.|Or paid. No judgment. Some judgment.', effect: 'gold light trail while you move', perk: 'One extra life every world run.|A deadly hit bounces off and a gold shield|protects you for a moment. Falling still kills.' },
+    sigma: { name: 'Sigma', price: 100, tier: 'VALID', tierCol: '#c9ced6', ink: '#0b0b0f', head: '#e8d8c3', face: '#0b0b0f', acc: 'shades', suit: '#1a1a24', fx: 'sigma', perks: { lockIn: 1 }, rank: 1,
+      blurb: 'Shades on. Grindset activated.|Dies in silence. Retries in silence.|Suit stays clean. You don\'t.', effect: 'dark smoke trail while you move',
+      perk: 'A red ring warns you before a hit.|Close calls miss you.|Tiny help. Still hard.' },
+    rizz: { name: 'Rizz', price: 200, tier: 'GOATED', tierCol: '#3ee0ff', ink: '#0e2a5a', head: '#f6d8c8', face: '#0e2a5a', acc: 'crown', hoodie: '#19c8ff', fx: 'rizz', perks: { charm: 1 }, rank: 2,
+      blurb: 'Electric fit. Crown. Unspoken rizz.|The narrator can\'t lie to this.|(It can. It will.)', effect: 'hearts float up when you chill',
+      perk: 'Lasers and acid start a bit later.|Cannons shoot a bit slower.|More time to react.' },
+    goat: { name: 'GOAT', price: 500, tier: 'MYTHIC', tierCol: '#f2c400', ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: 'gold', chain: true, fx: 'goat', perks: { lives: 1 }, rank: 3,
+      blurb: 'Touched grass. Came back glowing.|For whoever finished world 5.|Or paid. No judgment. Some judgment.', effect: 'gold light trail while you move',
+      perk: 'One extra life per world run.|A deadly hit bounces off, gold shield|for a moment. Falls still kill.' },
+    menace: { name: 'Menace', price: 750, tier: 'MENACE', tierCol: '#ff3b1f', ink: '#1a0a0a', head: '#2a1414', face: '#ff3b1f', hoodie: '#8a0f0f', acc: 'horns', glow: 'red', fx: 'menace', perks: { lives: 1, charm: 1 }, rank: 4,
+      blurb: 'Red hoodie. Little horns. Big problem.|The narrator is scared of you. (Not.)|For 750 aura and zero sleep.', effect: 'fire trail · red glow · the narrator sweats',
+      perk: 'One extra life per world run,|AND the traps hesitate like Rizz.|Scary fit. Scared traps.' },
+    delulu: { name: 'Delulu', price: 1000, tier: 'DELULU', tierCol: '#ffa6e8', ink: '#5a2a66', head: '#fff0f7', face: '#5a2a66', hoodie: '#ff8fd8', acc: 'star', glow: 'pink', fx: 'delulu', perks: { lives: 2, charm: 1, lockIn: 1 }, rank: 5,
+      blurb: 'Pink hoodie. Star clip. Zero evidence.|Believes the exit is real every time.|The solulu. Allegedly.', effect: 'pink glow · pastel stars on every jump',
+      perk: 'TWO extra lives per world run,|traps hesitate, danger rings warn you.|Delusion is a shield. Literally.' },
   };
-  SKINS.menace = { name: 'Menace', price: 1000, tier: 'MENACE', tierCol: '#ff3b1f', ink: '#1a0a0a', head: '#2a1414', face: '#ff3b1f', hoodie: '#8a0f0f', acc: 'horns', fx: 'menace',
-    blurb: 'Red hoodie. Little horns. Big problem.|The narrator is scared of you. (Not.)|For 1000 aura and zero sleep.', effect: 'fire trail · the narrator sweats' };
+  const PK = () => SKINS[skin].perks || {}; // the equipped skin's perk flags
+
   const LOGIN = [5, 10, 15, 20, 25, 30, 40], DAILY_AURA = 10, START_AURA = 10, DEBT_FLOOR = -50, FRIEND_AURA = 5, FRIEND_CAP_PER_DAY = 3;
   const PACKS = [{ n: 100, tag: 'starter' }, { n: 300, tag: '+30 bonus' }, { n: 1000, tag: 'GOAT pack' }];
-  const WORLD_AURA = 20, SUB_AURA = 3; // +3 the first time a sublevel is cleared, +20 per world cleared (+5 on a re-clear)
+  const WORLD_AURA = 40, RECLEAR_AURA = 10, ALL_WORLDS_AURA = 100, SUB_AURA = 3; // +3 first clear of a sublevel, −1 per death, +40 first world clear, +10 re-clear, +100 once for all five worlds
 
   const cvs = document.getElementById('c');
   const ctx = cvs.getContext('2d');
@@ -143,7 +153,8 @@
   }
   // draw a random 96px crop of a 512px texture into a tile (seeded so the layer is stable)
   const texTile = (x, im, X, Y, rnd, size = T) => { const s = 96, w = im.naturalWidth, h = im.naturalHeight; x.drawImage(im, Math.floor(rnd() * (w - s)), Math.floor(rnd() * (h - s)), s, s, X, Y, size + 0.5, size + 0.5); };
-  const glowCyan = glowSprite('62,242,255'), glowGold = glowSprite('255,200,60'), glowViolet = glowSprite('178,107,255');
+  const glowCyan = glowSprite('62,242,255'), glowGold = glowSprite('255,200,60'), glowViolet = glowSprite('178,107,255'), glowRed = glowSprite('255,70,40'), glowPink = glowSprite('255,150,220');
+  const GLOWS = { gold: () => glowGold, red: () => glowRed, pink: () => glowPink };
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -263,7 +274,7 @@
   let runSeed = 1, forcedVariant = -1, variantIdx = 0;
   let moved = false, pendingChasers = [];
   const onMove = fn => { if (moved) fn(); else pendingChasers.push(fn); };
-  const charm = () => { if (skin !== 'rizz') return 0; texts.push({ t: '♥ charmed · +0.5s', x: p.x + p.w / 2, y: p.y - 28, life: 1.2, col: '#ff5fa2', size: 20, vy: -30 }); return 0.5; }; // Rizz perk: chasers hesitate
+  const charm = () => { if (!PK().charm) return 0; texts.push({ t: '♥ charmed · +0.5s', x: p.x + p.w / 2, y: p.y - 28, life: 1.2, col: '#ff5fa2', size: 20, vy: -30 }); return 0.5; }; // Rizz perk: chasers hesitate
   // Each player gets their own trap layout per sublevel, decided once on first launch and kept forever (learnable,
   // and different from a friend's). Bots force a variant through __ti.start(i, v).
   const playerSeed = (() => { try { let s = localStorage.getItem('ti_seed'); if (!s) { s = String(1 + Math.floor(Math.random() * 1e9)); localStorage.setItem('ti_seed', s); } return +s; } catch (e) { return 7; } })();
@@ -319,11 +330,11 @@
     () => { const kind = levelDeaths >= 4 ? 'easy' : 'rate'; G.popup(kind, p.x + p.w / 2 + 260, 0.8); G.later(3.3, () => { const i = blocks.findIndex(b => b.kind === kind); if (i >= 0) { burst(blocks[i].x + blocks[i].w / 2, blocks[i].y + blocks[i].h / 2, 12, ['#f4f1ff']); blocks.splice(i, 1); sfx.pop(); } }); }, // closes itself: never a permanent wall
     () => { mood('laugh', 1.2); say('lol'); },
   ];
-  let halo = false; // GOAT perk: one extra life per world run, armed when a world starts from sublevel 1
+  let lives = 0; // extra lives left in this world run (GOAT 1, Menace 1, Delulu 2), armed when a world starts from sublevel 1
   let shieldT = 0, lockT = 99; // GOAT shield seconds left; Sigma LOCK IN: seconds since a hazard was last in range (drives the rings), no time scaling anywhere
   function afterDeath() {
     if (li < 0 || subOf(li) === gateOf(li)) { resetAttempt(); return; }
-    if (halo && skin === 'goat') { halo = false; resetAttempt(); say('Halo spent. Same sublevel, no restart. Once.'); floatText('HALO · respawn', '#f2c400', false); burst(p.x + p.w / 2, p.y + p.h / 2, 30, ['#ffd76a', '#fff6d0', '#ffffff']); return; }
+    if (lives > 0) { lives--; resetAttempt(); say(lives ? 'Extra life spent. One left.' : 'Extra life spent. That was the last one.'); floatText('EXTRA LIFE · respawn', '#f2c400', false); burst(p.x + p.w / 2, p.y + p.h / 2, 30, ['#ffd76a', '#fff6d0', '#ffffff']); return; }
     state = 'continue'; stateT = 0;
   }
   function restartRun() { sfx.whoosh(); if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }
@@ -385,8 +396,9 @@
     const w = worldOf(li);
     state = 'worldclear'; stateT = 0; fade = 0;
     if (w + 2 > unlocked) unlocked = Math.min(WORLDS.length, w + 2);
-    const firstW = !cleared.includes('w' + w), gainW = (firstW ? WORLD_AURA : 5) + (chaos ? 10 : 0); lastWorldGain = gainW; wcSpark = false; chaos = false;
+    const firstW = !cleared.includes('w' + w), gainW = (firstW ? WORLD_AURA : RECLEAR_AURA) + (chaos ? 10 : 0); lastWorldGain = gainW; wcSpark = false; chaos = false;
     if (firstW) cleared.push('w' + w);
+    if (WORLDS.every((_, k) => cleared.includes('w' + k)) && !store.get('allBonus', false)) { store.set('allBonus', true); aura += ALL_WORLDS_AURA; G.later(2.2, () => floatText(`+${ALL_WORLDS_AURA} AURA · ALL WORLDS`, '#f2c400')); }
     aura += gainW; auraPulse = 1; // the clear screen shows the payout itself
     selWorld = Math.min(w + 1, unlocked - 1); saveMeta(); sfx.win();
   }
@@ -594,7 +606,7 @@
   function loadLevel(i) {
     li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0;
     cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
-    if (i >= 0 && subOf(i) === 0) halo = true; // a world run starts: GOAT's extra life is armed
+    if (i >= 0 && subOf(i) === 0) lives = PK().lives || 0; // a world run starts: the skin's extra lives are armed
     if (i >= 0 && subOf(i) === 0) cardText = { big: `WORLD ${worldOf(i) + 1} · ${WORLDS[worldOf(i)].name.toUpperCase()}`, small: WORLDS[worldOf(i)].tagline || '' };
     if (i >= 0 && i + 1 > best) { best = i + 1; saveMeta(); }
     resetAttempt(); say(A.say);
@@ -838,7 +850,8 @@
       else if (h.type === 'saw') { const u = (1 - Math.cos(h.t * h.speed)) / 2; h.bx = lerp(h.x0 * T, h.x1 * T, u); h.by = lerp(h.y0 * T, h.y1 * T, u); }
       else if (h.type === 'npc') {
         if (h.line === undefined) h.line = NPC_LINES[Math.floor(Math.random() * NPC_LINES.length)];
-        const nx = (h.x + 0.5) * T, d = Math.abs(p.x + p.w / 2 - nx);
+        h.px = Math.sin(h.t * 0.7 + (h.x * 1.3)) * 28; if (h.col === undefined) h.col = ['#4b5260', '#5a2a66', '#8a0f0f', '#0e2a5a', '#39b54a'][Math.floor(Math.random() * 5)];
+        const nx = (h.x + 0.5) * T + h.px, d = Math.abs(p.x + p.w / 2 - nx);
         if (!h.said && d < 90) { h.said = 1; texts.push({ t: h.line, x: nx, y: h.y * T - 14, life: 2.2, col: '#f4f1ea', size: 16, vy: -8 }); sfx.tick(); }
         h.face = p.x + p.w / 2 < nx ? -1 : 1;
       }
@@ -867,8 +880,8 @@
         else if (h.st === 2) { h.wx = (h.wx || 0) + 150 * dt; if (h.wx > W) h.st = 3; }
       }
       else if (h.type === 'cannon') {
-        const every = (h.every || 1.5) * (skin === 'rizz' ? 1.15 : 1); // Rizz perk
-        if (h.t >= every) { h.t -= every; if (skin === 'rizz') texts.push({ t: '♥', x: (h.x + 0.5) * T, y: h.y * T - 10, life: 0.6, col: '#ff5fa2', size: 16, vy: -50 }); bullets.push({ x: (h.x + 0.5) * T + (h.dir || 1) * 24, y: (h.y + 0.5) * T, vx: (h.dir || 1) * (h.speed || 420), vy: 0, r: 10 }); sfx.pop(); }
+        const every = (h.every || 1.5) * (PK().charm ? 1.15 : 1); // charm perk
+        if (h.t >= every) { h.t -= every; if (PK().charm) texts.push({ t: '♥', x: (h.x + 0.5) * T, y: h.y * T - 10, life: 0.6, col: '#ff5fa2', size: 16, vy: -50 }); bullets.push({ x: (h.x + 0.5) * T + (h.dir || 1) * 24, y: (h.y + 0.5) * T, vx: (h.dir || 1) * (h.speed || 420), vy: 0, r: 10 }); sfx.pop(); }
       }
     }
     for (let i = bullets.length - 1; i >= 0; i--) {
@@ -888,7 +901,7 @@
   function checkHazards() {
     if (p.y > H + 60 || p.y + p.h < -60) return die('pit');
     if (shieldT > 0) return; // GOAT shield: nothing lethal lands
-    const m = skin === 'sigma' ? 6 : 3, ax = p.x + m, ay = p.y + m, bx = p.x + p.w - m, by = p.y + p.h - m; // Sigma perk: 3 px more grace on every side
+    const m = PK().lockIn ? 6 : 3, ax = p.x + m, ay = p.y + m, bx = p.x + p.w - m, by = p.y + p.h - m; // Sigma perk: 3 px more grace on every side
     const hit = (x0, y0, x1, y1) => bx > x0 && ax < x1 && by > y0 && ay < y1;
     const circle = (cx, cy, r) => { const dx = cx - clamp(cx, ax, bx), dy = cy - clamp(cy, ay, by); return dx * dx + dy * dy < r * r; };
     const nearMiss = (cx, cy, r, key) => { if (!s.nm) s.nm = {}; if (!s.nm[key] && !circle(cx, cy, r) && circle(cx, cy, r + 9)) { s.nm[key] = 1; texts.push({ t: ['CLOSE.', 'that pixel carried.', 'by a hair.'][(deaths + hazards.length) % 3], x: p.x + p.w / 2, y: p.y - 22, life: 0.8, col: '#f4f1ea', size: 20 }); sfx.tick(); } };
@@ -907,7 +920,7 @@
       const sx = sp.x * T, sy = sp.y * T;
       if (sp.c === '^' ? hit(sx + 5, sy + 18, sx + 35, sy + 40) : hit(sx + 5, sy, sx + 35, sy + 22)) return die();
     }
-    if (skin === 'sigma') { // Sigma LOCK IN: anything lethal within 90 px gets a warning ring (drawn by the hazard itself)
+    if (PK().lockIn) { // LOCK IN: anything lethal within 90 px gets a warning ring (drawn by the hazard itself)
       let any = false;
       for (const h of hazards) { if (h.r) { if (circle(h.bx, h.by, h.r + 90)) { h.warn = clock; any = true; } } else if (h.type === 'drop' && h.st === 1 && circle((h.x + 0.5) * T, h.py - 16, 100)) { h.warn = clock; h.bx = (h.x + 0.5) * T; h.by = h.py - 16; h.r = 0; any = true; } }
       for (const b of bullets) if (circle(b.x, b.y, b.r + 90)) { b.warn = clock; any = true; }
@@ -940,15 +953,15 @@
   const dailyDeaths = () => store.get('dd' + custom.daily, 0) | 0;
   function die(reason) {
     if (shieldT > 0 && reason !== 'pit' && state === 'play') return; // GOAT shield: nothing lethal lands, whoever asks
-    if (skin === 'goat' && halo && li >= 0 && reason !== 'pit' && state === 'play') {
-      halo = false; shieldT = 0.9; sfx.win(); flash = 0.6; flashCol = '255,215,100'; shake = Math.max(shake, 0.3);
+    if (lives > 0 && li >= 0 && reason !== 'pit' && state === 'play') {
+      lives--; shieldT = 0.9; sfx.win(); flash = 0.6; flashCol = '255,215,100'; shake = Math.max(shake, 0.3);
       // whatever is crushing the hero right now is removed, so the shield never leaves you buried inside an ad or a crusher
       const over = (x, y, w, h) => p.x < x + w && p.x + p.w > x && p.y < y + h && p.y + p.h > y;
       for (let i = blocks.length - 1; i >= 0; i--) { const b = blocks[i]; if (over(b.x - 6, b.y - 6, b.w + 12, b.h + 12)) { burst(b.x + b.w / 2, b.y + b.h / 2, 18, ['#f4f1ff', '#ffd76a']); if (b.kind === 'narr') narr.hidden = false; blocks.splice(i, 1); } }
       for (let i = crushers.length - 1; i >= 0; i--) { const c = crushers[i]; if (c.wait <= 0 && over(c.x - 6, c.y - 6, c.w + 12, c.h + 12)) { burst(c.x + c.w / 2, c.y + c.h, 18, ['#8a8f98', '#ffd76a']); crushers.splice(i, 1); } }
       burst(p.x + p.w / 2, p.y + p.h / 2, 26, ['#ffd76a', '#fff6d0', '#ffffff']);
-      texts.push({ t: 'HALO · extra life', x: p.x + p.w / 2, y: p.y - 30, life: 1.4, col: '#f2c400', size: 26, vy: -30 });
-      say('Halo took that one. ONE. Don\'t get used to it.'); mood('shock', 1.5);
+      texts.push({ t: lives ? `EXTRA LIFE · ${lives} left` : 'EXTRA LIFE · last one', x: p.x + p.w / 2, y: p.y - 30, life: 1.4, col: '#f2c400', size: 26, vy: -30 });
+      say(lives ? 'That one bounced off. You have more. Annoying.' : 'That one bounced off. Last one. Don\'t get used to it.'); mood('shock', 1.5);
       return;
     }
     state = 'dead'; stateT = 0; flipT = 0; darkT = 0; lagT = 0; mood('laugh', 1.6);
@@ -1188,7 +1201,7 @@
     if (sk.glitch && Math.sin(clock * 9.3) > 0.9) { ctx.translate((Math.random() - 0.5) * 7, 0); ctx.scale(1 + (Math.random() - 0.5) * 0.12, 1); }
     if (inPlay) ctx.scale(p.sx, p.sy);
     if (inPlay && p.onGround) { ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(0, foot + 1, 10 * sc, 2.5 * sc, 0, 0, Math.PI * 2); ctx.fill(); }
-    if (sk.glow) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.drawImage(glowGold, -40 * sc, -40 * sc, 80 * sc, 80 * sc); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+    if (sk.glow) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.drawImage(GLOWS[sk.glow](), -40 * sc, -40 * sc, 80 * sc, 80 * sc); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
     // joints (y grows downward), laid out from the figure's top: head, neck, shoulders, hips, feet on the box bottom
     const top = foot - h, headY = top + headR, shY = top + 2 * headR + 0.6 * sc, hipY = shY + (foot - shY) * 0.45;
     // two-segment limbs: [thigh, shin] and [upper arm, forearm] angles from straight down, positive = forward (facing)
@@ -1268,7 +1281,7 @@
       ctx.beginPath(); ctx.moveTo(-4 * sc, top + 1); ctx.lineTo(-4 * sc, top - 4 * sc); ctx.lineTo(-2 * sc, top - 1.5 * sc); ctx.lineTo(0, top - 5 * sc); ctx.lineTo(2 * sc, top - 1.5 * sc); ctx.lineTo(4 * sc, top - 4 * sc); ctx.lineTo(4 * sc, top + 1); ctx.closePath(); ctx.fill(); ctx.stroke();
       for (const [gx, col] of [[-2.4, '#d02040'], [0, '#2c6cf0'], [2.4, '#d02040']]) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(gx * sc, top - 0.4 * sc, 0.65 * sc, 0, Math.PI * 2); ctx.fill(); }
     }
-    else if (sk.acc === 'halo' && (!inPlay || li < 0 || halo || shieldT > 0)) {
+    else if (sk.acc === 'halo' && (!inPlay || li < 0 || lives > 0 || shieldT > 0)) {
       const hy = headY - headR - 3 * sc + Math.sin(clock * 2.4) * 0.6 * sc;
       ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,220,120,0.35)'; ctx.lineWidth = 3.2 * sc; ctx.beginPath(); ctx.ellipse(0, hy, 6 * sc, 1.8 * sc, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
       ctx.strokeStyle = gold(hy - 2 * sc, hy + 2 * sc); ctx.lineWidth = 1.2 * sc; ctx.beginPath(); ctx.ellipse(0, hy, 6 * sc, 1.8 * sc, 0, 0, Math.PI * 2); ctx.stroke();
@@ -1357,7 +1370,7 @@
       ctx.fillStyle = '#5a3f08'; ctx.font = `400 24px ${DISPLAY}`; ctx.fillText('A', 0, 2);
       ctx.restore();
       ctx.textAlign = 'left'; ctx.font = `400 52px ${DISPLAY}`; ctx.fillStyle = '#f2c400'; ctx.fillText(`+${shown} AURA`, W / 2 - 44, 338);
-      ctx.font = `600 16px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(lastWorldGain === WORLD_AURA ? 'world cleared · balance ' + aura : 're-clear · balance ' + aura, W / 2 - 42, 368); ctx.textAlign = 'center';
+      ctx.font = `600 16px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(lastWorldGain >= WORLD_AURA ? 'world cleared · balance ' + aura : 're-clear · balance ' + aura, W / 2 - 42, 368); ctx.textAlign = 'center';
     }
     if (stateT > 1.1) {
       const text = `I beat World ${w + 1} "${WORLDS[w].name}" of Trust Issues (the hardest game ever made) in ${deaths} deaths 💀. Bet you can't.`;
@@ -1389,6 +1402,7 @@
       ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(x + cw / 2, y + 168, 34, 7, 0, 0, Math.PI * 2); ctx.fill();
       drawPlayer(x + cw / 2, y + 132 + Math.sin(clock * 2 + n) * 3, 2.5, 0, sk, 'idle');
       ctx.textAlign = 'left'; ctx.font = `400 30px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(sk.name.toUpperCase(), tx, y + 200);
+      ctx.textAlign = 'right'; ctx.font = `800 12px ${FONT}`; ctx.fillStyle = sk.rank ? '#f2c400' : 'rgba(244,241,234,0.4)'; ctx.fillText(sk.rank ? 'HELPS ' + '★'.repeat(sk.rank) + '☆'.repeat(5 - sk.rank) : 'LOOKS ONLY', x + cw - 12, y + 200); ctx.textAlign = 'left';
       ctx.font = `italic 600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.68)';
       let ly = y + 226; for (const l of wrap(sk.blurb.split('|').join(' '), inner)) { ctx.fillText(l, tx, ly); ly += 16; }
       ctx.font = `800 11.5px ${FONT}`; ctx.fillStyle = sk.tierCol; ly += 4; for (const l of wrap('✦ ' + sk.effect, inner)) { ctx.fillText(l, tx, ly); ly += 15; }
@@ -1399,7 +1413,8 @@
       hits.push({ x, y, w: cw, h: ch, fn: () => buySkin(id) });
     });
     // page arrows
-    ctx.textAlign = 'center'; ctx.font = `800 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(`${shopPage + 1} / ${pages}  ·  ${all.length} skins`, W / 2, 530);
+    ctx.textAlign = 'center'; ctx.font = `800 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(`${shopPage + 1} / ${pages}  ·  ${all.length} skins  ·  ★ = how much the perk helps`, W / 2, 530);
+    ctx.font = `600 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.5)'; ctx.fillText(`Free to play: the campaign pays ~${SUB_AURA * LEVELS.length + WORLD_AURA * WORLDS.length + ALL_WORLDS_AURA} aura, each world re-clear +${RECLEAR_AURA} (+10 in Chaos), Daily +${DAILY_AURA}/day, login up to +40/day. Every skin is reachable without paying.`, W / 2, 556);
     if (shopPage > 0) button(W / 2 - 230, 510, 120, 40, '◀ BACK', () => { shopPage--; sfx.tick(); }, false);
     if (shopPage < pages - 1) button(W / 2 + 110, 510, 120, 40, 'MORE ▶', () => { shopPage++; sfx.tick(); }, true);
     button(70, 600, 180, 54, '← BACK', () => { state = 'title'; stateT = 0; }, false);
@@ -1409,7 +1424,7 @@
     button(850, 600, 165, 54, 'CODE', () => { if (window.__editor) window.__editor.askPromo(ED, redeem); }, false);
     button(1030, 600, 180, 54, store.get('adsFree', false) ? 'ADS: OFF ✓' : 'NO ADS · ₹49', () => toast(store.get('adsFree', false) ? 'You already own the ad-free version.' : 'Ads land with the store release. ₹49 removes them for good.'), false);
     ctx.font = `600 15px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(244,241,234,0.5)';
-    ctx.fillText(aura < 0 ? `AURA DEBT ${aura}. The shop is closed to you. Daily pays +${DAILY_AURA}. World clears pay. Cope.` : `Earn aura: +${SUB_AURA} first clear of a sublevel, +${WORLD_AURA} per world cleared, +5 world re-clear, +${DAILY_AURA} daily, login 5→40 each week, +5 friend levels (3/day). −1 per death. Debt is real.`, W / 2, 685);
+    ctx.fillText(aura < 0 ? `AURA DEBT ${aura}. The shop is closed to you. Daily pays +${DAILY_AURA}. World clears pay. Cope.` : `Earn aura: +${SUB_AURA} first clear of a sublevel, +${WORLD_AURA} per world cleared, +${RECLEAR_AURA} world re-clear (+10 more in Chaos), +${ALL_WORLDS_AURA} for all worlds, +${DAILY_AURA} daily, login 5→40 each week, +5 friend levels (3/day). −1 per death. Debt is real.`, W / 2, 685);
   }
 
   function drawGhost(cx, cy) {
@@ -1470,10 +1485,11 @@
     if (!sawSprite) sawSprite = renderSaw();
     for (const h of hazards) {
       if (h.type === 'npc') { // a grey bystander: idle sway, waves when talking, looks at you
-        const nx = (h.x + 0.5) * T, ny = (h.y + 1) * T, wave = h.said && clock - (h.wt || (h.wt = clock)) < 1.5;
+        const nx = (h.x + 0.5) * T + (h.px || 0), ny = (h.y + 1) * T, wave = h.said && clock - (h.wt || (h.wt = clock)) < 1.5, step = Math.sin(clock * 7) * 3;
         ctx.save(); ctx.translate(nx, ny); if ((h.face || 1) < 0) ctx.scale(-1, 1);
         ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; const sw = Math.sin(clock * 1.7) * 1.5;
-        ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(sw, -14); ctx.moveTo(sw, -14); ctx.lineTo(-5, 0); ctx.moveTo(sw, -14); ctx.lineTo(5, 0); ctx.stroke(); // body + legs
+        ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(sw, -14); ctx.moveTo(sw, -14); ctx.lineTo(-5 - step, 0); ctx.moveTo(sw, -14); ctx.lineTo(5 + step, 0); ctx.stroke(); // body + legs (shuffling)
+        ctx.fillStyle = h.col || '#4b5260'; ctx.beginPath(); ctx.moveTo(-6, -27); ctx.lineTo(6, -27); ctx.lineTo(5, -13); ctx.lineTo(-5, -13); ctx.closePath(); ctx.fill(); // hoodie
         ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(-7, -14); ctx.moveTo(0, -24); if (wave) { const a = Math.sin(clock * 14) * 0.5; ctx.lineTo(8 + Math.cos(a) * 8, -32 - Math.sin(a) * 6); } else ctx.lineTo(7, -14); ctx.stroke(); // arms
         ctx.fillStyle = '#9ca3af'; ctx.beginPath(); ctx.arc(0, -35, 7, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#374151'; ctx.fillRect(1, -37, 2, 2); ctx.fillRect(4, -37, 2, 2);
         if (!h.said && Math.abs(p.x + p.w / 2 - nx) < 220) { ctx.fillStyle = 'rgba(244,241,234,0.8)'; ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('…', 0, -50); }
@@ -1894,8 +1910,10 @@
     if (levelDeaths >= 3) { ctx.fillStyle = levelDeaths >= 10 ? '#e0312f' : '#ff8a5b'; ctx.font = `800 ${18 + Math.min(10, levelDeaths)}px ${FONT}`; ctx.fillText(`☠ ×${levelDeaths}`, 100, 80 + (levelDeaths >= 10 ? Math.sin(clock * 30) * 1.5 : 0)); ctx.font = `800 22px ${FONT}`; }
     // perk chip under the level label: what your skin is doing for you right now
     if (state === 'play' && li >= 0 && SKINS[skin].perk) {
-      const k = skin, txt = k === 'goat' ? (shieldT > 0 ? '◯ HALO · shield' : halo ? '◯ HALO ready' : '◯ HALO used') : k === 'sigma' ? (lockT < 0.15 ? '◎ LOCKED IN' : '◎ LOCK IN · 3px grace') : '♥ CHARM on';
-      const on = k === 'goat' ? halo || shieldT > 0 : true;
+      const k = skin, pk = PK(), bits = [];
+      if (pk.lives) bits.push(shieldT > 0 ? '◯ SHIELD' : lives > 0 ? `◯ ${lives} LIFE${lives > 1 ? 'S' : ''}` : '◯ 0 LIVES');
+      if (pk.charm) bits.push('♥ CHARM'); if (pk.lockIn) bits.push(lockT < 0.15 ? '◎ LOCKED IN' : '◎ LOCK IN');
+      const txt = bits.join(' · '), on = pk.lives ? lives > 0 || shieldT > 0 : true;
       ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'left'; const tw = ctx.measureText(txt).width + 18, cy = levelDeaths >= 3 ? 108 : 80;
       const br = shieldT > 0 ? 0.35 + Math.abs(Math.sin(clock * 16)) * 0.5 : on ? 0.08 + Math.abs(Math.sin(clock * 2.2)) * 0.12 : 0;
       rr(ctx, 100, cy - 11, tw, 22, 11); ctx.fillStyle = 'rgba(20,22,28,0.6)'; ctx.fill(); if (br) { ctx.fillStyle = SKINS[k].tierCol + Math.round(br * 255).toString(16).padStart(2, '0'); ctx.fill(); } ctx.strokeStyle = on ? SKINS[k].tierCol : 'rgba(255,255,255,0.18)'; ctx.lineWidth = on ? 1.5 : 1; ctx.stroke();
@@ -2103,7 +2121,7 @@
     get stateT() { return stateT; }, get lagT() { return lagT; }, get fade() { return fade; },
     variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return sizeOf(0); }, worldOf, subOf, sizeOf, startOf,
     get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
-    get shieldT() { return shieldT; }, get lockedIn() { return lockT < 0.15; }, get halo() { return halo; },
+    get shieldT() { return shieldT; }, get lockedIn() { return lockT < 0.15; }, get lives() { return lives; }, get halo() { return lives > 0; },
     spice: i => SPICE[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; },
     get hero() { return { x: p.x, y: p.y, tx: Math.floor((p.x + p.w / 2) / T), ty: Math.floor((p.y + p.h / 2) / T) }; },
   };

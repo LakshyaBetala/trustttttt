@@ -33,13 +33,18 @@ const pit = (v, i) => { i.r = true; };
   const C = globalThis.CUSTOM, r = C.blank().map(x => x.split('')); r[12][2] = 'P'; r[12][8] = '^'; r[12][9] = '^'; r[12][29] = 'O';
   const L = C.compile({ title: 't', say: '', rows: r.map(x => x.join('')) }); L.rows = r.map(x => x.join(''));
   ti.start(1, 0); // arms nothing (sublevel 2) — but a world run from sublevel 1 does: emulate with a fresh world start
-  ti.start(0, 0); assert.ok(ti.halo, 'halo armed at the start of a world run');
+  ti.start(0, 0); assert.ok(ti.lives === 1, 'GOAT: one extra life armed at the start of a world run');
   // walk into W1-1's first trap: the pit is a fall (halo does not block falls), so use the spikes of W1-2 instead
   ti.start(1, 0); globalThis.__tiBot = (v, i) => { i.r = true; i.j = true; if (v.onGround && v.cx > 215 && v.cx < 240) i.jPressed = true; };
   let n = 0; while (n++ < 3000 && ti.state === 'play' && ti.shieldT === 0) ti.step(1);
   globalThis.__tiBot = null;
   assert.strictEqual(ti.state, 'play', 'GOAT: the spike hit did not kill');
-  assert.ok(ti.shieldT > 0.8 && !ti.halo, `shield running (${ti.shieldT.toFixed(2)}s) and halo spent`);
+  assert.ok(ti.shieldT > 0.8 && ti.lives === 0, `shield running (${ti.shieldT.toFixed(2)}s) and the life spent`);
+}
+// Delulu: two extra lives per world run; Menace charms like Rizz
+{
+  const { ti } = fresh('delulu'); ti.start(0, 0); assert.strictEqual(ti.lives, 2, 'Delulu starts a world with 2 extra lives');
+  const { ti: m } = fresh('menace'); m.start(0, 0); assert.strictEqual(m.lives, 1, 'Menace starts with 1');
 }
 // GOAT vs the falling ad in W1-3: the crush is absorbed, the ad is cleared, the hero keeps playing
 {
