@@ -44,9 +44,13 @@
       blurb: 'Shades on. Grindset activated.|Dies in silence. Retries in silence.|Suit stays clean. You don\'t.', effect: 'dark smoke trail while you move', perk: 'Danger shows a red ring before it hits you.|Close calls that would kill others miss you.|Small help. Still hard.' },
     rizz: { name: 'Rizz', price: 200, tier: 'GOATED', tierCol: '#3ee0ff', ink: '#0e2a5a', head: '#f6d8c8', face: '#0e2a5a', acc: 'crown', hoodie: '#19c8ff', fx: 'rizz',
       blurb: 'Electric fit. Crown. Unspoken rizz.|The narrator can\'t lie to this.|(It can. It will.)', effect: 'hearts float up when you chill', perk: 'Lasers and acid start a little later.|Cannons shoot a little slower.|More time to react. Hearts mean it works.' },
+    delulu: { name: 'Delulu', price: 300, tier: 'DELULU', tierCol: '#ffa6e8', ink: '#5a2a66', head: '#fff0f7', face: '#5a2a66', hoodie: '#ff8fd8', acc: 'star', fx: 'delulu',
+      blurb: 'Pink hoodie. Star clip. Zero evidence.|Believes the exit is real every time.|The solulu. Allegedly.', effect: 'pastel stars burst on every jump' },
     goat: { name: 'GOAT', price: 500, tier: 'MYTHIC', tierCol: '#f2c400', ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: true, chain: true, fx: 'goat',
       blurb: 'Touched grass. Came back glowing.|For whoever finished world 5.|Or paid. No judgment. Some judgment.', effect: 'gold light trail while you move', perk: 'One extra life every world run.|A deadly hit bounces off and a gold shield|protects you for a moment. Falling still kills.' },
   };
+  SKINS.menace = { name: 'Menace', price: 1000, tier: 'MENACE', tierCol: '#ff3b1f', ink: '#1a0a0a', head: '#2a1414', face: '#ff3b1f', hoodie: '#8a0f0f', acc: 'horns', fx: 'menace',
+    blurb: 'Red hoodie. Little horns. Big problem.|The narrator is scared of you. (Not.)|For 1000 aura and zero sleep.', effect: 'fire trail · the narrator sweats' };
   const LOGIN = [5, 10, 15, 20, 25, 30, 40], DAILY_AURA = 10, START_AURA = 10, DEBT_FLOOR = -50, FRIEND_AURA = 5, FRIEND_CAP_PER_DAY = 3;
   const PACKS = [{ n: 100, tag: 'starter' }, { n: 300, tag: '+30 bonus' }, { n: 1000, tag: 'GOAT pack' }];
   const WORLD_AURA = 20, SUB_AURA = 3; // +3 the first time a sublevel is cleared, +20 per world cleared (+5 on a re-clear)
@@ -304,7 +308,7 @@
   const gateOf = () => 0;
   // Spice: random per-attempt events on top of the fixed variant. All cosmetic or physical-but-avoidable (the easy-mode popup
   // is a block like the ad). Chosen fresh every attempt so no two tries feel identical.
-  let spiceAt = 0, chaos = false;
+  let spiceAt = 0, chaos = false, attemptStart = 0, idleT = 0, flips = [], idleSaid = false, paceSaid = false;
   const SPICE = [
     () => say(['Pro tip: jump now. Trust.', 'Hold still for 3 seconds. Trust me.', 'There is a secret exit behind you. (No.)', 'The next trap is a lie. This sentence too.', 'Your friend did this one first try. Allegedly.'][Math.floor(Math.random() * 5)]),
     () => G.card('LEVEL SKIPPED', 'jk. you wish.'),
@@ -452,6 +456,7 @@
     else if (sk.fx === 'ohio') { if (moving && fxT > 0.03) { fxT = 0; for (let i = 0; i < 2; i++) parts.push({ x: cx - p.face * (4 + Math.random() * 22), y: cy + (Math.random() - 0.5) * 34, vx: (Math.random() - 0.5) * 40, vy: 0, life: 0.3, max: 0.3, sz: 3 + Math.random() * 3, col: Math.random() < 0.5 ? '#8cff3a' : '#ff2ea6', g: 0 }); } }
     else if (sk.fx === 'sigma') { if (moving && fxT > 0.04) { fxT = 0; parts.push({ x: cx - p.face * 10, y: cy + 6 + Math.random() * 6, vx: -p.face * 40, vy: -30 - Math.random() * 30, life: 0.7, max: 0.7, sz: 5 + Math.random() * 6, col: 'rgba(150,150,165,0.5)', g: -40 }); } }
     else if (sk.fx === 'rizz') { if (idle && fxT > 0.55) { fxT = 0; texts.push({ t: '♥', x: cx + (Math.random() - 0.5) * 24, y: p.y - 6, life: 1.0, col: Math.random() < 0.5 ? '#ff5fa2' : '#ffd1e6', size: 14 + Math.random() * 8, vy: -45 }); } }
+    else if (sk.fx === 'menace') { if (moving && fxT > 0.03) { fxT = 0; for (let i = 0; i < 2; i++) parts.push({ x: cx - p.face * (4 + Math.random() * 10), y: cy + 4 + Math.random() * 10, vx: -p.face * 20 + (Math.random() - 0.5) * 30, vy: -60 - Math.random() * 90, life: 0.45, max: 0.45, sz: 3 + Math.random() * 4, col: ['#ff3b1f', '#ff8a1f', '#ffd21f'][i % 3], g: -120 }); } }
     else if (sk.fx === 'goat') { if (moving && fxT > 0.04) { fxT = 0; parts.push({ x: cx + (Math.random() - 0.5) * 14, y: cy + (Math.random() - 0.5) * 30, vx: (Math.random() - 0.5) * 20, vy: -20, life: 0.7, max: 0.7, sz: 1.5 + Math.random() * 2.5, col: Math.random() < 0.6 ? '#ffd76a' : '#fff6d0', g: -50 }); } }
   }
   // shortcut: test-only promo codes, remove before the store release
@@ -463,6 +468,7 @@
   }
   // shortcut: no ad SDK yet. Call showInterstitial() at world restarts once AdMob is wired; store 'adsFree' (₹49 IAP) must skip it.
   function showInterstitial() { if (store.get('adsFree', false)) return false; return false; }
+  let shopPage = 0;
   function buySkin(id) {
     const sk = SKINS[id];
     const what = sk.perk ? ' ' + sk.perk.split('|').slice(0, 2).join(' ') : '';
@@ -605,6 +611,7 @@
     if (li >= 0 && levelDeaths > 0) texts.push({ t: `ATTEMPT ${levelDeaths + 1}`, x: W / 2, y: 150, life: 1.1, col: 'rgba(244,241,234,0.9)', size: 34, vy: -25 });
     const vs = L.variants || [];
     variantIdx = vs.length ? (forcedVariant >= 0 ? forcedVariant % vs.length : chaos ? hash(runSeed, li, levelDeaths) % vs.length : hash(playerSeed, li, 0) % vs.length) : 0; // Chaos: a fresh variant every attempt
+    attemptStart = clock; idleT = 0; flips = []; idleSaid = false; paceSaid = false;
     spiceAt = li >= 0 && forcedVariant < 0 && !window.__tiBot && (chaos || Math.random() < 0.35) ? clock + 1 + Math.random() * 3 : 0; // humans only: bots verify the base level
     A = Object.assign({}, L, vs[variantIdx] || {});
     grid = (A.map || L.map).map(r => r.split(''));
@@ -703,7 +710,7 @@
     if (wall) { p.wc = PH.wallCoyote; p.lastWall = wall; } else p.wc = Math.max(0, p.wc - dt);
     p.coyote = p.onGround ? PH.coyote : Math.max(0, p.coyote - dt);
     if (p.buffer > 0 && (p.coyote > 0 || p.wc > 0)) {
-      if (p.coyote > 0) { p.vy = -PH.jv * grav; sfx.jump(); }
+      if (p.coyote > 0) { p.vy = -PH.jv * grav; sfx.jump(); if (skin === 'delulu') for (let i = 0; i < 7; i++) texts.push({ t: '✦', x: p.x + p.w / 2 + (Math.random() - 0.5) * 36, y: p.y + p.h - Math.random() * 10, life: 0.7, col: ['#ffa6e8', '#c9b6ff', '#fff6a6'][i % 3], size: 10 + Math.random() * 10, vy: -40 - Math.random() * 60 }); }
       else { p.vy = -PH.wjy * grav; p.vx = -p.lastWall * PH.wjx; p.lock = PH.wjLock; p.face = -p.lastWall; sfx.wall(); }
       p.buffer = 0; p.coyote = 0; p.wc = 0; p.onGround = false; p.ride = null; p.sx = 0.72; p.sy = 1.32;
       puff(p.x + p.w / 2, grav > 0 ? p.y + p.h : p.y, 5);
@@ -751,6 +758,12 @@
     }
     if (A.ghost) { ghostCur.push(Math.round(p.x), Math.round(p.y)); ghostI++; }
     if (spiceAt && clock >= spiceAt) { spiceAt = 0; SPICE[Math.floor(Math.random() * SPICE.length)](); }
+    if (li >= 0 && !window.__tiBot) { // live commentary: standing around, pacing
+      idleT = p.onGround && Math.abs(p.vx) < 5 ? idleT + dt : 0;
+      if (idleT > 5 && !idleSaid) { idleSaid = true; say(['you good?', "the level won't solve itself. (it might.)", "afk? the saw isn't.", 'take your time. the acid is patient. (no.)'][deaths % 4]); narr.restoreAt = clock + 3; }
+      if (p.onGround && Math.abs(p.vx) > 60 && (!flips.length || Math.sign(p.vx) !== flips[flips.length - 1].d)) { flips.push({ d: Math.sign(p.vx), t: clock }); if (flips.length > 8) flips.shift(); }
+      if (!paceSaid && flips.length >= 6 && clock - flips[0].t < 5) { paceSaid = true; say(["pacing won't help. it's the other way. (it isn't.)", 'left, right, left. the door is still there.'][deaths % 2]); narr.restoreAt = clock + 3; }
+    }
     if (A.tick) A.tick(s, view(), G, dt);
     checkHazards();
   }
@@ -954,6 +967,13 @@
 
   function win(q) {
     state = 'win'; stateT = 0; winQ = q; winFrom = { x: p.x + p.w / 2, y: p.y + p.h / 2 }; mood('shock', 2);
+    if (li >= 0) { // commentary on how it went
+      const t = clock - attemptStart;
+      if (levelDeaths === 0 && !cleared.includes(li)) say(['first try?? sus.', 'first try. the devs are reviewing the footage.', 'no deaths. who taught you that.'][deaths % 3]);
+      else if (levelDeaths >= 10) say(`${levelDeaths} deaths. you earned that door. barely.`);
+      else if (t < 4) say('speedrunner behaviour. respectfully.');
+      narr.restoreAt = clock + 2.5;
+    }
     sfx.win(); flash = 0.8; flashCol = '255,255,255';
     if (li >= 0 && !cleared.includes(li)) { cleared.push(li); aura += SUB_AURA; saveMeta(); floatText(`+${SUB_AURA} AURA · first clear`, '#f2c400'); }
     motes(q.x, q.y - 10, 26);
@@ -1246,6 +1266,8 @@
       ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,220,120,0.35)'; ctx.lineWidth = 3.2 * sc; ctx.beginPath(); ctx.ellipse(0, hy, 6 * sc, 1.8 * sc, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
       ctx.strokeStyle = gold(hy - 2 * sc, hy + 2 * sc); ctx.lineWidth = 1.2 * sc; ctx.beginPath(); ctx.ellipse(0, hy, 6 * sc, 1.8 * sc, 0, 0, Math.PI * 2); ctx.stroke();
     }
+    if (sk.acc === 'star') { const sx = -headR * 0.75, sy = headY - headR * 0.75; ctx.fillStyle = '#ffd84d'; ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 1.1 * sc : 2.6 * sc, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); } ctx.closePath(); ctx.fill(); }
+    else if (sk.acc === 'horns') { ctx.fillStyle = '#5a0e0e'; for (const hs of [-1, 1]) { ctx.beginPath(); ctx.moveTo(hs * headR * 0.45, headY - headR * 0.85); ctx.quadraticCurveTo(hs * headR * 1.1, headY - headR * 1.2, hs * headR * 0.75, headY - headR * 1.75); ctx.quadraticCurveTo(hs * headR * 0.55, headY - headR * 1.2, hs * headR * 0.2, headY - headR * 0.95); ctx.closePath(); ctx.fill(); } }
     if (sk.chain) { ctx.strokeStyle = gold(shY, shY + 4 * sc); ctx.lineWidth = 0.7 * sc; ctx.beginPath(); ctx.arc(0, shY - 0.5 * sc, 2.6 * sc, 0.35, Math.PI - 0.35); ctx.stroke(); ctx.fillStyle = '#f0c43a'; ctx.beginPath(); ctx.arc(0, shY + 2.3 * sc, 0.9 * sc, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   }
@@ -1342,37 +1364,37 @@
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     ctx.save(); ctx.font = `400 64px ${DISPLAY}`; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 14; ctx.fillStyle = '#f4f1ea'; ctx.fillText('SKINS', 70, 60); ctx.restore();
     ctx.textAlign = 'right'; ctx.font = `800 26px ${FONT}`; ctx.fillStyle = '#f2c400'; ctx.fillText(`AURA ${Math.round(auraShown)}`, W - 70, 58);
-    const ids = Object.keys(SKINS), cols = 3, cw = 370, ch = 228, gap = 20, x0 = (W - (cols * cw + (cols - 1) * gap)) / 2;
+    const all = Object.keys(SKINS), per = 4, pages = Math.ceil(all.length / per), ids = all.slice(shopPage * per, shopPage * per + per);
+    const cw = 280, ch = 400, gap = 16, x0 = (W - (per * cw + (per - 1) * gap)) / 2, y = 96, inner = cw - 24;
+    const wrap = (text, maxW) => { const out = []; let line = ''; for (const wd of text.split(' ')) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = wd; } else line = t; } if (line) out.push(line); return out; };
     ids.forEach((id, n) => {
-      const sk = SKINS[id], x = x0 + (n % cols) * (cw + gap), y = 96 + Math.floor(n / cols) * (ch + 18);
-      const isOn = id === skin, has = owned.includes(id), tx = x + 152;
+      const sk = SKINS[id], x = x0 + n * (cw + gap), tx = x + 12;
+      const isOn = id === skin, has = owned.includes(id);
       ctx.fillStyle = 'rgba(0,0,0,0.35)'; rr(ctx, x + 3, y + 6, cw, ch, 14); ctx.fill();
       rr(ctx, x, y, cw, ch, 14); ctx.fillStyle = 'rgba(22,24,30,0.88)'; ctx.fill();
       const cg = ctx.createLinearGradient(0, y, 0, y + ch); cg.addColorStop(0, 'rgba(255,255,255,0.08)'); cg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = cg; ctx.fill();
       ctx.lineWidth = isOn ? 2.5 : 1.2; ctx.strokeStyle = isOn ? '#f2c400' : has ? 'rgba(244,241,234,0.45)' : 'rgba(255,255,255,0.14)'; ctx.stroke();
-      // tier stripe down the left edge
-      ctx.save(); rr(ctx, x, y, cw, ch, 14); ctx.clip(); ctx.fillStyle = sk.tierCol; ctx.globalAlpha = 0.9; ctx.fillRect(x, y, 5, ch); ctx.globalAlpha = 1; ctx.restore();
-      // the figure, on a lit stand
-      const fg = ctx.createRadialGradient(x + 80, y + ch - 46, 4, x + 80, y + ch - 46, 60); fg.addColorStop(0, sk.tierCol + '33'); fg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = fg; ctx.fillRect(x + 10, y + 10, 140, ch - 20);
-      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(x + 80, y + ch - 44, 30, 6, 0, 0, Math.PI * 2); ctx.fill();
-      drawPlayer(x + 80, y + ch / 2 + 32 + Math.sin(clock * 2 + n) * 3, 2.3, 0, sk, 'idle');
-      // text column
-      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.font = `800 11px ${FONT}`; const tw = ctx.measureText(sk.tier).width + 16;
-      rr(ctx, tx, y + 14, tw, 18, 9); ctx.fillStyle = sk.tierCol; ctx.fill(); ctx.fillStyle = '#111'; ctx.fillText(sk.tier, tx + 8, y + 23.5);
-      ctx.font = `400 32px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(sk.name.toUpperCase(), tx, y + 54);
+      ctx.save(); rr(ctx, x, y, cw, ch, 14); ctx.clip(); ctx.fillStyle = sk.tierCol; ctx.globalAlpha = 0.9; ctx.fillRect(x, y, cw, 5); ctx.globalAlpha = 1; ctx.restore();
+      // tier chip + the figure on a lit stand
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `800 11px ${FONT}`; const tw = ctx.measureText(sk.tier).width + 16;
+      rr(ctx, tx, y + 16, tw, 18, 9); ctx.fillStyle = sk.tierCol; ctx.fill(); ctx.fillStyle = '#111'; ctx.fillText(sk.tier, tx + 8, y + 25.5);
+      const fg = ctx.createRadialGradient(x + cw / 2, y + 150, 4, x + cw / 2, y + 150, 70); fg.addColorStop(0, sk.tierCol + '33'); fg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = fg; ctx.fillRect(x + 10, y + 40, cw - 20, 150);
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(x + cw / 2, y + 168, 34, 7, 0, 0, Math.PI * 2); ctx.fill();
+      drawPlayer(x + cw / 2, y + 132 + Math.sin(clock * 2 + n) * 3, 2.5, 0, sk, 'idle');
+      ctx.textAlign = 'left'; ctx.font = `400 30px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(sk.name.toUpperCase(), tx, y + 200);
       ctx.font = `italic 600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.68)';
-      sk.blurb.split('|').forEach((line, k) => ctx.fillText(line, tx, y + 86 + k * 17));
-      ctx.font = `800 12px ${FONT}`; ctx.fillStyle = sk.tierCol; ctx.fillText('✦ ' + sk.effect, tx, y + 150);
-      if (sk.perk) {
-        const lines = sk.perk.split('|'); rr(ctx, tx - 6, y + 158, cw - (tx - x) - 4, 8 + lines.length * 13, 6); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fill();
-        ctx.font = `700 10.5px ${FONT}`; lines.forEach((l, k) => { ctx.fillStyle = k ? 'rgba(244,241,234,0.78)' : sk.tierCol; ctx.fillText((k ? '' : '★ ') + l, tx, y + 167 + k * 13); });
-      }
+      let ly = y + 226; for (const l of wrap(sk.blurb.split('|').join(' '), inner)) { ctx.fillText(l, tx, ly); ly += 16; }
+      ctx.font = `800 11.5px ${FONT}`; ctx.fillStyle = sk.tierCol; ly += 4; for (const l of wrap('✦ ' + sk.effect, inner)) { ctx.fillText(l, tx, ly); ly += 15; }
+      if (sk.perk) { ctx.font = `700 10.5px ${FONT}`; const pl = wrap('★ ' + sk.perk.split('|').join(' '), inner - 8); rr(ctx, tx - 4, ly - 4, inner + 8, pl.length * 14 + 8, 6); ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fill(); pl.forEach((l, k) => { ctx.fillStyle = k ? 'rgba(244,241,234,0.8)' : sk.tierCol; ctx.fillText(l, tx, ly + 4 + k * 14); }); }
       ctx.font = `800 18px ${FONT}`; ctx.fillStyle = isOn ? '#f2c400' : has ? '#9aa0aa' : aura >= sk.price ? '#f2c400' : 'rgba(255,255,255,0.4)';
-      ctx.fillText(isOn ? 'EQUIPPED' : has ? 'TAP TO EQUIP' : sk.price ? `${sk.price} AURA` : 'FREE', tx, y + ch - 12);
-      if (!has && sk.price && aura < sk.price && aura >= 0) { ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.fillText(`${sk.price - aura} more`, tx + 110, y + ch - 12); }
+      ctx.fillText(isOn ? 'EQUIPPED' : has ? 'TAP TO EQUIP' : sk.price ? `${sk.price} AURA` : 'FREE', tx, y + ch - 20);
+      if (!has && sk.price && aura < sk.price && aura >= 0) { ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.textAlign = 'right'; ctx.fillText(`${sk.price - aura} more`, x + cw - 12, y + ch - 20); ctx.textAlign = 'left'; }
       hits.push({ x, y, w: cw, h: ch, fn: () => buySkin(id) });
     });
+    // page arrows
+    ctx.textAlign = 'center'; ctx.font = `800 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(`${shopPage + 1} / ${pages}  ·  ${all.length} skins`, W / 2, 530);
+    if (shopPage > 0) button(W / 2 - 230, 510, 120, 40, '◀ BACK', () => { shopPage--; sfx.tick(); }, false);
+    if (shopPage < pages - 1) button(W / 2 + 110, 510, 120, 40, 'MORE ▶', () => { shopPage++; sfx.tick(); }, true);
     button(70, 600, 180, 54, '← BACK', () => { state = 'title'; stateT = 0; }, false);
     // shortcut: no billing plugin yet, so packs show no price; wire Play Billing / StoreKit here and read the store's localized price
     ctx.textAlign = 'left'; ctx.font = `800 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.55)'; ctx.fillText('AURA PACKS · soon', 300, 586);
@@ -1815,6 +1837,7 @@
     else if (m === 'sus') { ctx.strokeStyle = '#2a0806'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-5, 6); ctx.quadraticCurveTo(2, 7, 8, 3.5); ctx.stroke(); }
     else { ctx.strokeStyle = '#2a0806'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-6, 5); ctx.quadraticCurveTo(2, 10, 8, 3); ctx.stroke(); ctx.fillStyle = '#fff6e8'; ctx.beginPath(); ctx.moveTo(3.5, 4.5); ctx.lineTo(6.5, 4); ctx.lineTo(5.3, 8); ctx.fill(); }
     if (cam) {
+      if (skin === 'menace' && state === 'play') { const sw = (clock * 1.3) % 1; ctx.fillStyle = 'rgba(120,200,255,0.9)'; ctx.beginPath(); ctx.ellipse(12, -14 + sw * 10, 1.5, 2.4 + sw * 1.2, 0, 0, Math.PI * 2); ctx.fill(); } // a sweat drop: the narrator is nervous
       // rim light from the RGB strip on the far side of the head
       ctx.strokeStyle = `hsla(${(clock * 40) % 360},90%,72%,0.65)`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 0, 15.6, -1.2, 0.9); ctx.stroke();
       // headset: band over the cap, padded cups, boom mic with a foam ball near the mouth
