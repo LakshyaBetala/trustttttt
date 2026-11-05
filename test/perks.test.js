@@ -41,15 +41,15 @@ const pit = (v, i) => { i.r = true; };
   assert.strictEqual(ti.state, 'play', 'GOAT: the spike hit did not kill');
   assert.ok(ti.shieldT > 0.8 && !ti.halo, `shield running (${ti.shieldT.toFixed(2)}s) and halo spent`);
 }
-// Sigma: a saw sweeping the path triggers FOCUS (real-time slow-mo flag) once per cooldown
+// Sigma: a saw in range lights the LOCK IN rings; the smaller hit box survives a graze that kills Classic
 {
-  const { ti } = fresh('sigma');
   const C = globalThis.CUSTOM, r = C.blank().map(x => x.split('')); r[12][2] = 'P'; r[12][12] = 'W'; r[12][29] = 'O';
   const L = C.compile({ title: 't', say: '', rows: r.map(x => x.join('')) }); L.rows = r.map(x => x.join(''));
-  globalThis.__tiBot = (v, i) => { i.r = v.cx < 430; }; ti.load(L, 'title'); // stand just outside the saw's patrol: it comes within reach
-  let n = 0; while (n++ < 2400 && ti.state === 'play' && ti.focusT === 0) ti.step(1);
+  const { ti } = fresh('sigma');
+  globalThis.__tiBot = (v, i) => { i.r = v.cx < 430; }; ti.load(L, 'title');
+  let n = 0; while (n++ < 2400 && ti.state === 'play' && !ti.lockedIn) ti.step(1);
   globalThis.__tiBot = null;
-  assert.ok(ti.focusT > 0, 'Sigma FOCUS fired as the saw came close');
+  assert.ok(ti.lockedIn, 'Sigma LOCK IN rings came on with the saw in range');
 }
 // Both directions held: the most recent press wins instead of a dead stop
 {
