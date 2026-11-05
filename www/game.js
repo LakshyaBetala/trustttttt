@@ -400,8 +400,8 @@
     const sk = SKINS[skin], cx = p.x + p.w / 2, cy = p.y + p.h / 2, idle = p.onGround && Math.abs(p.vx) < 10, moving = Math.abs(p.vx) > 120 || !p.onGround;
     fxT += dt;
     if (sk.fx === 'npc') { if (idle && fxT > 1.6) { fxT = 0; texts.push({ t: '…', x: cx + 14, y: p.y - 10, life: 1.1, col: '#9aa0aa', size: 18, vy: -14 }); } }
-    else if (sk.fx === 'ohio') { if (moving && fxT > 0.05) { fxT = 0; parts.push({ x: cx + (Math.random() - 0.5) * 16, y: cy + (Math.random() - 0.5) * 30, vx: 0, vy: 0, life: 0.25, max: 0.25, sz: 2 + Math.random() * 2, col: Math.random() < 0.5 ? '#7cfc00' : '#ff2ea6', g: 0 }); } }
-    else if (sk.fx === 'sigma') { if (moving && fxT > 0.06) { fxT = 0; parts.push({ x: cx - p.face * 10, y: cy + 8, vx: -p.face * 30, vy: -25 - Math.random() * 30, life: 0.6, max: 0.6, sz: 4 + Math.random() * 4, col: 'rgba(40,40,48,0.55)', g: -30 }); } }
+    else if (sk.fx === 'ohio') { if (moving && fxT > 0.03) { fxT = 0; for (let i = 0; i < 2; i++) parts.push({ x: cx - p.face * (4 + Math.random() * 22), y: cy + (Math.random() - 0.5) * 34, vx: (Math.random() - 0.5) * 40, vy: 0, life: 0.3, max: 0.3, sz: 3 + Math.random() * 3, col: Math.random() < 0.5 ? '#8cff3a' : '#ff2ea6', g: 0 }); } }
+    else if (sk.fx === 'sigma') { if (moving && fxT > 0.04) { fxT = 0; parts.push({ x: cx - p.face * 10, y: cy + 6 + Math.random() * 6, vx: -p.face * 40, vy: -30 - Math.random() * 30, life: 0.7, max: 0.7, sz: 5 + Math.random() * 6, col: 'rgba(150,150,165,0.5)', g: -40 }); } }
     else if (sk.fx === 'rizz') { if (idle && fxT > 0.55) { fxT = 0; texts.push({ t: '♥', x: cx + (Math.random() - 0.5) * 24, y: p.y - 6, life: 1.0, col: Math.random() < 0.5 ? '#ff5fa2' : '#ffd1e6', size: 14 + Math.random() * 8, vy: -45 }); } }
     else if (sk.fx === 'goat') { if (moving && fxT > 0.04) { fxT = 0; parts.push({ x: cx + (Math.random() - 0.5) * 14, y: cy + (Math.random() - 0.5) * 30, vx: (Math.random() - 0.5) * 20, vy: -20, life: 0.7, max: 0.7, sz: 1.5 + Math.random() * 2.5, col: Math.random() < 0.6 ? '#ffd76a' : '#fff6d0', g: -50 }); } }
   }
@@ -1825,7 +1825,7 @@
   // shortcut: test hook for test/bot.js level-solver; harmless in release, remove if you want zero globals.
   window.__ti = {
     start: (i, v = -1) => { forcedVariant = v; loadLevel(i); }, step: n => { for (let i = 0; i < n; i++) update(STEP); },
-    load: (level, from) => loadCustom(level, from), worldClear: i => { li = i; worldClear(); }, render: () => render(), get skins() { return SKINS; },
+    load: (level, from) => loadCustom(level, from), worldClear: i => { li = i; worldClear(); }, render: () => render(), get skins() { return SKINS; }, get texts() { return texts; }, get parts() { return parts; },
     get stateT() { return stateT; }, get lagT() { return lagT; }, get fade() { return fade; },
     variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return WORLD_SIZE; },
     get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
