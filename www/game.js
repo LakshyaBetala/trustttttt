@@ -266,7 +266,8 @@
     if (li < 0) {
       state = 'worldclear'; stateT = 0; fade = 0; sfx.win();
       if (window.__editor && customFrom === 'editor') window.__editor.verified(custom);
-      if (customFrom === 'daily') { const k = 'daily' + custom.daily, prev = store.get(k, null); if (prev === null || levelDeaths < prev) store.set(k, levelDeaths); if (prev === null) { aura += 3; saveMeta(); toast('+3 AURA · daily cleared'); } }
+      if (customFrom === 'daily') { const k = 'daily' + custom.daily, prev = store.get(k, null); if (prev === null || levelDeaths < prev) store.set(k, levelDeaths); if (prev === null) { aura += 30; saveMeta(); floatText('+30 AURA · daily', '#f2c400'); } }
+      else if (customFrom === 'title') { aura += 1; saveMeta(); floatText("+1 AURA · friend's level", '#f2c400'); }
       return;
     }
     const w = worldOf(li);
@@ -287,6 +288,7 @@
     "Loading… the game doesn't actually load. This is for vibes.", 'Tip: the floor is not your friend.', 'Calibrating lies…',
     'Downloading skill… 404.', 'Your aura is being judged.', 'Hydrate. Then suffer.', 'Tip: jump. Or don\'t. Both are wrong.',
     '99% of players quit here. You\'re the 1%. The bottom 1%.', 'Reticulating traps…', 'The narrator is stretching.', 'Tip: trust nothing. Especially tips.',
+    'Hardest game ever made. Source: me.', '0.3% of players finish world 3. Allegedly.', 'Aura debt is a lifestyle.',
   ];
   let loadNext = -1, loadT = 0, loadTip = '', loadLabel = '';
   function startLoad(i) {
@@ -331,6 +333,7 @@
   function buySkin(id) {
     const sk = SKINS[id];
     if (owned.includes(id)) { skin = id; saveMeta(); toast(`${sk.name} equipped.`); sfx.win(); return; }
+    if (aura < 0) { toast(`You're ${-aura} aura in debt. The shop doesn't take IOUs. Do the Daily.`); sfx.die(); return; }
     if (aura < sk.price) { toast(`Need ${sk.price - aura} more aura. Skill issue.`); sfx.die(); return; }
     aura -= sk.price; owned.push(id); skin = id; saveMeta(); toast(`${sk.name} bought. Aura -${sk.price}.`); sfx.win();
   }
@@ -481,6 +484,10 @@
     narr.hidden = false; hudHidden = false; ghostCur = []; ghostI = 0;
     spikeAnim.clear(); crumbles.clear(); springAnim.clear(); rebuildSpikes(); tilesDirty = true;
     state = 'play'; stateT = 0;
+    // rage escalation: the game gets pettier the longer you are stuck on one sublevel
+    if (levelDeaths === 10) G.later(0.3, () => G.card('HINT', 'go left. (there is nothing left.)'));
+    if (levelDeaths >= 15 && levelDeaths % 5 === 0) flipT = 2;
+    if (levelDeaths === 20) G.later(0.3, () => G.card('SKILL ISSUE DETECTED', 'easier mode: no.'));
   }
 
   // ---------- physics ----------
@@ -684,8 +691,9 @@
     const ax = p.x + 3, ay = p.y + 3, bx = p.x + p.w - 3, by = p.y + p.h - 3;
     const hit = (x0, y0, x1, y1) => bx > x0 && ax < x1 && by > y0 && ay < y1;
     const circle = (cx, cy, r) => { const dx = cx - clamp(cx, ax, bx), dy = cy - clamp(cy, ay, by); return dx * dx + dy * dy < r * r; };
-    for (const h of hazards) if (h.r && circle(h.bx, h.by, h.r)) return die();
-    for (const b of bullets) if (circle(b.x, b.y, b.r)) return die();
+    const nearMiss = (cx, cy, r, key) => { if (!s.nm) s.nm = {}; if (!s.nm[key] && !circle(cx, cy, r) && circle(cx, cy, r + 9)) { s.nm[key] = 1; texts.push({ t: 'CLOSE.', x: p.x + p.w / 2, y: p.y - 22, life: 0.8, col: '#f4f1ea', size: 20 }); sfx.tick(); } };
+    for (const h of hazards) if (h.r) { if (circle(h.bx, h.by, h.r)) return die(); nearMiss(h.bx, h.by, h.r, 'h' + hazards.indexOf(h)); }
+    for (const b of bullets) { if (circle(b.x, b.y, b.r)) return die(); nearMiss(b.x, b.y, b.r, 'b' + bullets.indexOf(b)); }
     for (const sp of spikes) {
       const sx = sp.x * T, sy = sp.y * T;
       if (sp.c === '^' ? hit(sx + 5, sy + 18, sx + 35, sy + 40) : hit(sx + 5, sy, sx + 35, sy + 22)) return die();
@@ -717,13 +725,16 @@
   function die() {
     state = 'dead'; stateT = 0; flipT = 0; darkT = 0; lagT = 0; mood('laugh', 1.6);
     deaths++; levelDeaths++; store.set('deaths', deaths);
-    if (aura > 0) { aura--; saveMeta(); floatText('−1 AURA', '#e0312f'); } else floatText('0 aura. free death. sad.', '#9aa0aa', false);
+    aura--; saveMeta(); floatText(aura < 0 ? `−1 AURA · debt ${aura}` : '−1 AURA', '#e0312f');
     if (A.ghost) ghostPrev = ghostCur;
     burst(p.x + p.w / 2, p.y + p.h / 2, 16, ['#c0392b', '#8a8f98', SKINS[skin].head]);
     for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2; gibs.push({ x: p.x + p.w / 2, y: p.y + p.h / 2, vx: Math.cos(a) * (150 + Math.random() * 300), vy: Math.sin(a) * (200 + Math.random() * 300), r: Math.random() * 6, vr: (Math.random() - 0.5) * 20, len: i === 0 ? 0 : 7 + Math.random() * 6, life: 1.4 }); }
     shake = 0.7; flash = 1; flashCol = '255,46,99'; sfx.die(); buzz(45);
     let line;
-    if (levelDeaths === 1 && A.taunt) line = A.taunt;
+    const RAGE = { 5: 'Five deaths. Same level. Same trap. Hmm.', 7: 'Seven. Your thumbs are lying to you too.', 10: 'Ten. Double digits. Your ancestors are watching.', 12: "Fine, a hint: it's a skill issue.", 15: 'Fifteen. I flipped the screen. You earned it.', 20: 'Twenty. I offered to make it easier. I lied.', 25: 'Twenty-five. Uninstalling is also a strategy.', 30: 'Thirty. The hardest game ever made says hi.' };
+    if (RAGE[levelDeaths]) line = RAGE[levelDeaths];
+    else if (aura < 0 && levelDeaths % 3 === 0) line = `Aura debt: ${aura}. The shop doesn't take IOUs.`;
+    else if (levelDeaths === 1 && A.taunt) line = A.taunt;
     else if (deaths % 7 === 0) line = `Death #${deaths}. Still trusting me?`;
     else { let i; do i = Math.floor(Math.random() * TAUNTS.length); while (i === lastTaunt); lastTaunt = i; line = TAUNTS[i]; }
     say(line); narr.hidden = false; narr.restoreAt = clock + 2.0;
@@ -1011,8 +1022,12 @@
     }
     const w = worldOf(li), last = w + 1 >= WORLDS.length;
     ctx.save(); ctx.font = `900 72px ${FONT}`; ctx.shadowColor = '#3ef2ff'; ctx.shadowBlur = 28; ctx.fillStyle = '#e9fdff'; ctx.fillText(`WORLD ${w + 1} CLEARED`, W / 2, 230); ctx.restore();
-    ctx.font = `italic 600 26px ${FONT}`; ctx.fillStyle = '#ffb3f0'; ctx.fillText(`“${WORLDS[w].name}” · ☠ ${deaths} · AURA ${aura}`, W / 2, 300);
-    if (stateT > 0.8) button(W / 2 - 170, 390, 340, 64, last ? 'THE END?' : `WORLD ${w + 2}: ${WORLDS[w + 1].name.toUpperCase()}`, nextWorld, true);
+    ctx.font = `italic 600 26px ${FONT}`; ctx.fillStyle = '#f2c400'; ctx.fillText(`“${WORLDS[w].name}” · ☠ ${deaths} · AURA ${aura}`, W / 2, 300);
+    if (stateT > 0.8) {
+      const text = `I beat World ${w + 1} "${WORLDS[w].name}" of Trust Issues (the hardest game ever made) in ${deaths} deaths 💀. Bet you can't.`;
+      button(W / 2 - 350, 390, 340, 64, 'BRAG', () => { if (navigator.share) navigator.share({ text }).catch(() => {}); else { try { navigator.clipboard.writeText(text); toast('Copied. Go ruin a group chat.'); } catch (e) { toast(text); } } }, false);
+      button(W / 2 + 10, 390, 340, 64, last ? 'THE END?' : `WORLD ${w + 2}: ${WORLDS[w + 1].name.toUpperCase()}`, nextWorld, true);
+    }
   }
 
   function drawShop() {
@@ -1039,7 +1054,7 @@
     // shortcut: no billing plugin yet, so no price is shown; wire Play Billing / StoreKit here and read the store's localized price
     button(W - 70 - 420, 600, 420, 54, 'GET AURA · coming soon', () => { toast('Aura packs arrive with the store release.'); }, false);
     ctx.font = `600 15px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(244,236,255,0.5)';
-    ctx.fillText('Earn aura: +2 first clear of a sublevel, +1 every deathless clear, +25 world, +5 world re-clear, +3 daily, +40 week streak. −1 per death, never below 0.', W / 2, 685);
+    ctx.fillText(aura < 0 ? `AURA DEBT ${aura}. The shop is closed to you. Daily pays +30. Deathless clears pay +1. Cope.` : 'Earn aura: +2 first clear, +1 every deathless clear, +25 world, +5 re-clear, +30 daily, +40 week streak. −1 per death. Debt is real.', W / 2, 685);
   }
 
   function drawGhost(cx, cy) {
@@ -1369,6 +1384,7 @@
   function drawHud() {
     ctx.font = `800 22px ${FONT}`; ctx.textBaseline = 'middle';
     ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(244,241,234,0.85)'; ctx.fillText(li < 0 ? 'CUSTOM' : `W${worldOf(li) + 1} · ${subOf(li) + 1}/${WORLD_SIZE}`, 56, 48);
+    if (levelDeaths >= 3) { ctx.fillStyle = levelDeaths >= 10 ? '#e0312f' : '#ff8a5b'; ctx.font = `800 ${18 + Math.min(10, levelDeaths)}px ${FONT}`; ctx.fillText(`☠ ×${levelDeaths}`, 56, 80 + (levelDeaths >= 10 ? Math.sin(clock * 30) * 1.5 : 0)); ctx.font = `800 22px ${FONT}`; }
     if (!hudHidden) {
       ctx.save(); ctx.translate(W - 56, 48); ctx.scale(1 + auraPulse * 0.25, 1 + auraPulse * 0.25);
       ctx.textAlign = 'right'; ctx.fillStyle = aura < 0 ? '#e0312f' : '#f2c400'; ctx.fillText(`AURA ${Math.round(auraShown)}`, 0, 0); ctx.restore();
@@ -1418,7 +1434,7 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     drawLogo(W / 2, 250, 1);
     ctx.font = `italic 600 24px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.8)';
-    ctx.fillText('the game is lying to you. and it changes every time you die.', W / 2, 410);
+    ctx.fillText('the hardest game you will ever play. it lies. it changes every time you die.', W / 2, 410);
     ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(W / 2, 505, 30, 6, 0, 0, Math.PI * 2); ctx.fill();
     drawPlayer(W / 2, 478 + Math.sin(clock * 3) * 4, 2.2, 0, SKINS[skin], 'idle');
     button(W / 2 - 250, 530, 290, 56, `PLAY  ·  WORLD ${selWorld + 1}`, () => anyPress(), true);
