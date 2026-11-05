@@ -13,7 +13,7 @@ const absorb = new Proxy(function () {}, {
 const canvas = { width: 0, height: 0, style: {}, getContext: () => absorb, addEventListener() {} };
 const storage = new Map();
 const fake = {
-  window: globalThis, document: { getElementById: () => canvas, createElement: () => ({ ...canvas }) },
+  window: globalThis, document: { getElementById: () => canvas, createElement: () => ({ ...canvas }), addEventListener() {}, visibilityState: 'visible' },
   innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1, location: { search: '' },
   navigator: { vibrate() {} }, matchMedia: () => ({ matches: false }),
   localStorage: { getItem: k => (storage.has(k) ? storage.get(k) : null), setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) },
