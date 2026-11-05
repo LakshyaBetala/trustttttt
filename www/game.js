@@ -37,11 +37,11 @@
     ohio: { name: 'Ohio', price: 50, tier: 'MID', tierCol: '#8cf542', ink: '#0f2a0a', head: '#d4ff7a', face: '#0f2a0a', hoodie: '#39b54a', glitch: true, fx: 'ohio',
       blurb: 'Only in Ohio. Glitches on purpose.|Physics is a suggestion there.|Lime hoodie. Cursed energy.', effect: 'glitch jitter + static trail' },
     sigma: { name: 'Sigma', price: 100, tier: 'VALID', tierCol: '#c9ced6', ink: '#0b0b0f', head: '#e8d8c3', face: '#0b0b0f', acc: 'shades', suit: '#1a1a24', fx: 'sigma',
-      blurb: 'Shades on. Grindset activated.|Dies in silence. Retries in silence.|Suit stays clean. You don\'t.', effect: 'dark smoke trail while you move', perk: 'perk: +50% coyote time and jump buffer' },
+      blurb: 'Shades on. Grindset activated.|Dies in silence. Retries in silence.|Suit stays clean. You don\'t.', effect: 'dark smoke trail while you move', perk: 'perk: FOCUS, time slows 0.45s near danger (3s cooldown)' },
     rizz: { name: 'Rizz', price: 200, tier: 'GOATED', tierCol: '#3ee0ff', ink: '#0e2a5a', head: '#f6d8c8', face: '#0e2a5a', acc: 'crown', hoodie: '#19c8ff', fx: 'rizz',
-      blurb: 'Electric fit. Crown. Unspoken rizz.|The narrator can\'t lie to this.|(It can. It will.)', effect: 'hearts float up when you chill', perk: 'perk: lasers and acid start 0.5s later' },
+      blurb: 'Electric fit. Crown. Unspoken rizz.|The narrator can\'t lie to this.|(It can. It will.)', effect: 'hearts float up when you chill', perk: 'perk: CHARM, chasers wait +0.5s, cannons fire 15% slower' },
     goat: { name: 'GOAT', price: 500, tier: 'MYTHIC', tierCol: '#f2c400', ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: true, chain: true, fx: 'goat',
-      blurb: 'Touched grass. Came back glowing.|For whoever finished world 5.|Or paid. No judgment. Some judgment.', effect: 'gold light trail while you move', perk: 'perk: ONE respawn per world run (no restart)' },
+      blurb: 'Touched grass. Came back glowing.|For whoever finished world 5.|Or paid. No judgment. Some judgment.', effect: 'gold light trail while you move', perk: 'perk: HALO, one extra life per world run (0.9s shield)' },
   };
   const LOGIN = [5, 10, 15, 20, 25, 30, 40], DAILY_AURA = 10, START_AURA = 10, DEBT_FLOOR = -50, FRIEND_AURA = 5, FRIEND_CAP_PER_DAY = 3;
   const PACKS = [{ n: 100, tag: 'starter' }, { n: 300, tag: '+30 bonus' }, { n: 1000, tag: 'GOAT pack' }];
@@ -255,7 +255,7 @@
   let runSeed = 1, forcedVariant = -1, variantIdx = 0;
   let moved = false, pendingChasers = [];
   const onMove = fn => { if (moved) fn(); else pendingChasers.push(fn); };
-  const charm = () => (skin === 'rizz' ? 0.5 : 0); // Rizz perk: chasers hesitate
+  const charm = () => { if (skin !== 'rizz') return 0; texts.push({ t: '♥ charmed · +0.5s', x: p.x + p.w / 2, y: p.y - 28, life: 1.2, col: '#ff5fa2', size: 20, vy: -30 }); return 0.5; }; // Rizz perk: chasers hesitate
   // Each player gets their own trap layout per sublevel, decided once on first launch and kept forever (learnable,
   // and different from a friend's). Bots force a variant through __ti.start(i, v).
   const playerSeed = (() => { try { let s = localStorage.getItem('ti_seed'); if (!s) { s = String(1 + Math.floor(Math.random() * 1e9)); localStorage.setItem('ti_seed', s); } return +s; } catch (e) { return 7; } })();
@@ -298,7 +298,8 @@
   // No checkpoints: a death anywhere past a world's first sublevel restarts that world.
   // No checkpoints anywhere: every death past a world's first sublevel restarts that world from sublevel 1.
   const gateOf = () => 0;
-  let halo = false; // GOAT perk: one respawn per world run, armed when a world starts from sublevel 1
+  let halo = false; // GOAT perk: one extra life per world run, armed when a world starts from sublevel 1
+  let shieldT = 0, focusT = 0, focusCd = 0; // GOAT shield seconds left (sim), Sigma bullet-time left (real) and its cooldown (sim)
   function afterDeath() {
     if (li < 0 || subOf(li) === gateOf(li)) { resetAttempt(); return; }
     if (halo && skin === 'goat') { halo = false; resetAttempt(); say('Halo spent. Same sublevel, no restart. Once.'); floatText('HALO · respawn', '#f2c400', false); burst(p.x + p.w / 2, p.y + p.h / 2, 30, ['#ffd76a', '#fff6d0', '#ffffff']); return; }
@@ -567,7 +568,8 @@
 
   let custom = null, customFrom = 'title';
   function loadLevel(i) {
-    li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0; if (i >= 0 && subOf(i) === 0) halo = true; // a world run starts: GOAT's one respawn is armed cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
+    li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0;
+    if (i >= 0 && subOf(i) === 0) { halo = true; const pk = SKINS[skin].perk; if (pk) toast(`${SKINS[skin].name.toUpperCase()} ${pk.replace('perk: ', '')}`); } // a world run starts: GOAT's extra life is armed, the perk is announced cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
     if (i >= 0 && subOf(i) === 0) cardText = { big: `WORLD ${worldOf(i) + 1} · ${WORLDS[worldOf(i)].name.toUpperCase()}`, small: WORLDS[worldOf(i)].tagline || '' };
     if (i >= 0 && i + 1 > best) { best = i + 1; saveMeta(); }
     resetAttempt(); say(A.say);
@@ -668,7 +670,8 @@
     if (p.ride) { moveX(p.ride.dx); p.y = p.ride.y - p.h; }
     let dir = input.l && input.r ? lastDir : (input.r ? 1 : 0) - (input.l ? 1 : 0);
     if (inverted) dir = -dir;
-    p.buffer = input.jPressed ? PH.buffer * (SKINS[skin].fx === 'sigma' ? 1.5 : 1) : Math.max(0, p.buffer - dt);
+    p.buffer = input.jPressed ? PH.buffer : Math.max(0, p.buffer - dt);
+    shieldT = Math.max(0, shieldT - dt); focusCd = Math.max(0, focusCd - dt);
     if (p.lock > 0) p.lock -= dt;
     else {
       const target = dir * PH.run * runMult, acc = (p.onGround ? PH.accG : PH.accA) * dt; // physics stays exactly as the 138 bot routes were tuned
@@ -677,8 +680,7 @@
     }
     const wall = p.onGround ? 0 : wallSide(dir);
     if (wall) { p.wc = PH.wallCoyote; p.lastWall = wall; } else p.wc = Math.max(0, p.wc - dt);
-    const lenient = SKINS[skin].fx === 'sigma' ? 1.5 : 1; // Sigma perk
-    p.coyote = p.onGround ? PH.coyote * lenient : Math.max(0, p.coyote - dt);
+    p.coyote = p.onGround ? PH.coyote : Math.max(0, p.coyote - dt);
     if (p.buffer > 0 && (p.coyote > 0 || p.wc > 0)) {
       if (p.coyote > 0) { p.vy = -PH.jv * grav; sfx.jump(); }
       else { p.vy = -PH.wjy * grav; p.vx = -p.lastWall * PH.wjx; p.lock = PH.wjLock; p.face = -p.lastWall; sfx.wall(); }
@@ -805,8 +807,8 @@
         else if (h.st === 2) { h.wx = (h.wx || 0) + 150 * dt; if (h.wx > W) h.st = 3; }
       }
       else if (h.type === 'cannon') {
-        const every = h.every || 1.5;
-        if (h.t >= every) { h.t -= every; bullets.push({ x: (h.x + 0.5) * T + (h.dir || 1) * 24, y: (h.y + 0.5) * T, vx: (h.dir || 1) * (h.speed || 420), vy: 0, r: 10 }); sfx.pop(); }
+        const every = (h.every || 1.5) * (skin === 'rizz' ? 1.15 : 1); // Rizz perk
+        if (h.t >= every) { h.t -= every; if (skin === 'rizz') texts.push({ t: '♥', x: (h.x + 0.5) * T, y: h.y * T - 10, life: 0.6, col: '#ff5fa2', size: 16, vy: -50 }); bullets.push({ x: (h.x + 0.5) * T + (h.dir || 1) * 24, y: (h.y + 0.5) * T, vx: (h.dir || 1) * (h.speed || 420), vy: 0, r: 10 }); sfx.pop(); }
       }
     }
     for (let i = bullets.length - 1; i >= 0; i--) {
@@ -824,7 +826,8 @@
   }
 
   function checkHazards() {
-    if (p.y > H + 60 || p.y + p.h < -60) return die();
+    if (p.y > H + 60 || p.y + p.h < -60) return die('pit');
+    if (shieldT > 0) return; // GOAT shield: nothing lethal lands
     const ax = p.x + 3, ay = p.y + 3, bx = p.x + p.w - 3, by = p.y + p.h - 3;
     const hit = (x0, y0, x1, y1) => bx > x0 && ax < x1 && by > y0 && ay < y1;
     const circle = (cx, cy, r) => { const dx = cx - clamp(cx, ax, bx), dy = cy - clamp(cy, ay, by); return dx * dx + dy * dy < r * r; };
@@ -834,6 +837,13 @@
     for (const sp of spikes) {
       const sx = sp.x * T, sy = sp.y * T;
       if (sp.c === '^' ? hit(sx + 5, sy + 18, sx + 35, sy + 40) : hit(sx + 5, sy, sx + 35, sy + 22)) return die();
+    }
+    if (skin === 'sigma' && focusCd <= 0) {
+      let near = false;
+      for (const h of hazards) if (h.r && circle(h.bx, h.by, h.r + 70)) near = true; // ~0.2 s of reaction at full run
+      for (const b of bullets) if (circle(b.x, b.y, b.r + 70)) near = true;
+      for (const c of crushers) if (c.wait <= 0 && !c.landed && hit(c.x - 30, c.y - 30, c.x + c.w + 30, c.y + c.h + 30)) near = true;
+      if (near) { focusT = 0.45; focusCd = 3; sfx.tick(); texts.push({ t: 'FOCUS', x: p.x + p.w / 2, y: p.y - 26, life: 0.7, col: '#c9ced6', size: 22, vy: -40 }); }
     }
     for (const c of crushers) if (c.wait <= 0 && hit(c.x, c.y, c.x + c.w, c.y + c.h)) return die();
     for (const b of blocks) if (b.st === 'fall' && hit(b.x, b.y, b.x + b.w, b.y + b.h)) return die();
@@ -860,7 +870,14 @@
   }
 
   const dailyDeaths = () => store.get('dd' + custom.daily, 0) | 0;
-  function die() {
+  function die(reason) {
+    if (skin === 'goat' && halo && li >= 0 && reason !== 'pit' && state === 'play') {
+      halo = false; shieldT = 0.9; sfx.win(); flash = 0.6; flashCol = '255,215,100'; shake = Math.max(shake, 0.3);
+      burst(p.x + p.w / 2, p.y + p.h / 2, 26, ['#ffd76a', '#fff6d0', '#ffffff']);
+      texts.push({ t: 'HALO · extra life', x: p.x + p.w / 2, y: p.y - 30, life: 1.4, col: '#f2c400', size: 26, vy: -30 });
+      say('Halo took that one. ONE. Don\'t get used to it.'); mood('shock', 1.5);
+      return;
+    }
     state = 'dead'; stateT = 0; flipT = 0; darkT = 0; lagT = 0; mood('laugh', 1.6);
     deaths++; levelDeaths++; store.set('deaths', deaths);
     if (li < 0 && customFrom === 'daily') store.set('dd' + custom.daily, dailyDeaths() + 1);
@@ -1043,7 +1060,15 @@
     for (const q of portals) if (!q.dead) drawPortal(q);
     const gp = ghostPos();
     if (gp && state === 'play') drawGhost(gp.x + p.w / 2, gp.y + p.h / 2);
-    if (state === 'play') { drawTrail(); drawPlayer(p.x + p.w / 2, p.y + p.h / 2, 1, 0); }
+    if (state === 'play') {
+      drawTrail(); drawPlayer(p.x + p.w / 2, p.y + p.h / 2, 1, 0);
+      if (shieldT > 0) { // GOAT shield: a gold bubble that thins out as it runs down
+        const cx = p.x + p.w / 2, cy = p.y + p.h / 2 - 6, r = 34 + Math.sin(clock * 18) * 2, a = Math.min(1, shieldT / 0.3);
+        ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(glowGold, cx - 60, cy - 60, 120, 120); ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = 'rgba(255,230,140,0.9)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, r - 5, clock * 4, clock * 4 + 1.2); ctx.stroke(); ctx.restore();
+      }
+    }
     else if (state === 'win') {
       // walk into the light: the hero slides to the door, darkens to a silhouette and fades while the doorway flares
       const e = ease(Math.min(1, stateT / 0.5)), fx = winQ.x, fy = winQ.y;
@@ -1063,6 +1088,10 @@
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     }
     drawBullets();
+    if (focusT > 0) { // Sigma FOCUS: the edges darken, the middle stays sharp
+      const g = ctx.createRadialGradient(W / 2, H / 2, 200, W / 2, H / 2, 760); g.addColorStop(0, 'rgba(10,10,16,0)'); g.addColorStop(1, `rgba(10,10,16,${0.55 * Math.min(1, focusT / 0.15)})`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
     drawTexts();
     if (!narr.hidden) { const b = narrBox(); drawBubble(b.x, b.y, b.w, b.h); }
     drawHud(); drawCard();
@@ -1731,6 +1760,14 @@
     }
     ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(244,241,234,0.85)'; ctx.fillText(li < 0 ? (customFrom === 'daily' ? `DAILY #${custom.daily}` : 'CUSTOM') : `W${worldOf(li) + 1} · ${subOf(li) + 1}/${WORLD_SIZE}`, 100, 48);
     if (levelDeaths >= 3) { ctx.fillStyle = levelDeaths >= 10 ? '#e0312f' : '#ff8a5b'; ctx.font = `800 ${18 + Math.min(10, levelDeaths)}px ${FONT}`; ctx.fillText(`☠ ×${levelDeaths}`, 100, 80 + (levelDeaths >= 10 ? Math.sin(clock * 30) * 1.5 : 0)); ctx.font = `800 22px ${FONT}`; }
+    // perk chip under the level label: what your skin is doing for you right now
+    if (state === 'play' && li >= 0 && SKINS[skin].perk) {
+      const k = skin, txt = k === 'goat' ? (shieldT > 0 ? '◯ HALO · shield' : halo ? '◯ HALO ready' : '◯ HALO used') : k === 'sigma' ? (focusT > 0 ? '◎ FOCUS' : focusCd > 0 ? `◎ FOCUS ${focusCd.toFixed(1)}s` : '◎ FOCUS ready') : '♥ CHARM on';
+      const on = k === 'goat' ? halo || shieldT > 0 : k === 'sigma' ? focusCd <= 0 || focusT > 0 : true;
+      ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'left'; const tw = ctx.measureText(txt).width + 18, cy = levelDeaths >= 3 ? 108 : 80;
+      rr(ctx, 100, cy - 11, tw, 22, 11); ctx.fillStyle = 'rgba(20,22,28,0.6)'; ctx.fill(); ctx.strokeStyle = on ? SKINS[k].tierCol : 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = on ? SKINS[k].tierCol : 'rgba(244,241,234,0.4)'; ctx.fillText(txt, 109, cy + 1); ctx.font = `800 22px ${FONT}`;
+    }
     if (!hudHidden) {
       const sh = auraShake > 0 ? (Math.random() - 0.5) * 8 * auraShake : 0;
       ctx.save(); ctx.translate(W - 56 + sh, 48 + sh * 0.5); ctx.scale(1 + auraPulse * 0.25, 1 + auraPulse * 0.25);
@@ -1924,6 +1961,7 @@
     get stateT() { return stateT; }, get lagT() { return lagT; }, get fade() { return fade; },
     variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return WORLD_SIZE; },
     get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
+    get shieldT() { return shieldT; }, get focusT() { return focusT; }, get halo() { return halo; },
     get hero() { return { x: p.x, y: p.y, tx: Math.floor((p.x + p.w / 2) / T), ty: Math.floor((p.y + p.h / 2) / T) }; },
   };
 
@@ -1937,6 +1975,7 @@
     let dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (state === 'dead' && stateT < 0.3) dt *= 0.35; // slow-motion death: the clip moment
+    if (focusT > 0 && state === 'play') { focusT -= dt; dt *= 0.55; } // Sigma FOCUS
     acc += dt;
     if (portrait()) acc = 0; // paused behind the "rotate your phone" overlay
     try { while (acc >= STEP) { update(STEP); acc -= STEP; } } catch (e) { acc = 0; console.error(e); } // a bad tick must never freeze the game

@@ -1,7 +1,7 @@
 // Skin perks and the touch/keyboard direction rule. Run: node test/perks.test.js
 'use strict';
 const assert = require('assert');
-const fresh = skinId => require('./load.js')({ storage: new Map([['ti_skin', JSON.stringify(skinId)], ['ti_owned', JSON.stringify(['classic', skinId])], ['ti_aura', '100']]) });
+const fresh = skinId => require('./load.js')({ storage: new Map([['ti_skin', JSON.stringify(skinId)], ['ti_owned', JSON.stringify(['classic', skinId])], ['ti_aura', '100'], ['ti_unlocked', '5']]) });
 const pit = (v, i) => { i.r = true; };
 // GOAT: the first death past sublevel 1 of a world run respawns on the same sublevel; the second one restarts the world
 {
@@ -26,6 +26,30 @@ const pit = (v, i) => { i.r = true; };
   ti.start(1, 0); globalThis.__tiBot = pit; let n = 0; while (n++ < 3000 && ti.state === 'play') ti.step(1); n = 0; while (n++ < 400 && ti.state === 'dead') ti.step(1);
   assert.strictEqual(ti.state, 'continue', 'no skin perk: death on sublevel 2 → restart screen');
   globalThis.__tiBot = null;
+}
+// GOAT: a lethal hit (spikes) with the halo armed is absorbed: no death, 0.9 s shield, then the halo is spent
+{
+  const { ti } = fresh('goat');
+  const C = globalThis.CUSTOM, r = C.blank().map(x => x.split('')); r[12][2] = 'P'; r[12][8] = '^'; r[12][9] = '^'; r[12][29] = 'O';
+  const L = C.compile({ title: 't', say: '', rows: r.map(x => x.join('')) }); L.rows = r.map(x => x.join(''));
+  ti.start(1, 0); // arms nothing (sublevel 2) — but a world run from sublevel 1 does: emulate with a fresh world start
+  ti.start(0, 0); assert.ok(ti.halo, 'halo armed at the start of a world run');
+  // walk into W1-1's first trap: the pit is a fall (halo does not block falls), so use the spikes of W1-2 instead
+  ti.start(1, 0); globalThis.__tiBot = (v, i) => { i.r = true; i.j = true; if (v.onGround && v.cx > 215 && v.cx < 240) i.jPressed = true; };
+  let n = 0; while (n++ < 3000 && ti.state === 'play' && ti.shieldT === 0) ti.step(1);
+  globalThis.__tiBot = null;
+  assert.strictEqual(ti.state, 'play', 'GOAT: the spike hit did not kill');
+  assert.ok(ti.shieldT > 0.8 && !ti.halo, `shield running (${ti.shieldT.toFixed(2)}s) and halo spent`);
+}
+// Sigma: a saw sweeping the path triggers FOCUS (real-time slow-mo flag) once per cooldown
+{
+  const { ti } = fresh('sigma');
+  const C = globalThis.CUSTOM, r = C.blank().map(x => x.split('')); r[12][2] = 'P'; r[12][12] = 'W'; r[12][29] = 'O';
+  const L = C.compile({ title: 't', say: '', rows: r.map(x => x.join('')) }); L.rows = r.map(x => x.join(''));
+  globalThis.__tiBot = (v, i) => { i.r = v.cx < 430; }; ti.load(L, 'title'); // stand just outside the saw's patrol: it comes within reach
+  let n = 0; while (n++ < 2400 && ti.state === 'play' && ti.focusT === 0) ti.step(1);
+  globalThis.__tiBot = null;
+  assert.ok(ti.focusT > 0, 'Sigma FOCUS fired as the saw came close');
 }
 // Both directions held: the most recent press wins instead of a dead stop
 {
