@@ -570,10 +570,13 @@
   let custom = null, customFrom = 'title';
   function loadLevel(i) {
     li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0;
-    if (i >= 0 && subOf(i) === 0) { halo = true; const pk = SKINS[skin].perk; if (pk) { const l = pk.split('|'); G.later(1.2, () => G.card(`${SKINS[skin].name.toUpperCase()} PERK`, l[0] + ' ' + l[1])); } } // a world run starts: GOAT's extra life is armed, the perk is announced cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
+    cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
+    if (i >= 0 && subOf(i) === 0) halo = true; // a world run starts: GOAT's extra life is armed
     if (i >= 0 && subOf(i) === 0) cardText = { big: `WORLD ${worldOf(i) + 1} · ${WORLDS[worldOf(i)].name.toUpperCase()}`, small: WORLDS[worldOf(i)].tagline || '' };
     if (i >= 0 && i + 1 > best) { best = i + 1; saveMeta(); }
     resetAttempt(); say(A.say);
+    // after the reset (which clears timers): announce the skin's perk at the top of every world run
+    if (i >= 0 && subOf(i) === 0 && SKINS[skin].perk) { const l = SKINS[skin].perk.split('|'); G.later(1.4, () => G.card(`${SKINS[skin].name.toUpperCase()} PERK`, l[0] + ' ' + l[1])); }
   }
   // Custom (player-made) levels run outside the world structure: no aura, retry on death, back to where you came from.
   function loadCustom(level, from = 'title') { custom = level; customFrom = from; forcedVariant = -1; loadLevel(-1); }
@@ -1311,12 +1314,12 @@
       sk.blurb.split('|').forEach((line, k) => ctx.fillText(line, tx, y + 86 + k * 17));
       ctx.font = `800 12px ${FONT}`; ctx.fillStyle = sk.tierCol; ctx.fillText('✦ ' + sk.effect, tx, y + 150);
       if (sk.perk) {
-        const lines = sk.perk.split('|'); rr(ctx, tx - 6, y + 160, cw - (tx - x) - 4, 14 + lines.length * 14, 6); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fill();
-        ctx.font = `700 11px ${FONT}`; lines.forEach((l, k) => { ctx.fillStyle = k ? 'rgba(244,241,234,0.78)' : sk.tierCol; ctx.fillText((k ? '' : '★ ') + l, tx, y + 170 + k * 14); });
+        const lines = sk.perk.split('|'); rr(ctx, tx - 6, y + 158, cw - (tx - x) - 4, 8 + lines.length * 13, 6); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fill();
+        ctx.font = `700 10.5px ${FONT}`; lines.forEach((l, k) => { ctx.fillStyle = k ? 'rgba(244,241,234,0.78)' : sk.tierCol; ctx.fillText((k ? '' : '★ ') + l, tx, y + 167 + k * 13); });
       }
       ctx.font = `800 18px ${FONT}`; ctx.fillStyle = isOn ? '#f2c400' : has ? '#9aa0aa' : aura >= sk.price ? '#f2c400' : 'rgba(255,255,255,0.4)';
-      ctx.fillText(isOn ? 'EQUIPPED' : has ? 'TAP TO EQUIP' : sk.price ? `${sk.price} AURA` : 'FREE', tx, y + ch - 14);
-      if (!has && sk.price && aura < sk.price && aura >= 0) { ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.fillText(`${sk.price - aura} more`, tx + 110, y + ch - 14); }
+      ctx.fillText(isOn ? 'EQUIPPED' : has ? 'TAP TO EQUIP' : sk.price ? `${sk.price} AURA` : 'FREE', tx, y + ch - 12);
+      if (!has && sk.price && aura < sk.price && aura >= 0) { ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.fillText(`${sk.price - aura} more`, tx + 110, y + ch - 12); }
       hits.push({ x, y, w: cw, h: ch, fn: () => buySkin(id) });
     });
     button(70, 600, 180, 54, '← BACK', () => { state = 'title'; stateT = 0; }, false);
