@@ -1,0 +1,45 @@
+# Store compliance & iOS-readiness checklist
+
+Scope: what is already true of this build, and what is still needed before a Play Store / App Store submission.
+Status key: ✅ done in this repo · ⏳ needs an account/device/Mac · ❌ not started.
+
+## Architecture (why iOS is cheap later)
+- ✅ Plain web app (`www/`: canvas + vanilla JS, no engine, no native code) wrapped by Capacitor. `@capacitor/ios` is installed; on a Mac: `npx cap add ios && npx cap sync ios && npx cap open ios`.
+- ✅ No platform-specific APIs used. Audio is unlocked on first touch (required by iOS Safari/WKWebView). `viewport-fit=cover` + `touch-action: none` handle notches and scroll hijack.
+- ✅ Same `www/` ships to web portals (Poki/CrazyGames/itch) unchanged.
+
+## Google Play
+| Requirement | Status | Note |
+|---|---|---|
+| Target API level (34+ for new apps in 2026) | ✅ | Capacitor 7 Android template targets current SDK (`android/variables.gradle`). |
+| Permissions minimal | ✅ | Only `INTERNET` (Capacitor default; no network calls are made). |
+| Data safety form | ⏳ | Declare "No data collected, no data shared". True for this build (local storage only). |
+| Privacy policy URL | ⏳ | Host `PRIVACY.md` (GitHub Pages / Vercel) and link it in the listing. |
+| Deceptive behaviour / system UI mimicry | ✅ | In-level "ad", "rate us" and "battery" props are styled as game cards with explicit "not really / fake" copy, no OS look-alike, no outbound links, no real ratings prompt. |
+| Monetization: IAP must use Play Billing | ⏳ | The "+500 AURA" button is a stub that shows a toast. Wire `@capacitor-community/in-app-purchases` (or RevenueCat) before enabling; never a custom payment flow. |
+| Ads | ❌ | None included. If adding rewarded ads, use AdMob via `@capacitor-community/admob` and update Data safety. |
+| Content rating questionnaire | ⏳ | Cartoon violence: none (player "pops" into particles). No gore, no gambling (skins are fixed-price, no loot boxes). Expect "Everyone / PEGI 3". |
+| Families policy | n/a | Don't opt into "Designed for Families" (gen-Z tone); keep rating honest. |
+| New personal developer accounts | ⏳ | Closed test with 12 testers for 14 continuous days before production access. |
+| App signing | ⏳ | Debug APK only so far. Production needs an upload key + Play App Signing, build `bundleRelease` (AAB). |
+| Icon / splash / screenshots / feature graphic | ❌ | Capacitor defaults still in place. Use `@capacitor/assets` with a 1024×1024 icon. |
+| Landscape only | ✅ | `android:screenOrientation="sensorLandscape"` + fullscreen theme. |
+
+## Apple App Store
+| Requirement | Status | Note |
+|---|---|---|
+| Xcode project | ⏳ | `npx cap add ios` on macOS (Xcode 16+). |
+| Guideline 4.2 minimum functionality (not "just a website") | ✅ | Native-feeling fullscreen game, offline, haptics via `navigator.vibrate` (Android) — add `@capacitor/haptics` for iOS. |
+| Guideline 3.1.1 IAP | ⏳ | Same as Play: route "+500 AURA" through StoreKit via the IAP plugin; no external payment links. |
+| Guideline 5.1.1 privacy / App Privacy "nutrition label" | ⏳ | "Data not collected". Privacy manifest not required (no required-reason APIs used). |
+| Guideline 2.3 accurate metadata / no fake system alerts | ✅ | Same prop styling as above. Keep screenshots honest. |
+| Guideline 1.1 objectionable content | ✅ | Taunts are mild ("skill issue", "cooked"); no slurs. Keep it that way in future copy. |
+| Age rating | ⏳ | 4+ / 9+ (mild cartoon). |
+| Orientation lock | ⏳ | In Xcode: landscape only (`UISupportedInterfaceOrientations`). |
+| Apple developer account | ⏳ | $99/yr. |
+
+## Both stores: things to do before submitting
+1. Replace the IAP stub with a real billing plugin, add a restore-purchases button (Apple requires it), and a product `aura_500`.
+2. Generate icons/splash (`npx @capacitor/assets generate`).
+3. Host the privacy policy and put the URL in both listings.
+4. Keep a `CHANGELOG` of copy changes: every taunt/prop string is reviewable at store submission.
