@@ -15,7 +15,7 @@
   const templates = () => (root.DAILY ? root.DAILY.TEMPLATES.map(t => ({ name: t.title, rows: t.rows })) : []).concat([{ name: 'Empty', rows: C.blank() }]);
   const ZONE_COL = { L: '#e0312f', A: '#7bc043', K: '#8a8f98', G: '#5b8def', I: '#c84bd6', Z: '#f2c400', D: '#9aa0aa', Q: '#2bb3c0', U: '#ff7a3d', s: '#ff5fa0', a: '#f2c400', n: '#f4f1ea', h: '#f2c400', R: '#f2c400', '!': '#c0392b' };
   const ZONE_SYM = { L: '⇢', A: '≈', K: '▼', G: '⇅', I: '⇄', Z: '»', D: '●', Q: '…', U: '↻', s: '▾', a: 'AD', n: '💬', h: 'A', R: '◌', '!': '▲' };
-  const GROUPS = [['Ground', '#HCFT]['], ['Hazards', 'S^v!BW><f'], ['Doors', 'POorR'], ['Mind games', 'LAKGIZDQUsanhM']];
+  const GROUPS = [['Ground', '#HCFT]['], ['Hazards', 'S^v!BW><fic'], ['Doors', 'POorR'], ['Mind games', 'LAKGIZDQUsanhM']];
 
   const save = () => { store.set('draft', rows); store.set('draftTitle', title); store.set('verified', verifiedHash); };
   const isVerified = () => verifiedHash && verifiedHash === C.hashRows(rows);
@@ -39,6 +39,8 @@
       ctx.font = `800 ${9 * s}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = k === 'O' ? '#1a1a1a' : '#8a1a1a'; ctx.fillText(k === 'O' ? 'EXIT' : k === 'o' ? 'FAKE' : '?', x + T / 2, y + T / 2 + 2 * s); return;
     }
     if (k === '[' || k === ']') { const d = k === ']' ? 1 : -1, off = t ? ((t * 60 * d) % 10 + 10) % 10 : 0; ctx.fillStyle = '#7f8591'; ctx.fillRect(x, y, T, T); ctx.fillStyle = '#1b1d22'; ctx.fillRect(x, y, T, 12 * s); ctx.fillStyle = '#f2c400'; for (let i = -1; i < 5; i++) { const cx = x + (i * 10 + off) * s; ctx.beginPath(); ctx.moveTo(cx, y + 3 * s); ctx.lineTo(cx + 4 * d * s, y + 6 * s); ctx.lineTo(cx, y + 9 * s); ctx.lineTo(cx + 1.5 * d * s, y + 9 * s); ctx.lineTo(cx + 5.5 * d * s, y + 6 * s); ctx.lineTo(cx + 1.5 * d * s, y + 3 * s); ctx.fill(); } return; }
+    if (k === 'i') { const d = t ? Math.max(0, Math.sin(t * 2)) * 16 * s : 0; const g = ctx.createLinearGradient(x + 12 * s, 0, x + 28 * s, 0); g.addColorStop(0, '#dff6ff'); g.addColorStop(1, '#4a86b8'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x + 12 * s, y + d); ctx.lineTo(x + 28 * s, y + d); ctx.lineTo(x + 22 * s, y + d + 18 * s); ctx.lineTo(x + 20 * s, y + d + 34 * s); ctx.lineTo(x + 18 * s, y + d + 18 * s); ctx.closePath(); ctx.fill(); return; }
+    if (k === 'c') { const a = t ? Math.sin(t * 2) * 0.8 : 0.3; ctx.strokeStyle = 'rgba(255,80,70,0.9)'; ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.moveTo(x + 20 * s, y + 8 * s); ctx.lineTo(x + 20 * s + Math.sin(a) * 30 * s, y + 8 * s + Math.cos(a) * 30 * s); ctx.stroke(); ctx.fillStyle = '#2b2e34'; ctx.beginPath(); ctx.ellipse(x + 20 * s, y + 8 * s, 10 * s, 7 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ff2e2e'; ctx.beginPath(); ctx.arc(x + 14 * s, y + 11 * s, 1.8 * s, 0, Math.PI * 2); ctx.fill(); return; }
     if (k === 'f') { const leave = t ? Math.max(0, Math.sin(t * 1.5)) * 10 * s : 0; ctx.fillStyle = '#9aa0aa'; ctx.fillRect(x + 12 * s + leave, y + 6 * s, 3 * s, 32 * s); ctx.fillStyle = leave > 5 ? '#e0312f' : '#7bc043'; ctx.beginPath(); ctx.moveTo(x + 15 * s + leave, y + 7 * s); ctx.lineTo(x + 34 * s + leave, y + 13 * s); ctx.lineTo(x + 15 * s + leave, y + 20 * s); ctx.fill(); ctx.fillStyle = '#2b2e34'; ctx.fillRect(x + 8 * s + leave, y + 36 * s, 11 * s, 3 * s); return; }
     if (k === 'M') { const d = t ? Math.sin(t * 2) * 10 * s : 0; ctx.fillStyle = '#5d636c'; ctx.fillRect(x + 2 * s + d, y + 14 * s, T - 4 * s, 10 * s); ctx.fillStyle = '#f2c400'; ctx.fillRect(x + 2 * s + d, y + 14 * s, T - 4 * s, 3 * s); return; }
     if (k === 'B') { const a = t ? Math.sin(t * 2.2) * 0.8 : 0.3; ctx.save(); ctx.translate(x + T / 2, y + 3 * s); ctx.rotate(a); ctx.strokeStyle = '#8e949d'; ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 22 * s); ctx.stroke(); const g = ctx.createRadialGradient(-3 * s, 24 * s, 1, 0, 27 * s, 10 * s); g.addColorStop(0, '#a9adb5'); g.addColorStop(1, '#1c1f24'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 27 * s, 10 * s, 0, Math.PI * 2); ctx.fill(); ctx.restore(); return; }
@@ -87,7 +89,7 @@
     ed.button(GX + 752 + 118 + 136, 14, 118, 40, 'SURPRISE', () => {
       const floor = []; for (let y = 1; y < C.ROWS - 1; y++) for (let x = 2; x < C.COLS - 2; x++) if (rows[y][x] === '.' && '#CF]['.includes(rows[y + 1][x])) floor.push([x, y]);
       if (floor.length < 3) { ed.toast('Draw some floor first.'); return; }
-      snapshot(); const pool = 'LAKGIZDQUsanhf!';
+      snapshot(); const pool = 'LAKGIZDQUsanhf!i';
       for (let i = 0; i < 3; i++) { const [x, y] = floor.splice(Math.floor(Math.random() * floor.length), 1)[0], k = pool[Math.floor(Math.random() * pool.length)]; rows[y] = rows[y].slice(0, x) + k + rows[y].slice(x + 1); }
       verifiedHash = ''; save(); ed.toast('Three surprises planted. Find them in TEST.'); ed.sfx.pop();
     }, false);

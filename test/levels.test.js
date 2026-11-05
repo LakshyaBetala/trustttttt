@@ -18,7 +18,7 @@ const checkMap = (map, n) => {
 };
 let total = 0;
 WORLDS.forEach((w, wi) => {
-  assert.strictEqual(w.levels.length, 10, `world ${wi + 1} (${w.name}) must have exactly 10 sublevels`);
+  assert.ok(w.levels.length >= 10 && w.levels.length <= 14, `world ${wi + 1} (${w.name}) must have 10–14 sublevels (has ${w.levels.length})`);
   w.levels.forEach((L, i) => {
     const n = `W${wi + 1}-${i + 1}`;
     const nO = checkMap(L.map, n);
@@ -29,7 +29,7 @@ WORLDS.forEach((w, wi) => {
       (V.fake || []).forEach(f => assert.ok(f < m, `${n} v${vi}: fake portal index out of range`));
       (V.troll || []).forEach(f => assert.ok(f < m, `${n} v${vi}: troll portal index out of range`));
       assert.ok((V.fake || []).length + (V.troll || []).length < m || (V.onTroll || L.onTroll), `${n} v${vi}: needs a real portal or an onTroll that adds one`);
-      for (const h of V.hazards || []) assert.ok(['ball', 'saw', 'cannon', 'flag'].includes(h.type), `${n} v${vi}: unknown hazard ${h.type}`);
+      for (const h of V.hazards || []) assert.ok(['ball', 'saw', 'cannon', 'flag', 'drop', 'cam'].includes(h.type), `${n} v${vi}: unknown hazard ${h.type}`);
     });
     total++;
   });

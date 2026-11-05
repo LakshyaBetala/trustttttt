@@ -20,9 +20,9 @@
     return results;
   };
   root.runBots = function (opts = {}) {
-    const ti = root.__ti, results = [], ws = ti.worldSize;
+    const ti = root.__ti, results = [];
     for (let i = 0; i < ti.count; i++) {
-      const w = Math.floor(i / ws) + 1, sub = i % ws, wn = (root.WORLDS[w - 1] || {}).num || w; // file number when known
+      const w = ti.worldOf(i) + 1, sub = ti.subOf(i), wn = (root.WORLDS[w - 1] || {}).num || w; // file number when known
       if (opts.world && wn !== opts.world) continue;
       if (opts.only !== undefined && i !== opts.only) continue;
       const bot = (root.BOTS[wn] || [])[sub];

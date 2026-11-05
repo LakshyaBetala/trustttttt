@@ -11,6 +11,7 @@
       say: 'gc: "u up?" Just walk right. Nobody is dropping anything on you.',
       taunt: 'Left on read.',
       map: build(m => { m.pit(5, 6); m.pit(17, 19); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
+      hazards: [{ type: 'drop', x: 12, y: 0 }], // "nobody is dropping anything on you"
       variants: [
         {
           tick(s, p, G) {

@@ -100,8 +100,8 @@
       taunt: 'Hm?',
       map: build(m => { m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
       variants: [
-        { hazards: [{ type: 'saw', x0: 8, y0: 5, x1: 24, y1: 5, speed: 3 }], tick(s, p, G) { if (!s.a && p.tx >= 15) { s.a = 1; G.say('The saw is decorative. Probably.'); } } },
-        { hazards: [{ type: 'ball', x: 16, y: 2, len: 120, speed: 2.4 }], tick(s, p, G) { if (!s.a && p.tx >= 15) { s.a = 1; G.say('The ball can\'t reach you. Allegedly.'); } } },
+        { hazards: [{ type: 'saw', x0: 8, y0: 5, x1: 24, y1: 5, speed: 3 }, { type: 'drop', x: 22, y: 0 }], tick(s, p, G) { if (!s.a && p.tx >= 15) { s.a = 1; G.say('The saw is decorative. Probably. Keep walking.'); } } },
+        { hazards: [{ type: 'ball', x: 16, y: 2, len: 120, speed: 2.4 }, { type: 'drop', x: 24, y: 0 }], tick(s, p, G) { if (!s.a && p.tx >= 15) { s.a = 1; G.say('The ball can\'t reach you. Allegedly.'); } } },
         { hazards: [{ type: 'cannon', x: 28, y: 5, dir: -1, every: 1.2, speed: 380 }], tick(s, p, G) { if (!s.a && p.tx >= 15) { s.a = 1; G.say('It shoots over your head. Unless you jump. Don\'t jump.'); } } },
       ],
     },

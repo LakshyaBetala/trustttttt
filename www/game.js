@@ -10,9 +10,12 @@
   };
   const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   const DISPLAY = '"Bebas Neue", Impact, "Arial Narrow", sans-serif'; // headings & logo (OFL font in www/fonts)
-  const WORLDS = window.WORLDS, WORLD_SIZE = 10;
+  const WORLDS = window.WORLDS; // worlds may have different sizes: everything below indexes through startOf/sizeOf
   const LEVELS = WORLDS.flatMap(w => w.levels);
-  const worldOf = i => Math.floor(i / WORLD_SIZE), subOf = i => i % WORLD_SIZE;
+  const STARTS = WORLDS.reduce((a, w) => (a.push(a[a.length - 1] + w.levels.length), a), [0]); // flat index where each world starts
+  const sizeOf = w => WORLDS[w].levels.length, startOf = w => STARTS[w];
+  const worldOf = i => { let w = 0; while (w + 1 < WORLDS.length && i >= STARTS[w + 1]) w++; return w; }, subOf = i => i - STARTS[worldOf(i)];
+  const sizeAt = i => sizeOf(worldOf(i));
   const TAUNTS = [
     'skill issue. certified.', 'caught in 4k. by a floor.', "it's giving L.", 'cooked. medium rare.', 'bro thought he was him.',
     'the floor said "bet".', 'npc behaviour, respectfully.', 'lowkey tragic. highkey funny.', 'delulu is not the solulu.', 'main character? nah. side quest.',
@@ -24,6 +27,7 @@
     ad: { w: 360, h: 120, title: 'Sponsored (not really)', body: 'Hot singles in your level', foot: 'SKIP AD IN 5 · fake ad, real block' },
     rate: { w: 300, h: 90, title: 'Rate this trap?', body: '★★★★★', foot: 'the stars are also a trap' },
     battery: { w: 260, h: 70, title: '⚡ 1% aura', body: 'Low Aura Mode on', foot: '' },
+    easy: { w: 330, h: 104, title: 'EASY MODE unlocked', body: 'TAP TO ENABLE', foot: 'tapping does nothing. enabling does nothing.' },
   };
   // Stick-figure skins: ink = line colour, head = head fill, acc = accessory, extra = outfit detail.
   // Five skins; the first two are reachable with starter aura, the last is the grind.
@@ -298,6 +302,18 @@
   // No checkpoints: a death anywhere past a world's first sublevel restarts that world.
   // No checkpoints anywhere: every death past a world's first sublevel restarts that world from sublevel 1.
   const gateOf = () => 0;
+  // Spice: random per-attempt events on top of the fixed variant. All cosmetic or physical-but-avoidable (the easy-mode popup
+  // is a block like the ad). Chosen fresh every attempt so no two tries feel identical.
+  let spiceAt = 0, chaos = false;
+  const SPICE = [
+    () => say(['Pro tip: jump now. Trust.', 'Hold still for 3 seconds. Trust me.', 'There is a secret exit behind you. (No.)', 'The next trap is a lie. This sentence too.', 'Your friend did this one first try. Allegedly.'][Math.floor(Math.random() * 5)]),
+    () => G.card('LEVEL SKIPPED', 'jk. you wish.'),
+    () => toast('🏆 Achievement: still here'),
+    () => { lagT = 0.3; lagShown = false; toast('Connection lost. Jk, it was never connected.'); },
+    () => { auraShown = -99; auraShake = 0.6; texts.push({ t: 'AURA −∞', x: p.x + p.w / 2, y: p.y - 24, life: 0.8, col: '#e0312f', size: 22, vy: -30 }); },
+    () => { const kind = levelDeaths >= 4 ? 'easy' : 'rate'; G.popup(kind, p.x + p.w / 2 + 260, 0.8); G.later(3.3, () => { const i = blocks.findIndex(b => b.kind === kind); if (i >= 0) { burst(blocks[i].x + blocks[i].w / 2, blocks[i].y + blocks[i].h / 2, 12, ['#f4f1ff']); blocks.splice(i, 1); sfx.pop(); } }); }, // closes itself: never a permanent wall
+    () => { mood('laugh', 1.2); say('lol'); },
+  ];
   let halo = false; // GOAT perk: one extra life per world run, armed when a world starts from sublevel 1
   let shieldT = 0, lockT = 99; // GOAT shield seconds left; Sigma LOCK IN: seconds since a hazard was last in range (drives the rings), no time scaling anywhere
   function afterDeath() {
@@ -309,7 +325,7 @@
   // Pause menu: resume, restart (sublevel 1 / gate / custom retry) or back to the title.
   function pause() { if (state === 'play') { state = 'pause'; stateT = 0; input.l = input.r = input.j = false; sfx.pop(); } }
   function resume() { state = 'play'; stateT = 0; }
-  function toTitle() { flipT = darkT = lagT = 0; state = 'title'; stateT = 0; hudHidden = false; if (li < 0 && customFrom === 'editor' && window.__editor) state = 'editor'; }
+  function toTitle() { flipT = darkT = lagT = 0; chaos = false; state = 'title'; stateT = 0; hudHidden = false; if (li < 0 && customFrom === 'editor' && window.__editor) state = 'editor'; }
   // 7-day calendar: claimed days lit, today pulsing, tomorrow's reward shown. Tap CLAIM to dismiss.
   function drawLoginCard() {
     const c = loginCard; c.t += 1 / 60;
@@ -343,7 +359,7 @@
     ctx.font = `400 84px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('PAUSED', W / 2, 200);
     ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText('the traps are also resting. they needed it.', W / 2, 250);
     button(W / 2 - 170, 310, 340, 60, 'RESUME', resume, true);
-    button(W / 2 - 170, 385, 340, 52, li < 0 ? 'RETRY LEVEL' : `RESTART FROM ${gateOf(li) + 1}/${WORLD_SIZE}`, () => { if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }, false);
+    button(W / 2 - 170, 385, 340, 52, li < 0 ? 'RETRY LEVEL' : `RESTART FROM ${gateOf(li) + 1}/${sizeAt(li)}`, () => { if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }, false);
     button(W / 2 - 170, 452, 340, 52, li < 0 && customFrom === 'editor' ? 'BACK TO EDITOR' : 'MAIN MENU', toTitle, false);
   }
   let lastWorldGain = 0, wcSpark = true;
@@ -364,14 +380,14 @@
     const w = worldOf(li);
     state = 'worldclear'; stateT = 0; fade = 0;
     if (w + 2 > unlocked) unlocked = Math.min(WORLDS.length, w + 2);
-    const firstW = !cleared.includes('w' + w), gainW = firstW ? WORLD_AURA : 5; lastWorldGain = gainW; wcSpark = false;
+    const firstW = !cleared.includes('w' + w), gainW = (firstW ? WORLD_AURA : 5) + (chaos ? 10 : 0); lastWorldGain = gainW; wcSpark = false; chaos = false;
     if (firstW) cleared.push('w' + w);
     aura += gainW; auraPulse = 1; // the clear screen shows the payout itself
     selWorld = Math.min(w + 1, unlocked - 1); saveMeta(); sfx.win();
   }
   function nextWorld() {
     const w = worldOf(li);
-    if (w + 1 < WORLDS.length) loadLevel((w + 1) * WORLD_SIZE);
+    if (w + 1 < WORLDS.length) loadLevel(startOf(w + 1));
     else { state = 'end'; stateT = 0; fade = 1; say('You have trust issues now. Good.'); }
   }
   // Transition between sublevels: a panel wipes over, the next level loads behind it, a fake loading bar stalls at 99%.
@@ -384,7 +400,7 @@
   let loadNext = -1, loadT = 0, loadTip = '', loadLabel = '';
   function startLoad(i) {
     loadNext = i; loadT = 0; loadTip = TIPS[hash(runSeed, i, deaths) % TIPS.length];
-    loadLabel = `W${worldOf(i) + 1} · ${subOf(i) + 1}/${WORLD_SIZE}`;
+    loadLabel = `W${worldOf(i) + 1} · ${subOf(i) + 1}/${sizeAt(i)}`;
     state = 'load'; stateT = 0; hudHidden = false;
   }
   function updateLoad(dt) {
@@ -588,7 +604,8 @@
   function resetAttempt() {
     if (li >= 0 && levelDeaths > 0) texts.push({ t: `ATTEMPT ${levelDeaths + 1}`, x: W / 2, y: 150, life: 1.1, col: 'rgba(244,241,234,0.9)', size: 34, vy: -25 });
     const vs = L.variants || [];
-    variantIdx = vs.length ? (forcedVariant >= 0 ? forcedVariant % vs.length : hash(playerSeed, li, 0) % vs.length) : 0;
+    variantIdx = vs.length ? (forcedVariant >= 0 ? forcedVariant % vs.length : chaos ? hash(runSeed, li, levelDeaths) % vs.length : hash(playerSeed, li, 0) % vs.length) : 0; // Chaos: a fresh variant every attempt
+    spiceAt = li >= 0 && forcedVariant < 0 && !window.__tiBot && (chaos || Math.random() < 0.35) ? clock + 1 + Math.random() * 3 : 0; // humans only: bots verify the base level
     A = Object.assign({}, L, vs[variantIdx] || {});
     grid = (A.map || L.map).map(r => r.split(''));
     portals = [];
@@ -733,6 +750,7 @@
       skinFx(0.025);
     }
     if (A.ghost) { ghostCur.push(Math.round(p.x), Math.round(p.y)); ghostI++; }
+    if (spiceAt && clock >= spiceAt) { spiceAt = 0; SPICE[Math.floor(Math.random() * SPICE.length)](); }
     if (A.tick) A.tick(s, view(), G, dt);
     checkHazards();
   }
@@ -804,6 +822,24 @@
       h.t += dt;
       if (h.type === 'ball') { const a = (h.amp || 1.1) * Math.sin(h.t * h.speed); h.bx = h.x * T + Math.sin(a) * h.len; h.by = h.y * T + Math.cos(a) * h.len; }
       else if (h.type === 'saw') { const u = (1 - Math.cos(h.t * h.speed)) / 2; h.bx = lerp(h.x0 * T, h.x1 * T, u); h.by = lerp(h.y0 * T, h.y1 * T, u); }
+      else if (h.type === 'drop') {
+        // hangs until something passes close underneath, then falls and shatters on the first solid tile. A steady runner
+        // clears it (0.6 s to fall 12 tiles); hesitating under it is the death.
+        const hx = (h.x + 0.5) * T;
+        if (!h.st) { if (Math.abs(p.x + p.w / 2 - hx) < 70 && p.y > h.y * T) { h.st = 1; h.vy = 0; h.py = (h.y + 1) * T; sfx.crack(); } }
+        else if (h.st === 1) {
+          h.vy += PH.g * dt; h.py += h.vy * dt;
+          const ty = Math.floor((h.py + 2) / T), tx = Math.floor(hx / T);
+          if ((ty >= 0 && ty < ROWS && solid(tx, ty)) || h.py > H + 40) { h.st = 2; burst(hx, h.py, 14, ['#dff6ff', '#9ad4ff', '#ffffff']); puff(hx, h.py, 4); sfx.collapse(); shake = Math.max(shake, 0.2); }
+        }
+      }
+      else if (h.type === 'cam') {
+        // a camera on the ceiling sweeps a red beam between two angles; the beam stops at the first solid tile
+        const sp = h.speed || 1.2, a = (h.a0 ?? -0.8) + ((h.a1 ?? 0.8) - (h.a0 ?? -0.8)) * (0.5 + 0.5 * Math.sin(h.t * sp));
+        const cx = (h.x + 0.5) * T, cy = (h.y + 1) * T, dx = Math.sin(a), dy = Math.cos(a);
+        let len = 0; while (len < 900) { const px = cx + dx * len, py = cy + dy * len; if (px < 0 || px > W || py > H || solid(Math.floor(px / T), Math.floor(py / T))) break; len += 10; }
+        h.bx = cx; h.by = cy; h.ex = cx + dx * len; h.ey = cy + dy * len;
+      }
       else if (h.type === 'flag') {
         // st 0 waiting → 1 cheering (planted, text) → 2 walking off → 3 gone
         if (!h.st && Math.abs(p.x + p.w / 2 - (h.x + 0.5) * T) < 22 && Math.abs(p.y + p.h - (h.y + 1) * T) < 30) { h.st = 1; h.t = 0; sfx.pop(); texts.push({ t: 'CHECKPOINT!', x: (h.x + 0.5) * T, y: h.y * T - 30, life: 1.0, col: '#7bc043', size: 24, vy: -30 }); }
@@ -837,6 +873,15 @@
     const circle = (cx, cy, r) => { const dx = cx - clamp(cx, ax, bx), dy = cy - clamp(cy, ay, by); return dx * dx + dy * dy < r * r; };
     const nearMiss = (cx, cy, r, key) => { if (!s.nm) s.nm = {}; if (!s.nm[key] && !circle(cx, cy, r) && circle(cx, cy, r + 9)) { s.nm[key] = 1; texts.push({ t: ['CLOSE.', 'that pixel carried.', 'by a hair.'][(deaths + hazards.length) % 3], x: p.x + p.w / 2, y: p.y - 22, life: 0.8, col: '#f4f1ea', size: 20 }); sfx.tick(); } };
     for (const h of hazards) if (h.r) { if (circle(h.bx, h.by, h.r)) return die(); nearMiss(h.bx, h.by, h.r, 'h' + hazards.indexOf(h)); }
+    for (const h of hazards) {
+      if (h.type === 'drop' && h.st === 1) { const hx = (h.x + 0.5) * T; if (hit(hx - 7, h.py - 30, hx + 7, h.py + 2)) return die(); }
+      else if (h.type === 'cam' && h.ex !== undefined) {
+        // distance from the hero box's centre to the beam segment, against half the box plus the beam's width
+        const cx = (ax + bx) / 2, cy = (ay + by) / 2, vx = h.ex - h.bx, vy = h.ey - h.by, L2 = vx * vx + vy * vy || 1, u = clamp(((cx - h.bx) * vx + (cy - h.by) * vy) / L2, 0, 1);
+        const qx = h.bx + vx * u, qy = h.by + vy * u;
+        if (Math.abs(qx - cx) < (bx - ax) / 2 + 3 && Math.abs(qy - cy) < (by - ay) / 2 + 3) return die();
+      }
+    }
     for (const b of bullets) { if (circle(b.x, b.y, b.r)) return die(); nearMiss(b.x, b.y, b.r, 'b' + bullets.indexOf(b)); }
     for (const sp of spikes) {
       const sx = sp.x * T, sy = sp.y * T;
@@ -844,7 +889,7 @@
     }
     if (skin === 'sigma') { // Sigma LOCK IN: anything lethal within 90 px gets a warning ring (drawn by the hazard itself)
       let any = false;
-      for (const h of hazards) if (h.r) { if (circle(h.bx, h.by, h.r + 90)) { h.warn = clock; any = true; } }
+      for (const h of hazards) { if (h.r) { if (circle(h.bx, h.by, h.r + 90)) { h.warn = clock; any = true; } } else if (h.type === 'drop' && h.st === 1 && circle((h.x + 0.5) * T, h.py - 16, 100)) { h.warn = clock; h.bx = (h.x + 0.5) * T; h.by = h.py - 16; h.r = 0; any = true; } }
       for (const b of bullets) if (circle(b.x, b.y, b.r + 90)) { b.warn = clock; any = true; }
       if (any) { if (lockT > 1.5) sfx.tick(); lockT = 0; }
     }
@@ -977,7 +1022,7 @@
       updateFx(dt);
       fade = clamp((stateT - 0.55) / 0.3, 0, 1);
       if (stateT > 0.9) {
-        if (li >= 0 && subOf(li) < WORLD_SIZE - 1 && li + 1 < LEVELS.length) startLoad(li + 1);
+        if (li >= 0 && subOf(li) < sizeAt(li) - 1 && li + 1 < LEVELS.length) startLoad(li + 1);
         else worldClear();
       }
     }
@@ -1052,7 +1097,7 @@
       else if ((c === 'C' || c === 'F') && crumbles.has(ty * COLS + tx)) drawBreaking(tx, ty, crumbles.get(ty * COLS + tx));
     }
     drawHazards();
-    for (const h of hazards) if (h.r) drawWarn(h.bx, h.by, h.r, h.warn);
+    for (const h of hazards) if (h.r || h.type === 'drop') drawWarn(h.bx, h.by, h.r || 14, h.warn);
     for (const sp of spikes) {
       const a = spikeAnim.get(sp.y * COLS + sp.x), rise = a === undefined ? 1 : clamp((clock - a) / 0.09, 0, 1);
       if (sp.c === '^') ctx.drawImage(spikeSprite, sp.x * T, sp.y * T + (1 - rise) * 26, T, T);
@@ -1241,9 +1286,9 @@
     }
     ctx.save(); ctx.font = `900 76px ${FONT}`; ctx.shadowColor = '#ff2e63'; ctx.shadowBlur = 26; ctx.fillStyle = '#ffe9fb'; ctx.fillText('SKILL ISSUE', W / 2, 250); ctx.restore();
     ctx.font = `600 24px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.8)';
-    ctx.fillText(`World ${worldOf(li) + 1} · you reached ${subOf(li) + 1}/${WORLD_SIZE} · ☠ ${deaths} · AURA ${aura}`, W / 2, 318);
+    ctx.fillText(`World ${worldOf(li) + 1} · you reached ${subOf(li) + 1}/${sizeAt(li)} · ☠ ${deaths} · AURA ${aura}`, W / 2, 318);
     ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = '#ff6b9d'; ctx.fillText(gateOf(li) ? 'Back to the gate. Same traps. Same you. Cry.' : 'No checkpoints. Same traps. Same you. Learn them. Cry.', W / 2, 356);
-    button(W / 2 - 170, 400, 340, 64, gateOf(li) ? `RESTART FROM ${gateOf(li) + 1}/${WORLD_SIZE}` : 'RESTART WORLD', restartRun, true);
+    button(W / 2 - 170, 400, 340, 64, gateOf(li) ? `RESTART FROM ${gateOf(li) + 1}/${sizeAt(li)}` : 'RESTART WORLD', restartRun, true);
     if (!touchMode) { ctx.font = `600 16px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.5)'; ctx.fillText('ENTER / SPACE', W / 2, 490); }
   }
 
@@ -1289,6 +1334,7 @@
       const text = `I beat World ${w + 1} "${WORLDS[w].name}" of Trust Issues (the hardest game ever made) in ${deaths} deaths 💀. Bet you can't.`;
       button(W / 2 - 350, 390, 340, 64, 'BRAG', () => { if (navigator.share) navigator.share({ text }).catch(() => {}); else { try { navigator.clipboard.writeText(text); toast('Copied. Go ruin a group chat.'); } catch (e) { toast(text); } } }, false);
       button(W / 2 + 10, 390, 340, 64, last ? 'THE END?' : `WORLD ${w + 2}: ${WORLDS[w + 1].name.toUpperCase()}`, nextWorld, true);
+      button(W / 2 - 170, 470, 340, 48, 'CHAOS RUN · new traps every try · +10', () => { chaos = true; runSeed = 1 + Math.floor(Math.random() * 1e9); loadLevel(startOf(w)); }, false);
     }
   }
 
@@ -1394,6 +1440,34 @@
   function drawHazards() {
     if (!sawSprite) sawSprite = renderSaw();
     for (const h of hazards) {
+      if (h.type === 'drop') {
+        if (h.st === 2) continue;
+        const hx = (h.x + 0.5) * T, top = h.st ? h.py - 34 : (h.y + 1) * T, wob = !h.st && Math.abs(p.x + p.w / 2 - hx) < 140 ? Math.sin(clock * 30) * 1.5 : 0;
+        ctx.save(); ctx.translate(hx + wob, top);
+        const g = ctx.createLinearGradient(-8, 0, 8, 0); g.addColorStop(0, '#dff6ff'); g.addColorStop(0.5, '#8fc8f0'); g.addColorStop(1, '#4a86b8');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(9, 0); ctx.lineTo(3, 18); ctx.lineTo(0, 34); ctx.lineTo(-3, 18); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(-5, 2, 2, 16);
+        if (wob) { ctx.fillStyle = 'rgba(200,235,255,0.8)'; ctx.beginPath(); ctx.arc(0, 36 + (clock * 60) % 10, 1.6, 0, Math.PI * 2); ctx.fill(); } // a drip: the tell
+        ctx.restore(); continue;
+      }
+      if (h.type === 'cam') {
+        if (h.ex === undefined) continue;
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = 'rgba(255,40,40,0.18)'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(h.bx, h.by); ctx.lineTo(h.ex, h.ey); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,90,80,0.9)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(h.bx, h.by); ctx.lineTo(h.ex, h.ey); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,120,100,0.8)'; ctx.beginPath(); ctx.arc(h.ex, h.ey, 5 + Math.sin(clock * 40) * 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        // the camera: a dark dome on a bracket, red LED, lens pointing down the beam
+        const ang = Math.atan2(h.ey - h.by, h.ex - h.bx);
+        ctx.fillStyle = '#2b2e34'; ctx.fillRect(h.bx - 12, h.by - 6, 24, 6);
+        ctx.save(); ctx.translate(h.bx, h.by); ctx.rotate(ang);
+        const dg = ctx.createRadialGradient(-4, -4, 2, 0, 0, 16); dg.addColorStop(0, '#6a7079'); dg.addColorStop(1, '#15171c');
+        ctx.fillStyle = dg; ctx.beginPath(); ctx.ellipse(4, 0, 16, 11, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0a0b0e'; ctx.beginPath(); ctx.arc(14, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,80,80,0.9)'; ctx.beginPath(); ctx.arc(14, 0, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = Math.floor(clock * 2) % 2 ? '#ff2e2e' : '#5a1010'; ctx.beginPath(); ctx.arc(h.bx - 8, h.by + 4, 2.2, 0, Math.PI * 2); ctx.fill();
+        continue;
+      }
       if (h.type === 'flag') {
         if (h.st === 3) continue;
         const bx = (h.x + 0.5) * T + (h.wx || 0), by = (h.y + 1) * T, walk = h.st === 2, hop = walk ? Math.abs(Math.sin(clock * 14)) * 6 : 0, lean = h.st === 1 ? Math.sin(clock * 20) * 0.08 : walk ? 0.25 : 0;
@@ -1757,7 +1831,7 @@
     const d = POPUPS[b.kind], x = b.x + jx, y = b.y;
     rr(ctx, x, y, b.w, b.h, 10); ctx.fillStyle = '#f4f1ff'; ctx.fill();
     ctx.strokeStyle = '#2a1a4a'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = b.kind === 'ad' ? '#ffb703' : b.kind === 'battery' ? '#ff2e63' : '#5d6bff';
+    ctx.fillStyle = b.kind === 'ad' ? '#ffb703' : b.kind === 'battery' ? '#ff2e63' : b.kind === 'easy' ? '#7bc043' : '#5d6bff';
     rr(ctx, x, y, b.w, 26, 10); ctx.fill(); ctx.fillRect(x, y + 14, b.w, 12);
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = `800 15px ${FONT}`; ctx.fillStyle = '#12052e';
     ctx.fillText(d.title, x + 12, y + 13);
@@ -1775,7 +1849,8 @@
       ctx.fillStyle = 'rgba(244,241,234,0.85)'; ctx.fillRect(57, 39, 5, 18); ctx.fillRect(66, 39, 5, 18);
       hits.push({ x: 36, y: 22, w: 56, h: 52, fn: pause });
     }
-    ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(244,241,234,0.85)'; ctx.fillText(li < 0 ? (customFrom === 'daily' ? `DAILY #${custom.daily}` : 'CUSTOM') : `W${worldOf(li) + 1} · ${subOf(li) + 1}/${WORLD_SIZE}`, 100, 48);
+    ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(244,241,234,0.85)'; ctx.fillText(li < 0 ? (customFrom === 'daily' ? `DAILY #${custom.daily}` : 'CUSTOM') : `W${worldOf(li) + 1} · ${subOf(li) + 1}/${sizeAt(li)}`, 100, 48);
+    if (chaos && li >= 0) { ctx.font = `900 13px ${FONT}`; ctx.fillStyle = '#ff4a3c'; ctx.fillText('CHAOS', 215 + (levelDeaths >= 3 ? 0 : 0), 48 + Math.sin(clock * 12) * 1.5); ctx.font = `800 22px ${FONT}`; }
     if (levelDeaths >= 3) { ctx.fillStyle = levelDeaths >= 10 ? '#e0312f' : '#ff8a5b'; ctx.font = `800 ${18 + Math.min(10, levelDeaths)}px ${FONT}`; ctx.fillText(`☠ ×${levelDeaths}`, 100, 80 + (levelDeaths >= 10 ? Math.sin(clock * 30) * 1.5 : 0)); ctx.font = `800 22px ${FONT}`; }
     // perk chip under the level label: what your skin is doing for you right now
     if (state === 'play' && li >= 0 && SKINS[skin].perk) {
@@ -1808,7 +1883,7 @@
   function drawCard() {
     if (cardT > 1.9) return;
     const tIn = clamp(cardT / 0.28, 0, 1), tOut = clamp((cardT - 1.45) / 0.45, 0, 1), e = ease(tIn), a = (1 - tOut) * clamp(cardT / 0.12, 0, 1);
-    const big = cardText ? cardText.big : li < 0 ? L.title : `${subOf(li) + 1} / ${WORLD_SIZE}`, small = cardText ? cardText.small : `“${L.title}”`;
+    const big = cardText ? cardText.big : li < 0 ? L.title : `${subOf(li) + 1} / ${sizeAt(li)}`, small = cardText ? cardText.small : `“${L.title}”`;
     const bandH = 170, by = 236 - tOut * 40, bw = W * e;
     ctx.save(); ctx.globalAlpha = a;
     ctx.fillStyle = 'rgba(8,8,14,0.55)'; ctx.fillRect(W / 2 - bw / 2, by, bw, bandH);
@@ -1903,7 +1978,7 @@
   // ---------- input ----------
   function anyPress() {
     unlockAudio();
-    if (state === 'title') { claimDaily(); forcedVariant = -1; runSeed = 1 + Math.floor(Math.random() * 1e9); loadLevel(qLevel ? startLevel : selWorld * WORLD_SIZE); return true; }
+    if (state === 'title') { claimDaily(); forcedVariant = -1; runSeed = 1 + Math.floor(Math.random() * 1e9); loadLevel(qLevel ? startLevel : startOf(selWorld)); return true; }
     if (state === 'end') { if (stateT > 1) { deaths = 0; store.set('deaths', 0); once.clear(); state = 'title'; stateT = 0; } return true; }
     if (state === 'worldclear') { if (stateT > 0.8) { if (li < 0) leaveCustom(); else nextWorld(); } return true; }
     return false;
@@ -1986,9 +2061,10 @@
     start: (i, v = -1) => { forcedVariant = v; loadLevel(i); }, step: n => { for (let i = 0; i < n; i++) update(STEP); },
     load: (level, from) => loadCustom(level, from), worldClear: i => { li = i; worldClear(); }, key: (code, down) => (down ? onKeyDown : onKeyUp)({ code, preventDefault() {} }), render: () => render(), get skins() { return SKINS; }, get texts() { return texts; }, get parts() { return parts; },
     get stateT() { return stateT; }, get lagT() { return lagT; }, get fade() { return fade; },
-    variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return WORLD_SIZE; },
+    variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return sizeOf(0); }, worldOf, subOf, sizeOf, startOf,
     get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
     get shieldT() { return shieldT; }, get lockedIn() { return lockT < 0.15; }, get halo() { return halo; },
+    spice: i => SPICE[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; },
     get hero() { return { x: p.x, y: p.y, tx: Math.floor((p.x + p.w / 2) / T), ty: Math.floor((p.y + p.h / 2) / T) }; },
   };
 
