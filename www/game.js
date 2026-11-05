@@ -1017,14 +1017,16 @@
 
   function drawShop() {
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    ctx.save(); ctx.font = `900 46px ${FONT}`; ctx.shadowColor = '#ff2fd0'; ctx.shadowBlur = 20; ctx.fillStyle = '#ffe9fb'; ctx.fillText('SHOP', 70, 58); ctx.restore();
-    ctx.textAlign = 'right'; ctx.font = `800 26px ${FONT}`; ctx.fillStyle = aura < 0 ? '#ff2e63' : '#ff6b9d'; ctx.fillText(`AURA ${aura}`, W - 70, 58);
+    ctx.save(); ctx.font = `400 64px ${DISPLAY}`; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 14; ctx.fillStyle = '#f4f1ea'; ctx.fillText('SKINS', 70, 60); ctx.restore();
+    ctx.textAlign = 'right'; ctx.font = `800 26px ${FONT}`; ctx.fillStyle = '#f2c400'; ctx.fillText(`AURA ${Math.round(auraShown)}`, W - 70, 58);
     const ids = Object.keys(SKINS), cols = 5, cw = 228, ch = 300, gap = 18, x0 = (W - (cols * cw + (cols - 1) * gap)) / 2;
     ids.forEach((id, n) => {
       const sk = SKINS[id], x = x0 + (n % cols) * (cw + gap), y = 110 + Math.floor(n / cols) * (ch + gap);
       const isOn = id === skin, has = owned.includes(id);
-      rr(ctx, x, y, cw, ch, 16); ctx.fillStyle = 'rgba(12,4,34,0.72)'; ctx.fill();
-      ctx.lineWidth = isOn ? 3 : 2; ctx.strokeStyle = isOn ? '#3ef2ff' : has ? 'rgba(178,107,255,0.8)' : 'rgba(255,255,255,0.18)'; ctx.stroke();
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'; rr(ctx, x + 3, y + 6, cw, ch, 14); ctx.fill();
+      rr(ctx, x, y, cw, ch, 14); ctx.fillStyle = 'rgba(22,24,30,0.86)'; ctx.fill();
+      const cg = ctx.createLinearGradient(0, y, 0, y + ch); cg.addColorStop(0, 'rgba(255,255,255,0.08)'); cg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = cg; ctx.fill();
+      ctx.lineWidth = isOn ? 2.5 : 1.2; ctx.strokeStyle = isOn ? '#f2c400' : has ? 'rgba(244,241,234,0.45)' : 'rgba(255,255,255,0.14)'; ctx.stroke();
       ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x + cw / 2, y + 172, 34, 7, 0, 0, Math.PI * 2); ctx.fill();
       drawPlayer(x + cw / 2, y + 150 + Math.sin(clock * 2 + n) * 3, 2.6, 0, sk, 'idle');
       ctx.textAlign = 'center'; ctx.font = `400 34px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(sk.name.toUpperCase(), x + cw / 2, y + 215);
