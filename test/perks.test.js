@@ -41,10 +41,22 @@ const pit = (v, i) => { i.r = true; };
   assert.strictEqual(ti.state, 'play', 'GOAT: the spike hit did not kill');
   assert.ok(ti.shieldT > 0.8 && ti.lives === 0, `shield running (${ti.shieldT.toFixed(2)}s) and the life spent`);
 }
-// Delulu: two extra lives per world run; Menace charms like Rizz
+// Delulu MANIFEST: a death on sublevel 2 rewinds to sublevel 1 (not the restart screen) while charges last
 {
-  const { ti } = fresh('delulu'); ti.start(0, 0); assert.strictEqual(ti.lives, 2, 'Delulu starts a world with 2 extra lives');
-  const { ti: m } = fresh('menace'); m.start(0, 0); assert.strictEqual(m.lives, 1, 'Menace starts with 1');
+  const { ti } = fresh('delulu');
+  ti.start(0, 0); assert.ok(ti.manifest >= 1 && ti.manifest <= 2, `Delulu rolls 1–2 rewinds (${ti.manifest})`);
+  ti.start(1, 0); globalThis.__tiBot = pit; let n = 0; while (n++ < 3000 && ti.state === 'play') ti.step(1); n = 0; while (n++ < 400 && (ti.state === 'dead' || ti.li !== 0)) ti.step(1);
+  assert.strictEqual(ti.li, 0, 'MANIFEST: rewound one sublevel instead of restarting the world');
+  assert.ok(ti.manifest <= 1, `the rewind did not re-arm the charges (${ti.manifest})`);
+  globalThis.__tiBot = null;
+}
+// Menace FEAR: a bullet passing the hero moves 10% slower while within 150 px
+{
+  const { ti } = fresh('menace');
+  const C = globalThis.CUSTOM, r = C.blank().map(x => x.split('')); r[12][2] = 'P'; r[12][20] = '<'; r[12][29] = 'O';
+  const L = C.compile({ title: 't', say: '', rows: r.map(x => x.join('')) }); L.rows = r.map(x => x.join(''));
+  ti.load(L, 'title'); let n = 0, slow = false; while (n++ < 1500 && ti.state === 'play') { ti.step(1); if (ti.hazardsFear) slow = true; }
+  assert.ok(slow, 'FEAR flagged a bullet near the hero');
 }
 // GOAT vs the falling ad in W1-3: the crush is absorbed, the ad is cleared, the hero keeps playing
 {

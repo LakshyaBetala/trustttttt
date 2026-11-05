@@ -226,5 +226,60 @@
         },
       ],
     },
+    {
+      // W5-11: a flat hallway with a checkpoint flag. Stopping at the flag (or anywhere under an icicle) is the death;
+      // a steady runner clears everything. The belt is a treadmill: it slows you under the second icicle.
+      title: 'Checkpoint (real)',
+      say: 'Final world perk: a checkpoint. Stand on the flag, wait for the save. Then the treadmill. Then home.',
+      taunt: 'The save failed. The icicle did not.',
+      map: build(m => { m.ceiling(); m.fill(15, 20, 13, 13, '['); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
+      hazards: [
+        { type: 'flag', x: 11, y: 12, line: 'Checkpoints were never real. The icicle is. Was. Keep up.' },
+        { type: 'drop', x: 11, y: 1 },
+        { type: 'drop', x: 18, y: 1 },
+      ],
+      variants: [
+        { tick(s, p, G) { once(s, 'a', p.tx >= 19, () => { G.spikes(25, 26, 12); G.say('Perk two: spikes. Jump. Now.'); }); } },
+        {
+          say: 'Checkpoint ahead. Fake. Icicle above it. Real. Do not stop. I am helping. Weird, right.',
+          tick(s, p, G) { once(s, 'a', p.tx >= 19, () => { G.collapse(25, 26, 13, 17); G.say('Perk two: no floor. Jump. Now.'); }); },
+        },
+        {
+          say: 'Checkpoint ahead. Real. Icicles above. Decorative. Stand on the flag. Admire them.',
+          tick(s, p, G) { once(s, 'a', p.tx >= 19, () => { G.spikes(25, 26, 12); G.dark(1.6); G.say('Perk two: spikes. Perk three: lights out.'); }); },
+        },
+      ],
+    },
+    {
+      // W5-12: two security cameras under floating booths sweep the floor; the beam stops at the block under each one,
+      // so you dash in when the beam is on the far side, hide, dash out. The belt drags idlers into camera one, the
+      // icicle punishes stopping after the pit, and the balcony portal is the world's last lie: gravity flips and the
+      // real one is back at spawn, on the ceiling, over both cameras, with something behind you.
+      title: 'Final boss: the cameras',
+      say: 'Two cameras. Hide under the blocks when the beam is on your side. The balcony portal is real. Trust the balcony.',
+      taunt: 'Caught in 4K. Literally.',
+      troll: [0],
+      map: build(m => {
+        m.ceiling(); m.fill(5, 7, 13, 13, ']'); m.fill(9, 11, 2, 8, '#'); m.put(10, 11, '#'); m.pit(16, 18);
+        m.fill(23, 25, 2, 8, '#'); m.put(24, 11, '#'); m.fill(30, 30, 3, 12, 'H'); m.fill(26, 27, 3, 3, '#');
+        m.put(2, 12, 'P'); m.put(27, 2, 'O');
+      }),
+      hazards: [
+        { type: 'cam', x: 10, y: 8, a0: -0.5, a1: 0.5, speed: 1.0 },
+        { type: 'cam', x: 24, y: 8, a0: -0.5, a1: 0.5, speed: 1.0 },
+        { type: 'drop', x: 19, y: 1 },
+      ],
+      onTroll(s, p, G) { trollBack(s, G, -450); G.gravity(-1); G.addPortal(2, 1); G.say('Real one is at spawn. On the ceiling. Walk it. Wall behind you. Zoom.'); },
+      variants: [
+        {},
+        {
+          say: 'Two cameras. They are off. Budget cuts. Walk under them like you pay rent.',
+          onTroll(s, p, G) { s.t = 1; G.card('WORLD CLEARED', '"lol no"'); G.gravity(-1); G.addPortal(2, 1); G.riser(200, 1.0); G.say('Real one is at spawn. On the ceiling. The moat rises anyway. Physics.'); },
+        },
+        {
+          onTroll(s, p, G) { trollBack(s, G, -450); G.gravity(-1); G.addPortal(2, 1); G.invert(true); s.inv = 1; G.say('Real one is at spawn. Ceiling. Controls flipped. Wall behind you. Lock in.'); },
+        },
+      ],
+    },
   ]);
 })(typeof window !== 'undefined' ? window : globalThis);

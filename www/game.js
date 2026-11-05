@@ -34,7 +34,7 @@
   // Five skins; the first two are reachable with starter aura, the last is the grind.
   // Six skins, six tiers. price / tier / blurb (3 lines, each fits the card) / fx = the in-game cosmetic the skin brings.
   // Skins. price ladder free → 1000. perks = what the skin does for you (flags, cumulative up the ladder):
-  //   lockIn (red rings + grace) < charm (chasers hesitate, cannons slower) < lives (extra lives per world run).
+  //   lockIn (rings + grace) < charm (chasers hesitate) < lives (one extra life per world) < fear (nearby traps 10% slower) < manifest (1–2 soft rewinds per world).
   //   rank = how much it helps, 1–5 stars, shown on the card. Looks-only skins have no perks.
   const SKINS = {
     classic: { name: 'Classic', price: 0, tier: 'DEFAULT', tierCol: '#9aa0aa', ink: '#15161c', head: '#f3e6d3', face: '#15161c', fx: '',
@@ -52,12 +52,12 @@
     goat: { name: 'GOAT', price: 500, tier: 'MYTHIC', tierCol: '#f2c400', ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: 'gold', chain: true, fx: 'goat', perks: { lives: 1 }, rank: 3,
       blurb: 'Touched grass. Came back glowing.|For whoever finished world 5.|Or paid. No judgment. Some judgment.', effect: 'gold light trail while you move',
       perk: 'One extra life per world run.|A deadly hit bounces off, gold shield|for a moment. Falls still kill.' },
-    menace: { name: 'Menace', price: 750, tier: 'MENACE', tierCol: '#ff3b1f', ink: '#1a0a0a', head: '#2a1414', face: '#ff3b1f', hoodie: '#8a0f0f', acc: 'horns', glow: 'red', fx: 'menace', perks: { lives: 1, charm: 1 }, rank: 4,
+    menace: { name: 'Menace', price: 750, tier: 'MENACE', tierCol: '#ff3b1f', ink: '#1a0a0a', head: '#2a1414', face: '#ff3b1f', hoodie: '#8a0f0f', acc: 'horns', glow: 'red', fx: 'menace', perks: { fear: 1 }, rank: 4,
       blurb: 'Red hoodie. Little horns. Big problem.|The narrator is scared of you. (Not.)|For 750 aura and zero sleep.', effect: 'fire trail · red glow · the narrator sweats',
-      perk: 'One extra life per world run,|AND the traps hesitate like Rizz.|Scary fit. Scared traps.' },
-    delulu: { name: 'Delulu', price: 1000, tier: 'DELULU', tierCol: '#ffa6e8', ink: '#5a2a66', head: '#fff0f7', face: '#5a2a66', hoodie: '#ff8fd8', acc: 'star', glow: 'pink', fx: 'delulu', perks: { lives: 2, charm: 1, lockIn: 1 }, rank: 5,
+      perk: 'Traps are scared of you: anything deadly|within arm\'s reach moves 10% slower.|Balls, saws, bullets, lasers, acid, icicles.' },
+    delulu: { name: 'Delulu', price: 1000, tier: 'DELULU', tierCol: '#ffa6e8', ink: '#5a2a66', head: '#fff0f7', face: '#5a2a66', hoodie: '#ff8fd8', acc: 'star', glow: 'pink', fx: 'delulu', perks: { manifest: 1 }, rank: 5,
       blurb: 'Pink hoodie. Star clip. Zero evidence.|Believes the exit is real every time.|The solulu. Allegedly.', effect: 'pink glow · pastel stars on every jump',
-      perk: 'TWO extra lives per world run,|traps hesitate, danger rings warn you.|Delusion is a shield. Literally.' },
+      perk: 'MANIFEST: die on sublevel 2+ and the game|believes you: restart ONE level back, not|from the start. 1–2 times per world. Random.' },
   };
   const PK = () => SKINS[skin].perks || {}; // the equipped skin's perk flags
 
@@ -115,6 +115,7 @@
     slam: () => { noise(0.3, 0.3, 250); tone(90, 40, 0.25, 'sine', 0.15); },
     whoosh: () => noise(0.3, 0.08, 2000),
     tick: () => tone(1400, 1400, 0.012, 'square', 0.008),
+    boom: () => { noise(0.3, 0.18, 300); tone(110, 35, 0.22, 'sine', 0.12); },
   };
   const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* no haptics */ } };
 
@@ -330,10 +331,16 @@
     () => { const kind = levelDeaths >= 4 ? 'easy' : 'rate'; G.popup(kind, p.x + p.w / 2 + 260, 0.8); G.later(3.3, () => { const i = blocks.findIndex(b => b.kind === kind); if (i >= 0) { burst(blocks[i].x + blocks[i].w / 2, blocks[i].y + blocks[i].h / 2, 12, ['#f4f1ff']); blocks.splice(i, 1); sfx.pop(); } }); }, // closes itself: never a permanent wall
     () => { mood('laugh', 1.2); say('lol'); },
   ];
+  let manifest = 0, rewinding = false; // Delulu: soft rewinds left in this world run (1 or 2, rolled at world start)
   let lives = 0; // extra lives left in this world run (GOAT 1, Menace 1, Delulu 2), armed when a world starts from sublevel 1
   let shieldT = 0, lockT = 99; // GOAT shield seconds left; Sigma LOCK IN: seconds since a hazard was last in range (drives the rings), no time scaling anywhere
   function afterDeath() {
     if (li < 0 || subOf(li) === gateOf(li)) { resetAttempt(); return; }
+    if (manifest > 0 && subOf(li) > 0) { // Delulu: rewind one sublevel instead of the restart screen
+      manifest--; sfx.whoosh(); const small = manifest ? 'the game believed you. one more in the tank.' : 'the game believed you. that was the last time.';
+      rewinding = true; startLoad(li - 1); G.later(0.5, () => { cardText = { big: 'MANIFESTED ✨', small }; cardT = 0; });
+      return;
+    }
     if (lives > 0) { lives--; resetAttempt(); say(lives ? 'Extra life spent. One left.' : 'Extra life spent. That was the last one.'); floatText('EXTRA LIFE · respawn', '#f2c400', false); burst(p.x + p.w / 2, p.y + p.h / 2, 30, ['#ffd76a', '#fff6d0', '#ffffff']); return; }
     state = 'continue'; stateT = 0;
   }
@@ -606,7 +613,7 @@
   function loadLevel(i) {
     li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0;
     cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
-    if (i >= 0 && subOf(i) === 0) lives = PK().lives || 0; // a world run starts: the skin's extra lives are armed
+    if (i >= 0 && subOf(i) === 0 && !rewinding) { lives = PK().lives || 0; manifest = PK().manifest ? 1 + (Math.random() < 0.5 ? 1 : 0) : 0; } rewinding = false; // a world run starts: extra lives / rewinds are armed (not on a MANIFEST rewind)
     if (i >= 0 && subOf(i) === 0) cardText = { big: `WORLD ${worldOf(i) + 1} · ${WORLDS[worldOf(i)].name.toUpperCase()}`, small: WORLDS[worldOf(i)].tagline || '' };
     if (i >= 0 && i + 1 > best) { best = i + 1; saveMeta(); }
     resetAttempt(); say(A.say);
@@ -842,10 +849,12 @@
         if (state === 'play' && p.x < b.x + b.w && p.x + p.w > b.x && p.y < b.y + b.h && p.y + p.h > b.y) die();
       }
     }
-    if (laser) { if (laser.delay > 0) laser.delay -= dt; else laser.x += laser.speed * dt; }
-    if (riser) { if (riser.delay > 0) riser.delay -= dt; else riser.y -= riser.speed * dt; }
+    const fear = PK().fear ? 1 : 0, scared = (x, y) => fear && Math.abs(x - (p.x + p.w / 2)) < 150 && Math.abs(y - (p.y + p.h / 2)) < 150; // Menace FEAR
+    if (laser) { if (laser.delay > 0) laser.delay -= dt; else laser.x += laser.speed * dt * (fear && Math.abs(laser.x - p.x) < 150 ? 0.9 : 1); }
+    if (riser) { if (riser.delay > 0) riser.delay -= dt; else riser.y -= riser.speed * dt * (fear && Math.abs(riser.y - (p.y + p.h)) < 150 ? 0.9 : 1); }
     for (const h of hazards) {
-      h.t += dt;
+      const near = h.bx !== undefined && h.bx > -900 && scared(h.bx, h.by); h.fear = near ? clock : h.fear;
+      h.t += near ? dt * 0.9 : dt;
       if (h.type === 'ball') { const a = (h.amp || 1.1) * Math.sin(h.t * h.speed); h.bx = h.x * T + Math.sin(a) * h.len; h.by = h.y * T + Math.cos(a) * h.len; }
       else if (h.type === 'saw') { const u = (1 - Math.cos(h.t * h.speed)) / 2; h.bx = lerp(h.x0 * T, h.x1 * T, u); h.by = lerp(h.y0 * T, h.y1 * T, u); }
       else if (h.type === 'npc') {
@@ -861,7 +870,8 @@
         const hx = (h.x + 0.5) * T;
         if (!h.st) { if (Math.abs(p.x + p.w / 2 - hx) < 70 && p.y > h.y * T) { h.st = 1; h.vy = 0; h.py = (h.y + 1) * T; sfx.crack(); } }
         else if (h.st === 1) {
-          h.vy += PH.g * dt; h.py += h.vy * dt;
+          const fk = scared(hx, h.py) ? 0.9 : 1; if (fk < 1) h.fear = clock;
+          h.vy += PH.g * dt * fk; h.py += h.vy * dt * fk;
           const ty = Math.floor((h.py + 2) / T), tx = Math.floor(hx / T);
           if ((ty >= 0 && ty < ROWS && solid(tx, ty)) || h.py > H + 40) { h.st = 2; burst(hx, h.py, 14, ['#dff6ff', '#9ad4ff', '#ffffff']); puff(hx, h.py, 4); sfx.collapse(); shake = Math.max(shake, 0.2); }
         }
@@ -881,12 +891,13 @@
       }
       else if (h.type === 'cannon') {
         const every = (h.every || 1.5) * (PK().charm ? 1.15 : 1); // charm perk
-        if (h.t >= every) { h.t -= every; if (PK().charm) texts.push({ t: '♥', x: (h.x + 0.5) * T, y: h.y * T - 10, life: 0.6, col: '#ff5fa2', size: 16, vy: -50 }); bullets.push({ x: (h.x + 0.5) * T + (h.dir || 1) * 24, y: (h.y + 0.5) * T, vx: (h.dir || 1) * (h.speed || 420), vy: 0, r: 10 }); sfx.pop(); }
+        if (h.t >= every) { h.t -= every; if (PK().charm) texts.push({ t: '♥', x: (h.x + 0.5) * T, y: h.y * T - 10, life: 0.6, col: '#ff5fa2', size: 16, vy: -50 }); bullets.push({ x: (h.x + 0.5) * T + (h.dir || 1) * 24, y: (h.y + 0.5) * T, vx: (h.dir || 1) * (h.speed || 420), vy: 0, r: 10 }); sfx.boom(); shake = Math.max(shake, 0.12); }
       }
     }
     for (let i = bullets.length - 1; i >= 0; i--) {
       const b = bullets[i];
-      b.x += b.vx * dt; b.y += b.vy * dt;
+      const fk = scared(b.x, b.y) ? 0.9 : 1; if (fk < 1) b.fear = clock;
+      b.x += b.vx * dt * fk; b.y += b.vy * dt * fk;
       if (b.x < -20 || b.x > W + 20 || b.y < -20 || b.y > H + 20 || solid(Math.floor(b.x / T), Math.floor(b.y / T))) { burst(b.x, b.y, 6, ['#6b7079', '#b8bec8']); bullets.splice(i, 1); }
     }
     for (const q of portals) {
@@ -1137,7 +1148,7 @@
       else if ((c === 'C' || c === 'F') && crumbles.has(ty * COLS + tx)) drawBreaking(tx, ty, crumbles.get(ty * COLS + tx));
     }
     drawHazards();
-    for (const h of hazards) if (h.r || h.type === 'drop') drawWarn(h.bx, h.by, h.r || 14, h.warn);
+    for (const h of hazards) if (h.r || h.type === 'drop') drawWarn(h.bx, h.by, h.r || 14, h.warn, h.fear);
     for (const sp of spikes) {
       const a = spikeAnim.get(sp.y * COLS + sp.x), rise = a === undefined ? 1 : clamp((clock - a) / 0.09, 0, 1);
       if (sp.c === '^') ctx.drawImage(spikeSprite, sp.x * T, sp.y * T + (1 - rise) * 26, T, T);
@@ -1424,7 +1435,7 @@
     button(850, 600, 165, 54, 'CODE', () => { if (window.__editor) window.__editor.askPromo(ED, redeem); }, false);
     button(1030, 600, 180, 54, store.get('adsFree', false) ? 'ADS: OFF ✓' : 'NO ADS · ₹49', () => toast(store.get('adsFree', false) ? 'You already own the ad-free version.' : 'Ads land with the store release. ₹49 removes them for good.'), false);
     ctx.font = `600 15px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(244,241,234,0.5)';
-    ctx.fillText(aura < 0 ? `AURA DEBT ${aura}. The shop is closed to you. Daily pays +${DAILY_AURA}. World clears pay. Cope.` : `Earn aura: +${SUB_AURA} first clear of a sublevel, +${WORLD_AURA} per world cleared, +${RECLEAR_AURA} world re-clear (+10 more in Chaos), +${ALL_WORLDS_AURA} for all worlds, +${DAILY_AURA} daily, login 5→40 each week, +5 friend levels (3/day). −1 per death. Debt is real.`, W / 2, 685);
+    ctx.fillText(aura < 0 ? `AURA DEBT ${aura}. The shop is closed to you. Daily pays +${DAILY_AURA}. World clears pay. Cope.` : `Earn aura: +${SUB_AURA} first clear, +${WORLD_AURA} per world, +${RECLEAR_AURA} re-clear (+10 in Chaos), +${ALL_WORLDS_AURA} all worlds, +${DAILY_AURA} daily, login 5→40 each week, +5 friend levels (3/day). −1 per death. Debt is real.`, W / 2, 685);
   }
 
   function drawGhost(cx, cy) {
@@ -1603,7 +1614,8 @@
 
   // Bullets are drawn after the blackout overlay so a dark level never hides an incoming shot.
   // Sigma LOCK IN ring: red pulse around a lethal thing that is in range right now
-  function drawWarn(x, y, r, warn) {
+  function drawWarn(x, y, r, warn, fear) {
+    if (fear !== undefined && clock - fear < 0.12) { const k = 1 + Math.sin(clock * 30) * 0.06; ctx.save(); ctx.strokeStyle = 'rgba(255,150,40,0.85)'; ctx.lineWidth = 2; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.arc(x + Math.sin(clock * 60) * 1.5, y, (r + 8) * k, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); ctx.fillStyle = '#ffa040'; ctx.font = `900 12px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('😨', x, y - r - 18); }
     if (warn === undefined || clock - warn > 0.12) return;
     const k = 1 + Math.sin(clock * 22) * 0.08;
     ctx.save(); ctx.strokeStyle = 'rgba(255,70,60,0.9)'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]); ctx.lineDashOffset = -clock * 60;
@@ -1612,7 +1624,7 @@
   }
   function drawBullets() {
     for (const b of bullets) {
-      drawWarn(b.x, b.y, b.r, b.warn);
+      drawWarn(b.x, b.y, b.r, b.warn, b.fear);
       ctx.fillStyle = 'rgba(90,90,90,0.25)'; ctx.beginPath(); ctx.arc(b.x - Math.sign(b.vx) * 14, b.y, 6, 0, Math.PI * 2); ctx.fill();
       const g = ctx.createRadialGradient(b.x - 3, b.y - 3, 1, b.x, b.y, b.r); g.addColorStop(0, '#8a8f98'); g.addColorStop(1, '#1b1e23');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
@@ -1911,9 +1923,9 @@
     // perk chip under the level label: what your skin is doing for you right now
     if (state === 'play' && li >= 0 && SKINS[skin].perk) {
       const k = skin, pk = PK(), bits = [];
-      if (pk.lives) bits.push(shieldT > 0 ? '◯ SHIELD' : lives > 0 ? `◯ ${lives} LIFE${lives > 1 ? 'S' : ''}` : '◯ 0 LIVES');
-      if (pk.charm) bits.push('♥ CHARM'); if (pk.lockIn) bits.push(lockT < 0.15 ? '◎ LOCKED IN' : '◎ LOCK IN');
-      const txt = bits.join(' · '), on = pk.lives ? lives > 0 || shieldT > 0 : true;
+      if (pk.lives) bits.push(shieldT > 0 ? '◯ SHIELD' : lives > 0 ? `◯ ${lives} ${lives > 1 ? 'LIVES' : 'LIFE'}` : '◯ 0 LIVES');
+      if (pk.charm) bits.push('♥ CHARM'); if (pk.lockIn) bits.push(lockT < 0.15 ? '◎ LOCKED IN' : '◎ LOCK IN'); if (pk.fear) bits.push('😨 FEAR'); if (pk.manifest) bits.push(`✨ MANIFEST ${manifest}`);
+      const txt = bits.join(' · '), on = pk.lives ? lives > 0 || shieldT > 0 : pk.manifest ? manifest > 0 : true;
       ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'left'; const tw = ctx.measureText(txt).width + 18, cy = levelDeaths >= 3 ? 108 : 80;
       const br = shieldT > 0 ? 0.35 + Math.abs(Math.sin(clock * 16)) * 0.5 : on ? 0.08 + Math.abs(Math.sin(clock * 2.2)) * 0.12 : 0;
       rr(ctx, 100, cy - 11, tw, 22, 11); ctx.fillStyle = 'rgba(20,22,28,0.6)'; ctx.fill(); if (br) { ctx.fillStyle = SKINS[k].tierCol + Math.round(br * 255).toString(16).padStart(2, '0'); ctx.fill(); } ctx.strokeStyle = on ? SKINS[k].tierCol : 'rgba(255,255,255,0.18)'; ctx.lineWidth = on ? 1.5 : 1; ctx.stroke();
@@ -2121,7 +2133,7 @@
     get stateT() { return stateT; }, get lagT() { return lagT; }, get fade() { return fade; },
     variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return sizeOf(0); }, worldOf, subOf, sizeOf, startOf,
     get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
-    get shieldT() { return shieldT; }, get lockedIn() { return lockT < 0.15; }, get lives() { return lives; }, get halo() { return lives > 0; },
+    get shieldT() { return shieldT; }, get lockedIn() { return lockT < 0.15; }, get lives() { return lives; }, get halo() { return lives > 0; }, get manifest() { return manifest; }, get hazardsFear() { return bullets.some(b => b.fear && clock - b.fear < 0.05) || hazards.some(h => h.fear && clock - h.fear < 0.05); },
     spice: i => SPICE[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; },
     get hero() { return { x: p.x, y: p.y, tx: Math.floor((p.x + p.w / 2) / T), ty: Math.floor((p.y + p.h / 2) / T) }; },
   };

@@ -123,5 +123,23 @@
       if (v.onGround && near(v, 1020, 1040)) i.jPressed = true;
       if (v.onGround && near(v, 650, 700)) { if (safe(s._t)) i.jPressed = true; else hold(i, 0); }
     },
+    // 11 Rest day: jump the pit off the first treadmill, walk steadily under the ice packs, hop whatever appears at 28-29.
+    (v, i, s) => { clock(s); hold(i, v.cx > 1225 ? -1 : 1); jumpAt(v, i, [360, 385], [1080, 1110]); },
+    // 12 Form check: over the benches. Jump 1 while the ball swings right, jog in place on the treadmill bench until it
+    // swings left, jump 2, drop off bench 3 and hop 28-29. Ball x = 560 + 410·sin(1.1·sin(1.6t)): right half when sin(1.6t) > 0.
+    (v, i, s) => {
+      clock(s); i.j = true;
+      const P = 2 * Math.PI / 1.6;
+      if (!s._b1) { hold(i, 1); jumpAt(v, i, [115, 150]); if (v.onGround && v.ty <= 9 && v.cx > 200) s._b1 = 1; return; }
+      if (!s._b2) {
+        if (!gate(v, i, s, '_g1', 320, t => { const m = mod(t, P); return m > 0.1 && m < 0.9; })) return;
+        jumpAt(v, i, [320, 345]); if (v.onGround && v.cx > 480) s._b2 = 1; return;
+      }
+      if (!s._b3) {
+        if (!gate(v, i, s, '_g2', 610, t => { const m = mod(t, P); return m > 2.1 && m < 2.9; })) return;
+        jumpAt(v, i, [610, 640]); if (v.onGround && v.cx > 760) s._b3 = 1; return;
+      }
+      hold(i, v.cx > 1225 ? -1 : 1); jumpAt(v, i, [1080, 1110]);
+    },
   ];
 })(typeof window !== 'undefined' ? window : globalThis);

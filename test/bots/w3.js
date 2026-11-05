@@ -133,5 +133,20 @@
       if (!s._go && ballLow(tt, B10, 1.2, 440)) { hold(i, 0); return; }
       s._go = 1; hold(i, -1); // committed: never stop inside the swing
     },
+    // 11 Pinned: hop both pits, run straight through the fake checkpoint (the icicle only kills a stopper), clear the end trap.
+    (v, i) => {
+      if (dropping(v, i)) return;
+      hold(i, 1); jumpAt(v, i, [290, 340], [700, 725], [1020, 1045], hug(v.blocks[0]));
+    },
+    // 12 Screenshotted: both cameras share the attempt clock (a0 -0.8, a1 0.65, speed 1.2) and stab the floor through the roof gap
+    // while a is in [0.22, 0.65]. Wait before each tunnel, go once the beam has left the gap, let the belt carry you through.
+    (v, i, s) => {
+      const t = clock(s), a = -0.075 + 0.725 * Math.sin(1.2 * t), rising = Math.cos(1.2 * t) > 0;
+      i.j = false;
+      const z = v.cx < 700 ? 0 : 1, w0 = z ? 820 : 300, w1 = z ? 850 : 330, key = '_go' + z;
+      if (s[key]) { hold(i, 1); return; }
+      hold(i, v.cx < w0 ? 1 : v.cx > w1 ? -1 : 0);
+      if (near(v, w0, w1) && ((!rising && a < 0.15) || (rising && a < -0.55))) s[key] = 1;
+    },
   ];
 })(typeof window !== 'undefined' ? window : globalThis);

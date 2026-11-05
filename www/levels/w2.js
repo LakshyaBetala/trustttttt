@@ -19,6 +19,11 @@
     G.say('Home is at spawn. Coach is behind you. Same ball. Go.');
   }
 
+  // 11: a second narrator flag (s.b) so the mid-level line never collides with the variant's at() (s.a)
+  const rest = (s, p, G) => { if (!s.b && p.tx >= 13) { s.b = 1; G.say('Ice packs above are hung SECURELY. Do not stop to check. Checkpoint ahead.'); } };
+  // 12: fires once the player goes over the first bench instead of under the camera
+  const form = (s, p, G) => { if (!s.b && p.onGround && p.ty <= 9) { s.b = 1; G.say('Over the top? Fine. Bench 2 is a treadmill. The ball is NOT decor this time.'); } };
+
   defineWorld('Touch grass', 'no pain, no gain. mostly pain.', [
     {
       title: 'Warm-up set',
@@ -153,6 +158,48 @@
         { onTroll(s, p, G) { grass(s, p, G); G.spikes(22, 23, 12); } },
         { onTroll(s, p, G) { grass(s, p, G); G.collapse(22, 23, 13, 17); } },
         { onTroll(s, p, G) { grass(s, p, G); G.speed(1.5); G.dropHud(0.5); G.say('Sigma mode. Coach is faster too. Also catch.'); } },
+      ],
+    },
+    {
+      title: 'Rest day',
+      say: 'Rest day, twig. Treadmills on low, ice packs on the rack, and a CHECKPOINT halfway. Coach got soft.',
+      taunt: 'You died on a REST DAY. That is not even a day.',
+      // treadmill 1 carries you into a 3-wide pit at 440 px/s; the ice packs hang over plain floor (a belt would carry a
+      // stopped player out from under them) and drop when you get close: a steady walk clears them, stopping to look does not
+      map: build(m => {
+        m.fill(4, 9, 13, 13, ']'); m.pit(10, 12); m.fill(19, 24, 13, 13, '['); m.put(2, 12, 'P'); m.put(30, 12, 'O');
+      }),
+      hazards: [
+        { type: 'flag', x: 15, y: 12, line: 'Checkpoint got deleted. HR called it a liability. Keep going.' },
+        { type: 'drop', x: 17, y: 0 }, { type: 'drop', x: 26, y: 0 },
+      ],
+      tick: rest,
+      variants: [
+        { tick: seq(rest, at(23, (s, p, G) => { G.spikes(28, 29, 12); G.say('Cooldown: spikes. Stretch over them.'); })) },
+        { tick: seq(rest, at(23, (s, p, G) => { G.collapse(28, 29, 13, 17); G.say('Floor took the rest day too.'); })) },
+        { tick: seq(rest, at(23, (s, p, G) => { G.set(25, 27, 13, '['); G.spikes(28, 29, 12); G.say('Last treadmill. Reverse. Spikes after it. Jump off a treadmill, yes that is a thing.'); })) },
+      ],
+    },
+    {
+      title: 'Form check',
+      say: 'Final set. Coach put form-check cameras under every bench. Red light = good form. Walk under them, let him see you.',
+      taunt: 'Form check failed. The camera does not lie. Coach does.',
+      // the lie: the beams under the benches kill. The route is over the benches, timed against the ball; bench 2 is a
+      // reverse treadmill, so waiting for the ball walks you backwards off it onto the spikes
+      map: build(m => {
+        m.fill(5, 8, 10, 10, '#'); m.spikes(9, 11); m.fill(12, 15, 10, 10, '['); m.spikes(16, 18); m.fill(19, 22, 10, 10, '#');
+        m.put(2, 12, 'P'); m.put(30, 12, 'O');
+      }),
+      hazards: [
+        { type: 'cam', x: 6, y: 10, a0: -0.8, a1: 0.8, speed: 1.2 }, { type: 'cam', x: 13, y: 10, a0: -0.8, a1: 0.8, speed: 1.2 },
+        { type: 'cam', x: 21, y: 10, a0: -0.8, a1: 0.8, speed: 1.2 },
+        { type: 'ball', x: 14, y: -2, len: 410, speed: 1.6 },
+      ],
+      tick: form,
+      variants: [
+        { tick: seq(form, at(24, (s, p, G) => { G.spikes(28, 29, 12); G.say('Cooldown. Spikes. Form matters.'); })) },
+        { tick: seq(form, at(24, (s, p, G) => { G.collapse(28, 29, 13, 17); G.say('Floor quit the gym.'); })) },
+        { tick: seq(form, at(24, (s, p, G) => { G.speed(1.6); G.spikes(28, 29, 12); G.say('Pre-workout kicked in. You are fast now. The spikes are still spikes.'); })) },
       ],
     },
   ]);

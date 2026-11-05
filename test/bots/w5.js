@@ -28,5 +28,22 @@
     (v, i, s) => { const d = s.inv ? -1 : 1; hold(i, (v.cx > 1195 ? -1 : 1) * d); jumpAt(v, i, [840, 870]); },
     (v, i, s) => { if (s.t) { hold(i, -1); jumpAt(v, i, [575, 600], [340, 380]); return; } hold(i, 1); i.j = true; },
     (v, i) => { toEnd(v, i); jumpAt(v, i, [655, 675], [965, 985]); },
+    // 11: never stop (icicles over the flag and the belt), one jump over the end trap
+    (v, i) => { toEnd(v, i); jumpAt(v, i, [905, 935]); },
+    // 12: cameras are deterministic from attempt start (s.n counts sim steps), so wait at the mouth of each cone
+    // until the beam stays out of the dash strip, hide under the block, dash out; climb the wall, troll portal,
+    // then gravity flips: walk the ceiling back to the real portal at spawn (x 100).
+    (v, i, s) => {
+      s.n = (s.n || 0) + 1;
+      const d = s.inv ? -1 : 1, go = dir => hold(i, dir * d);
+      const beam = (cx, dt) => cx + 147 * Math.tan(0.5 * Math.sin((s.n - 1) / 120 + dt)); // beam x at hero height
+      const clear = (cx, x0, x1, dur) => { for (let k = 0; k <= dur; k += 0.05) { const b = beam(cx, k); if (b > x0 && b < x1) return false; } return true; };
+      if (s.t) { go(v.cx > 110 ? -1 : 1); return; }
+      if (v.cy < 125 && v.cx > 1100) { go(-1); return; }
+      if (v.cx > 1150) { go(1); jumpAt(v, i, [1150, 1195]); wallClimb(v, i, 1); return; }
+      const wait = (a, b, cx, x0, x1, dur) => near(v, a, b) && !clear(cx, x0, x1, dur);
+      if (wait(0, 170, 420, 300, 440, 0.8) || wait(390, 415, 420, 400, 540, 0.4) || wait(845, 870, 980, 870, 1000, 0.5) || wait(950, 975, 980, 960, 1100, 0.45)) { go(0); return; }
+      go(1); jumpAt(v, i, [600, 625]);
+    },
   ];
 })(typeof window !== 'undefined' ? window : globalThis);

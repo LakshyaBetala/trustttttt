@@ -33,6 +33,16 @@
     if (s.g === 1 && p.cx >= 1000) { s.g = 2; end(G); }
   };
 
+  const DROP = (x, y) => ({ type: 'drop', x, y });
+  const CAM = (x, a0, a1, speed, phase = 0) => ({ type: 'cam', x, y: 5, a0, a1, speed, phase });
+  // Cameras: mirror of the engine's sweep so bots can wait for the shade. s.cam[i] = { a: beam angle from straight down, da: its change }.
+  const camLevel = hz => ({ hazards: hz, tick(s, p, G, dt) {
+    s.ht = (s.ht || 0) + dt;
+    const ang = (h, t) => h.a0 + (h.a1 - h.a0) * (0.5 + 0.5 * Math.sin(t * h.speed));
+    s.cam = hz.filter(h => h.type === 'cam').map(h => { const t = s.ht + (h.phase || 0), a = ang(h, t - dt); return { a, da: a - ang(h, t - 2 * dt) }; });
+  } });
+  const ride = (x, fn) => (s, p, G) => { if (!s.r && p.tx >= x) { s.r = 1; fn(G); } };
+
   defineWorld('Cooked', 'the floor is lava. so is everything else.', [
     {
       title: 'Mid heat',
@@ -173,6 +183,41 @@
         {},
         { say: 'Last one. This time the portal is real. Fr fr.', onTroll(s, p, G) { s.t = 1; G.card('WORLD 5', '"you wish"'); G.addPortal(2, 12); G.set(18, 24, 13, 'C'); G.laser(-120, 0.8); const b = BALL(13); G.hazard(b); track(s, b, s.ht - 1 / 120); G.say('It was not. Back to spawn. Mind the ball.'); } },
         { onTroll(s, p, G) { s.t = 1; G.card('WORLD 5', '"almost"'); G.addPortal(2, 12); G.set(9, 14, 13, 'C'); G.laser(-120, 0.8); G.flipScreen(99); const b = BALL(12); G.hazard(b); track(s, b, s.ht - 1 / 120); G.say('Spawn. Ball over the spikes. Screen upside down. You got this.'); } },
+      ],
+    },
+    {
+      title: 'Free ride',
+      say: 'Conveyor to the portal. Stand still. Let the belt do the work.',
+      taunt: 'Stood still. As instructed.',
+      // icicles: the high ones miss a steady walker even on a reversed belt (220 px/s); the low one only misses a runner
+      map: build(m => { m.ceiling(); m.pit(14, 15); m.fill(4, 13, 13, 13, ']'); m.fill(16, 26, 13, 13, ']'); m.fill(8, 10, 7, 7, '#'); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
+      hazards: [DROP(9, 7), DROP(13, 0), DROP(19, 0), DROP(23, 0), DROP(26, 0), { type: 'flag', x: 19, y: 12, line: 'Checkpoints are not real. The belt is. Kinda.' }],
+      variants: [
+        { tick: ride(19, G => { G.set(16, 26, 13, '['); G.say('Belt reversed. Walk. Do not stop under the pointy bits.'); }) },
+        { say: 'Icicles only fall if you look at them. Do not look.', tick: ride(12, G => { G.set(12, 13, 13, '['); G.set(16, 26, 13, '['); G.dark(99); G.card('LOW POWER MODE', 'belt runs backwards to save power'); }) },
+        { say: 'Belt is one-way. Physics. Look it up.', tick: ride(19, G => { G.set(16, 26, 13, '['); G.flipScreen(99); G.say('Belt reversed. Screen reversed. Cancels out. (It does not.)'); }) },
+      ],
+    },
+    {
+      title: 'On camera',
+      say: 'Two cameras. The red line kills. Hide under the blocks when it swings by. Portal is real. I checked.',
+      taunt: 'Caught in 4K.',
+      troll: [0],
+      // each camera's beam is cut by the floating block beside it: the floor under that block is the only way past
+      map: build(m => {
+        m.ceiling(); m.pit(14, 15);
+        m.fill(6, 10, 5, 5, '#'); m.fill(10, 11, 9, 9, '#');
+        m.fill(21, 25, 5, 5, '#'); m.fill(20, 21, 9, 9, '#');
+        m.fill(21, 25, 13, 13, '[');
+        m.fill(5, 6, 1, 1, 'v'); m.fill(16, 17, 1, 1, 'v');
+        m.put(2, 12, 'P'); m.put(30, 12, 'O');
+      }),
+      ...camLevel([CAM(8, -0.3, 0.8, 1.2, 2), CAM(23, -0.8, 0.7, 1.0)]),
+      onTroll(s, p, G) { s.t = 1; G.card('CAUGHT', 'in 4K'); G.gravity(-1); G.addPortal(2, 1); G.laser(-200, 0.6); G.say('That portal was footage. Real one is upstairs, at spawn. Walk the ceiling. Do not look back.'); },
+      variants: [
+        {},
+        { say: 'Cameras are off today. Budget cuts. Walk it.', onTroll(s, p, G) { s.t = 1; G.card('CAUGHT', 'in 4K'); G.gravity(-1); G.addPortal(2, 1); G.laser(-170, 0.6); G.dark(99); G.say('Budget cuts hit the lights too. Ceiling. Spawn. Go.'); } },
+        { onTroll(s, p, G) { s.t = 1; s.inv = true; G.card('CAUGHT', 'in 4K'); G.gravity(-1); G.addPortal(2, 1); G.laser(-170, 0.6); G.invert(true); G.flipScreen(99); G.say('Upstairs. Hands swapped. Screen swapped. Spawn. Hurry.'); } },
       ],
     },
   ]);

@@ -278,5 +278,57 @@
         },
       ],
     },
+    {
+      title: 'Pinned',
+      say: 'gc: "admin pinned a checkpoint. stand on it. you earned a break."',
+      taunt: 'Unpinned.',
+      // the checkpoint is real enough to shout; the icicle over it only kills whoever stops to enjoy it
+      map: build(m => { m.pit(9, 11); m.fill(12, 15, 13, 13, '['); m.pit(19, 21); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
+      hazards: [{ type: 'flag', x: 16, y: 12, line: 'gc: "checkpoint unpinned. it was never pinned."' }, { type: 'drop', x: 16, y: 0 }],
+      variants: [
+        { tick(s, p, G) { if (!s.a && p.tx >= 24) { s.a = 1; G.spikes(27, 27, 12); G.say('gc: "admin left the chat"'); } } },
+        {
+          say: 'gc: "checkpoint is real. the admin said so. the admin is me."',
+          tick(s, p, G) {
+            if (!s.l && p.tx >= 18) { s.l = 1; G.laser(170, 0.6); G.say('gc: "checkpoint activated something. probably fine."'); }
+            if (!s.a && p.tx >= 24) { s.a = 1; G.collapse(27, 27, 13, 17); G.say('gc: "floor unpinned too"'); }
+          },
+        },
+        {
+          say: 'gc: "no popups after the checkpoint. we are classy now."',
+          tick(s, p, G) { if (!s.a && p.tx >= 17) { s.a = 1; G.popup('battery', 1150, 0.5); G.movePortal(0, 28, 10); G.say('gc: "checkpoint drained your aura. portal is on the popup."'); } },
+        },
+      ],
+    },
+    {
+      title: 'Screenshotted',
+      say: 'gc: "someone is screenshotting. the roofs are cover. the gaps in the roofs are gaps. the belts do not care."',
+      taunt: 'Screenshotted. Posted. Ratioed.',
+      // two cameras sweep two roofed tunnels; the beam only reaches the floor through the 2-tile gap in each roof, and the
+      // belt underneath means nobody waits inside. Leaving tunnel one freezes the picture (not the game) over the end trap.
+      map: build(m => {
+        m.fill(9, 17, 7, 7, '#'); m.fill(22, 30, 7, 7, '#'); m.fill(9, 17, 10, 10, '#'); m.fill(22, 30, 10, 10, '#');
+        m.fill(13, 14, 10, 10, '.'); m.fill(26, 27, 10, 10, '.'); m.fill(9, 17, 13, 13, ']'); m.fill(22, 29, 13, 13, ']');
+        m.put(2, 12, 'P'); m.put(30, 12, 'O');
+      }),
+      hazards: [{ type: 'cam', x: 12, y: 7, a0: -0.8, a1: 0.65, speed: 1.2 }, { type: 'cam', x: 25, y: 7, a0: -0.8, a1: 0.65, speed: 1.2 }],
+      variants: [
+        { tick(s, p, G) { if (!s.l && p.onGround && p.tx >= 18 && p.tx <= 21) { s.l = 1; G.lag(0.7); G.say('gc: "screenshot taken. app froze. you did not."'); } } },
+        {
+          say: 'gc: "nothing hangs between the tunnels. stop there, breathe, admire the screenshot."',
+          hazards: [{ type: 'cam', x: 12, y: 7, a0: -0.8, a1: 0.65, speed: 1.2 }, { type: 'cam', x: 25, y: 7, a0: -0.8, a1: 0.65, speed: 1.2 }, { type: 'drop', x: 19, y: 0 }],
+          tick(s, p, G) { if (!s.l && p.onGround && p.tx >= 18 && p.tx <= 21) { s.l = 1; G.lag(0.7); G.say('gc: "app froze. the icicle did not."'); } },
+        },
+        {
+          say: 'gc: "floor between the tunnels is regular floor. regular. floor."',
+          map: build(m => {
+            m.fill(9, 17, 7, 7, '#'); m.fill(22, 30, 7, 7, '#'); m.fill(9, 17, 10, 10, '#'); m.fill(22, 30, 10, 10, '#');
+            m.fill(13, 14, 10, 10, '.'); m.fill(26, 27, 10, 10, '.'); m.fill(9, 29, 13, 13, ']');
+            m.put(2, 12, 'P'); m.put(30, 12, 'O');
+          }),
+          tick(s, p, G) { if (!s.l && p.onGround && p.tx >= 18 && p.tx <= 21) { s.l = 1; G.lag(0.7); G.say('gc: "app froze. the belt did not."'); } },
+        },
+      ],
+    },
   ]);
 })(typeof window !== 'undefined' ? window : globalThis);

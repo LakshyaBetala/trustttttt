@@ -131,5 +131,84 @@
         G.say("Real one's at spawn. Run. Bye.");
       },
     },
+    {
+      title: 'Checkpoint',
+      say: 'Patch 1.1: checkpoints added. Touch the flag, die after it, respawn at the flag. QoL. You\'re welcome.',
+      taunt: 'Respawned at the flag. The flag is at the start now. It walked here.',
+      map: build(m => { m.ceiling(); m.pit(23, 25); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
+      hazards: [
+        { type: 'flag', x: 8, y: 12, line: 'Checkpoint saved. Jk. It walked. Flags have places to be.' },
+        { type: 'drop', x: 13, y: 0 }, { type: 'drop', x: 16, y: 0 }, { type: 'drop', x: 20, y: 0 },
+      ],
+      variants: [
+        { // belt against you: 220 px/s still clears every icicle, stopping to think does not
+          map: build(m => { m.ceiling(); m.pit(23, 25); m.fill(11, 20, 13, 13, '['); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
+          tick(s, p, G) { if (!s.a && p.tx >= 11) { s.a = 1; G.say('Belt goes left. Icicles go down. You go right. Do NOT stop to do the math.'); } },
+        },
+        { // belt with you, then the picture freezes: whoever lets go of right stops under an icicle
+          map: build(m => { m.ceiling(); m.pit(23, 25); m.fill(11, 20, 13, 13, ']'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
+          tick(s, p, G) { if (!s.a && p.tx >= 12) { s.a = 1; G.lag(0.6); G.say('Reconnecting... keep holding right. Or let go. Not my ceiling.'); } },
+        },
+        { // no belt, the screen flips but the controls do not
+          tick(s, p, G) { if (!s.a && p.tx >= 11) { s.a = 1; G.flipScreen(2.5); G.say('Screen flipped. Keys did not. Right is still right. Probably.'); } },
+        },
+      ],
+    },
+    {
+      title: 'Caught in 4K',
+      say: 'Last one, fr this time. Security cam. Red beam = caught = dead. Walk under it, the beam is slow.',
+      taunt: 'Caught in 4K. Clip it.',
+      troll: [0],
+      map: build(m => {
+        m.ceiling(); m.fill(5, 10, 1, 8, '#'); m.put(7, 10, '#'); // the shelf under the cam is the only blind spot
+        m.fill(18, 19, 1, 1, 'v'); m.fill(12, 13, 1, 1, 'v'); // ceiling teeth: decorative until they are not
+        m.pit(13, 15); m.fill(20, 20, 7, 12, 'H'); m.fill(21, 30, 7, 12, '#');
+        m.put(2, 12, 'P'); m.put(29, 6, 'O');
+      }),
+      hazards: [{ type: 'cam', x: 7, y: 8, a0: -0.8, a1: 0.8, speed: 1.0 }, { type: 'drop', x: 27, y: 0 }],
+      tick(s, p, G) {
+        if (!s.a && p.tx >= 11 && p.ty >= 11) { s.a = 1; G.say('See? Slow beam. Unlike the beam, I never lie.'); }
+        if (!s.w && p.wall) { s.w = 1; G.say('Cyan wall. Jump, jump again. You know this. Icicle up top, do not stop.'); }
+      },
+      onTroll(s, p, G) {
+        s.t = 1; G.card('WORLD 2', '"gravity has been revoked"'); G.gravity(-1); G.collapse(5, 10, 1, 8); G.addPortal(2, 1);
+        G.say('Real door is on the ceiling, back at spawn. Mind the teeth. Jump is down now. Cope.');
+      },
+      variants: [
+        {
+          map: build(m => {
+            m.ceiling(); m.fill(5, 10, 1, 8, '#'); m.put(7, 10, '#'); m.fill(18, 19, 1, 1, 'v'); m.fill(12, 13, 1, 1, 'v');
+            m.pit(13, 15); m.fill(16, 19, 13, 13, '['); m.fill(20, 20, 7, 12, 'H'); m.fill(21, 30, 7, 12, '#');
+            m.put(2, 12, 'P'); m.put(29, 6, 'O');
+          }),
+          tick(s, p, G) {
+            if (!s.a && p.tx >= 11 && p.ty >= 11) { s.a = 1; G.say('See? Slow beam. Unlike the beam, I never lie.'); }
+            if (!s.b && p.onGround && p.tx >= 16 && p.ty >= 11) { s.b = 1; G.say('Belt goes backwards. Like your progress. Keep pushing.'); }
+            if (s.t && !s.f && p.tx <= 26) { s.f = 1; G.flipScreen(4); G.say('Flipped the screen too. Now it looks normal. You are welcome.'); }
+          },
+        },
+        {
+          map: build(m => {
+            m.ceiling(); m.fill(5, 10, 1, 8, '#'); m.put(7, 10, '#'); m.fill(18, 19, 1, 1, 'v'); m.fill(12, 13, 1, 1, 'v');
+            m.pit(13, 15); m.fill(16, 19, 13, 13, ']'); m.fill(20, 20, 7, 12, 'H'); m.fill(21, 30, 7, 12, '#');
+            m.put(2, 12, 'P'); m.put(29, 6, 'O');
+          }),
+          hazards: [{ type: 'cam', x: 7, y: 8, a0: -0.8, a1: 0.8, speed: 1.0 }, { type: 'drop', x: 25, y: 0 }],
+          tick(s, p, G) {
+            if (!s.a && p.tx >= 11 && p.ty >= 11) { s.a = 1; G.say('See? Slow beam. Unlike the beam, I never lie.'); }
+            if (!s.b && p.onGround && p.tx >= 16 && p.ty >= 11) { s.b = 1; G.say('Free speed boost. Suspicious? Correct. Still, go.'); }
+            if (s.t && !s.f && p.tx <= 24) { s.f = 1; G.lag(0.5); G.say('Reconnecting... the ceiling has a weak signal.'); }
+          },
+        },
+        {
+          hazards: [{ type: 'cam', x: 7, y: 8, a0: -0.8, a1: 0.8, speed: 1.0 }, { type: 'drop', x: 24, y: 0 }, { type: 'drop', x: 27, y: 0 }],
+          tick(s, p, G) {
+            if (!s.a && p.tx >= 11 && p.ty >= 11) { s.a = 1; G.say('See? Slow beam. Unlike the beam, I never lie.'); }
+            if (!s.b && p.onGround && p.ty <= 6 && p.tx >= 21) { s.b = 1; G.say('Two icicles. One rule. Do not stop.'); }
+            if (s.t && !s.f && p.tx <= 26) { s.f = 1; G.size(16); G.say('Ratioed. Smaller hero, same teeth. Hop.'); }
+          },
+        },
+      ],
+    },
   ]);
 })(typeof window !== 'undefined' ? window : globalThis);

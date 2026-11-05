@@ -55,6 +55,6 @@ ti.worldClear(9); assert.strictEqual(aura(), 77, 'a world re-clear pays +10');
   for (const k of ['sigma', 'rizz', 'goat', 'menace', 'delulu']) { const l = SK[k].perk.split('|'); assert.ok(l.length === 3 && l.every(x => x.length <= 52), `${k} perk is three short lines`); }
   for (const k of ['classic', 'npc', 'ohio']) assert.ok(!SK[k].perk && !SK[k].perks, `${k} has no perk`);
   const ranks = ['sigma', 'rizz', 'goat', 'menace', 'delulu'].map(k => SK[k].rank); assert.deepStrictEqual(ranks, [1, 2, 3, 4, 5], 'perks are ranked by price: each pricier skin helps more');
-  assert.ok(SK.delulu.perks.lives === 2 && SK.menace.perks.lives === 1 && SK.goat.perks.lives === 1, 'extra lives: GOAT 1, Menace 1, Delulu 2');
+  assert.deepStrictEqual(['sigma', 'rizz', 'goat', 'menace', 'delulu'].map(k => Object.keys(SK[k].perks).join()), ['lockIn', 'charm', 'lives', 'fear', 'manifest'], 'five different perks, one each');
 }
 console.log('ok: economy rules + skin audit');

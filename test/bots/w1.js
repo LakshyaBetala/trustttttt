@@ -58,5 +58,14 @@
       if (v.onGround && v.ty <= 7 && v.cx < 385) { hold(i, m.x >= 410 && m.x <= 450 ? 1 : 0); return; }
       hold(i, 1); jumpAt(v, i, [230, 250]); wallClimb(v, i, 1);
     },
+    // 11 Checkpoint: never stop under the icicles; full jump the 3-wide pit
+    (v, i) => { hold(i, 1); i.j = v.cy < 500; if (v.onGround && near(v, 870, 905)) i.jPressed = true; },
+    // 12 Caught in 4K: wait at spawn until the beam is on the far right and turning back, then run; the shelf hides
+    // the beam while you cross. Pit, belt, wall-climb the H, run the plateau. After the troll: ceiling walk back, two hops.
+    (v, i, s) => {
+      if (s.t) { hold(i, -1); jumpAt(v, i, [825, 855], [585, 615]); return; }
+      if (!s.go) { s.bf = (s.bf || 0) + 1; const t = s.bf / 120, a = 0.8 * Math.sin(t); if (a < 0.72 && Math.cos(t) < 0) s.go = 1; else { hold(i, 0); i.j = false; return; } }
+      hold(i, 1); jumpAt(v, i, [475, 510], [755, 790]); wallClimb(v, i, 1);
+    },
   ];
 })(typeof window !== 'undefined' ? window : globalThis);
