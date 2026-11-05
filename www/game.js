@@ -39,6 +39,23 @@
     const n = Math.min(out.length, 1 + (hash(playerSeed, li, 7) % 2)); // 1 or 2 warnings, fixed per player and sublevel
     return out.slice(0, n).map(o => o.t);
   }
+  // what killed you gets its own line (used on the first and every third death to that cause; generic taunts otherwise)
+  const CAUSE = {
+    pit: ['gravity remains undefeated.', 'the hole was right there. in the open. labelled.', 'you walked off like it was a choice. it was.'],
+    lava: ['lava is not a vibe. it is a temperature.', 'crispy. extra crispy.', 'you tested the lava. the lava passed.'],
+    spikes: ['the spikes were not hiding. you were.', 'pointy things point. that is the whole bit.', 'spikes: stationary. you: not.'],
+    saw: ['the saw has a schedule. you did not read it.', 'circular. predictable. still got you.', 'saw said hi. you said bye.'],
+    ball: ['the ball swings on a clock. you swung on vibes.', 'wrecking ball did what it says on the tin.', 'it was literally going back and forth.'],
+    cannon: ['the ball flies at head height. you jumped INTO it.', 'cannon fodder. the title was a warning.', 'you dodged nothing. respectfully.'],
+    laser: ['the wall of red was not a suggestion.', 'outran by a laser. it was not even sprinting.', 'should have moved on the first flicker.'],
+    riser: ['the acid was patient. you were not fast.', 'drowned in a liquid that was clearly rising.', 'the floor is lava, remix: the floor is acid.'],
+    cam: ['caught on camera. literally.', 'the beam stops at blocks. you stopped in the beam.', 'smile for the camera. no. not like that.'],
+    drop: ['you stopped under an icicle. a dripping icicle.', 'the ice drips before it drops. that was the tell.', 'icicle: 1. standing still: 0.'],
+    crusher: ['it said heads up. it meant your head.', 'crushed. flat. like your KD.', 'you heard the slam coming. you stayed.'],
+    block: ['the ad was load-bearing. you were not.', 'you got crushed by a popup. frame it.', 'skip ad in 5. you lasted 2.'],
+    fake: ['that door was so fake it had a LinkedIn.', 'the real one is further. it always is.', 'fake exit. real death. classic.'],
+  };
+  const causeCount = {};
   const TAUNTS = [
     'skill issue. certified.', 'caught in 4k. by a floor.', "it's giving L.", 'cooked. medium rare.', 'bro thought he was him.',
     'the floor said "bet".', 'npc behaviour, respectfully.', 'lowkey tragic. highkey funny.', 'delulu is not the solulu.', 'main character? nah. side quest.',
@@ -134,13 +151,20 @@
   };
 
   // ---------- audio (synthesized, no asset files) ----------
-  let ac = null, noiseBuf = null;
+  let ac = null, noiseBuf = null, ambG = null;
   function unlockAudio() {
     try {
       if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
       if (ac.state === 'suspended') ac.resume();
+      if (!ambG) { // ambient: looping filtered noise, swelling slowly; ducked to silence outside play
+        if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+        const src = ac.createBufferSource(), f = ac.createBiquadFilter(), lfo = ac.createOscillator(), lg = ac.createGain();
+        src.buffer = noiseBuf; src.loop = true; f.type = 'lowpass'; f.frequency.value = 220; f.Q.value = 0.7; lfo.frequency.value = 0.11; lg.gain.value = 120;
+        ambG = ac.createGain(); ambG.gain.value = 0; lfo.connect(lg); lg.connect(f.frequency); src.connect(f); f.connect(ambG); ambG.connect(ac.destination); src.start(); lfo.start();
+      }
     } catch (e) { ac = null; }
   }
+  const ambient = on => { if (ambG && ac) ambG.gain.setTargetAtTime(on ? 0.022 : 0, ac.currentTime, 0.6); };
   function tone(f0, f1, dur, type, vol, when = 0) {
     if (!ac) return;
     const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
@@ -292,18 +316,27 @@
 
   // Static solids are baked into one layer. Crumble (C) and falling (F) tiles bake as plain concrete so they look like
   // the floor around them; a tile that has started cracking is left out and drawn live from a crop taken of its intact look.
-  function renderTiles() {
+  // Bakes solid tiles into tileLayer. With a rect it redraws only those tiles (a crumble event touches 9 tiles, not the
+  // whole level). Each tile seeds its own noise from hash(tx, ty), so any tile can be redrawn alone and look the same.
+  let dirtyRects = [];
+  const markTiles = (tx0, ty0, tx1, ty1) => { dirtyRects.push([Math.max(0, tx0 - 1), Math.max(0, ty0 - 1), Math.min(COLS - 1, tx1 + 1), Math.min(ROWS - 1, ty1 + 1)]); };
+  function renderTiles(rect) {
     const cw = Math.ceil(LW * tk), chh = Math.ceil(LH * tk);
-    if (!tileLayer || tileLayer.width !== cw || tileLayer.height !== chh) tileLayer = mk(cw, chh);
-    const c = tileLayer, x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cw, chh); x.scale(tk, tk);
+    if (!tileLayer || tileLayer.width !== cw || tileLayer.height !== chh) { tileLayer = mk(cw, chh); rect = null; }
+    const c = tileLayer, x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0);
+    const [ax, ay, bx, by] = rect || [0, 0, COLS - 1, ROWS - 1];
+    if (rect) x.clearRect(ax * T * tk, ay * T * tk, (bx - ax + 1) * T * tk, (by - ay + 1) * T * tk); else x.clearRect(0, 0, cw, chh);
+    x.scale(tk, tk);
+    if (rect) { x.save(); x.beginPath(); x.rect(ax * T, ay * T, (bx - ax + 1) * T, (by - ay + 1) * T); x.clip(); }
     const at = (tx, ty) => (tx >= 0 && tx < COLS && ty >= 0 && ty < ROWS ? grid[ty][tx] : '');
     const isS = (tx, ty) => { const ch = at(tx, ty); return ch === '#' || ch === 'H' || ch === 'C' || ch === 'F' || ch === '[' || ch === ']'; };
     let seed = 99;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let ty = 0; ty < ROWS; ty++) for (let tx = 0; tx < COLS; tx++) {
+    for (let ty = ay; ty <= by; ty++) for (let tx = ax; tx <= bx; tx++) {
       if (!isS(tx, ty)) continue;
       const X = tx * T, Y = ty * T, grip = at(tx, ty) === 'H', top = ty === 0 || !isS(tx, ty - 1);
-      if (crumbles.has(ty * COLS + tx)) { rnd(); rnd(); rnd(); continue; } // drawn live while it breaks (keep the seed stream aligned)
+      seed = (hash(tx, ty, 11) % 2147483646) + 1;
+      if (crumbles.has(ty * COLS + tx)) continue; // drawn live while it breaks
       if (grip) {
         // riveted steel climbing panel with yellow/black warning edges
         x.fillStyle = '#23262c'; x.fillRect(X, Y, T + 0.5, T + 0.5);
@@ -333,6 +366,7 @@
       if (top) { x.fillStyle = '#a7aebb'; x.fillRect(X, Y, T, 4); x.fillStyle = 'rgba(255,255,255,0.35)'; x.fillRect(X, Y, T, 1.5); x.fillStyle = 'rgba(0,0,0,0.18)'; x.fillRect(X, Y + 4, T, 2); }
       if (ty < ROWS - 1 && !isS(tx, ty + 1)) { x.fillStyle = 'rgba(0,0,0,0.3)'; x.fillRect(X, Y + T - 4, T, 4); }
     }
+    if (rect) x.restore();
     return c;
   }
 
@@ -633,7 +667,7 @@
         const cr = crumbles.get(y * COLS + x); shatter(x, y, (cr && cr.img) || tileImg(x, y), 2, 0, (x - x0) * 0.025 + (y - y0) * 0.015, 1.2);
         grid[y][x] = '.'; crumbles.delete(y * COLS + x);
       }
-      tilesDirty = true; shake = Math.max(shake, 0.35); sfx.collapse();
+      markTiles(x0, y0, x1, y1); shake = Math.max(shake, 0.35); sfx.collapse();
     },
     spikes(x0, x1, y, c = '^') {
       for (let x = x0; x <= x1; x++) { grid[y][x] = c; spikeAnim.set(y * COLS + x, clock); }
@@ -656,7 +690,7 @@
     riser(speed, delay = 0.5) { onMove(() => { riser = { y: LH + 10, speed, delay: delay + charm() }; }); },
     riserSpeed(v) { if (riser) riser.speed = v; },
     doubleJump(on = true) { p.jumps = on ? 2 : 1; },
-    set(x0, x1, y, c) { for (let x = x0; x <= x1; x++) { grid[y][x] = c; crumbles.delete(y * COLS + x); } tilesDirty = true; rebuildSpikes(); },
+    set(x0, x1, y, c) { for (let x = x0; x <= x1; x++) { grid[y][x] = c; crumbles.delete(y * COLS + x); } markTiles(x0, y, x1, y); rebuildSpikes(); },
     // hazard specs (tiles may be fractional): {type:'ball', x, y, len, speed, amp} pendulum from pivot (x,y);
     // {type:'saw', x0, y0, x1, y1, speed} patrols between points; {type:'cannon', x, y, dir, every, speed} fires bullets.
     hazard(h) { hazards.push(makeHazard(h)); sfx.pop(); },
@@ -844,7 +878,7 @@
       const fy = grav > 0 ? Math.floor((p.y + p.h + 1) / T) : Math.floor((p.y - 1) / T);
       for (let tx = Math.floor(p.x / T); tx <= Math.floor((p.x + p.w - 0.01) / T); tx++) {
         const key = fy * COLS + tx, c = tileAt(tx, fy);
-        if ((c === 'C' || c === 'F') && !crumbles.has(key)) { crumbles.set(key, { t: 0, gone: false, noReturn: c === 'F', img: tileImg(tx, fy), seed: hash(tx, fy, 3) }); tilesDirty = true; sfx.crack(); }
+        if ((c === 'C' || c === 'F') && !crumbles.has(key)) { crumbles.set(key, { t: 0, gone: false, noReturn: c === 'F', img: tileImg(tx, fy), seed: hash(tx, fy, 3) }); markTiles(tx, fy, tx, fy); sfx.crack(); }
       }
     }
     if (p.onGround && !p.ride) {
@@ -900,10 +934,10 @@
       if (!c.gone && c.t >= PH.crumble) {
         c.gone = true; grid[ty][tx] = '.'; shatter(tx, ty, c.img, c.noReturn ? 2 : 3, 5, 0, c.noReturn ? 0.6 : 1);
         if (c.noReturn) { crumbles.delete(key); sfx.collapse(); }
-        tilesDirty = true; // neighbours re-bake their exposed edges
+        markTiles(tx, ty, tx, ty); // neighbours re-bake their exposed edges
       } else if (c.gone && c.t >= PH.crumble + PH.crumbleBack) {
         const sx = tx * T, sy = ty * T;
-        if (!(p.x < sx + T && p.x + p.w > sx && p.y < sy + T && p.y + p.h > sy)) { grid[ty][tx] = 'C'; crumbles.delete(key); tilesDirty = true; }
+        if (!(p.x < sx + T && p.x + p.w > sx && p.y < sy + T && p.y + p.h > sy)) { grid[ty][tx] = 'C'; crumbles.delete(key); markTiles(tx, ty, tx, ty); }
       }
     }
     for (let i = crushers.length - 1; i >= 0; i--) {
@@ -1002,20 +1036,20 @@
     const circle = (cx, cy, r) => { const dx = cx - clamp(cx, ax, bx), dy = cy - clamp(cy, ay, by); return dx * dx + dy * dy < r * r; };
     const nearMiss = (cx, cy, r, key) => { if (!s.nm) s.nm = {}; if (!s.nm[key] && !circle(cx, cy, r) && circle(cx, cy, r + 9)) { s.nm[key] = 1; if (bump('near') >= 25) unlock('needle'); texts.push({ t: ['CLOSE.', 'that pixel carried.', 'by a hair.'][(deaths + hazards.length) % 3], x: p.x + p.w / 2, y: p.y - 22, life: 0.8, col: '#f4f1ea', size: 20 }); sfx.tick(); } };
     if (!inv) {
-    for (const h of hazards) if (h.r) { if (circle(h.bx, h.by, h.r)) return die(); nearMiss(h.bx, h.by, h.r, 'h' + hazards.indexOf(h)); }
+    for (const h of hazards) if (h.r) { if (circle(h.bx, h.by, h.r)) return die(h.type); nearMiss(h.bx, h.by, h.r, 'h' + hazards.indexOf(h)); }
     for (const h of hazards) {
-      if (h.type === 'drop' && h.st === 1) { const hx = (h.x + 0.5) * T; if (hit(hx - 7, h.py - 30, hx + 7, h.py + 2)) return die(); }
+      if (h.type === 'drop' && h.st === 1) { const hx = (h.x + 0.5) * T; if (hit(hx - 7, h.py - 30, hx + 7, h.py + 2)) return die('drop'); }
       else if (h.type === 'cam' && h.ex !== undefined) {
         // distance from the hero box's centre to the beam segment, against half the box plus the beam's width
         const cx = (ax + bx) / 2, cy = (ay + by) / 2, vx = h.ex - h.bx, vy = h.ey - h.by, L2 = vx * vx + vy * vy || 1, u = clamp(((cx - h.bx) * vx + (cy - h.by) * vy) / L2, 0, 1);
         const qx = h.bx + vx * u, qy = h.by + vy * u;
-        if (Math.abs(qx - cx) < (bx - ax) / 2 + 3 && Math.abs(qy - cy) < (by - ay) / 2 + 3) return die();
+        if (Math.abs(qx - cx) < (bx - ax) / 2 + 3 && Math.abs(qy - cy) < (by - ay) / 2 + 3) return die('cam');
       }
     }
-    for (const b of bullets) { if (circle(b.x, b.y, b.r)) return die(); nearMiss(b.x, b.y, b.r, 'b' + bullets.indexOf(b)); }
+    for (const b of bullets) { if (circle(b.x, b.y, b.r)) return die('cannon'); nearMiss(b.x, b.y, b.r, 'b' + bullets.indexOf(b)); }
     for (const sp of spikes) {
       const sx = sp.x * T, sy = sp.y * T;
-      if (sp.c === '^' ? hit(sx + 5, sy + 18, sx + 35, sy + 40) : hit(sx + 5, sy, sx + 35, sy + 22)) return die();
+      if (sp.c === '^' ? hit(sx + 5, sy + 18, sx + 35, sy + 40) : hit(sx + 5, sy, sx + 35, sy + 22)) return die('spikes');
     }
     if (PK().lockIn) { // LOCK IN: anything lethal within 90 px gets a warning ring (drawn by the hazard itself)
       let any = false;
@@ -1031,8 +1065,8 @@
         if (c === 'j') { grid[ty][tx] = '.'; p.jumps = 2; p.jumpsLeft = 1; sfx.win(); burst(tx * T + T / 2, ty * T + T / 2, 16, ['#ffffff', '#cfe9ff']); texts.push({ t: 'DOUBLE JUMP', x: p.x + p.w / 2, y: p.y - 26, life: 1.2, col: '#cfe9ff', size: 22, vy: -30 }); }
       }
     }
-    for (const c of crushers) if (c.wait <= 0 && hit(c.x, c.y, c.x + c.w, c.y + c.h)) return die();
-    for (const b of blocks) if (b.st === 'fall' && hit(b.x, b.y, b.x + b.w, b.y + b.h)) return die();
+    for (const c of crushers) if (c.wait <= 0 && hit(c.x, c.y, c.x + c.w, c.y + c.h)) return die('crusher');
+    for (const b of blocks) if (b.st === 'fall' && hit(b.x, b.y, b.x + b.w, b.y + b.h)) return die('block');
     if (laser && laser.delay <= 0 && (laser.speed > 0 ? p.x < laser.x : p.x + p.w > laser.x)) return die('laser');
     if (riser && p.y + p.h - 4 > riser.y) return die('riser');
     const gp = ghostPos();
@@ -1050,7 +1084,7 @@
       if (q.fake) {
         q.dead = true; texts.push({ t: 'FAKE!', x: q.x, y: q.y - 40, life: 1.2 }); if (bump('fake') >= 5) unlock('gullible');
         burst(q.x, q.y, 30, ['#ff2e63', '#ff8fab', '#ffffff']);
-        return die();
+        return die('fake');
       }
       return win(q);
     }
@@ -1085,7 +1119,9 @@
     if (li >= 0) { const m = deathMarks.get(li) || []; m.push({ x: clamp(p.x + p.w / 2, 12, W - 12), y: clamp(p.y + p.h / 2, 70, H - 14) }); if (m.length > 12) m.shift(); deathMarks.set(li, m); } // pit deaths mark the floor edge
     let line;
     const RAGE = { 1: ['ok that one was free. the rest aren\'t.', 'tutorial over. welcome to trust issues.'][deaths % 2], 3: 'three. the floor has a win streak now.', 5: ['five. you\'re doing bits now.', 'five. same trap. same you. it\'s giving loop.'][deaths % 2], 7: 'seven. your thumbs are also lying to you.', 10: ['ten. double digits. respectfully, what\'s the plan.', '10 deaths. the spikes put you in their bio.'][deaths % 2], 12: 'fine. a hint: skill issue.', 15: 'fifteen. i flipped the screen. you earned it.', 20: 'twenty. i said i\'d make it easier. i lied. shocker.', 25: 'twenty-five. uninstalling is a strategy too. no judgement. some judgement.', 30: 'thirty. hardest game ever made says hi. it\'s me. i\'m the game.' };
+    const cc = reason ? (causeCount[reason] = (causeCount[reason] || 0) + 1) : 0;
     if (RAGE[levelDeaths] && skin !== 'menace') line = RAGE[levelDeaths];
+    else if (reason && CAUSE[reason] && skin !== 'menace' && (cc === 1 || cc % 3 === 0)) line = CAUSE[reason][(cc + deaths) % 3];
     else if (aura < 0 && levelDeaths % 3 === 0) line = `Aura debt: ${aura}. The shop doesn't take IOUs.`;
     else if (levelDeaths === 1 && A.taunt && deaths % 3) line = A.taunt;
     else if (deaths % 7 === 0) line = `Death #${deaths}. Still trusting me?`;
@@ -1166,6 +1202,7 @@
     updateNarr(dt); updateParts(dt);
     for (let i = toasts.length - 1; i >= 0; i--) if ((toasts[i].t -= dt) <= 0) toasts.splice(i, 1);
     for (const e of embers) { e.y -= e.v * dt; e.ph += dt; if (e.y < -10) { e.y = H + 10; e.x = Math.random() * W; } }
+    if (ambG && (clock * 10 | 0) % 5 === 0) ambient(state === 'play' || state === 'dead' || state === 'win' || state === 'load');
     if (state === 'play') { updatePlay(dt); if (state === 'play' || state === 'dead') updateFx(dt); }
     else if (state === 'load') updateLoad(dt);
     else if (state === 'dead') { updateFx(dt); if (stateT > 0.6) afterDeath(); }
@@ -1240,7 +1277,8 @@
   }
 
   function drawWorld() {
-    if (tilesDirty) { tileLayer = renderTiles(); tilesDirty = false; }
+    if (tilesDirty) { tileLayer = renderTiles(); tilesDirty = false; dirtyRects = []; }
+    else if (dirtyRects.length) { for (const r of dirtyRects) renderTiles(r); dirtyRects = []; }
     ctx.save(); ctx.translate(-camX, -camY); // world space until the HUD
     ctx.drawImage(tileLayer, 0, 0, LW, LH);
     for (let ty = 0; ty < ROWS; ty++) for (let tx = 0; tx < COLS; tx++) {
