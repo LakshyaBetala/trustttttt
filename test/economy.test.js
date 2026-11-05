@@ -46,4 +46,11 @@ ti.worldClear(9); assert.strictEqual(aura(), 49, 'a world re-clear pays +5');
   g.ti.start(0, 0); for (let n = 0; n < 2400 && g.ti.state === 'play'; n++) g.ti.step(1); globalThis.__tiBot = null;
   assert.strictEqual(+g.storage.get('ti_aura'), -50, 'the floor holds: -50 never goes lower');
 }
-console.log('ok: economy rules');
+// skin audit: six tiers, prices climb 0 → 500, every skin has a tier, a 3-line blurb and exactly one named effect
+{
+  const SK = ti.skins, ids = Object.keys(SK);
+  assert.deepStrictEqual(ids.map(k => SK[k].price), [0, 20, 50, 100, 200, 500], 'skin prices');
+  for (const k of ids) { const s = SK[k]; assert.ok(s.tier && s.tierCol && s.effect && s.blurb.split('|').length === 3, `skin ${k} card data`); assert.ok(s.blurb.split('|').every(l => l.length <= 36), `skin ${k} blurb lines fit the card`); }
+  assert.strictEqual(new Set(ids.map(k => SK[k].fx)).size, ids.length, 'every skin has its own single effect');
+}
+console.log('ok: economy rules + skin audit');

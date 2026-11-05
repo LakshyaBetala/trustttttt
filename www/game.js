@@ -27,12 +27,20 @@
   };
   // Stick-figure skins: ink = line colour, head = head fill, acc = accessory, extra = outfit detail.
   // Five skins; the first two are reachable with starter aura, the last is the grind.
+  // Six skins, six tiers. price / tier / blurb (3 lines, each fits the card) / fx = the in-game cosmetic the skin brings.
   const SKINS = {
-    classic: { name: 'Classic', price: 0, ink: '#15161c', head: '#f3e6d3', face: '#15161c', blurb: 'The OG. No drip, pure skill.|Respect the default. It has seen things.' },
-    npc: { name: 'NPC', price: 20, ink: '#6b7280', head: '#9ca3af', face: '#374151', blank: true, hood: '#4b5260', blurb: 'Grey. Blank. Feels nothing.|Walks into the saw. Honestly relatable.' },
-    sigma: { name: 'Sigma', price: 50, ink: '#0b0b0f', head: '#e8d8c3', face: '#0b0b0f', acc: 'shades', suit: '#1a1a24', blurb: 'Shades on. Grindset activated.|Dies in silence. Retries in silence.' },
-    rizz: { name: 'Rizz', price: 100, ink: '#5b1b7a', head: '#f6d8c8', face: '#5b1b7a', acc: 'crown', hoodie: '#e14bd0', blurb: 'Crown and hoodie. Unspoken.|The narrator can\'t lie to this fit. (It can.)' },
-    goat: { name: 'GOAT', price: 200, ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: true, chain: true, blurb: 'Halo. Glow. Touched grass, came back.|For the one who finished world 5. Or paid.' },
+    classic: { name: 'Classic', price: 0, tier: 'DEFAULT', tierCol: '#9aa0aa', ink: '#15161c', head: '#f3e6d3', face: '#15161c', fx: '',
+      blurb: 'The OG. No drip, pure skill.|Respect the default. It has seen|things. Mostly spikes.', effect: 'classic motion trail. nothing else.' },
+    npc: { name: 'NPC', price: 20, tier: 'NPC TIER', tierCol: '#8fa3c7', ink: '#6b7280', head: '#9ca3af', face: '#374151', blank: true, hood: '#4b5260', fx: 'npc',
+      blurb: 'Grey. Blank. Feels nothing.|Walks into the saw. Relatable.|Head empty. No thoughts. Vibes.', effect: '"…" bubble when you stand still' },
+    ohio: { name: 'Ohio', price: 50, tier: 'MID', tierCol: '#8cf542', ink: '#0f2a0a', head: '#d4ff7a', face: '#0f2a0a', hoodie: '#39b54a', glitch: true, fx: 'ohio',
+      blurb: 'Only in Ohio. Glitches on purpose.|Physics is a suggestion there.|Lime hoodie. Cursed energy.', effect: 'glitch jitter + static trail' },
+    sigma: { name: 'Sigma', price: 100, tier: 'VALID', tierCol: '#c9ced6', ink: '#0b0b0f', head: '#e8d8c3', face: '#0b0b0f', acc: 'shades', suit: '#1a1a24', fx: 'sigma',
+      blurb: 'Shades on. Grindset activated.|Dies in silence. Retries in silence.|Suit stays clean. You don\'t.', effect: 'dark smoke trail while you move' },
+    rizz: { name: 'Rizz', price: 200, tier: 'GOATED', tierCol: '#3ee0ff', ink: '#0e2a5a', head: '#f6d8c8', face: '#0e2a5a', acc: 'crown', hoodie: '#19c8ff', fx: 'rizz',
+      blurb: 'Electric fit. Crown. Unspoken rizz.|The narrator can\'t lie to this.|(It can. It will.)', effect: 'hearts float up when you chill' },
+    goat: { name: 'GOAT', price: 500, tier: 'MYTHIC', tierCol: '#f2c400', ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: true, chain: true, fx: 'goat',
+      blurb: 'Touched grass. Came back glowing.|For whoever finished world 5.|Or paid. No judgment. Some judgment.', effect: 'gold light trail while you move' },
   };
   const LOGIN = [5, 10, 15, 20, 25, 30, 40], DAILY_AURA = 10, START_AURA = 10, DEBT_FLOOR = -50, FRIEND_AURA = 5, FRIEND_CAP_PER_DAY = 3;
   const PACKS = [{ n: 100, tag: 'starter' }, { n: 300, tag: '+30 bonus' }, { n: 1000, tag: 'GOAT pack' }];
@@ -386,6 +394,17 @@
     auraPulse = 1;
   }
 
+  // Each skin's in-game effect: cosmetic only (particles, text, a glitch), never physics.
+  let fxT = 0;
+  function skinFx(dt) {
+    const sk = SKINS[skin], cx = p.x + p.w / 2, cy = p.y + p.h / 2, idle = p.onGround && Math.abs(p.vx) < 10, moving = Math.abs(p.vx) > 120 || !p.onGround;
+    fxT += dt;
+    if (sk.fx === 'npc') { if (idle && fxT > 1.6) { fxT = 0; texts.push({ t: '…', x: cx + 14, y: p.y - 10, life: 1.1, col: '#9aa0aa', size: 18, vy: -14 }); } }
+    else if (sk.fx === 'ohio') { if (moving && fxT > 0.05) { fxT = 0; parts.push({ x: cx + (Math.random() - 0.5) * 16, y: cy + (Math.random() - 0.5) * 30, vx: 0, vy: 0, life: 0.25, max: 0.25, sz: 2 + Math.random() * 2, col: Math.random() < 0.5 ? '#7cfc00' : '#ff2ea6', g: 0 }); } }
+    else if (sk.fx === 'sigma') { if (moving && fxT > 0.06) { fxT = 0; parts.push({ x: cx - p.face * 10, y: cy + 8, vx: -p.face * 30, vy: -25 - Math.random() * 30, life: 0.6, max: 0.6, sz: 4 + Math.random() * 4, col: 'rgba(40,40,48,0.55)', g: -30 }); } }
+    else if (sk.fx === 'rizz') { if (idle && fxT > 0.55) { fxT = 0; texts.push({ t: '♥', x: cx + (Math.random() - 0.5) * 24, y: p.y - 6, life: 1.0, col: Math.random() < 0.5 ? '#ff5fa2' : '#ffd1e6', size: 14 + Math.random() * 8, vy: -45 }); } }
+    else if (sk.fx === 'goat') { if (moving && fxT > 0.04) { fxT = 0; parts.push({ x: cx + (Math.random() - 0.5) * 14, y: cy + (Math.random() - 0.5) * 30, vx: (Math.random() - 0.5) * 20, vy: -20, life: 0.7, max: 0.7, sz: 1.5 + Math.random() * 2.5, col: Math.random() < 0.6 ? '#ffd76a' : '#fff6d0', g: -50 }); } }
+  }
   function buySkin(id) {
     const sk = SKINS[id];
     if (owned.includes(id)) { skin = id; saveMeta(); toast(`${sk.name} equipped.`); sfx.win(); return; }
@@ -653,6 +672,7 @@
       p.tt = 0;
       if (Math.abs(p.vx) > 40 || !p.onGround) { p.trail.push({ x: p.x + p.w / 2, y: p.y + p.h / 2 }); if (p.trail.length > 7) p.trail.shift(); }
       else if (p.trail.length) p.trail.shift();
+      skinFx(0.025);
     }
     if (A.ghost) { ghostCur.push(Math.round(p.x), Math.round(p.y)); ghostI++; }
     if (A.tick) A.tick(s, view(), G, dt);
@@ -998,6 +1018,7 @@
     const h = p.h * sc, foot = p.h / 2, headR = 4.3 * sc, lw = 2.5 * sc; // one tile tall, limbs thick enough to read on a 6" phone
     const t = clock * (moving ? 11 : 2.2);
     ctx.save(); ctx.translate(cx, cy); if (rot) ctx.rotate(rot); if (inPlay && grav < 0) ctx.scale(1, -1);
+    if (sk.glitch && Math.sin(clock * 9.3) > 0.9) { ctx.translate((Math.random() - 0.5) * 7, 0); ctx.scale(1 + (Math.random() - 0.5) * 0.12, 1); }
     if (inPlay) ctx.scale(p.sx, p.sy);
     if (inPlay && p.onGround) { ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(0, foot + 1, 10 * sc, 2.5 * sc, 0, 0, Math.PI * 2); ctx.fill(); }
     if (sk.glow) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.drawImage(glowGold, -40 * sc, -40 * sc, 80 * sc, 80 * sc); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
@@ -1180,21 +1201,31 @@
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     ctx.save(); ctx.font = `400 64px ${DISPLAY}`; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 14; ctx.fillStyle = '#f4f1ea'; ctx.fillText('SKINS', 70, 60); ctx.restore();
     ctx.textAlign = 'right'; ctx.font = `800 26px ${FONT}`; ctx.fillStyle = '#f2c400'; ctx.fillText(`AURA ${Math.round(auraShown)}`, W - 70, 58);
-    const ids = Object.keys(SKINS), cols = 5, cw = 228, ch = 300, gap = 18, x0 = (W - (cols * cw + (cols - 1) * gap)) / 2;
+    const ids = Object.keys(SKINS), cols = 3, cw = 370, ch = 228, gap = 20, x0 = (W - (cols * cw + (cols - 1) * gap)) / 2;
     ids.forEach((id, n) => {
-      const sk = SKINS[id], x = x0 + (n % cols) * (cw + gap), y = 110 + Math.floor(n / cols) * (ch + gap);
-      const isOn = id === skin, has = owned.includes(id);
+      const sk = SKINS[id], x = x0 + (n % cols) * (cw + gap), y = 96 + Math.floor(n / cols) * (ch + 18);
+      const isOn = id === skin, has = owned.includes(id), tx = x + 152;
       ctx.fillStyle = 'rgba(0,0,0,0.35)'; rr(ctx, x + 3, y + 6, cw, ch, 14); ctx.fill();
-      rr(ctx, x, y, cw, ch, 14); ctx.fillStyle = 'rgba(22,24,30,0.86)'; ctx.fill();
+      rr(ctx, x, y, cw, ch, 14); ctx.fillStyle = 'rgba(22,24,30,0.88)'; ctx.fill();
       const cg = ctx.createLinearGradient(0, y, 0, y + ch); cg.addColorStop(0, 'rgba(255,255,255,0.08)'); cg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = cg; ctx.fill();
       ctx.lineWidth = isOn ? 2.5 : 1.2; ctx.strokeStyle = isOn ? '#f2c400' : has ? 'rgba(244,241,234,0.45)' : 'rgba(255,255,255,0.14)'; ctx.stroke();
-      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x + cw / 2, y + 172, 34, 7, 0, 0, Math.PI * 2); ctx.fill();
-      drawPlayer(x + cw / 2, y + 150 + Math.sin(clock * 2 + n) * 3, 2.6, 0, sk, 'idle');
-      ctx.textAlign = 'center'; ctx.font = `400 34px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(sk.name.toUpperCase(), x + cw / 2, y + 215);
-      ctx.font = `italic 600 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)';
-      sk.blurb.split('|').forEach((line, k) => ctx.fillText(line, x + cw / 2, y + 236 + k * 17));
+      // tier stripe down the left edge
+      ctx.save(); rr(ctx, x, y, cw, ch, 14); ctx.clip(); ctx.fillStyle = sk.tierCol; ctx.globalAlpha = 0.9; ctx.fillRect(x, y, 5, ch); ctx.globalAlpha = 1; ctx.restore();
+      // the figure, on a lit stand
+      const fg = ctx.createRadialGradient(x + 80, y + ch - 46, 4, x + 80, y + ch - 46, 60); fg.addColorStop(0, sk.tierCol + '33'); fg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = fg; ctx.fillRect(x + 10, y + 10, 140, ch - 20);
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(x + 80, y + ch - 44, 30, 6, 0, 0, Math.PI * 2); ctx.fill();
+      drawPlayer(x + 80, y + ch / 2 + 32 + Math.sin(clock * 2 + n) * 3, 2.3, 0, sk, 'idle');
+      // text column
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.font = `800 11px ${FONT}`; const tw = ctx.measureText(sk.tier).width + 16;
+      rr(ctx, tx, y + 14, tw, 18, 9); ctx.fillStyle = sk.tierCol; ctx.fill(); ctx.fillStyle = '#111'; ctx.fillText(sk.tier, tx + 8, y + 23.5);
+      ctx.font = `400 32px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(sk.name.toUpperCase(), tx, y + 54);
+      ctx.font = `italic 600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.68)';
+      sk.blurb.split('|').forEach((line, k) => ctx.fillText(line, tx, y + 86 + k * 17));
+      ctx.font = `800 12px ${FONT}`; ctx.fillStyle = sk.tierCol; ctx.fillText('✦ ' + sk.effect, tx, y + 150);
       ctx.font = `800 18px ${FONT}`; ctx.fillStyle = isOn ? '#f2c400' : has ? '#9aa0aa' : aura >= sk.price ? '#f2c400' : 'rgba(255,255,255,0.4)';
-      ctx.fillText(isOn ? 'EQUIPPED' : has ? 'tap to equip' : sk.price ? `${sk.price} AURA` : 'FREE', x + cw / 2, y + 278);
+      ctx.fillText(isOn ? 'EQUIPPED' : has ? 'TAP TO EQUIP' : sk.price ? `${sk.price} AURA` : 'FREE', tx, y + ch - 26);
+      if (!has && sk.price && aura < sk.price && aura >= 0) { ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.fillText(`${sk.price - aura} more`, tx + 110, y + ch - 26); }
       hits.push({ x, y, w: cw, h: ch, fn: () => buySkin(id) });
     });
     button(70, 600, 180, 54, '← BACK', () => { state = 'title'; stateT = 0; }, false);
@@ -1794,7 +1825,7 @@
   // shortcut: test hook for test/bot.js level-solver; harmless in release, remove if you want zero globals.
   window.__ti = {
     start: (i, v = -1) => { forcedVariant = v; loadLevel(i); }, step: n => { for (let i = 0; i < n; i++) update(STEP); },
-    load: (level, from) => loadCustom(level, from), worldClear: i => { li = i; worldClear(); }, render: () => render(),
+    load: (level, from) => loadCustom(level, from), worldClear: i => { li = i; worldClear(); }, render: () => render(), get skins() { return SKINS; },
     get stateT() { return stateT; }, get lagT() { return lagT; }, get fade() { return fade; },
     variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return WORLD_SIZE; },
     get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
