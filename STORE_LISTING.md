@@ -17,6 +17,8 @@ What makes it different
 - **Skins with perks.** Six tiers from free to 500 aura. Sigma forgives late jumps, Rizz makes the lasers hesitate, GOAT gives one respawn per world run. Everything else is drip.
 - **Daily Trap.** Seven hand-built nightmares on a weekly loop, the same for everyone that day. Share your 💀 count in the group chat.
 - **No checkpoints.** Not even the ones that say CHECKPOINT. Especially not those.
+- **Never the same twice.** Your traps are fixed to you, but every attempt can throw in a random curveball, and Chaos Run reshuffles a cleared world every try for extra aura.
+- **Eight skins.** From NPC grey to a 1000-aura Menace with a fire trail. Three of them actually help: Sigma sees danger coming, Rizz charms the lasers, GOAT gets one extra life per world.
 - **Make your own.** 32 props: wrecking balls, saws, cannons, trapdoors, hidden spikes, fake doors, gravity flips, blackouts, fake ads. You can only share a level you've beaten yourself, so nothing impossible gets passed around.
 - **Skins.** Five stick-figure fits, from NPC to GOAT.
 

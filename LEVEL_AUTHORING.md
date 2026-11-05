@@ -50,3 +50,11 @@ Helpers: `m.fill(x0,x1,y0,y1,c)`, `m.put(x,y,c)`, `m.pit(x0,x1)` (removes floor 
 
 
 Hazard `{ type: 'flag', x, y, line? }`: the fake checkpoint. Non-lethal. When the hero reaches it, it shouts CHECKPOINT!, then uproots and walks off screen (narrator says `line`). Creator code `f`.
+
+Hazard `{ type: 'drop', x, y }`: an icicle hanging under tile (x, y). It drips when the hero is within 140 px, falls when the hero is within 70 px horizontally and below it, and shatters on the first solid tile. 0.6 s to fall 12 tiles: a steady runner clears it, a hesitater dies. Creator code `i`.
+
+Hazard `{ type: 'cam', x, y, a0, a1, speed }`: a security camera under tile (x, y). Its red beam sweeps from angle a0 to a1 (radians from straight down, default ±0.8) with angle = a0 + (a1−a0)·(0.5+0.5·sin(t·speed)); the beam stops at the first solid tile; touching it kills. Deterministic from attempt start. Creator code `c`.
+
+Hazard `{ type: 'npc', x, y }`: a harmless bystander standing on tile (x, y+1). Picks a random line per attempt and says it when the hero passes. Creator code `N`.
+
+Worlds may have 10–14 sublevels (`sizeOf(w)`); flat indexes are cumulative (`startOf(w)`), so bots are indexed by `BOTS[world][sub]`.
