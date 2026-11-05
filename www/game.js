@@ -807,6 +807,8 @@
     ctx.drawImage(bgLayer, (cvs.width - W * kb) / 2 + par * dpr, (cvs.height - H * kb) / 2);
     const shx = shake > 0 ? (Math.random() * 2 - 1) * shake * 10 : 0, shy = shake > 0 ? (Math.random() * 2 - 1) * shake * 10 : 0;
     ctx.setTransform(k, 0, 0, k, ox + shx * k, oy + shy * k);
+    // camera punch: a quick zoom toward the hero on death
+    if (state === 'dead' && stateT < 0.35) { const z = 1 + 0.07 * Math.sin(stateT / 0.35 * Math.PI), px = p.x + p.w / 2, py = p.y + p.h / 2; ctx.translate(px, py); ctx.scale(z, z); ctx.translate(-px, -py); }
     if (flipT > 0) { ctx.translate(W / 2, H / 2); ctx.rotate(Math.PI); ctx.translate(-W / 2, -H / 2); }
     drawEmbers();
     hits = [];
@@ -886,8 +888,8 @@
     sc *= 1.55; // a one-tile-tall hero: drawn taller than its forgiving 26px hit box; feet stay on the box bottom
     const h = p.h * sc, foot = p.h / 2, headR = 5.2 * sc, lw = 2.2 * sc;
     const t = clock * (moving ? 11 : 2.2);
-    ctx.save(); ctx.translate(cx, cy); if (rot) ctx.rotate(rot); if (grav < 0) ctx.scale(1, -1);
-    ctx.scale(p.sx, p.sy);
+    ctx.save(); ctx.translate(cx, cy); if (rot) ctx.rotate(rot); if (inPlay && grav < 0) ctx.scale(1, -1);
+    if (inPlay) ctx.scale(p.sx, p.sy);
     if (inPlay && p.onGround) { ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(0, foot + 1, 10 * sc, 2.5 * sc, 0, 0, Math.PI * 2); ctx.fill(); }
     if (sk.glow) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.drawImage(glowGold, -40 * sc, -40 * sc, 80 * sc, 80 * sc); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
     // joints (y grows downward): hip at foot-9.5, shoulder at foot-17, head centre near the top of the box
@@ -936,12 +938,18 @@
     ctx.restore();
   }
 
+  // Buttons as physical plates: primary = painted amber steel, secondary = dark brushed steel; both with a drop shadow and screws.
   function button(x, y, w, h, label, fn, primary) {
-    ctx.fillStyle = 'rgba(0,0,0,0.35)'; rr(ctx, x + 2, y + 4, w, h, 12); ctx.fill();
-    rr(ctx, x, y, w, h, 12); ctx.fillStyle = primary ? '#f2c400' : 'rgba(30,32,38,0.85)'; ctx.fill();
-    ctx.lineWidth = 1.5; ctx.strokeStyle = primary ? '#b08d00' : 'rgba(255,255,255,0.25)'; ctx.stroke();
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'; rr(ctx, x + 2, y + 5, w, h, 8); ctx.fill();
+    rr(ctx, x, y, w, h, 8); ctx.fillStyle = primary ? '#e3b400' : '#30343c'; ctx.fill();
+    if (texOk(TEX.metal)) { ctx.save(); rr(ctx, x, y, w, h, 8); ctx.clip(); ctx.globalAlpha = primary ? 0.22 : 0.5; ctx.drawImage(TEX.metal, 0, 0, 512, Math.max(32, Math.round(512 * h / w)), x, y, w, h); ctx.globalAlpha = 1; ctx.restore(); }
+    const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(255,255,255,0.22)'); g.addColorStop(0.5, 'rgba(255,255,255,0.02)'); g.addColorStop(1, 'rgba(0,0,0,0.28)');
+    rr(ctx, x, y, w, h, 8); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = 1.2; ctx.strokeStyle = primary ? 'rgba(90,60,0,0.8)' : 'rgba(0,0,0,0.7)'; ctx.stroke();
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'; for (const [sx, sy] of [[x + 9, y + 9], [x + w - 9, y + 9], [x + 9, y + h - 9], [x + w - 9, y + h - 9]]) { ctx.beginPath(); ctx.arc(sx, sy, 2.2, 0, Math.PI * 2); ctx.fill(); }
     ctx.font = `800 ${Math.min(26, h * 0.5)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = primary ? '#1a1a1a' : '#f4f1ea'; ctx.fillText(label, x + w / 2, y + h / 2 + 1);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillText(label, x + w / 2 + 1, y + h / 2 + 2);
+    ctx.fillStyle = primary ? '#1a1400' : '#f4f1ea'; ctx.fillText(label, x + w / 2, y + h / 2 + 1);
     hits.push({ x, y, w, h, fn });
   }
 
@@ -1288,15 +1296,20 @@
     ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.moveTo(-13, -8); ctx.lineTo(-17, -19); ctx.lineTo(-8, -13); ctx.fill(); ctx.beginPath(); ctx.moveTo(13, -8); ctx.lineTo(17, -19); ctx.lineTo(8, -13); ctx.fill();
     const g = ctx.createRadialGradient(-5, -6, 2, 0, 0, 17); g.addColorStop(0, '#f06a5a'); g.addColorStop(1, '#a52a1e');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
-    const look = mood === 'smug' ? Math.sin(clock * 1.3) * 2 : 0;
+    // eyes track the hero while playing, drift while idle
+    const dx = state === 'play' || state === 'dead' ? clamp((p.x + p.w / 2 - cx) / 400, -1, 1) : Math.sin(clock * 1.3), dy = state === 'play' ? clamp((p.y - cy) / 500, -0.6, 1) : 0;
+    const look = mood === 'shock' ? 0 : dx * 2, lookY = mood === 'shock' ? 0 : dy * 1.2;
     ctx.fillStyle = '#fff6e8';
     for (const ex of [-6, 6]) { ctx.beginPath(); if (shut) ctx.ellipse(ex, -3, 4, 0.8, 0, 0, Math.PI * 2); else ctx.ellipse(ex, -3, 4, mood === 'shock' ? 5 : 3.5, 0, 0, Math.PI * 2); ctx.fill(); }
-    if (!shut) { ctx.fillStyle = '#1a0a0a'; for (const ex of [-6, 6]) { ctx.beginPath(); ctx.arc(ex + look, -3 + (mood === 'shock' ? 0 : 0.5), 1.8, 0, Math.PI * 2); ctx.fill(); } }
+    if (!shut) { ctx.fillStyle = '#1a0a0a'; for (const ex of [-6, 6]) { ctx.beginPath(); ctx.arc(ex + look, -3 + 0.5 + lookY, 1.8, 0, Math.PI * 2); ctx.fill(); } }
     ctx.strokeStyle = '#3a0a06'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(-10, -9); ctx.lineTo(-3, -7); ctx.moveTo(10, -9 + (mood === 'shock' ? -2 : 0)); ctx.lineTo(3, -7); ctx.stroke();
+    // mouth: laughing, shocked, talking (while the line is still typing) or the resting smirk
+    const talking = mood === 'smug' && narr.shown < narr.text.length;
     ctx.fillStyle = '#2a0806'; ctx.beginPath();
     if (mood === 'laugh') { ctx.ellipse(0, 6, 7, 5, 0, 0, Math.PI); ctx.fill(); ctx.fillStyle = '#ff9b9b'; ctx.beginPath(); ctx.ellipse(0, 8, 4, 2, 0, 0, Math.PI); ctx.fill(); }
     else if (mood === 'shock') { ctx.ellipse(0, 7, 3, 4, 0, 0, Math.PI * 2); ctx.fill(); }
+    else if (talking) { const o = 1.5 + Math.abs(Math.sin(clock * 22)) * 3; ctx.ellipse(1, 6, 4.5, o, 0, 0, Math.PI * 2); ctx.fill(); }
     else { ctx.strokeStyle = '#2a0806'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-6, 5); ctx.quadraticCurveTo(2, 10, 8, 3); ctx.stroke(); ctx.fillStyle = '#fff6e8'; ctx.fillRect(4, 4, 2.5, 2.5); }
     ctx.restore();
   }
