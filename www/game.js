@@ -483,6 +483,7 @@
   let custom = null, customFrom = 'title';
   function loadLevel(i) {
     li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0; cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
+    if (i >= 0 && subOf(i) === 0) cardText = { big: `WORLD ${worldOf(i) + 1} · ${WORLDS[worldOf(i)].name.toUpperCase()}`, small: WORLDS[worldOf(i)].tagline || '' };
     if (i >= 0 && i + 1 > best) { best = i + 1; saveMeta(); }
     resetAttempt(); say(A.say);
   }
@@ -1652,8 +1653,10 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') claimDaily(); });
   let last = performance.now(), acc = 0;
   function frame(now) {
-    const dt = Math.min(0.1, (now - last) / 1000);
-    acc += dt; last = now;
+    let dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (state === 'dead' && stateT < 0.3) dt *= 0.35; // slow-motion death: the clip moment
+    acc += dt;
     if (portrait()) acc = 0; // paused behind the "rotate your phone" overlay
     while (acc >= STEP) { update(STEP); acc -= STEP; }
     // fake lag: the sim keeps running, the picture freezes
