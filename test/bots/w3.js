@@ -34,6 +34,7 @@
   const SAW4 = { x0: 14, y0: 12.45, x1: 18, y1: 12.45, speed: 2.5 };
   const B8 = { x: 16, y: 0, len: 420, speed: 1.5 };
   const B10 = { x: 6, y: 1, len: 454, speed: 1.5 };
+  const SAW14 = { x0: 9, y0: 4.45, x1: 18, y1: 4.45, speed: 1.2 };
 
   (root.BOTS = root.BOTS || {})[3] = [
     // 1 Seen: hop the pit, wait for the bubble to land, cross it, clear whatever the end throws.
@@ -147,6 +148,69 @@
       if (s[key]) { hold(i, 1); return; }
       hold(i, v.cx < w0 ? 1 : v.cx > w1 ? -1 : 0);
       if (near(v, w0, w1) && ((!rising && a < 0.15) || (rising && a < -0.55))) s[key] = 1;
+    },
+    // 13 Doomscroll: the window clock is global (not per attempt), so the bot probes the glass step by the spawn: hop under it until
+    // standing on it, note when it drops you (T_off), then hit the lava window 0.3 s into its next lit phase (off 1.25 s, on 1.61 s,
+    // period 2.856 s). The camera is per attempt: run to the roof shadow while the beam is far right, leave once it has swept left.
+    (v, i, s) => {
+      const t = clock(s);
+      i.j = true;
+      if (!s._off) {
+        if (v.onGround && v.cy < 450) { s._on = 1; hold(i, 0); return; }
+        if (s._on && !v.onGround) { s._off = t; return; }
+        if (v.cx < 190) { hold(i, 1); return; }
+        hold(i, 0); if (v.onGround) i.jPressed = true; return;
+      }
+      if (!s._go) {
+        const ph = (((t - s._off - 0.87) % 2.856) + 2.856) % 2.856;
+        hold(i, v.cx < 195 ? 1 : v.cx > 215 ? -1 : 0);
+        if (v.onGround && near(v, 190, 220) && ph < 0.05) s._go = 1; else return;
+      }
+      const sn = Math.sin(1.2 * t), cs = Math.cos(1.2 * t);
+      if (!s._leg1) {
+        if (v.onGround && near(v, 800, 880)) { hold(i, v.cx < 830 ? 1 : v.cx > 850 ? -1 : 0); if (sn >= 0.85 && cs > 0) s._leg1 = 1; else return; }
+      }
+      if (s._leg1 && !s._leg2) {
+        if (v.onGround && v.cx >= 1150) { s._sh = 1; hold(i, 0); if (sn < -0.15 && cs < 0) s._leg2 = 1; return; }
+        if (s._sh) { hold(i, 0); return; }
+      }
+      hold(i, 1);
+      jumpAt(v, i, [185, 230], [340, 460], [600, 640], [875, 905], [1200, 1225], [1420, 1460], [1680, 1715], [2135, 2170]);
+      if (!v.onGround && v.vy > 0 && v.cx > 2180 && v.cy > 540) i.jPressed = true; // wings: second jump over the basin
+    },
+    // 14 Thread: hop the islands (the belt one keeps full speed in the air), jump the foot-height fake exit, wait for the elevator at
+    // the bottom, ride up, wall-climb the grip wall and step off left onto the top floor once the feet clear it, then run left:
+    // falling platforms are chained, the saw is hopped when it is about to hit.
+    (v, i, s) => {
+      const t = clock(s), e = v.movers[0];
+      i.j = true;
+      if (v.riding) { if (e.y <= 740) s._up = 1; hold(i, s._up ? 1 : 0); return; }
+      if (v.cy > 1000) {
+        if (v.onGround && v.cx > 1500) {
+          hold(i, v.cx < 1520 ? 1 : v.cx > 1545 ? -1 : 0);
+          if (near(v, 1515, 1550) && e.y >= 1130) { hold(i, 1); i.jPressed = true; }
+          return;
+        }
+        if (!v.onGround && v.cx > 1500) { hold(i, 1); return; }
+        hold(i, 1); jumpAt(v, i, [270, 290], [480, 530], [740, 760], [975, 1015], [1190, 1240]); return;
+      }
+      if (s._up && !s._topped) { // off the elevator (its turnaround drops the rider for a frame), onto the ledge, up the wall
+        if (v.onGround && v.cy < 200) s._topped = 1;
+        else {
+          if (s._fin && (v.onGround || v.wall)) s._fin = 0; // the committed jump fell short: climb again
+          if (s._fin) { hold(i, -1); return; } // committed: this wall jump, held left, carries over the top floor
+          hold(i, 1); if (v.onGround) i.jPressed = true;
+          if (!v.onGround && v.wall === 1) { i.jPressed = true; if (v.cy <= 290) s._fin = 1; }
+          return;
+        }
+      }
+      hold(i, -1);
+      if (!s._top) { // wait on the floor edge until the saw is at its left end heading right
+        if (v.onGround && near(v, 1110, 1160)) { hold(i, v.cx > 1150 ? -1 : v.cx < 1120 ? 1 : 0); if (sawX(t, SAW14) < 400 && Math.sin(1.2 * t) > 0) s._top = 1; else return; }
+        else if (v.onGround && v.cx > 1160) return;
+      }
+      jumpAt(v, i, [1110, 1150], [870, 975]);
+      if (v.onGround && near(v, 340, 800) && sawHit(t, SAW14, v)) i.jPressed = true;
     },
   ];
 })(typeof window !== 'undefined' ? window : globalThis);

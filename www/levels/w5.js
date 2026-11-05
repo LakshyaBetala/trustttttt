@@ -14,6 +14,24 @@
     once(s, 'h', s.g && p.tx >= 18, () => { G.gravity(1); G.flipScreen(0); G.say('Gravity restored. Mid-air. Mind the landing.'); });
   };
 
+  // W5-13 "Glass doors" narrator cues per corridor (variants layer one more trap on top)
+  const glassTick = (s, p, G) => {
+    once(s, 'e', p.tx >= 38 && p.ty >= 24, () => G.say('Elevator. Hop on when it is low. Press nothing. It goes all the way up. Mostly.'));
+    once(s, 'b', p.ty <= 16 && p.ty >= 12 && p.tx <= 39, () => G.say('Second floor. Belt goes your way. Stand on it. Hands free. Relax.'));
+    once(s, 'c', p.ty <= 16 && p.tx <= 26, () => G.say('Camera over the bridge. The roof eats the beam. Dash when it is on the far side. The far end is solid. Pinky promise.'));
+    once(s, 'w', p.ty <= 5 && p.tx >= 9, () => G.say('Wings. Jump again mid-air. I am helping. Yes it is suspicious.'));
+    once(s, 'x', p.ty <= 5 && p.tx >= 32, () => G.say('Exit. Right there. The close one. I would not do the two-portal bit twice.'));
+  };
+
+  // W5-14 "The long way round" narrator cues per corridor
+  const longTick = (s, p, G) => {
+    once(s, 'f', p.ty <= 5 && p.tx >= 33 && p.tx < 44, () => G.say('Exit. Already. Big map, small effort. Take it.'));
+    once(s, 'd', p.ty >= 24, () => G.say('Basement. Wings ahead. Jump twice over the lake. The floor after it is floor.'));
+    once(s, 'e', p.ty >= 24 && p.tx >= 66, () => G.say('Elevator. Same deal. Hop on low, ride, wall up, bail left.'));
+    once(s, 'b', p.ty <= 16 && p.ty >= 12 && p.tx <= 67, () => G.say('Belt. Hands free. Then the camera. Dash when the beam is on the far side.'));
+    once(s, 't', p.ty <= 5 && p.tx >= 49, () => G.say('Last floor. Cannon overhead: stay low. Checkpoint ahead. Real. Exit real. I am done.'));
+  };
+
   defineWorld('Final boss', 'the narrator fights back', [
     {
       title: 'Boss music',
@@ -282,7 +300,96 @@
       ],
     },
     {
-      // W5-13, the last level: one screen that chains everything. Camera + hide block, a wrecking ball timing the pit
+      // W5-13 "Glass doors" (64×36, three corridors: → bottom, ← middle, → top; the right side is a lava lake you only
+      // see from the shaft). Two glass doors on the bottom floor run on the same timer as the glass pane over the lava
+      // pit (a human reads the flicker; the bot learns the phase from the door that blocks it and counts from there).
+      // Then a fake checkpoint under an icicle, a short elevator plus a two-wall grip shaft, a belt feeding a lava pool,
+      // a camera over a lava bridge (the roof block swallows the beam mid-sweep, so the bridge is one timed dash) ending
+      // in crumble, a second grip shaft, wings, a lava basin only a double jump crosses, and two exits: the close one is fake.
+      title: 'Glass doors',
+      say: 'Three floors. Zig, zag, zig. The glass doors open on a timer. The glass over the lava is on the same timer. Notice that once.',
+      taunt: 'The timer never lied. You never read.',
+      fake: [0],
+      map: build(m => {
+        m.ceiling(); m.fill(1, 62, 6, 11, '#'); m.fill(1, 62, 17, 23, '#'); // corridors: rows 1–5, 12–16, 24–30
+        m.put(7, 30, 'w'); m.put(20, 30, 'w'); m.lava(24, 32); m.fill(26, 29, 31, 31, 'w'); // bottom: doors, pit, pane
+        m.fill(40, 42, 17, 23, '.'); m.fill(39, 39, 17, 23, 'H'); m.fill(43, 43, 12, 30, 'H'); m.fill(44, 62, 12, 16, '#'); m.lava(44, 62, 27, 35); // shaft 1, lava lake
+        m.fill(1, 4, 12, 16, '#'); m.fill(33, 36, 17, 17, '['); m.lava(28, 31, 17, 19); // middle: belt into lava
+        m.lava(12, 25, 18, 20); m.lava(12, 13, 17, 17); m.fill(14, 15, 17, 17, 'C'); m.fill(18, 20, 15, 15, '#'); // lava bridge, camera roof block
+        m.fill(5, 6, 6, 11, '.'); m.fill(4, 4, 1, 16, 'H'); m.fill(7, 7, 6, 11, 'H'); m.fill(1, 3, 1, 5, '#'); // shaft 2 (two grip walls)
+        m.put(10, 5, 'j'); m.fill(13, 31, 6, 8, '.'); m.lava(17, 24, 9, 11); m.fill(50, 62, 1, 5, '#'); // top: wings, basin
+        m.put(3, 30, 'P'); m.put(43, 5, 'O'); m.put(49, 5, 'O');
+      }, 64, 36),
+      movers: [{ x0: 40, x1: 40, y: 30, y1: 26, w: 3, speed: 320 }],
+      hazards: [
+        { type: 'flag', x: 36, y: 30, line: 'Checkpoints have legs now. You have an icicle. Had.' },
+        { type: 'drop', x: 36, y: 23 },
+        { type: 'cam', x: 19, y: 11, a0: -0.6, a1: 0.6, speed: 2.5 },
+      ],
+      tick: glassTick,
+      variants: [
+        { tick(s, p, G) { glassTick(s, p, G); once(s, 'k', p.ty <= 5 && p.tx >= 28, () => { G.spikes(36, 37, 5); G.say('Spikes. Hop. Then the close exit. Trust the close exit.'); }); } },
+        {
+          say: 'Three floors. The glass doors are decorative. Walk into them. The belt upstairs is safe. Everything is safe.',
+          hazards: [
+            { type: 'flag', x: 36, y: 30, line: 'Checkpoints have legs now. You have an icicle. Had.' },
+            { type: 'drop', x: 36, y: 23 },
+            { type: 'drop', x: 34, y: 11 },
+            { type: 'cam', x: 19, y: 11, a0: -0.6, a1: 0.6, speed: 2.5 },
+          ],
+          tick(s, p, G) { glassTick(s, p, G); once(s, 'k', p.ty <= 5 && p.tx >= 28, () => { G.spikes(36, 37, 5); G.say('Spikes. Hop. Then the close exit. Trust the close exit.'); }); },
+        },
+        { tick(s, p, G) { glassTick(s, p, G); once(s, 'l', p.ty <= 5 && p.tx >= 10, () => { G.laser(240, 0.6); G.say('Wings come with a wall. Behind you. Zoom.'); }); } },
+      ],
+    },
+    {
+      // W5-14 "The long way round" (96×36, a W: → top-left, drop, → basement, elevator up, ← middle, shaft up, → top-right).
+      // Same glass doors + pane pit as 13, then a first exit that is fake and sits right before the drop shaft. Basement:
+      // wings, a lava lake only a double jump crosses, a crumble strip over lava, an elevator and a two-wall grip shaft.
+      // Middle floor backwards: a belt that feeds lava, a camera over a lava bridge with a roof block (one timed dash) that
+      // ends in crumble, a second grip shaft. Top-right: a cannon fires along the ceiling (jump high and you meet it),
+      // a checkpoint flag under an icicle, spikes, and the honest exit. The lake on the right is scenery until v2.
+      title: 'The long way round',
+      say: 'Big map. Four turns. The glass doors still run the pane. The first exit is real because the map is big and I am tired.',
+      taunt: 'The map was big. The lie was bigger.',
+      fake: [0],
+      map: build(m => {
+        m.ceiling(); m.fill(1, 94, 6, 11, '#'); m.fill(1, 94, 17, 23, '#'); // corridors: rows 1–5, 12–16, 24–30
+        m.put(7, 5, 'w'); m.put(20, 5, 'w'); m.lava(24, 32, 6, 8); m.fill(26, 29, 6, 6, 'w'); // top-left: doors, pit, pane
+        m.fill(1, 39, 24, 30, '#'); m.put(47, 30, 'j'); m.lava(52, 59); m.fill(63, 64, 31, 31, 'C'); m.lava(63, 64, 32, 35); // basement
+        m.fill(68, 70, 17, 23, '.'); m.fill(67, 67, 17, 23, 'H'); m.fill(71, 71, 12, 30, 'H'); m.fill(72, 94, 12, 16, '#'); m.lava(72, 94, 27, 35); // shaft 1, lake
+        m.fill(1, 44, 12, 16, '#'); m.fill(63, 66, 17, 17, '['); m.lava(59, 62, 17, 19); // middle: belt into lava
+        m.fill(40, 43, 6, 23, '.'); m.fill(44, 44, 1, 5, '#'); // drop shaft to the basement (after the middle fill)
+        m.lava(48, 55, 18, 20); m.fill(48, 49, 17, 17, 'C'); m.fill(51, 53, 15, 15, '#'); // lava bridge, camera roof block, crumble end
+        m.fill(46, 47, 6, 11, '.'); m.fill(45, 45, 1, 16, 'H'); m.fill(48, 48, 6, 11, 'H'); m.fill(62, 94, 1, 5, '#'); // shaft 2, top-right lane
+        m.put(3, 5, 'P'); m.put(37, 5, 'O'); m.put(61, 5, 'O');
+      }, 96, 36),
+      movers: [{ x0: 68, x1: 68, y: 30, y1: 26, w: 3, speed: 320 }],
+      hazards: [
+        { type: 'cam', x: 52, y: 11, a0: -0.6, a1: 0.6, speed: 2.5 },
+        { type: 'cannon', x: 49, y: 2, dir: 1, every: 1.5, speed: 460 },
+        { type: 'flag', x: 51, y: 5, line: 'Checkpoints have legs now. The cannon does not. Stay low.' },
+        { type: 'drop', x: 51, y: 0 },
+      ],
+      tick: longTick,
+      variants: [
+        { tick(s, p, G) { longTick(s, p, G); once(s, 'k', p.ty <= 5 && p.tx >= 50, () => { G.spikes(56, 56, 5); G.say('Spike. One. Hop small. The cannon is still up there.'); }); } },
+        {
+          say: 'Big map. Four turns. The glass doors are decorative. The belt downstairs is safe. The basement floor is floor. Relax.',
+          hazards: [
+            { type: 'cam', x: 52, y: 11, a0: -0.6, a1: 0.6, speed: 2.5 },
+            { type: 'cannon', x: 49, y: 2, dir: 1, every: 1.5, speed: 460 },
+            { type: 'flag', x: 51, y: 5, line: 'Checkpoints have legs now. The cannon does not. Stay low.' },
+            { type: 'drop', x: 51, y: 0 },
+            { type: 'drop', x: 65, y: 11 },
+          ],
+          tick(s, p, G) { longTick(s, p, G); once(s, 'k', p.ty <= 5 && p.tx >= 50, () => { G.spikes(56, 56, 5); G.say('Spike. One. Hop small. The cannon is still up there.'); }); },
+        },
+        { tick(s, p, G) { longTick(s, p, G); once(s, 'r', p.ty <= 5 && p.tx >= 49, () => { G.riser(320, 0.5); G.say('The lake noticed you. It is coming up. Stay low. Zoom.'); }); } },
+      ],
+    },
+    {
+      // W5-15, the last level: one screen that chains everything. Camera + hide block, a wrecking ball timing the pit
       // jump, a belt with a fake checkpoint feeding a saw, an icicle corridor that kills anyone who stops, a grip-wall
       // climb with a cannon across it, and the balcony portal: the last lie. Gravity flips, acid rises, and the real
       // portal is at spawn on the ceiling, over the whole course, past two "decorative" spike strips.
@@ -301,7 +408,7 @@
         { type: 'flag', x: 17, y: 12, line: 'Checkpoints were lie number forty. The belt is real. The saw is real. Jump.' },
         { type: 'saw', x0: 21, y0: 12.45, x1: 22.5, y1: 12.45, speed: 4 },
         { type: 'drop', x: 23, y: 1 }, { type: 'drop', x: 24, y: 1 }, { type: 'drop', x: 25, y: 1 },
-        { type: 'cannon', x: 26, y: 7, dir: 1, every: 0.7, speed: 300 },
+        { type: 'cannon', x: 26, y: 7, dir: 1, every: 1.2, speed: 240 },
       ],
       onTroll(s, p, G) { s.t = 1; G.card('YOU WIN', '"i checked. i lied."'); G.gravity(-1); G.addPortal(2, 1); G.riser(160, 1.0); G.say('Ok. THAT was the last lie. Real one is at spawn. On the ceiling. The acid is real too. Zoom.'); },
       variants: [

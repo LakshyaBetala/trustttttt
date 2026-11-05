@@ -8,11 +8,12 @@
   const jumpAt = (v, i, ...wins) => { i.j = true; if (v.onGround && wins.some(([a, b]) => near(v, a, b))) i.jPressed = true; };
   const clock = s => (s._t = s._t === undefined ? 0 : s._t + STEP);
   // stand still just before x0 until open(t); once open, commit (s[key]) and run right.
-  const gate = (v, i, s, key, x0, open) => {
+  // d = -1 mirrors it for a leftward run.
+  const gate = (v, i, s, key, x0, open, d = 1) => {
     if (s[key]) return true;
-    if (v.cx < x0 - 28) { hold(i, 1); return false; }
-    if (v.cx > x0 + 20) { hold(i, -1); return false; } // overshot the spot (landing momentum): walk back first
-    if (open(s._t)) { s[key] = 1; hold(i, 1); return true; }
+    if ((v.cx - x0) * d < -28) { hold(i, d); return false; }
+    if ((v.cx - x0) * d > 20) { hold(i, -d); return false; } // overshot the spot (landing momentum): walk back first
+    if (open(s._t)) { s[key] = 1; hold(i, d); return true; }
     hold(i, 0); return false;
   };
   const ball = (t, speed, amp = 1.1) => amp * Math.sin(t * speed); // pendulum angle; <0 = left of pivot
@@ -140,6 +141,39 @@
         jumpAt(v, i, [610, 640]); if (v.onGround && v.cx > 760) s._b3 = 1; return;
       }
       hold(i, v.cx > 1225 ? -1 : 1); jumpAt(v, i, [1080, 1110]);
+    },
+    // 13 Two-a-day. The glass runs on the global clock (not attempt time), so its phase is probed: hop in place under the
+    // glass pane at spawn; a hop that bumps it (cy stays > 448) means lit, the first hop after that which rises past it means
+    // the glass just went dark, so the bridge lights again in ~1.25 s and holds 1.6 s: run, land on it, hop straight off.
+    // Then: shaft (jump onto the low elevator, wall-jump off the top), deck (hop 48-49), treadmill into the hole, wings,
+    // double jump the basin leftwards, wait right of the camera until the bench shadows the beam, dash to the door.
+    (v, i, s) => {
+      clock(s); const m = v.movers[0];
+      i.j = true;
+      if (!s._go) {
+        if (!v.onGround) { if (s._hop) { s._min = Math.min(s._min, v.cy); if (s._lit && v.vy < 0 && v.cy < 445) { s._go = 1; hold(i, 1); } } return; }
+        if (s._hop) { if (s._min > 448) s._lit = 1; s._hop = 0; } // only hops the bot started count (spawn is airborne for a frame)
+        if (v.cy > 500) { i.jPressed = true; s._hop = 1; s._min = 999; } // hop only from the floor (never from on top of the pane)
+        hold(i, 0); return;
+      }
+      if (!s._up) {
+        if (v.ty <= 5 && v.cx > 1200) { s._up = 1; return; }
+        if (v.cx < 1150) { hold(i, 1); jumpAt(v, i, [395, 420], [600, 680]); return; }
+        hold(i, 0);
+        if (v.riding) { if (m.y <= 365) { hold(i, 1); i.jPressed = true; } return; }
+        if (v.onGround) { if (m.y >= 420) i.jPressed = true; return; }
+        if (v.wall) i.jPressed = true; else if (v.cy < 300) hold(i, 1); // wall-jump up the shaft, drift right over its lip
+        return;
+      }
+      if (v.ty <= 5) { hold(i, 1); jumpAt(v, i, [1860, 1890]); return; }
+      if (!s._w) { if (v.cy > 450) { hold(i, 1); if (v.cx > 2335 && v.onGround) s._w = 1; } return; } // down the hole, through the wings
+      if (v.cx > 1950) {
+        hold(i, -1); jumpAt(v, i, [2205, 2235]);
+        if (!v.onGround && v.cx < 2190 && v.vy > -60 && v.vy < 150) i.jPressed = true; // the double jump, near the apex
+        return;
+      }
+      if (!gate(v, i, s, '_cam', 1840, t => { const m = mod(t, 2 * Math.PI / 1.2); return m > 1.4 && m < 1.55; }, -1)) return;
+      hold(i, -1);
     },
   ];
 })(typeof window !== 'undefined' ? window : globalThis);

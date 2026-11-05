@@ -591,7 +591,7 @@
 
   const tileAt = (tx, ty) => (tx < 0 || tx >= COLS ? '#' : ty < 0 || ty >= ROWS ? '.' : grid[ty][tx]);
   const BELT = 110; // px/s a conveyor carries whatever stands on it
-  const winOn = () => Math.sin(clock * 2.2) > -0.2; // window platforms: solid ~57% of the time, 2.9 s cycle
+  const winOn = () => Math.sin((clock - attemptStart) * 2.2) > -0.2; // window platforms: solid ~57% of the time, 2.9 s cycle, phase from the attempt start
   const solid = (tx, ty) => { const c = tileAt(tx, ty); return c === '#' || c === 'H' || c === 'C' || c === 'F' || c === '[' || c === ']' || (c === 'w' && winOn()); };
   const grip = (tx, ty) => tileAt(tx, ty) === 'H';
   const ghostPos = () => {
@@ -1852,7 +1852,7 @@
   }
   // window platform: a glass pane that is solid while lit; fades and flickers before it switches
   function drawWindow(tx, ty) {
-    const x = tx * T, y = ty * T, on = winOn(), s = Math.sin(clock * 2.2), edge = Math.abs(s + 0.2) < 0.25, a = on ? (edge ? 0.5 + Math.sin(clock * 40) * 0.3 : 0.9) : (edge ? 0.25 : 0.12);
+    const x = tx * T, y = ty * T, on = winOn(), s = Math.sin((clock - attemptStart) * 2.2), edge = Math.abs(s + 0.2) < 0.25, a = on ? (edge ? 0.5 + Math.sin(clock * 40) * 0.3 : 0.9) : (edge ? 0.25 : 0.12);
     ctx.save(); ctx.globalAlpha = a;
     const g = ctx.createLinearGradient(x, y, x + T, y + T); g.addColorStop(0, 'rgba(200,235,255,0.9)'); g.addColorStop(0.5, 'rgba(120,180,230,0.6)'); g.addColorStop(1, 'rgba(200,235,255,0.9)');
     ctx.fillStyle = g; ctx.fillRect(x + 1, y + 1, T - 2, T - 2);

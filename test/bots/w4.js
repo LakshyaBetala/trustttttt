@@ -54,5 +54,48 @@
       if (A && (wait(180, 215, A.a > 0.4 && A.da > 0) || wait(515, 540, A.a < 0.3 && A.da < 0) || wait(740, 790, B.a < -0.4 && B.da < 0))) return;
       hold(i, 1); jumpAt(v, i, [520, 545]);
     },
+    (v, i, s) => {
+      // Three screens. The window clock is global (never reset per attempt), so the phase is sensed at the glass door:
+      // if the door blocks us, it opens exactly when the circuit goes dark (t0 = now - 31 steps of crossing); if we walk
+      // straight through, dark started 27..149 steps ago (estimate 88). The bridge is lit from t0+149 to t0+342: wait on
+      // the ledge so the hop lands around t0+245, jump straight off the glass, hop the fake exit, run the crumble, then
+      // wait in the bridge's shade (the beam cannot reach left of x=2500) until the beam swings into the shade block: that
+      // blinds it for 2.1 s, enough to clear the bridge and the floor beyond.
+      s.n = (s.n || 0) + 1;
+      const [A] = s.cam || [];
+      i.j = true;
+      if (v.cx < 700) { if (v.onGround && v.vx === 0 && near(v, 615, 632)) s.blk = 1; hold(i, 1); return; }
+      if (!s.t0) s.t0 = s.n - (s.blk ? 31 : 88);
+      if (near(v, 700, 770) && s.n < s.t0 + 130) { hold(i, 0); return; }
+      if (near(v, 2400, 2440) && !(A.a < -0.165 && A.da < 0)) { hold(i, 0); return; }
+      hold(i, 1);
+      jumpAt(v, i, [775, 800], [1270, 1290], [2135, 2160], [3200, 3225]);
+      if (near(v, 950, 1060)) i.jPressed = true;
+    },
+    (v, i, s) => {
+      // Zig-zag. Bottom: hop the plateau, take the wings, jump the basin and double-jump once back at plateau height,
+      // wait on the ledge until the lift is coming down to floor level, walk onto it. Up: jump to the shaft wall near the
+      // lift's top, wall-jump up it, then bounce between it and the grip pillar (chimney), and from the shaft wall above
+      // the pillar's top jump left over it onto the top floor. Top: hop the fake exit, run the crumble, hop the step
+      // block, hop the lava pocket in the belt.
+      const m = v.movers[0];
+      i.j = true;
+      if (s.top) { hold(i, -1); jumpAt(v, i, [2365, 2400], [2110, 2130], [1430, 1450], [900, 920]); return; }
+      if (s.cl) {
+        // shaft-wall contacts come ~200 px apart, so one lands at or above floor level: jump left over the pillar from
+        // there (or, if a bounce landed on the pillar top, walk left and jump off it: the first s.top window)
+        if ((v.wall === 1 && v.cy <= 600) || (v.onGround && v.cy < 540)) { s.top = 1; hold(i, -1); if (v.wall) i.jPressed = true; return; }
+        if (v.wall) { i.jPressed = true; s.dir = v.cy < 780 ? -v.wall : 1; }
+        if (v.onGround) i.jPressed = true; // dropped to the shaft floor: hop back onto the wall
+        hold(i, s.dir || 1); return;
+      }
+      if (v.riding) { hold(i, v.cx < 2330 ? 1 : 0); if (m.y <= 1010) { s.cl = 1; hold(i, 1); i.jPressed = true; } return; }
+      if (near(v, 2075, 2107)) {
+        const down = m.y > (s.ly || 0); s.ly = m.y;
+        if (!(m.y >= 1250 && (down || m.y >= 1272))) { hold(i, 0); return; }
+      }
+      hold(i, 1); jumpAt(v, i, [445, 462], [925, 945]);
+      if (!s.dj && !v.onGround && near(v, 1000, 1300) && v.cy > 1120) { s.dj = 1; i.jPressed = true; }
+    },
   ];
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -330,5 +330,77 @@
         },
       ],
     },
+    {
+      // 13 Doomscroll (64x18, scrolls right): a glass step you can probe, a lava pit with a window mid-way, "regular floor" that
+      // crumbles into lava, a camera over a gapped lava bridge (the roof is the only shadow), a fake exit on a pedestal, a belt
+      // that feeds a lava pit, and a basin where the wings are the only way across.
+      title: 'Doomscroll',
+      say: 'gc: "scroll right. the glass holds, the floor is floor, the camera is off."',
+      taunt: 'Doomscrolled.',
+      fake: [0],
+      map: build(m => {
+        m.put(2, 12, 'P'); m.fill(4, 5, 11, 11, 'w');
+        m.lava(6, 13); m.fill(9, 10, 13, 13, 'w');
+        m.lava(16, 18, 14, 17); m.fill(16, 18, 13, 13, 'C');
+        m.lava(22, 34); m.fill(22, 34, 13, 13, '#'); m.put(23, 13, '~'); m.put(31, 13, '~');
+        m.fill(27, 29, 3, 3, '#'); m.fill(28, 30, 7, 7, '#');
+        m.put(37, 12, '#'); m.put(37, 11, 'O');
+        m.fill(39, 42, 13, 13, ']'); m.lava(43, 46); m.lava(47, 50, 14, 17);
+        m.pit(51, 62); m.lava(51, 62, 16, 17); m.fill(51, 53, 15, 15, '#'); m.put(53, 14, 'j'); m.fill(61, 62, 15, 15, '#'); m.put(62, 14, 'O');
+      }, 64, 18),
+      hazards: [{ type: 'cam', x: 28, y: 3, a0: -0.6, a1: 0.6, speed: 1.2 }],
+      variants: [
+        {
+          tick(s, p, G) {
+            if (!s.a && p.tx >= 39) { s.a = 1; G.say('gc: "belt is a free ride. sit back."'); }
+            if (!s.b && p.tx >= 51) { s.b = 1; G.say('gc: "wings are decorative. just jump."'); }
+          },
+        },
+        {
+          say: 'gc: "scroll right. nothing hangs over the landing. the camera is for vibes."',
+          hazards: [{ type: 'cam', x: 28, y: 3, a0: -0.6, a1: 0.6, speed: 1.2 }, { type: 'drop', x: 14, y: 0 }],
+          tick(s, p, G) { if (!s.a && p.tx >= 39) { s.a = 1; G.say('gc: "belt is a free ride. sit back."'); } },
+        },
+        {
+          say: 'gc: "scroll right. the landing after the belt is the most solid floor in the game."',
+          tick(s, p, G) { if (!s.a && p.tx >= 39) { s.a = 1; G.set(47, 50, 13, 'C'); G.say('gc: "most. not fully."'); } },
+        },
+      ],
+    },
+    {
+      // 14 Thread (48x36, scrolls both ways): a bottom corridor of islands over lava (checkpoint that leaves, belt that pulls you
+      // back into the lava, fake exit at foot height), an elevator up a shaft, a grip wall to the top floor, then back left
+      // across falling platforms and a saw lane to the real exit.
+      title: 'Thread',
+      say: 'gc: "long thread. checkpoint on the second island. elevator at the end. exit is up top."',
+      taunt: 'Thread locked.',
+      fake: [1],
+      movers: [{ x0: 41, x1: 41, y: 29, y1: 18, w: 4, speed: 150 }],
+      map: build(m => {
+        m.put(2, 30, 'P'); m.lava(8, 46);
+        m.ledge(9, 12, 30); m.ledge(16, 19, 30, 'C'); m.ledge(22, 25, 30, '['); m.ledge(28, 33, 30); m.put(32, 30, 'O'); m.ledge(35, 38, 30);
+        m.put(45, 19, '#'); m.fill(46, 46, 3, 30, 'H');
+        m.ledge(28, 43, 5); m.ledge(22, 23, 5, 'F'); m.ledge(1, 19, 5); m.put(1, 4, 'O');
+      }, 48, 36),
+      hazards: [{ type: 'flag', x: 17, y: 30, line: 'gc: "checkpoint left the thread. it was never in it."' }, { type: 'saw', x0: 9, y0: 4.45, x1: 18, y1: 4.45, speed: 1.2 }],
+      variants: [
+        { tick(s, p, G) { if (!s.a && p.ty <= 6 && p.tx >= 40) { s.a = 1; G.say('gc: "top floor is solid. all of it. run."'); } } },
+        {
+          say: 'gc: "checkpoint is pinned. admin confirmed. nothing above it."',
+          map: build(m => {
+            m.put(2, 30, 'P'); m.lava(8, 46);
+            m.ledge(9, 12, 30); m.ledge(16, 19, 30); m.ledge(22, 25, 30, '['); m.ledge(28, 33, 30); m.put(32, 30, 'O'); m.ledge(35, 38, 30);
+            m.put(45, 19, '#'); m.fill(46, 46, 3, 30, 'H');
+            m.ledge(28, 43, 5); m.ledge(22, 23, 5, 'F'); m.ledge(1, 19, 5); m.put(1, 4, 'O');
+          }, 48, 36),
+          hazards: [{ type: 'flag', x: 17, y: 30, line: 'gc: "checkpoint left the thread. it was never in it."' }, { type: 'drop', x: 17, y: 0 }, { type: 'saw', x0: 9, y0: 4.45, x1: 18, y1: 4.45, speed: 1.2 }],
+          tick(s, p, G) { if (!s.a && p.ty <= 6 && p.tx >= 40) { s.a = 1; G.say('gc: "top floor is solid. all of it. run."'); } },
+        },
+        {
+          say: 'gc: "top floor is premium. solid. we paid extra."',
+          tick(s, p, G) { if (!s.a && p.ty <= 6 && p.tx >= 40) { s.a = 1; G.set(32, 43, 5, 'C'); G.say('gc: "premium crumble. keep moving."'); } },
+        },
+      ],
+    },
   ]);
 })(typeof window !== 'undefined' ? window : globalThis);

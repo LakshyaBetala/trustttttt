@@ -45,7 +45,112 @@
       if (wait(0, 170, 420, 300, 440, 0.8) || wait(390, 415, 420, 400, 540, 0.4) || wait(845, 870, 980, 870, 1000, 0.5) || wait(950, 975, 980, 960, 1100, 0.45)) { go(0); return; }
       go(1); jumpAt(v, i, [600, 625]);
     },
-    // 13: camera (deterministic beam, like 12) → wait at x≈485 until the ball is leaving its left extreme, full jump the
+    // 13 "Glass doors": bottom → a lit glass door blocks; the step a door releases us is the step the glass went dark
+    // (dark 1.245 s, lit 1.611 s, period 2.856 s). Door one blocks or not; door two always blocks when door one did not
+    // (13 tiles apart); once the phase is known the second door is hopped. Wait before the pit for a phase that lands on
+    // the pane while lit, jump straight off it. Run the flag, hop onto the elevator as it comes down, ride up, ping-pong
+    // up the two grip walls, bail left onto floor two. Belt → jump the lava; camera: wait at the mouth until a full dash
+    // never meets the beam (it vanishes under the roof block for |angle| < 0.46), run the bridge, jump the gap; ping-pong
+    // up shaft two; wings; double jump the basin; climb out; hop the spikes, hop the fake exit; real exit far right.
+    (v, i, s) => {
+      s.n = (s.n || 0) + 1;
+      const m = v.movers[0], mUp = s.my !== undefined && m.y < s.my; s.my = m.y;
+      const dashSafe = () => { // a run left from here (accelerating from rest) past x 640 never comes within 48 px of the beam
+        for (let k = 0; k <= 1.1; k += 1 / 120) {
+          const hx = v.cx - (k < 0.0786 ? 2100 * k * k : 330 * k - 13), ang = 0.6 * Math.sin(((s.n - 1) / 120 + k) * 2.5);
+          if (hx < 640) return true;
+          if (Math.abs(ang) > 0.46 && Math.abs(780 + 180 * Math.tan(ang) - hx) < 48) return false;
+        }
+        return true;
+      };
+      const pingPong = (bailAt, bailDir) => { // climb between two grip walls, leave toward bailDir once high enough
+        if (v.cy < bailAt) { hold(i, bailDir); return; }
+        if (v.wall) { s.lw = v.wall; i.jPressed = true; }
+        hold(i, s.lw ? -s.lw : -bailDir);
+      };
+      if (v.cy > 950 && v.cx < 1600) { // bottom corridor
+        if (s.off === undefined) {
+          hold(i, 1);
+          if (v.onGround && v.vx === 0 && near(v, 265, 269)) s.b1 = 1;
+          if ((s.b1 && v.cx > 272) || v.cx > 792) s.off = s.n;
+          return;
+        }
+        const ph = ((s.n - s.off) / 120) % 2.856;
+        if (near(v, 900, 960) && v.onGround && !(ph > 0.67 && ph < 1.9)) { hold(i, 0); return; }
+        hold(i, 1); jumpAt(v, i, [700, 720], [945, 960], [1140, 1200]); return;
+      }
+      if (v.cx >= 1600 && v.cy > 400) { // shaft one: hop onto the elevator as it comes down, ride, climb, bail left
+        if (v.riding) { s.rode = 1; hold(i, m.y > 1045 ? 0 : 1); if (m.y <= 1045) i.jPressed = true; return; }
+        if (!s.rode) { hold(i, 1); if (v.onGround && v.cx > 1680 && m.y > 1130 && !mUp) i.jPressed = true; return; }
+        pingPong(640, -1); return;
+      }
+      if (v.cy > 400) { // middle corridor (leftwards)
+        if (v.cx < 230) { hold(i, -1); jumpAt(v, i, [0, 230]); wallClimb(v, i, -1); return; }
+        if (near(v, 950, 985) && v.onGround && !dashSafe()) { hold(i, 0); return; }
+        hold(i, -1); jumpAt(v, i, [1300, 1340], [570, 600]); return;
+      }
+      if (v.cx < 300) { // shaft two: the right wall only grips above y 480, so single-wall climb below that
+        if (v.cy > 520) { hold(i, -1); wallClimb(v, i, -1); return; }
+        pingPong(170, 1); return;
+      }
+      hold(i, 1); jumpAt(v, i, [640, 666], [1210, 1240], [1400, 1425], [1620, 1665]); // top corridor
+      if (!v.onGround && v.vy > -60 && near(v, 700, 950) && !s.dj) { i.jPressed = true; s.dj = 1; }
+      if (v.onGround) s.dj = 0;
+    },
+    // 14 "The long way round": the same doors/pane routine as 13, hop the fake exit into the drop shaft, basement: wings,
+    // double jump the lake, run the crumble, elevator + two-wall climb, bail left; middle: belt → jump the lava, timed dash
+    // under the camera roof over the crumble, climb shaft two (single wall below y 480, then ping-pong) and leave from the
+    // right wall while low; top-right: never hold jump (cannon along the ceiling), one short hop over the spikes.
+    (v, i, s) => {
+      s.n = (s.n || 0) + 1;
+      const m = v.movers[0], mUp = s.my !== undefined && m.y < s.my; s.my = m.y;
+      const dashSafe = () => { // a run left from here (accelerating from rest) past x 1960 never comes within 48 px of the beam
+        for (let k = 0; k <= 1.1; k += 1 / 120) {
+          const hx = v.cx - (k < 0.0786 ? 2100 * k * k : 330 * k - 13), ang = 0.6 * Math.sin(((s.n - 1) / 120 + k) * 2.5);
+          if (hx < 1960) return true;
+          if (Math.abs(ang) > 0.46 && Math.abs(2100 + 180 * Math.tan(ang) - hx) < 48) return false;
+        }
+        return true;
+      };
+      if (v.cy < 400 && v.cx < 1780) { // top-left corridor and the drop shaft
+        if (s.off === undefined) {
+          hold(i, 1);
+          if (v.onGround && v.vx === 0 && near(v, 265, 269)) s.b1 = 1;
+          if ((s.b1 && v.cx > 272) || v.cx > 792) s.off = s.n;
+          return;
+        }
+        const ph = ((s.n - s.off) / 120) % 2.856;
+        if (near(v, 900, 960) && v.onGround && !(ph > 0.67 && ph < 1.9)) { hold(i, 0); return; }
+        hold(i, 1); jumpAt(v, i, [700, 720], [945, 960], [1140, 1200], [1400, 1425]); return;
+      }
+      if (v.cx < 1780 && v.cy < 950) { hold(i, 1); i.j = false; return; } // falling down the drop shaft
+      if (v.cy > 950 && v.cx < 2720) { // basement
+        hold(i, 1); jumpAt(v, i, [2040, 2066]);
+        if (!v.onGround && v.vy > -60 && near(v, 2100, 2350) && !s.dj) { i.jPressed = true; s.dj = 1; }
+        if (v.onGround) s.dj = 0;
+        return;
+      }
+      if (v.cx >= 2720 && v.cy > 400) { // shaft one: hop onto the elevator as it comes down, ride, ping-pong up, bail left
+        if (v.riding) { s.rode = 1; hold(i, m.y > 1045 ? 0 : 1); if (m.y <= 1045) i.jPressed = true; return; }
+        if (!s.rode) { hold(i, 1); if (v.onGround && v.cx > 2800 && m.y > 1130 && !mUp) i.jPressed = true; return; }
+        if (v.cy < 640) { hold(i, -1); return; }
+        if (v.wall) { s.lw = v.wall; i.jPressed = true; }
+        hold(i, s.lw ? -s.lw : 1); return;
+      }
+      if (v.cy > 400 && v.cx >= 1900) { // middle corridor (leftwards)
+        if (near(v, 2260, 2300) && v.onGround && !dashSafe()) { hold(i, 0); return; }
+        hold(i, -1); jumpAt(v, i, [2533, 2573]); return;
+      }
+      if (v.cx < 1940) { // shaft two: the right wall grips only above y 480; leave from the right wall while low
+        if (v.cy > 520) { hold(i, -1); jumpAt(v, i, [0, 1900]); wallClimb(v, i, -1); return; }
+        if (v.cy < 210 && v.cx > 1880) { hold(i, 1); i.j = false; return; }
+        if (v.wall) { s.lw2 = v.wall; i.jPressed = true; }
+        hold(i, s.lw2 ? -s.lw2 : -1); return;
+      }
+      hold(i, 1); if (v.onGround && near(v, 2165, 2195) && !s.hop) { i.jPressed = true; s.hop = s.n; } // top-right: one medium hop
+      i.j = !!s.hop && s.n - s.hop < 10; // jump held 10 frames: ~95 px high, under the cannon line, ~160 px long
+    },
+    // 15: camera (deterministic beam, like 12) → wait at x≈485 until the ball is leaving its left extreme, full jump the
     // pit → ride the belt off onto plain floor, full jump the saw, never stop under the icicles → let a bullet pass,
     // climb the wall, troll portal → gravity flips: walk the ceiling home, hopping the two spike strips.
     (v, i, s) => {
@@ -60,7 +165,8 @@
       if (near(v, 0, 160) && !clear(120, 240, 0.5)) { go(0); return; }          // mouth of the cone
       if (near(v, 205, 230) && !clear(200, 320, 0.4)) { go(0); return; }        // under the hide block
       if (near(v, 470, 500) && v.onGround && !(bx < 400 && bx >= pb)) { go(0); return; } // ball still swinging over the pit
-      if (near(v, 1100, 1135) && v.onGround && !v.bullets.some(b => b.x > 1140)) { go(0); return; } // let a bullet pass first
+      // stop fully before the wall (the climb timing must not depend on arrival speed), go as a shot reaches the wall
+      if (near(v, 1100, 1135) && v.onGround && !s.go) { if (Math.abs(v.vx) < 5 && v.bullets.some(b => b.x > 1156 && b.x < 1186)) s.go = 1; else { go(0); return; } }
       go(1); jumpAt(v, i, [470, 500], [776, 795]);
     },
   ];

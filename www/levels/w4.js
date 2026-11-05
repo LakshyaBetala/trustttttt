@@ -36,12 +36,38 @@
   const DROP = (x, y) => ({ type: 'drop', x, y });
   const CAM = (x, a0, a1, speed, phase = 0) => ({ type: 'cam', x, y: 5, a0, a1, speed, phase });
   // Cameras: mirror of the engine's sweep so bots can wait for the shade. s.cam[i] = { a: beam angle from straight down, da: its change }.
-  const camLevel = hz => ({ hazards: hz, tick(s, p, G, dt) {
+  const camLevel = (hz, more) => ({ hazards: hz, tick(s, p, G, dt) {
     s.ht = (s.ht || 0) + dt;
     const ang = (h, t) => h.a0 + (h.a1 - h.a0) * (0.5 + 0.5 * Math.sin(t * h.speed));
     s.cam = hz.filter(h => h.type === 'cam').map(h => { const t = s.ht + (h.phase || 0), a = ang(h, t - dt); return { a, da: a - ang(h, t - 2 * dt) }; });
+    if (more) more(s, p, G, dt);
   } });
   const ride = (x, fn) => (s, p, G) => { if (!s.r && p.tx >= x) { s.r = 1; fn(G); } };
+
+  // Multi-screen maps (v1.3). The glass door (x=16) and the glass bridge (x=23..25) share the window clock: the door only
+  // opens while the bridge is off, so the tell is "door opens, wait, bridge lights". Lava sits under every trap.
+  const mapA = ({ crumble: [c0, c1], belt }) => build(m => {
+    m.fill(16, 16, 0, 9, '#'); m.fill(16, 16, 10, 12, 'w');
+    m.lava(20, 26); m.fill(23, 25, 13, 13, 'w');
+    if (belt) m.fill(27, 31, 13, 13, '[');
+    m.lava(c0, c1); m.fill(c0, c1, 13, 13, 'C');
+    m.lava(56, 68); m.ledge(56, 68, 11); m.fill(61, 65, 4, 4, '#'); m.fill(61, 62, 7, 7, '#'); // the small block shades the bridge left of x=2500
+    m.fill(73, 80, 13, 13, ']'); m.lava(81, 83);
+    m.put(2, 12, 'P'); m.put(34, 12, 'O'); m.put(90, 12, 'O');
+  }, 96, 18);
+  const hzA = phase => [{ type: 'flag', x: 8, y: 12, line: 'Checkpoint had somewhere to be. Three screens is a lot.' }, { type: 'npc', x: 12, y: 12 }, { type: 'cam', x: 63, y: 4, a0: -0.7, a1: 0.8, speed: 1.2, phase }];
+  // Zig-zag: bottom corridor right (plateau, wings, lava basin, belt into the lift shaft), lift + grip wall up, top corridor left.
+  const mapB = ({ crumble: [c0, c1], pillar }) => build(m => {
+    m.fill(1, 62, 0, 1, '#'); m.fill(1, 57, 15, 17, '#');
+    m.fill(14, 23, 28, 30, '#'); m.put(21, 27, 'j'); m.lava(24, 33);
+    if (pillar) m.fill(29, 30, 30, 30, 'F');
+    m.fill(42, 50, 31, 31, ']'); m.lava(53, 61, 32); m.fill(53, 61, 31, 31, '.');
+    m.fill(62, 62, 10, 30, 'H'); m.fill(59, 59, 13, 19, 'H'); // shaft wall + a grip pillar: a chimney above the lift
+    m.fill(28, 33, 13, 14, '#'); m.fill(c0, c1, 15, 15, 'C'); m.fill(c0, c1, 16, 17, '~');
+    m.fill(16, 26, 15, 15, '['); m.fill(20, 21, 15, 17, '~');
+    m.put(2, 30, 'P'); m.put(12, 14, 'O'); m.put(50, 14, 'O');
+  }, 64, 36);
+  const LIFT = { x0: 53, x1: 53, y: 25, y1: 32, w: 6, speed: 120 }; // y1 = lava surface: the lift bottoms out in the lava
 
   defineWorld('Cooked', 'the floor is lava. so is everything else.', [
     {
@@ -218,6 +244,44 @@
         {},
         { say: 'Cameras are off today. Budget cuts. Walk it.', onTroll(s, p, G) { s.t = 1; G.card('CAUGHT', 'in 4K'); G.gravity(-1); G.addPortal(2, 1); G.laser(-170, 0.6); G.dark(99); G.say('Budget cuts hit the lights too. Ceiling. Spawn. Go.'); } },
         { onTroll(s, p, G) { s.t = 1; s.inv = true; G.card('CAUGHT', 'in 4K'); G.gravity(-1); G.addPortal(2, 1); G.laser(-170, 0.6); G.invert(true); G.flipScreen(99); G.say('Upstairs. Hands swapped. Screen swapped. Spawn. Hurry.'); } },
+      ],
+    },
+    {
+      title: 'Three screens, no plan',
+      say: 'Three screens wide. Glass door and glass bridge share a circuit: door opens, you go. Bridge is always on. Fr.',
+      taunt: 'Scrolled past the point.',
+      map: mapA({ crumble: [38, 42] }),
+      fake: [0],
+      ...camLevel(hzA(0)),
+      variants: [
+        {},
+        {
+          say: 'Exit is on screen one. Three screens was clickbait.',
+          map: mapA({ crumble: [44, 48], belt: true }), fake: [], troll: [0], ...camLevel(hzA(2.5)),
+          onTroll(s, p, G) { s.t = 1; G.card('EXIT', 'screen one edition'); G.laser(180, 1); G.say('That was a screenshot of an exit. Real one is two screens right. Laser is slow. Be faster.'); },
+        },
+        {
+          say: 'Camera is off. Budget cuts. Walk the lava bridge like you own it.',
+          ...camLevel(hzA(4.5), (s, p, G) => { if (!s.f && p.tx >= 30) { s.f = 1; G.flipScreen(99); G.say('Camera is on. Screen is upside down. Lava is still down. Probably.'); } }),
+        },
+      ],
+    },
+    {
+      title: 'Zig, zag, cooked',
+      say: 'Right, up, left. Wings on the ledge. Lift is on time. Exit is where you started, one floor up. Basically.',
+      taunt: 'Zagged. Should have zigged.',
+      map: mapB({ crumble: [40, 44] }),
+      movers: [LIFT],
+      hazards: [{ type: 'flag', x: 9, y: 30, line: "Checkpoints don't do stairs. Bye." }, { type: 'npc', x: 37, y: 30 }],
+      fake: [1],
+      variants: [
+        {},
+        {
+          say: 'There is a rock in the basin. Rocks are free. Wings are a scam.',
+          map: mapB({ crumble: [40, 44], pillar: true }), fake: [], troll: [1],
+          onTroll(s, p, G) { s.t = 1; G.card('EXIT', 'other side edition'); G.laser(-200, 0.6); G.say('That exit faces the other way. Real one is far left. Something is behind you.'); },
+        },
+        { map: mapB({ crumble: [35, 39] }), tick(s, p, G) { if (!s.f && p.ty <= 14 && p.cx < 2400) { s.f = 1; G.flipScreen(99); G.say('Top floor. Screen flipped. Left is still left. (It is.)'); } } },
       ],
     },
   ]);
