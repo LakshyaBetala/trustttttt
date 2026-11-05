@@ -25,14 +25,13 @@
     battery: { w: 260, h: 70, title: '⚡ 1% aura', body: 'Low Aura Mode on', foot: '' },
   };
   // Stick-figure skins: ink = line colour, head = head fill, acc = accessory, extra = outfit detail.
+  // Five skins; the first two are reachable with starter aura, the last is the grind.
   const SKINS = {
-    classic: { name: 'Classic', price: 0, ink: '#15161c', head: '#f3e6d3', face: '#15161c' },
-    npc: { name: 'NPC', price: 60, ink: '#6b7280', head: '#9ca3af', face: '#374151', blank: true },
-    ratioed: { name: 'Ratioed', price: 60, ink: '#b3122e', head: '#ff8fa3', face: '#4a0014', tiny: true },
-    cooked: { name: 'Cooked', price: 100, ink: '#2a1206', head: '#3b1a0a', face: '#ff6a1f', embers: true },
-    sigma: { name: 'Sigma', price: 150, ink: '#0b0b0f', head: '#e8d8c3', face: '#0b0b0f', acc: 'shades', suit: '#1a1a24' },
-    rizz: { name: 'Rizz', price: 200, ink: '#5b1b7a', head: '#f6d8c8', face: '#5b1b7a', acc: 'crown', hoodie: '#e14bd0' },
-    goat: { name: 'GOAT', price: 250, ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: true },
+    classic: { name: 'Classic', price: 0, ink: '#15161c', head: '#f3e6d3', face: '#15161c', blurb: 'default drip' },
+    npc: { name: 'NPC', price: 15, ink: '#6b7280', head: '#9ca3af', face: '#374151', blank: true, blurb: 'no thoughts' },
+    sigma: { name: 'Sigma', price: 40, ink: '#0b0b0f', head: '#e8d8c3', face: '#0b0b0f', acc: 'shades', suit: '#1a1a24', blurb: 'grindset' },
+    rizz: { name: 'Rizz', price: 90, ink: '#5b1b7a', head: '#f6d8c8', face: '#5b1b7a', acc: 'crown', hoodie: '#e14bd0', blurb: 'unspoken' },
+    goat: { name: 'GOAT', price: 180, ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: true, blurb: 'touched grass' },
   };
   const SUB_AURA = 2, WORLD_AURA = 25; // aura is scarce: +2 per first sublevel clear (+1 if deathless), +25 per world
 
@@ -248,7 +247,8 @@
   const toasts = [], gibs = [];
   let hits = [], auraShown = aura, auraPulse = 0;
   const toast = text => { toasts.push({ text, t: 2.6 }); };
-  const floatText = (t, col) => { texts.push({ t, x: p.x + p.w / 2, y: p.y - 10, life: 1.3, col, size: 22 }); auraPulse = 1; };
+  // aura chips: big text that hangs in front of the hero, then flies into the HUD counter
+  const floatText = (t, col, hud = true) => { texts.push({ t, x: p.x + p.w / 2, y: p.y - 18, life: 1.5, col, size: 30, hud, vy: -60 }); };
   const saveMeta = () => {
     store.set('aura', aura); store.set('streak', streak); store.set('lastDay', lastDay); store.set('skin', skin); store.set('owned', owned);
     store.set('cleared', cleared); store.set('best', best); store.set('unlocked', unlocked); store.set('selWorld', selWorld);
@@ -272,7 +272,9 @@
     const w = worldOf(li);
     state = 'worldclear'; stateT = 0; fade = 0;
     if (w + 2 > unlocked) unlocked = Math.min(WORLDS.length, w + 2);
-    if (!cleared.includes('w' + w)) { cleared.push('w' + w); aura += WORLD_AURA; toast(`+${WORLD_AURA} AURA · world cleared`); }
+    const firstW = !cleared.includes('w' + w), gainW = firstW ? WORLD_AURA : 5;
+    if (firstW) cleared.push('w' + w);
+    aura += gainW; floatText(`+${gainW} AURA · world ${firstW ? 'cleared' : 're-cleared'}`, '#f2c400');
     selWorld = Math.min(w + 1, unlocked - 1); saveMeta(); sfx.win();
   }
   function nextWorld() {
@@ -438,7 +440,7 @@
     },
     later(sec, fn) { timers.push({ t: sec, fn }); },
     card(big, small) { cardText = { big, small }; cardT = 0; },
-    say,
+    say(text) { say(text); if (state === 'play' && stateT > 0.4) mood('sus', 1.6); },
   };
 
   let custom = null, customFrom = 'title';
@@ -571,6 +573,8 @@
       }
     }
     if (p.onGround && !was && impact > 350) { p.sx = 1.3; p.sy = 0.72; sfx.land(); puff(p.x + p.w / 2, grav > 0 ? p.y + p.h : p.y, 4); }
+    // skid dust when reversing at speed
+    if (p.onGround && Math.abs(p.vx) > 120 && dir === -Math.sign(p.vx)) { p.skidT = (p.skidT || 0) + dt; if (p.skidT > 0.04) { p.skidT = 0; puff(p.x + p.w / 2 - Math.sign(p.vx) * 8, grav > 0 ? p.y + p.h : p.y, 2); } }
     if (p.onGround && !p.ride) {
       const fy = grav > 0 ? Math.floor((p.y + p.h + 1) / T) : Math.floor((p.y - 1) / T);
       for (let tx = Math.floor(p.x / T); tx <= Math.floor((p.x + p.w - 0.01) / T); tx++) {
@@ -713,11 +717,10 @@
   function die() {
     state = 'dead'; stateT = 0; flipT = 0; darkT = 0; lagT = 0; mood('laugh', 1.6);
     deaths++; levelDeaths++; store.set('deaths', deaths);
-    aura--; saveMeta();
+    if (aura > 0) { aura--; saveMeta(); floatText('−1 AURA', '#e0312f'); } else floatText('0 aura. free death. sad.', '#9aa0aa', false);
     if (A.ghost) ghostPrev = ghostCur;
     burst(p.x + p.w / 2, p.y + p.h / 2, 16, ['#c0392b', '#8a8f98', SKINS[skin].head]);
     for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2; gibs.push({ x: p.x + p.w / 2, y: p.y + p.h / 2, vx: Math.cos(a) * (150 + Math.random() * 300), vy: Math.sin(a) * (200 + Math.random() * 300), r: Math.random() * 6, vr: (Math.random() - 0.5) * 20, len: i === 0 ? 0 : 7 + Math.random() * 6, life: 1.4 }); }
-    floatText(`−1 AURA`, '#e0312f');
     shake = 0.7; flash = 1; flashCol = '255,46,99'; sfx.die(); buzz(45);
     let line;
     if (levelDeaths === 1 && A.taunt) line = A.taunt;
@@ -729,10 +732,10 @@
   function win(q) {
     state = 'win'; stateT = 0; winQ = q; winFrom = { x: p.x + p.w / 2, y: p.y + p.h / 2 }; mood('shock', 2);
     sfx.win(); flash = 0.8; flashCol = '255,255,255';
-    if (li >= 0 && !cleared.includes(li)) {
-      const gain = SUB_AURA + (levelDeaths === 0 ? 1 : 0);
-      cleared.push(li); aura += gain; saveMeta();
-      floatText(`+${gain} AURA${levelDeaths === 0 ? ' · deathless' : ''}`, '#f2c400');
+    if (li >= 0) {
+      const first = !cleared.includes(li), gain = (first ? SUB_AURA : 0) + (levelDeaths === 0 ? 1 : 0);
+      if (first) cleared.push(li);
+      if (gain) { aura += gain; saveMeta(); floatText(`+${gain} AURA${levelDeaths === 0 ? ' · deathless' : ''}`, '#f2c400'); }
     }
     burst(q.x, q.y, 24, ['#3ef2ff', '#b26bff', '#ffffff']);
   }
@@ -756,7 +759,12 @@
       if ((q.life -= dt) <= 0) { parts.splice(i, 1); continue; }
       q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 1 - Math.min(1, dt * 1.5);
     }
-    for (let i = texts.length - 1; i >= 0; i--) { const t = texts[i]; if ((t.life -= dt) <= 0) texts.splice(i, 1); else t.y -= 40 * dt; }
+    for (let i = texts.length - 1; i >= 0; i--) {
+      const t = texts[i];
+      if ((t.life -= dt) <= 0) { texts.splice(i, 1); if (t.hud) auraPulse = 1; continue; }
+      if (t.hud && t.life < 0.7) { const k = Math.min(1, dt * 7); t.x += (W - 120 - t.x) * k; t.y += (48 - t.y) * k; }
+      else t.y += (t.vy || -40) * dt;
+    }
     for (let i = gibs.length - 1; i >= 0; i--) {
       const g = gibs[i];
       if ((g.life -= dt) <= 0) { gibs.splice(i, 1); continue; }
@@ -895,13 +903,19 @@
     // joints (y grows downward), laid out from the figure's top: head, neck, shoulders, hips, feet on the box bottom
     const top = foot - h, headY = top + headR, shY = top + 2 * headR + 0.5 * sc, hipY = shY + (foot - shY) * 0.5;
     // two-segment limbs: [thigh, shin] and [upper arm, forearm] angles from straight down, positive = forward (facing)
-    let L1, L2, A1, A2, lean = 0;
-    const s = Math.sin(t), s2 = Math.sin(t + Math.PI);
+    let L1, L2, A1, A2, lean = 0, bob = 0;
+    const s = Math.sin(t), s2 = Math.sin(t + Math.PI), speedK = inPlay ? Math.min(1, Math.abs(p.vx) / 330) : 0;
+    const want = inPlay ? ((input.r ? 1 : 0) - (input.l ? 1 : 0)) * (inverted ? -1 : 1) : 0;
+    const skid = inPlay && p.onGround && Math.abs(p.vx) > 120 && want === -Math.sign(p.vx);
     if (wall) { lean = -wall * 0.1; L1 = [0.45, -0.9]; L2 = [0.15, -0.5]; A1 = [1.5, 0.2]; A2 = [-0.3, 0.9]; }
     else if (air) { const up = clamp(-vy / 900, -1, 1); lean = face * 0.1; L1 = [0.7 + up * 0.3, -1.2]; L2 = [-0.35 + up * 0.2, -0.4]; A1 = [Math.PI - 0.5 + (up < 0 ? Math.sin(clock * 18) * 0.25 : 0), 0.3]; A2 = [-(Math.PI - 0.9), -0.3]; }
-    else if (moving) { lean = face * 0.16; L1 = [0.75 * s, -1.1 * Math.max(0, Math.sin(t - 0.9))]; L2 = [0.75 * s2, -1.1 * Math.max(0, Math.sin(t + Math.PI - 0.9))]; A1 = [-0.7 * s, 0.9]; A2 = [-0.7 * s2, 0.9]; }
+    else if (skid) { lean = -face * 0.32; L1 = [0.95, -0.25]; L2 = [-0.55, -0.1]; A1 = [-0.9, 0.5]; A2 = [0.7, 0.6]; }
+    else if (moving) {
+      const amp = 0.35 + 0.5 * speedK; lean = face * 0.22 * speedK; bob = -Math.abs(Math.sin(t)) * 1.4 * sc * speedK;
+      L1 = [amp * s, -1.15 * Math.max(0, Math.sin(t - 0.9))]; L2 = [amp * s2, -1.15 * Math.max(0, Math.sin(t + Math.PI - 0.9))]; A1 = [-amp * s, 0.9]; A2 = [-amp * s2, 0.9];
+    }
     else { const b = Math.sin(t) * 0.04; L1 = [0.1 + b, -0.05]; L2 = [-0.1 - b, -0.05]; A1 = [0.18 + b, 0.55]; A2 = [-0.18 - b, 0.55]; }
-    ctx.rotate(lean);
+    ctx.rotate(lean); ctx.translate(0, bob);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = sk.ink;
     const limb = (x0, y0, l1, l2, [a1, a2], dir) => {
       const kx = x0 + Math.sin(a1) * l1 * dir, ky = y0 + Math.cos(a1) * l1, fx = kx + Math.sin(a1 + a2) * l2 * dir, fy = ky + Math.cos(a1 + a2) * l2;
@@ -1005,23 +1019,25 @@
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     ctx.save(); ctx.font = `900 46px ${FONT}`; ctx.shadowColor = '#ff2fd0'; ctx.shadowBlur = 20; ctx.fillStyle = '#ffe9fb'; ctx.fillText('SHOP', 70, 58); ctx.restore();
     ctx.textAlign = 'right'; ctx.font = `800 26px ${FONT}`; ctx.fillStyle = aura < 0 ? '#ff2e63' : '#ff6b9d'; ctx.fillText(`AURA ${aura}`, W - 70, 58);
-    const ids = Object.keys(SKINS), cw = 270, ch = 225, gap = 20, x0 = (W - (4 * cw + 3 * gap)) / 2;
+    const ids = Object.keys(SKINS), cols = 5, cw = 228, ch = 300, gap = 18, x0 = (W - (cols * cw + (cols - 1) * gap)) / 2;
     ids.forEach((id, n) => {
-      const sk = SKINS[id], x = x0 + (n % 4) * (cw + gap), y = 100 + Math.floor(n / 4) * (ch + gap);
+      const sk = SKINS[id], x = x0 + (n % cols) * (cw + gap), y = 110 + Math.floor(n / cols) * (ch + gap);
       const isOn = id === skin, has = owned.includes(id);
       rr(ctx, x, y, cw, ch, 16); ctx.fillStyle = 'rgba(12,4,34,0.72)'; ctx.fill();
       ctx.lineWidth = isOn ? 3 : 2; ctx.strokeStyle = isOn ? '#3ef2ff' : has ? 'rgba(178,107,255,0.8)' : 'rgba(255,255,255,0.18)'; ctx.stroke();
-      drawPlayer(x + cw / 2, y + 92, 2.2, 0, sk, 'idle');
-      ctx.textAlign = 'center'; ctx.font = `800 22px ${FONT}`; ctx.fillStyle = '#f4ecff'; ctx.fillText(sk.name, x + cw / 2, y + 165);
-      ctx.font = `700 18px ${FONT}`; ctx.fillStyle = isOn ? '#3ef2ff' : has ? '#b26bff' : aura >= sk.price ? '#ffd23f' : 'rgba(255,255,255,0.45)';
-      ctx.fillText(isOn ? 'EQUIPPED' : has ? 'tap to equip' : `${sk.price} AURA`, x + cw / 2, y + 196);
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x + cw / 2, y + 172, 34, 7, 0, 0, Math.PI * 2); ctx.fill();
+      drawPlayer(x + cw / 2, y + 150 + Math.sin(clock * 2 + n) * 3, 2.6, 0, sk, 'idle');
+      ctx.textAlign = 'center'; ctx.font = `400 34px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(sk.name.toUpperCase(), x + cw / 2, y + 215);
+      ctx.font = `italic 600 15px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.55)'; ctx.fillText(sk.blurb, x + cw / 2, y + 240);
+      ctx.font = `800 18px ${FONT}`; ctx.fillStyle = isOn ? '#f2c400' : has ? '#9aa0aa' : aura >= sk.price ? '#f2c400' : 'rgba(255,255,255,0.4)';
+      ctx.fillText(isOn ? 'EQUIPPED' : has ? 'tap to equip' : sk.price ? `${sk.price} AURA` : 'FREE', x + cw / 2, y + 272);
       hits.push({ x, y, w: cw, h: ch, fn: () => buySkin(id) });
     });
     button(70, 600, 180, 54, '← BACK', () => { state = 'title'; stateT = 0; }, false);
     // shortcut: no billing plugin yet, so no price is shown; wire Play Billing / StoreKit here and read the store's localized price
     button(W - 70 - 420, 600, 420, 54, 'GET AURA · coming soon', () => { toast('Aura packs arrive with the store release.'); }, false);
     ctx.font = `600 15px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(244,236,255,0.5)';
-    ctx.fillText('Earn aura: +10 per first clear, +5 clean clear, +3 daily, +40 week streak. −1 per death.', W / 2, 685);
+    ctx.fillText('Earn aura: +2 first clear of a sublevel, +1 every deathless clear, +25 world, +5 world re-clear, +3 daily, +40 week streak. −1 per death, never below 0.', W / 2, 685);
   }
 
   function drawGhost(cx, cy) {
@@ -1266,7 +1282,9 @@
   function drawTexts() {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const t of texts) {
-      ctx.font = `900 ${t.size || 40}px ${FONT}`; ctx.globalAlpha = clamp(t.life, 0, 1);
+      const sz = (t.size || 40) * (t.hud && t.life < 0.7 ? 0.5 + t.life / 1.4 : 1);
+      ctx.font = `900 ${sz}px ${FONT}`; ctx.globalAlpha = clamp(t.life * 2, 0, 1);
+      if (t.hud) { const w = ctx.measureText(t.t).width + 22; rr(ctx, t.x - w / 2, t.y - sz * 0.72, w, sz * 1.44, sz * 0.5); ctx.fillStyle = 'rgba(12,12,16,0.75)'; ctx.fill(); ctx.strokeStyle = t.col; ctx.lineWidth = 2; ctx.stroke(); }
       ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillText(t.t, t.x + 2, t.y + 2); ctx.fillStyle = t.col || '#ff2e63'; ctx.fillText(t.t, t.x, t.y);
     }
     ctx.globalAlpha = 1;
@@ -1286,31 +1304,49 @@
     ctx.fillText(narr.text.slice(0, Math.floor(narr.shown)), ex + 30, ey + 1);
   }
 
-  // The narrator: a small horned grin with moods. smug by default, laughs at deaths, is annoyed by wins.
+  // The narrator: a shaded horned face with moods. smug by default, 'sus' when it starts talking mid-level (the tell),
+  // laughs at deaths, is annoyed by wins. Eyes track the hero.
   function drawNarrFace(cx, cy, sc) {
-    const mood = narr.mood && clock < narr.moodUntil ? narr.mood : 'smug';
-    const shut = narr.blink < 0.14 || mood === 'laugh';
+    const m = narr.mood && clock < narr.moodUntil ? narr.mood : 'smug';
+    const shut = narr.blink < 0.14 || m === 'laugh';
     ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc);
-    const bob = mood === 'laugh' ? Math.sin(clock * 24) * 1.5 : 0;
-    ctx.translate(0, bob);
-    ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.moveTo(-13, -8); ctx.lineTo(-17, -19); ctx.lineTo(-8, -13); ctx.fill(); ctx.beginPath(); ctx.moveTo(13, -8); ctx.lineTo(17, -19); ctx.lineTo(8, -13); ctx.fill();
-    const g = ctx.createRadialGradient(-5, -6, 2, 0, 0, 17); g.addColorStop(0, '#f06a5a'); g.addColorStop(1, '#a52a1e');
+    const bob = m === 'laugh' ? Math.sin(clock * 24) * 1.5 : Math.sin(clock * 1.7) * 0.5;
+    const tilt = m === 'sus' ? -0.14 : m === 'shock' ? 0.06 : Math.sin(clock * 0.9) * 0.04;
+    ctx.translate(0, bob); ctx.rotate(tilt);
+    for (const s of [-1, 1]) {
+      const hg = ctx.createLinearGradient(s * 10, -8, s * 18, -23); hg.addColorStop(0, '#6e140e'); hg.addColorStop(1, '#f0b090');
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.moveTo(s * 11, -8); ctx.quadraticCurveTo(s * 21, -13, s * 17, -24); ctx.quadraticCurveTo(s * 12, -16, s * 6, -13); ctx.closePath(); ctx.fill();
+    }
+    const g = ctx.createRadialGradient(-6, -8, 2, 0, 0, 18); g.addColorStop(0, '#ff8f78'); g.addColorStop(0.55, '#d8402f'); g.addColorStop(1, '#6e120d');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
-    // eyes track the hero while playing, drift while idle
+    ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.beginPath(); ctx.ellipse(0, 9, 11, 6, 0, 0, Math.PI); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.32)'; ctx.beginPath(); ctx.ellipse(-6, -9.5, 4.5, 2.2, -0.6, 0, Math.PI * 2); ctx.fill();
+    // eyes: whites, amber iris, pupil, glint; track the hero while playing, drift while idle
     const dx = state === 'play' || state === 'dead' ? clamp((p.x + p.w / 2 - cx) / 400, -1, 1) : Math.sin(clock * 1.3), dy = state === 'play' ? clamp((p.y - cy) / 500, -0.6, 1) : 0;
-    const look = mood === 'shock' ? 0 : dx * 2, lookY = mood === 'shock' ? 0 : dy * 1.2;
-    ctx.fillStyle = '#fff6e8';
-    for (const ex of [-6, 6]) { ctx.beginPath(); if (shut) ctx.ellipse(ex, -3, 4, 0.8, 0, 0, Math.PI * 2); else ctx.ellipse(ex, -3, 4, mood === 'shock' ? 5 : 3.5, 0, 0, Math.PI * 2); ctx.fill(); }
-    if (!shut) { ctx.fillStyle = '#1a0a0a'; for (const ex of [-6, 6]) { ctx.beginPath(); ctx.arc(ex + look, -3 + 0.5 + lookY, 1.8, 0, Math.PI * 2); ctx.fill(); } }
-    ctx.strokeStyle = '#3a0a06'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-10, -9); ctx.lineTo(-3, -7); ctx.moveTo(10, -9 + (mood === 'shock' ? -2 : 0)); ctx.lineTo(3, -7); ctx.stroke();
-    // mouth: laughing, shocked, talking (while the line is still typing) or the resting smirk
-    const talking = mood === 'smug' && narr.shown < narr.text.length;
-    ctx.fillStyle = '#2a0806'; ctx.beginPath();
-    if (mood === 'laugh') { ctx.ellipse(0, 6, 7, 5, 0, 0, Math.PI); ctx.fill(); ctx.fillStyle = '#ff9b9b'; ctx.beginPath(); ctx.ellipse(0, 8, 4, 2, 0, 0, Math.PI); ctx.fill(); }
-    else if (mood === 'shock') { ctx.ellipse(0, 7, 3, 4, 0, 0, Math.PI * 2); ctx.fill(); }
-    else if (talking) { const o = 1.5 + Math.abs(Math.sin(clock * 22)) * 3; ctx.ellipse(1, 6, 4.5, o, 0, 0, Math.PI * 2); ctx.fill(); }
-    else { ctx.strokeStyle = '#2a0806'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-6, 5); ctx.quadraticCurveTo(2, 10, 8, 3); ctx.stroke(); ctx.fillStyle = '#fff6e8'; ctx.fillRect(4, 4, 2.5, 2.5); }
+    const look = m === 'shock' ? 0 : dx * 1.8, lookY = m === 'shock' ? 0 : dy * 1.2, lid = m === 'sus' ? 1.7 : m === 'shock' ? 5 : 3.5;
+    for (const ex of [-6, 6]) {
+      ctx.fillStyle = '#fff6e8'; ctx.beginPath(); ctx.ellipse(ex, -3, 4.2, shut ? 0.7 : lid, 0, 0, Math.PI * 2); ctx.fill();
+      if (!shut) {
+        ctx.save(); ctx.beginPath(); ctx.ellipse(ex, -3, 4.2, lid, 0, 0, Math.PI * 2); ctx.clip();
+        ctx.fillStyle = '#e39a12'; ctx.beginPath(); ctx.arc(ex + look, -3 + lookY, 2.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#120505'; ctx.beginPath(); ctx.arc(ex + look, -3 + lookY, 1.25, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(ex + look - 0.8, -3.8 + lookY, 0.6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+    // brows
+    ctx.strokeStyle = '#3a0a06'; ctx.lineWidth = 1.9; ctx.lineCap = 'round'; ctx.beginPath();
+    const B = m === 'sus' ? [[-10, -9, -3, -7.5], [10, -13.5, 3, -9.5]] : m === 'shock' ? [[-10, -12, -3, -13], [10, -12, 3, -13]] : m === 'laugh' ? [[-10, -8, -3, -9], [10, -8, 3, -9]] : [[-10, -10, -3, -7.5], [10, -10, 3, -7.5]];
+    for (const [x0, y0, x1, y1] of B) { ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); }
+    ctx.stroke();
+    // mouth: laughing with teeth, shocked O, talking while the line types, tight sus smirk, or the resting fanged smirk
+    const talking = (m === 'smug' || m === 'sus') && narr.shown < narr.text.length;
+    ctx.fillStyle = '#2a0806';
+    if (m === 'laugh') { ctx.beginPath(); ctx.ellipse(0, 6, 7, 5, 0, 0, Math.PI); ctx.fill(); ctx.fillStyle = '#fff6e8'; ctx.fillRect(-5.5, 6, 11, 2); ctx.fillStyle = '#ff7b7b'; ctx.beginPath(); ctx.ellipse(0, 9.5, 4, 1.8, 0, 0, Math.PI); ctx.fill(); }
+    else if (m === 'shock') { ctx.beginPath(); ctx.ellipse(0, 7, 3, 4, 0, 0, Math.PI * 2); ctx.fill(); }
+    else if (talking) { const o = 1.5 + Math.abs(Math.sin(clock * 22)) * 3; ctx.beginPath(); ctx.ellipse(1.5, 6, 4.5, o, 0, 0, Math.PI * 2); ctx.fill(); if (o > 3) { ctx.fillStyle = '#fff6e8'; ctx.fillRect(-1.5, 6 - o + 0.5, 6, 1.5); } }
+    else if (m === 'sus') { ctx.strokeStyle = '#2a0806'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-5, 6); ctx.quadraticCurveTo(2, 7, 8, 3.5); ctx.stroke(); }
+    else { ctx.strokeStyle = '#2a0806'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-6, 5); ctx.quadraticCurveTo(2, 10, 8, 3); ctx.stroke(); ctx.fillStyle = '#fff6e8'; ctx.beginPath(); ctx.moveTo(3.5, 4.5); ctx.lineTo(6.5, 4); ctx.lineTo(5.3, 8); ctx.fill(); }
     ctx.restore();
   }
 
