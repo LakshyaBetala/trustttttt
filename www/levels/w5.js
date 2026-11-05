@@ -253,8 +253,8 @@
       map: build(m => { m.ceiling(); m.fill(15, 20, 13, 13, '['); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
       hazards: [
         { type: 'flag', x: 11, y: 12, line: 'Checkpoints were never real. The icicle is. Was. Keep up.' },
-        { type: 'drop', x: 11, y: 1 },
-        { type: 'drop', x: 18, y: 1 },
+        { type: 'drop', x: 11, y: 0 },
+        { type: 'drop', x: 18, y: 0 },
       ],
       variants: [
         { tick(s, p, G) { once(s, 'a', p.tx >= 19, () => { G.spikes(25, 26, 12); G.say('Perk two: spikes. Jump. Now.'); }); } },
@@ -285,7 +285,7 @@
       hazards: [
         { type: 'cam', x: 10, y: 8, a0: -0.5, a1: 0.5, speed: 1.0 },
         { type: 'cam', x: 24, y: 8, a0: -0.5, a1: 0.5, speed: 1.0 },
-        { type: 'drop', x: 19, y: 1 },
+        { type: 'drop', x: 19, y: 0 },
       ],
       onTroll(s, p, G) { trollBack(s, G, -450); G.gravity(-1); G.addPortal(2, 1); G.say('Real one is at spawn. On the ceiling. Walk it. Wall behind you. Zoom.'); },
       variants: [
@@ -407,7 +407,7 @@
         { type: 'ball', x: 13.5, y: -3.5, len: 600, amp: 0.3, speed: 1.5 },
         { type: 'flag', x: 17, y: 12, line: 'Checkpoints were lie number forty. The belt is real. The saw is real. Jump.' },
         { type: 'saw', x0: 21, y0: 12.45, x1: 22.5, y1: 12.45, speed: 4 },
-        { type: 'drop', x: 23, y: 1 }, { type: 'drop', x: 24, y: 1 }, { type: 'drop', x: 25, y: 1 },
+        { type: 'drop', x: 23, y: 0 }, { type: 'drop', x: 24, y: 0 }, { type: 'drop', x: 25, y: 0 },
         { type: 'cannon', x: 26, y: 7, dir: 1, every: 1.2, speed: 240 },
       ],
       onTroll(s, p, G) { s.t = 1; G.card('YOU WIN', '"i checked. i lied."'); G.gravity(-1); G.addPortal(2, 1); G.riser(160, 1.0); G.say('Ok. THAT was the last lie. Real one is at spawn. On the ceiling. The acid is real too. Zoom.'); },

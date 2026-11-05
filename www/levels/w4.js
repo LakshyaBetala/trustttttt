@@ -232,9 +232,9 @@
       // each camera's beam is cut by the floating block beside it: the floor under that block is the only way past
       map: build(m => {
         m.ceiling(); m.pit(14, 15);
-        m.fill(6, 10, 5, 5, '#'); m.fill(10, 11, 9, 9, '#');
-        m.fill(21, 25, 5, 5, '#'); m.fill(20, 21, 9, 9, '#');
-        m.fill(21, 25, 13, 13, '[');
+        m.fill(6, 10, 5, 5, '#'); m.fill(10, 11, 11, 11, '#');
+        m.fill(21, 25, 5, 5, '#'); m.fill(20, 21, 11, 11, '#');
+        m.fill(22, 25, 13, 13, '[');
         m.fill(5, 6, 1, 1, 'v'); m.fill(16, 17, 1, 1, 'v');
         m.put(2, 12, 'P'); m.put(30, 12, 'O');
       }),

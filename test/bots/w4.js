@@ -48,10 +48,13 @@
     (v, i, s) => {
       // Phase 2 (after the troll portal): walk the ceiling back to spawn, hopping the two spike pairs.
       if (s.t) { hold(i, s.inv ? 1 : -1); jumpAt(v, i, [740, 765], [300, 325]); return; }
-      // Phase 1: each camera beam is cut by its shade block, so wait where the beam cannot reach until it swings in.
+      // Phase 1: the floor under each shade block (cx 423..501 and 779..857) is never lit. Beam A lights 253..409 while
+      // a < 0.245 and 501..641 while a > 0.611; beam B lights 639..779 while a < -0.611 and 857..1188 while a > -0.245.
+      // Pocket to pocket takes ~1 s, so leave A only when both beams are at least that far from those arcs.
       const [A, B] = s.cam || [];
       const wait = (x0, x1, ok) => { if (near(v, x0, x1) && !ok) { hold(i, 0); return true; } return false; };
-      if (A && (wait(180, 215, A.a > 0.4 && A.da > 0) || wait(515, 540, A.a < 0.3 && A.da < 0) || wait(740, 790, B.a < -0.4 && B.da < 0))) return;
+      const aOk = A && A.a < 0.45 && A.da < 0, bOk = B && (B.da > 0 ? B.a > -0.55 : B.a > 0.1);
+      if (A && (wait(180, 215, A.a > 0.4 && A.da > 0) || wait(440, 470, aOk && bOk) || wait(790, 820, B.a < -0.3 && B.da < 0))) return;
       hold(i, 1); jumpAt(v, i, [520, 545]);
     },
     (v, i, s) => {
