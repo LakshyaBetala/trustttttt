@@ -9,7 +9,9 @@
     crumble: 0.32, crumbleBack: 3,
   };
   const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-  const LEVELS = window.LEVELS;
+  const WORLDS = window.WORLDS, WORLD_SIZE = 10;
+  const LEVELS = WORLDS.flatMap(w => w.levels);
+  const worldOf = i => Math.floor(i / WORLD_SIZE), subOf = i => i % WORLD_SIZE;
   const TAUNTS = [
     'Skill issue.', 'L + ratio + you fell.', "It's giving... dead.", 'Cooked.', 'No cap, that was on you.',
     'Aura -5. Ouch.', 'Touch grass. Then retry.', 'Certified bozo moment.', '99% of players quit here.', "You're the 1%. The bottom 1%.",
@@ -30,7 +32,7 @@
     rizz: { name: 'Rizz', price: 200, c: ['#ffd6f5', '#ff4fd8', '#8b1a8b'], line: '#4a0a4a', acc: 'crown' },
     goat: { name: 'GOAT', price: 250, c: ['#ffffff', '#e8f0ff', '#aab8ff'], line: '#3d4a8a', acc: 'halo' },
   };
-  const RETRY_COST = 5; // a death sends the run back to level 1 unless you pay this to retry the level
+  const SUB_AURA = 2, WORLD_AURA = 25; // aura is scarce: +2 per first sublevel clear (+1 if deathless), +25 per world
 
   const cvs = document.getElementById('c');
   const ctx = cvs.getContext('2d');
@@ -223,26 +225,43 @@
 
   // ---------- game state ----------
   let state = 'title', stateT = 0, clock = 0;
-  let li = 0, L = LEVELS[0], grid = LEVELS[0].map.map(r => r.split(''));
-  let spikes = [], portals = [], debris = [], crushers = [], parts = [], texts = [], movers = [], blocks = [], timers = [];
+  let li = 0, L = LEVELS[0], A = LEVELS[0], grid = LEVELS[0].map.map(r => r.split(''));
+  let spikes = [], portals = [], debris = [], crushers = [], parts = [], texts = [], movers = [], blocks = [], timers = [], hazards = [], bullets = [];
+  let runSeed = 1, forcedVariant = -1, variantIdx = 0;
   let laser = null, riser = null, s = {}, mem = {}, grav = 1, inverted = false, winQ = null, winFrom = null;
   let deaths = store.get('deaths', 0) | 0, levelDeaths = 0, lastTaunt = -1;
   let aura = store.get('aura', 0) | 0, streak = store.get('streak', 0) | 0, lastDay = store.get('lastDay', '');
   let skin = store.get('skin', 'classic'), owned = store.get('owned', ['classic']), cleared = store.get('cleared', []), best = store.get('best', 0) | 0;
+  let unlocked = clamp(store.get('unlocked', 1) | 0, 1, WORLDS.length), selWorld = clamp(store.get('selWorld', 0) | 0, 0, unlocked - 1);
   if (!SKINS[skin]) skin = 'classic';
   const toasts = [];
   let hits = [];
   const toast = text => { toasts.push({ text, t: 2.6 }); };
-  const saveMeta = () => { store.set('aura', aura); store.set('streak', streak); store.set('lastDay', lastDay); store.set('skin', skin); store.set('owned', owned); store.set('cleared', cleared); store.set('best', best); };
+  const saveMeta = () => {
+    store.set('aura', aura); store.set('streak', streak); store.set('lastDay', lastDay); store.set('skin', skin); store.set('owned', owned);
+    store.set('cleared', cleared); store.set('best', best); store.set('unlocked', unlocked); store.set('selWorld', selWorld);
+  };
 
-  // Continuous run: a death on level 2+ offers one paid retry, otherwise the run restarts from level 1.
+  // No checkpoints: a death anywhere past a world's first sublevel restarts that world.
   function afterDeath() {
-    if (li === 0) { resetAttempt(); return; }
-    if (aura >= RETRY_COST) { state = 'continue'; stateT = 0; return; }
-    toast('No aura for a retry. Back to level 1.'); loadLevel(0);
+    if (subOf(li) === 0) { resetAttempt(); return; }
+    state = 'continue'; stateT = 0;
   }
-  function retryLevel() { aura -= RETRY_COST; saveMeta(); toast(`Retry: −${RETRY_COST} AURA`); sfx.pop(); resetAttempt(); }
-  function restartRun() { sfx.whoosh(); loadLevel(0); }
+  function restartRun() { sfx.whoosh(); loadLevel(li - subOf(li)); }
+  function worldClear() {
+    const w = worldOf(li);
+    state = 'worldclear'; stateT = 0; fade = 0;
+    if (w + 2 > unlocked) unlocked = Math.min(WORLDS.length, w + 2);
+    if (!cleared.includes('w' + w)) { cleared.push('w' + w); aura += WORLD_AURA; toast(`+${WORLD_AURA} AURA · world cleared`); }
+    selWorld = Math.min(w + 1, unlocked - 1); saveMeta(); sfx.win();
+  }
+  function nextWorld() {
+    const w = worldOf(li);
+    if (w + 1 < WORLDS.length) loadLevel((w + 1) * WORLD_SIZE);
+    else { state = 'end'; stateT = 0; fade = 1; say('You have trust issues now. Good.'); }
+  }
+  // Deterministic per (run, sublevel, attempt): the bot harness forces a variant, players get a fresh one each death.
+  const hash = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + c * 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return (h ^ (h >>> 16)) >>> 0; };
 
   function claimDaily() {
     const d = new Date(), today = d.toISOString().slice(0, 10);
@@ -278,7 +297,7 @@
   let startLevel = clamp(qLevel ? qLevel - 1 : 0, 0, LEVELS.length - 1);
 
   const tileAt = (tx, ty) => (tx < 0 || tx >= COLS ? '#' : ty < 0 || ty >= ROWS ? '.' : grid[ty][tx]);
-  const solid = (tx, ty) => { const c = tileAt(tx, ty); return c === '#' || c === 'H' || c === 'C'; };
+  const solid = (tx, ty) => { const c = tileAt(tx, ty); return c === '#' || c === 'H' || c === 'C' || c === 'F'; };
   const grip = (tx, ty) => tileAt(tx, ty) === 'H';
   const ghostPos = () => {
     const i = ghostI - GHOST_DELAY;
@@ -309,10 +328,11 @@
   // API the level scripts use to troll the player.
   const G = {
     get mem() { return mem; },
+    get variant() { return variantIdx; },
     get ghostActive() { return !!ghostPos(); },
     collapse(x0, x1, y0, y1) {
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-        if (grid[y][x] !== '#' && grid[y][x] !== 'C') continue;
+        if (!'#CFH'.includes(grid[y][x])) continue;
         grid[y][x] = '.';
         debris.push({ x: x * T, y: y * T, vx: (Math.random() - 0.5) * 80, vy: -Math.random() * 80, r: 0, vr: (Math.random() - 0.5) * 5, d: (x - x0) * 0.025 + (y - y0) * 0.015 });
       }
@@ -338,6 +358,10 @@
     riser(speed, delay = 0.5) { riser = { y: H + 10, speed, delay }; },
     riserSpeed(v) { if (riser) riser.speed = v; },
     set(x0, x1, y, c) { for (let x = x0; x <= x1; x++) grid[y][x] = c; tilesDirty = true; rebuildSpikes(); },
+    // hazard specs (tiles may be fractional): {type:'ball', x, y, len, speed, amp} pendulum from pivot (x,y);
+    // {type:'saw', x0, y0, x1, y1, speed} patrols between points; {type:'cannon', x, y, dir, every, speed} fires bullets.
+    hazard(h) { hazards.push(makeHazard(h)); sfx.pop(); },
+    shoot(x, y, vx, vy = 0) { bullets.push({ x, y, vx, vy, r: 10 }); sfx.pop(); },
     dropBubble(wait = 0.6) { blocks.push({ ...narrBox(), kind: 'narr', vy: 0, st: 'wait', t: wait }); narr.hidden = true; },
     popup(kind, cx, wait = 0.8) {
       const d = POPUPS[kind];
@@ -364,11 +388,16 @@
   function loadLevel(i) {
     li = i; L = LEVELS[i]; levelDeaths = 0; cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
     if (i + 1 > best) { best = i + 1; saveMeta(); }
-    resetAttempt(); say(L.say);
+    resetAttempt(); say(A.say);
   }
 
+  const makeHazard = h => ({ ...h, t: h.phase || 0, bx: -999, by: -999, r: h.r || (h.type === 'ball' ? 26 : h.type === 'saw' ? 22 : 0) });
+
   function resetAttempt() {
-    grid = L.map.map(r => r.split(''));
+    const vs = L.variants || [];
+    variantIdx = vs.length ? (forcedVariant >= 0 ? forcedVariant % vs.length : hash(runSeed, li, levelDeaths) % vs.length) : 0;
+    A = Object.assign({}, L, vs[variantIdx] || {});
+    grid = (A.map || L.map).map(r => r.split(''));
     portals = [];
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
       const c = grid[y][x];
@@ -376,10 +405,11 @@
       else if (c === 'O') {
         grid[y][x] = '.';
         const n = portals.length;
-        portals.push({ x: x * T + T / 2, y: y * T + T / 2, md: 0, mt: 0, fake: !!(L.fake && L.fake.includes(n)), troll: !!(L.troll && L.troll.includes(n)), dead: false });
+        portals.push({ x: x * T + T / 2, y: y * T + T / 2, md: 0, mt: 0, fake: !!(A.fake && A.fake.includes(n)), troll: !!(A.troll && A.troll.includes(n)), dead: false });
       }
     }
-    movers = (L.movers || []).map(m => {
+    hazards = (A.hazards || []).map(makeHazard); bullets = [];
+    movers = (A.movers || []).map(m => {
       const ax = m.x0 * T, ay = m.y * T, bx = m.x1 * T, by = (m.y1 === undefined ? m.y : m.y1) * T;
       return { ax, ay, bx, by, x: ax, y: ay, py: ay, w: m.w * T, h: 14, speed: m.speed, d: 0, dir: 1, dx: 0, dy: 0 };
     });
@@ -461,7 +491,7 @@
       else { p.vy = -PH.wjy * grav; p.vx = -p.lastWall * PH.wjx; p.lock = PH.wjLock; p.face = -p.lastWall; sfx.wall(); }
       p.buffer = 0; p.coyote = 0; p.wc = 0; p.onGround = false; p.ride = null; p.sx = 0.72; p.sy = 1.32;
       puff(p.x + p.w / 2, grav > 0 ? p.y + p.h : p.y, 5);
-      if (L.onJump) L.onJump(s, view(), G);
+      if (A.onJump) A.onJump(s, view(), G);
     }
     const falling = p.vy * grav;
     const gm = falling < 0 && !input.j ? PH.cut : input.j && Math.abs(p.vy) < PH.hangV ? PH.hang : 1;
@@ -484,8 +514,8 @@
     if (p.onGround && !p.ride) {
       const fy = grav > 0 ? Math.floor((p.y + p.h + 1) / T) : Math.floor((p.y - 1) / T);
       for (let tx = Math.floor(p.x / T); tx <= Math.floor((p.x + p.w - 0.01) / T); tx++) {
-        const key = fy * COLS + tx;
-        if (tileAt(tx, fy) === 'C' && !crumbles.has(key)) { crumbles.set(key, { t: 0, gone: false }); sfx.crack(); }
+        const key = fy * COLS + tx, c = tileAt(tx, fy);
+        if ((c === 'C' || c === 'F') && !crumbles.has(key)) { crumbles.set(key, { t: 0, gone: false, noReturn: c === 'F' }); sfx.crack(); }
       }
     }
     springs();
@@ -494,9 +524,9 @@
       if (Math.abs(p.vx) > 40 || !p.onGround) { p.trail.push({ x: p.x + p.w / 2, y: p.y + p.h / 2 }); if (p.trail.length > 7) p.trail.shift(); }
       else if (p.trail.length) p.trail.shift();
     }
-    if (L.ghost) { ghostCur.push(Math.round(p.x), Math.round(p.y)); ghostI++; }
-    if (L.tick) L.tick(s, view(), G, dt);
-    hazards();
+    if (A.ghost) { ghostCur.push(Math.round(p.x), Math.round(p.y)); ghostI++; }
+    if (A.tick) A.tick(s, view(), G, dt);
+    checkHazards();
   }
 
   function springs() {
@@ -525,7 +555,8 @@
       const tx = key % COLS, ty = (key - tx) / COLS;
       if (!c.gone && c.t >= PH.crumble) {
         c.gone = true; grid[ty][tx] = '.';
-        debris.push({ x: tx * T, y: ty * T, vx: 0, vy: 0, r: 0, vr: (Math.random() - 0.5) * 4, d: 0, crumble: true });
+        debris.push({ x: tx * T, y: ty * T, vx: 0, vy: 0, r: 0, vr: (Math.random() - 0.5) * 4, d: 0, crumble: true, fall: c.noReturn });
+        if (c.noReturn) { crumbles.delete(key); sfx.collapse(); }
       } else if (c.gone && c.t >= PH.crumble + PH.crumbleBack) {
         const sx = tx * T, sy = ty * T;
         if (!(p.x < sx + T && p.x + p.w > sx && p.y < sy + T && p.y + p.h > sy)) { grid[ty][tx] = 'C'; crumbles.delete(key); }
@@ -557,6 +588,20 @@
     }
     if (laser) { if (laser.delay > 0) laser.delay -= dt; else laser.x += laser.speed * dt; }
     if (riser) { if (riser.delay > 0) riser.delay -= dt; else riser.y -= riser.speed * dt; }
+    for (const h of hazards) {
+      h.t += dt;
+      if (h.type === 'ball') { const a = (h.amp || 1.1) * Math.sin(h.t * h.speed); h.bx = h.x * T + Math.sin(a) * h.len; h.by = h.y * T + Math.cos(a) * h.len; }
+      else if (h.type === 'saw') { const u = (1 - Math.cos(h.t * h.speed)) / 2; h.bx = lerp(h.x0 * T, h.x1 * T, u); h.by = lerp(h.y0 * T, h.y1 * T, u); }
+      else if (h.type === 'cannon') {
+        const every = h.every || 1.5;
+        if (h.t >= every) { h.t -= every; bullets.push({ x: (h.x + 0.5) * T + (h.dir || 1) * 24, y: (h.y + 0.5) * T, vx: (h.dir || 1) * (h.speed || 420), vy: 0, r: 10 }); sfx.pop(); }
+      }
+    }
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      const b = bullets[i];
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.x < -20 || b.x > W + 20 || b.y < -20 || b.y > H + 20 || solid(Math.floor(b.x / T), Math.floor(b.y / T))) { burst(b.x, b.y, 6, ['#ff6b9d', '#ffffff']); bullets.splice(i, 1); }
+    }
     for (const q of portals) {
       if (q.md <= 0) continue;
       q.mt += dt;
@@ -566,10 +611,13 @@
     }
   }
 
-  function hazards() {
+  function checkHazards() {
     if (p.y > H + 60 || p.y + p.h < -60) return die();
     const ax = p.x + 3, ay = p.y + 3, bx = p.x + p.w - 3, by = p.y + p.h - 3;
     const hit = (x0, y0, x1, y1) => bx > x0 && ax < x1 && by > y0 && ay < y1;
+    const circle = (cx, cy, r) => { const dx = cx - clamp(cx, ax, bx), dy = cy - clamp(cy, ay, by); return dx * dx + dy * dy < r * r; };
+    for (const h of hazards) if (h.r && circle(h.bx, h.by, h.r)) return die();
+    for (const b of bullets) if (circle(b.x, b.y, b.r)) return die();
     for (const sp of spikes) {
       const sx = sp.x * T, sy = sp.y * T;
       if (sp.c === '^' ? hit(sx + 5, sy + 18, sx + 35, sy + 40) : hit(sx + 5, sy, sx + 35, sy + 22)) return die();
@@ -586,7 +634,7 @@
       if (dx * dx + dy * dy >= 26 * 26) continue;
       if (q.troll) {
         q.dead = true; burst(q.x, q.y, 30, ['#3ef2ff', '#b26bff', '#ffffff']); sfx.win(); flash = 0.8; flashCol = '255,255,255';
-        if (L.onTroll) L.onTroll(s, view(), G);
+        if (A.onTroll) A.onTroll(s, view(), G);
         continue;
       }
       if (q.fake) {
@@ -602,11 +650,11 @@
     state = 'dead'; stateT = 0;
     deaths++; levelDeaths++; store.set('deaths', deaths);
     aura--; saveMeta();
-    if (L.ghost) ghostPrev = ghostCur;
+    if (A.ghost) ghostPrev = ghostCur;
     burst(p.x + p.w / 2, p.y + p.h / 2, 34, ['#ffd23f', '#ffb703', '#fff3a3', '#ff6b9d']);
     shake = 0.7; flash = 1; flashCol = '255,46,99'; sfx.die(); buzz(45);
     let line;
-    if (levelDeaths === 1 && L.taunt) line = L.taunt;
+    if (levelDeaths === 1 && A.taunt) line = A.taunt;
     else if (deaths % 7 === 0) line = `Death #${deaths}. Still trusting me?`;
     else { let i; do i = Math.floor(Math.random() * TAUNTS.length); while (i === lastTaunt); lastTaunt = i; line = TAUNTS[i]; }
     say(line); narr.hidden = false; narr.restoreAt = clock + 2.0;
@@ -616,9 +664,9 @@
     state = 'win'; stateT = 0; winQ = q; winFrom = { x: p.x + p.w / 2, y: p.y + p.h / 2 };
     sfx.win(); flash = 0.8; flashCol = '255,255,255';
     if (!cleared.includes(li)) {
-      const gain = 10 + (levelDeaths <= 2 ? 5 : 0);
+      const gain = SUB_AURA + (levelDeaths === 0 ? 1 : 0);
       cleared.push(li); aura += gain; saveMeta();
-      toast(`+${gain} AURA${levelDeaths <= 2 ? ' · clean clear bonus' : ''}`);
+      toast(`+${gain} AURA${levelDeaths === 0 ? ' · deathless' : ''}`);
     }
     burst(q.x, q.y, 24, ['#3ef2ff', '#b26bff', '#ffffff']);
   }
@@ -645,7 +693,7 @@
     for (let i = texts.length - 1; i >= 0; i--) { const t = texts[i]; if ((t.life -= dt) <= 0) texts.splice(i, 1); else t.y -= 40 * dt; }
   }
   function updateNarr(dt) {
-    if (narr.restoreAt && clock >= narr.restoreAt && state === 'play') say(L.say);
+    if (narr.restoreAt && clock >= narr.restoreAt && state === 'play') say(A.say);
     const before = Math.floor(narr.shown);
     narr.shown = Math.min(narr.text.length, narr.shown + dt * 45);
     const now = Math.floor(narr.shown);
@@ -668,8 +716,8 @@
       updateFx(dt);
       fade = clamp((stateT - 0.55) / 0.3, 0, 1);
       if (stateT > 0.9) {
-        if (li + 1 < LEVELS.length) loadLevel(li + 1);
-        else { state = 'end'; stateT = 0; fade = 1; startLevel = 0; say('You have trust issues now. Good.'); }
+        if (subOf(li) < WORLD_SIZE - 1 && li + 1 < LEVELS.length) loadLevel(li + 1);
+        else worldClear();
       }
     }
     if (state !== 'win') fade = Math.max(0, fade - dt * 3);
@@ -691,6 +739,7 @@
     else if (state === 'shop') drawShop();
     else if (state === 'end') drawEnd();
     else if (state === 'continue') { drawWorld(); drawContinue(); }
+    else if (state === 'worldclear') { drawWorld(); drawWorldClear(); }
     else drawWorld();
     drawToasts();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -716,9 +765,10 @@
     ctx.drawImage(tileLayer, 0, 0, W, H);
     for (let ty = 0; ty < ROWS; ty++) for (let tx = 0; tx < COLS; tx++) {
       const c = grid[ty][tx];
-      if (c === 'C') drawCrumble(tx, ty);
+      if (c === 'C' || c === 'F') drawCrumble(tx, ty, c === 'F');
       else if (c === 'S') drawSpring(tx, ty);
     }
+    drawHazards();
     for (const sp of spikes) {
       const a = spikeAnim.get(sp.y * COLS + sp.x), rise = a === undefined ? 1 : clamp((clock - a) / 0.09, 0, 1);
       if (sp.c === '^') ctx.drawImage(spikeSprite, sp.x * T, sp.y * T + (1 - rise) * 26, T, T);
@@ -802,10 +852,19 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.save(); ctx.font = `900 76px ${FONT}`; ctx.shadowColor = '#ff2e63'; ctx.shadowBlur = 26; ctx.fillStyle = '#ffe9fb'; ctx.fillText('SKILL ISSUE', W / 2, 250); ctx.restore();
     ctx.font = `600 24px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.8)';
-    ctx.fillText(`Level ${li + 1} · ☠ ${deaths} · AURA ${aura}`, W / 2, 318);
-    button(W / 2 - 330, 390, 320, 64, `RETRY · −${RETRY_COST} AURA`, retryLevel, true);
-    button(W / 2 + 10, 390, 320, 64, 'RESTART FROM LEVEL 1', restartRun, false);
-    if (!touchMode) { ctx.font = `600 16px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.5)'; ctx.fillText('ENTER retry · ESC restart', W / 2, 490); }
+    ctx.fillText(`World ${worldOf(li) + 1} · you reached ${subOf(li) + 1}/${WORLD_SIZE} · ☠ ${deaths} · AURA ${aura}`, W / 2, 318);
+    ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = '#ff6b9d'; ctx.fillText('No checkpoints. The level will be different next time. Cry.', W / 2, 356);
+    button(W / 2 - 170, 400, 340, 64, 'RESTART WORLD', restartRun, true);
+    if (!touchMode) { ctx.font = `600 16px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.5)'; ctx.fillText('ENTER / SPACE', W / 2, 490); }
+  }
+
+  function drawWorldClear() {
+    ctx.fillStyle = 'rgba(7,2,26,0.78)'; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const w = worldOf(li), last = w + 1 >= WORLDS.length;
+    ctx.save(); ctx.font = `900 72px ${FONT}`; ctx.shadowColor = '#3ef2ff'; ctx.shadowBlur = 28; ctx.fillStyle = '#e9fdff'; ctx.fillText(`WORLD ${w + 1} CLEARED`, W / 2, 230); ctx.restore();
+    ctx.font = `italic 600 26px ${FONT}`; ctx.fillStyle = '#ffb3f0'; ctx.fillText(`“${WORLDS[w].name}” · ☠ ${deaths} · AURA ${aura}`, W / 2, 300);
+    if (stateT > 0.8) button(W / 2 - 170, 390, 340, 64, last ? 'THE END?' : `WORLD ${w + 2}: ${WORLDS[w + 1].name.toUpperCase()}`, nextWorld, true);
   }
 
   function drawShop() {
@@ -864,11 +923,44 @@
     ctx.restore();
   }
 
-  function drawCrumble(tx, ty) {
+  function drawHazards() {
+    for (const h of hazards) {
+      if (h.type === 'ball') {
+        const px = h.x * T, py = h.y * T;
+        ctx.strokeStyle = '#9d8bc7'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(h.bx, h.by); ctx.stroke();
+        ctx.fillStyle = '#c9b8ff'; for (let i = 1; i < 6; i++) { ctx.beginPath(); ctx.arc(lerp(px, h.bx, i / 6), lerp(py, h.by, i / 6), 3, 0, Math.PI * 2); ctx.fill(); }
+        ctx.save(); ctx.translate(h.bx, h.by); ctx.rotate(clock * 2);
+        ctx.fillStyle = '#ff2e63'; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(Math.cos(a - 0.25) * 18, Math.sin(a - 0.25) * 18); ctx.lineTo(Math.cos(a) * 30, Math.sin(a) * 30); ctx.lineTo(Math.cos(a + 0.25) * 18, Math.sin(a + 0.25) * 18); ctx.fill(); }
+        const g = ctx.createRadialGradient(-6, -6, 2, 0, 0, 20); g.addColorStop(0, '#5a4a7a'); g.addColorStop(1, '#14082a');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#ff4fd8'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
+      } else if (h.type === 'saw') {
+        ctx.save(); ctx.translate(h.bx, h.by); ctx.rotate(clock * 9);
+        ctx.fillStyle = '#ff2e63'; ctx.shadowColor = '#ff2e63'; ctx.shadowBlur = 12;
+        for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(Math.cos(a - 0.2) * 15, Math.sin(a - 0.2) * 15); ctx.lineTo(Math.cos(a + 0.12) * 25, Math.sin(a + 0.12) * 25); ctx.lineTo(Math.cos(a + 0.35) * 15, Math.sin(a + 0.35) * 15); ctx.fill(); }
+        ctx.shadowBlur = 0; ctx.fillStyle = '#ffd0d8'; ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#8c0c34'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else if (h.type === 'cannon') {
+        const x = h.x * T, y = h.y * T, d = h.dir || 1;
+        rr(ctx, x + 4, y + 6, T - 8, T - 8, 6); ctx.fillStyle = '#2a0f45'; ctx.fill(); ctx.strokeStyle = '#ff4fd8'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#12052e'; ctx.fillRect(d > 0 ? x + T - 12 : x - 8, y + T / 2 - 7, 20, 14);
+        const f = clamp(1 - (h.t % (h.every || 1.5)) * 5, 0, 1);
+        if (f > 0) { ctx.globalAlpha = f; ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(x + T / 2 + d * 26, y + T / 2, 10 * f, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
+      }
+    }
+    for (const b of bullets) {
+      ctx.fillStyle = 'rgba(255,107,157,0.35)'; ctx.beginPath(); ctx.arc(b.x - Math.sign(b.vx) * 12, b.y, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ff6b9d'; ctx.shadowColor = '#ff2e63'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(b.x - 3, b.y - 3, 3, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function drawCrumble(tx, ty, falls) {
     const c = crumbles.get(ty * COLS + tx), jit = c && !c.gone ? (Math.random() - 0.5) * 4 * (1 + c.t * 6) : 0;
     const x = tx * T + jit, y = ty * T;
-    rr(ctx, x + 1, y + 1, T - 2, T - 2, 5); ctx.fillStyle = '#3d2156'; ctx.fill();
-    ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 2; ctx.stroke();
+    rr(ctx, x + 1, y + 1, T - 2, T - 2, 5); ctx.fillStyle = falls ? '#4a1a2a' : '#3d2156'; ctx.fill();
+    ctx.strokeStyle = falls ? '#ff6b6b' : '#ffb347'; ctx.lineWidth = 2; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x + 8, y + 6); ctx.lineTo(x + 18, y + 18); ctx.lineTo(x + 12, y + 30); ctx.moveTo(x + 18, y + 18); ctx.lineTo(x + 32, y + 22);
     ctx.strokeStyle = 'rgba(255,179,71,0.7)'; ctx.lineWidth = 1.5; ctx.stroke();
   }
@@ -892,8 +984,8 @@
 
   function drawDebris(d) {
     ctx.save(); ctx.translate(d.x + T / 2, d.y + T / 2); ctx.rotate(d.r);
-    ctx.fillStyle = d.crumble ? '#3d2156' : '#232a6e'; ctx.fillRect(-T / 2, -T / 2, T, T);
-    ctx.fillStyle = d.crumble ? '#ffb347' : '#3ef2ff'; ctx.fillRect(-T / 2, -T / 2, T, 3);
+    ctx.fillStyle = d.fall ? '#4a1a2a' : d.crumble ? '#3d2156' : '#232a6e'; ctx.fillRect(-T / 2, -T / 2, T, T);
+    ctx.fillStyle = d.fall ? '#ff6b6b' : d.crumble ? '#ffb347' : '#3ef2ff'; ctx.fillRect(-T / 2, -T / 2, T, 3);
     ctx.restore();
   }
 
@@ -991,7 +1083,7 @@
 
   function drawHud() {
     ctx.font = `800 22px ${FONT}`; ctx.textBaseline = 'middle';
-    ctx.textAlign = 'left'; ctx.fillStyle = '#3ef2ff'; ctx.fillText(`LVL ${String(li + 1).padStart(2, '0')}/${LEVELS.length}`, 56, 48);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#3ef2ff'; ctx.fillText(`W${worldOf(li) + 1} · ${subOf(li) + 1}/${WORLD_SIZE}`, 56, 48);
     if (!hudHidden) { ctx.textAlign = 'right'; ctx.fillStyle = aura < 0 ? '#ff2e63' : '#ff6b9d'; ctx.fillText(`AURA ${aura}`, W - 56, 48); }
   }
 
@@ -1010,7 +1102,7 @@
     const a = cardT < 0.2 ? cardT / 0.2 : cardT > 1.2 ? (1.7 - cardT) / 0.5 : 1;
     ctx.save(); ctx.globalAlpha = clamp(a, 0, 1); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `900 76px ${FONT}`; ctx.shadowColor = '#3ef2ff'; ctx.shadowBlur = 24; ctx.fillStyle = '#e9fdff';
-    ctx.fillText(cardText ? cardText.big : `LEVEL ${li + 1}`, W / 2, 290);
+    ctx.fillText(cardText ? cardText.big : `${subOf(li) + 1} / ${WORLD_SIZE}`, W / 2, 290);
     ctx.shadowBlur = 0; ctx.font = `italic 600 30px ${FONT}`; ctx.fillStyle = '#ffb3f0';
     ctx.fillText(cardText ? cardText.small : `“${L.title}”`, W / 2, 352);
     ctx.restore();
@@ -1024,13 +1116,18 @@
     ctx.globalAlpha = 1; ctx.shadowColor = '#3ef2ff'; ctx.fillStyle = '#e9fdff'; ctx.fillText('ISSUES', W / 2, 315);
     ctx.restore();
     ctx.font = `italic 600 28px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.85)';
-    ctx.fillText('the game is lying to you. skill issue.', W / 2, 400);
-    drawPlayer(W / 2, 480 + Math.sin(clock * 3) * 10, 2.4, 0);
-    button(W / 2 - 150, 548, 300, 60, startLevel > 0 ? `PLAY  ·  LEVEL ${startLevel + 1}` : 'PLAY', () => anyPress(), true);
-    button(W / 2 - 150, 618, 300, 46, 'SHOP', () => { state = 'shop'; stateT = 0; unlockAudio(); }, false);
-    ctx.font = `600 18px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.6)'; ctx.textAlign = 'center';
-    ctx.fillText(`AURA ${aura}  ·  streak ${streak}/7  ·  best level ${best}/${LEVELS.length}  ·  ☠ ${deaths}`, W / 2, 688);
-    if (!touchMode) { ctx.textAlign = 'right'; ctx.font = `600 15px ${FONT}`; ctx.fillText('← → move · SPACE jump (hold = higher) · jump off cyan walls', W - 40, 700); }
+    ctx.fillText('the game is lying to you. and it changes every time you die.', W / 2, 400);
+    drawPlayer(W / 2, 470 + Math.sin(clock * 3) * 10, 2.2, 0);
+    button(W / 2 - 150, 530, 300, 56, `PLAY  ·  WORLD ${selWorld + 1}`, () => anyPress(), true);
+    const cw = 150, gap = 10, x0 = W / 2 - (WORLDS.length * cw + (WORLDS.length - 1) * gap) / 2;
+    WORLDS.forEach((w, i) => {
+      const open = i < unlocked, x = x0 + i * (cw + gap);
+      button(x, 596, cw, 40, open ? `${i + 1} · ${w.name}` : `${i + 1} · 🔒`, () => { if (open) { selWorld = i; saveMeta(); } else toast(`Locked. Clear world ${i} first.`); }, open && i === selWorld);
+    });
+    button(W / 2 - 150, 648, 300, 40, 'SHOP', () => { state = 'shop'; stateT = 0; unlockAudio(); }, false);
+    ctx.font = `600 17px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.6)'; ctx.textAlign = 'center';
+    ctx.fillText(`AURA ${aura}  ·  streak ${streak}/7  ·  best W${worldOf(Math.max(0, best - 1)) + 1}-${subOf(Math.max(0, best - 1)) + 1}  ·  ☠ ${deaths}`, W / 2, 705);
+    if (!touchMode) { ctx.textAlign = 'right'; ctx.font = `600 14px ${FONT}`; ctx.fillText('← → move · SPACE jump (hold = higher) · cyan walls = wall jump', W - 30, 20); }
   }
 
   function drawEnd() {
@@ -1043,7 +1140,7 @@
     ctx.fillText('Screenshot this. Make a friend suffer.', W / 2, 420);
     if (stateT > 1) {
       ctx.globalAlpha = 0.55 + 0.45 * Math.sin(clock * 3.2); ctx.font = `800 30px ${FONT}`; ctx.fillStyle = '#3ef2ff';
-      ctx.fillText('TAP TO PLAY AGAIN', W / 2, 560); ctx.globalAlpha = 1;
+      ctx.fillText('TAP FOR TITLE', W / 2, 560); ctx.globalAlpha = 1;
     }
   }
 
@@ -1068,8 +1165,9 @@
   // ---------- input ----------
   function anyPress() {
     unlockAudio();
-    if (state === 'title') { loadLevel(startLevel); return true; }
-    if (state === 'end') { if (stateT > 1) { deaths = 0; store.set('deaths', 0); once.clear(); loadLevel(0); } return true; }
+    if (state === 'title') { forcedVariant = -1; runSeed = 1 + Math.floor(Math.random() * 1e9); loadLevel(qLevel ? startLevel : selWorld * WORLD_SIZE); return true; }
+    if (state === 'end') { if (stateT > 1) { deaths = 0; store.set('deaths', 0); once.clear(); state = 'title'; stateT = 0; } return true; }
+    if (state === 'worldclear') { if (stateT > 0.8) nextWorld(); return true; }
     return false;
   }
   const KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'j', KeyW: 'j', Space: 'j', KeyZ: 'j' };
@@ -1086,7 +1184,7 @@
     if (a) e.preventDefault();
     if (e.repeat) return;
     if (state === 'shop') { if (e.code === 'Escape') { state = 'title'; stateT = 0; } return; }
-    if (state === 'continue') { if (e.code === 'Escape' || e.code === 'KeyR') restartRun(); else if (e.code === 'Enter' || a === 'j') retryLevel(); return; }
+    if (state === 'continue') { if (e.code === 'Escape' || e.code === 'KeyR' || e.code === 'Enter' || a === 'j') restartRun(); return; }
     if (anyPress()) return;
     if (a) { if (a === 'j') input.jPressed = true; input[a] = true; }
   });
@@ -1119,8 +1217,9 @@
 
   // shortcut: test hook for test/bot.js level-solver; harmless in release, remove if you want zero globals.
   window.__ti = {
-    start: i => loadLevel(i), step: n => { for (let i = 0; i < n; i++) update(STEP); },
-    get state() { return state; }, get li() { return li; }, get deaths() { return deaths; },
+    start: (i, v = -1) => { forcedVariant = v; loadLevel(i); }, step: n => { for (let i = 0; i < n; i++) update(STEP); },
+    variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return WORLD_SIZE; },
+    get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
   };
 
   // ---------- main loop ----------
