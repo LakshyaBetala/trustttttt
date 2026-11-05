@@ -241,6 +241,9 @@
   let li = 0, L = LEVELS[0], A = LEVELS[0], grid = LEVELS[0].map.map(r => r.split(''));
   let spikes = [], portals = [], debris = [], crushers = [], parts = [], texts = [], movers = [], blocks = [], timers = [], hazards = [], bullets = [];
   let runSeed = 1, forcedVariant = -1, variantIdx = 0;
+  // Each player gets their own trap layout per sublevel, decided once on first launch and kept forever (learnable,
+  // and different from a friend's). Bots force a variant through __ti.start(i, v).
+  const playerSeed = (() => { try { let s = localStorage.getItem('ti_seed'); if (!s) { s = String(1 + Math.floor(Math.random() * 1e9)); localStorage.setItem('ti_seed', s); } return +s; } catch (e) { return 7; } })();
   let laser = null, riser = null, s = {}, mem = {}, grav = 1, inverted = false, winQ = null, winFrom = null;
   let deaths = store.get('deaths', 0) | 0, levelDeaths = 0, lastTaunt = -1;
   let aura = store.get('aura', START_AURA) | 0, streak = store.get('streak', 0) | 0, lastDay = store.get('lastDay', '');
@@ -483,7 +486,7 @@
 
   function resetAttempt() {
     const vs = L.variants || [];
-    variantIdx = vs.length ? (forcedVariant >= 0 ? forcedVariant % vs.length : hash(runSeed, li, levelDeaths) % vs.length) : 0;
+    variantIdx = vs.length ? (forcedVariant >= 0 ? forcedVariant % vs.length : hash(playerSeed, li, 0) % vs.length) : 0;
     A = Object.assign({}, L, vs[variantIdx] || {});
     grid = (A.map || L.map).map(r => r.split(''));
     portals = [];
@@ -1040,7 +1043,7 @@
     ctx.save(); ctx.font = `900 76px ${FONT}`; ctx.shadowColor = '#ff2e63'; ctx.shadowBlur = 26; ctx.fillStyle = '#ffe9fb'; ctx.fillText('SKILL ISSUE', W / 2, 250); ctx.restore();
     ctx.font = `600 24px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.8)';
     ctx.fillText(`World ${worldOf(li) + 1} · you reached ${subOf(li) + 1}/${WORLD_SIZE} · ☠ ${deaths} · AURA ${aura}`, W / 2, 318);
-    ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = '#ff6b9d'; ctx.fillText(gateOf(li) ? 'Back to the gate. The traps will be different. Cry.' : 'No checkpoints. The level will be different next time. Cry.', W / 2, 356);
+    ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = '#ff6b9d'; ctx.fillText(gateOf(li) ? 'Back to the gate. Same traps. Same you. Cry.' : 'No checkpoints. Same traps. Same you. Learn them. Cry.', W / 2, 356);
     button(W / 2 - 170, 400, 340, 64, gateOf(li) ? `RESTART FROM ${gateOf(li) + 1}/${WORLD_SIZE}` : 'RESTART WORLD', restartRun, true);
     if (!touchMode) { ctx.font = `600 16px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.5)'; ctx.fillText('ENTER / SPACE', W / 2, 490); }
   }
@@ -1493,7 +1496,7 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     drawLogo(W / 2, 250, 1);
     ctx.font = `italic 600 24px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.8)';
-    ctx.fillText("hardest game ever made. you'll rage, quit, and be back in 10 seconds. bet.", W / 2, 392);
+    ctx.fillText("hardest game ever made. your traps aren't your friend's traps. you'll quit and be back in 10 seconds. bet.", W / 2, 392);
     ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(W / 2 + 330, 512, 26, 5, 0, 0, Math.PI * 2); ctx.fill();
     drawPlayer(W / 2 + 330, 492 + Math.sin(clock * 3) * 3, 1.7, 0, SKINS[skin], 'idle');
     button(W / 2 - 250, 530, 290, 56, `PLAY  ·  WORLD ${selWorld + 1}`, () => anyPress(), true);

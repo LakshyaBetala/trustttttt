@@ -2,16 +2,16 @@
 
 **Title (30 chars):** Trust Issues: Hardest Game
 
-**Short description (80 chars):** The narrator lies. The level changes every time you die. Aura debt is real.
+**Short description (80 chars):** The narrator lies. Your traps aren't your friend's traps. Aura debt is real.
 
 **Full description:**
 
 The hardest game you will ever play. Allegedly.
 
-Trust Issues is a trap platformer with a narrator who lies to you, levels that mutate every time you die, and an aura score that can go into debt. Five worlds. Fifty sublevels. No checkpoints after World 1. A door that says EXIT and means it maybe 60% of the time.
+Trust Issues is a trap platformer with a narrator who lies to you, levels that are different for every player, and an aura score that can go into debt. Five worlds. Fifty sublevels. No checkpoints after World 1. A door that says EXIT and means it maybe 60% of the time.
 
 What makes it different
-- **It changes every death.** Every sublevel has several trap layouts. One is picked each attempt. Memorising won't save you; only the one safe route will.
+- **Your version is yours.** Every sublevel has several trap layouts. The game picks yours on first launch and keeps it, so you can learn it, and your friend's version is a different one. Compare notes. Argue.
 - **The narrator is the villain.** It gives you tips. Most are lies. When it starts talking mid-level, that's the tell.
 - **Aura.** Lose 1 per death. Earn it back with deathless clears, world clears and the Daily Trap (+30). Go negative and the shop locks you out until you dig yourself out.
 - **Daily Trap.** One level a day, the same for everyone. Share your 💀 count in the group chat.

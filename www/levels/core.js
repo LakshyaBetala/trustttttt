@@ -28,7 +28,8 @@
   root.WORLDS = root.WORLDS || [];
   // defineWorld(name, tagline, levels): levels are sublevels of one continuous run. Each sublevel may define
   // `variants: [{say, taunt, tick, onJump, onTroll, hazards, fake, troll}, ...]`; one is picked per attempt
-  // and merged over the sublevel's own fields, so the trap changes every time the player dies.
+  // and merged over the sublevel's own fields. The pick is fixed per player (seeded on first launch), so each player
+  // learns their own version and friends get different ones.
   root.defineWorld = (name, tagline, levels) => { root.WORLDS.push({ name, tagline, levels }); };
   root.build = build;
   if (typeof module !== 'undefined') module.exports = { build, defineWorld: root.defineWorld, WORLDS: root.WORLDS };

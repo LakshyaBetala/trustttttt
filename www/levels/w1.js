@@ -17,7 +17,7 @@
     },
     {
       title: 'Skill issue',
-      say: 'This level changes every time you die. Skill issue incoming.',
+      say: 'Your version of this level is not your friend\'s version. Skill issue incoming.',
       map: build(m => { m.ceiling(); m.pit(6, 7); m.fill(12, 13, 12, 12, '^'); m.pit(19, 21); m.put(2, 12, 'P'); m.put(28, 12, 'O'); }),
       variants: [
         { tick(s, p, G) { if (!s.a && p.tx >= 24) { s.a = 1; G.collapse(25, 26, 13, 17); G.say('Floor gone. Skill issue.'); } } },
