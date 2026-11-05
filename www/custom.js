@@ -8,8 +8,8 @@
   const PROPS = [
     { k: '#', name: 'Block', kind: 'tile', hint: 'Solid ground.' },
     { k: 'H', name: 'Grip wall', kind: 'tile', hint: 'Wall-jumpable.' },
-    { k: 'C', name: 'Crumble', kind: 'tile', hint: 'Breaks 0.3s after you step. Comes back.' },
-    { k: 'F', name: 'Falling', kind: 'tile', hint: 'Falls after you step. Gone for good.' },
+    { k: 'C', name: 'Crumble', kind: 'tile', hint: 'Looks like floor. Breaks 0.3s after a step, then comes back.' },
+    { k: 'F', name: 'Falling', kind: 'tile', hint: 'Looks like floor. Falls after a step, gone for good.' },
     { k: 'T', name: 'Trapdoor', kind: 'tile', hint: 'Looks like floor. Opens the instant you stand on it.' },
     { k: 'S', name: 'Spring', kind: 'thing', hint: 'Hold jump = high. Tap = low.' },
     { k: '^', name: 'Spikes', kind: 'thing', hint: 'Floor spikes.' },
@@ -115,12 +115,12 @@
   function encode(custom) { return 'TI1.' + b64.enc(JSON.stringify({ t: (custom.title || '').slice(0, 24), s: (custom.say || '').slice(0, 80), m: rle(custom.rows.join('')) })); }
   function decode(code) {
     try {
-      const s = String(code).trim();
-      if (!s.startsWith('TI1.')) return null;
+      const m = String(code).match(/TI1\.[A-Za-z0-9_-]+/), s = m ? m[0] : ''; // accepts the code pasted inside a share message
+      if (!s) return null;
       const o = JSON.parse(b64.dec(s.slice(4))), flat = unrle(o.m);
       if (flat.length !== COLS * ROWS) return null;
       const rows = []; for (let y = 0; y < ROWS; y++) rows.push(flat.slice(y * COLS, (y + 1) * COLS));
-      const custom = { v: 1, title: String(o.t || ''), say: String(o.s || ''), rows };
+      const custom = { v: 1, title: String(o.t || '').slice(0, 24), say: String(o.s || '').slice(0, 80), rows };
       return validate(rows).ok ? custom : null;
     } catch (e) { return null; }
   }

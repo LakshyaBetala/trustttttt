@@ -29,14 +29,14 @@
   // Five skins; the first two are reachable with starter aura, the last is the grind.
   const SKINS = {
     classic: { name: 'Classic', price: 0, ink: '#15161c', head: '#f3e6d3', face: '#15161c', blurb: 'The OG. No drip, pure skill.|Respect the default. It has seen things.' },
-    npc: { name: 'NPC', price: 20, ink: '#6b7280', head: '#9ca3af', face: '#374151', blank: true, blurb: 'Grey. Blank. Feels nothing.|Walks into the saw. Honestly relatable.' },
+    npc: { name: 'NPC', price: 20, ink: '#6b7280', head: '#9ca3af', face: '#374151', blank: true, hood: '#4b5260', blurb: 'Grey. Blank. Feels nothing.|Walks into the saw. Honestly relatable.' },
     sigma: { name: 'Sigma', price: 50, ink: '#0b0b0f', head: '#e8d8c3', face: '#0b0b0f', acc: 'shades', suit: '#1a1a24', blurb: 'Shades on. Grindset activated.|Dies in silence. Retries in silence.' },
     rizz: { name: 'Rizz', price: 100, ink: '#5b1b7a', head: '#f6d8c8', face: '#5b1b7a', acc: 'crown', hoodie: '#e14bd0', blurb: 'Crown and hoodie. Unspoken.|The narrator can\'t lie to this fit. (It can.)' },
-    goat: { name: 'GOAT', price: 200, ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: true, blurb: 'Halo. Glow. Touched grass, came back.|For the one who finished world 5. Or paid.' },
+    goat: { name: 'GOAT', price: 200, ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: true, chain: true, blurb: 'Halo. Glow. Touched grass, came back.|For the one who finished world 5. Or paid.' },
   };
   const LOGIN = [5, 10, 15, 20, 25, 30, 40], DAILY_AURA = 10, START_AURA = 10, DEBT_FLOOR = -50, FRIEND_AURA = 5, FRIEND_CAP_PER_DAY = 3;
   const PACKS = [{ n: 100, tag: 'starter' }, { n: 300, tag: '+30 bonus' }, { n: 1000, tag: 'GOAT pack' }];
-  const SUB_AURA = 2, WORLD_AURA = 25; // aura is scarce: +2 per first sublevel clear (+1 if deathless), +25 per world
+  const WORLD_AURA = 20; // aura is scarce: sublevels pay nothing, +20 per world cleared (+5 on a re-clear)
 
   const cvs = document.getElementById('c');
   const ctx = cvs.getContext('2d');
@@ -94,6 +94,7 @@
   // ---------- helpers ----------
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const lerp = (a, b, t) => a + (b - a) * t;
+  const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16), c = v => Math.round(clamp(f < 0 ? v * (1 + f) : v + (255 - v) * f, 0, 255)); return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`; };
   const ease = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
   function rr(c, x, y, w, h, r) {
@@ -194,16 +195,18 @@
     return c;
   }
 
-  // Static solids (# and grip walls H) are baked into one layer; crumble/spring tiles are drawn live.
+  // Static solids are baked into one layer. Crumble (C) and falling (F) tiles bake as plain concrete so they look like
+  // the floor around them; a tile that has started cracking is left out and drawn live from a crop taken of its intact look.
   function renderTiles() {
     const c = mk(W * k, H * k), x = c.getContext('2d'); x.scale(k, k);
     const at = (tx, ty) => (tx >= 0 && tx < COLS && ty >= 0 && ty < ROWS ? grid[ty][tx] : '');
-    const isS = (tx, ty) => { const ch = at(tx, ty); return ch === '#' || ch === 'H'; };
+    const isS = (tx, ty) => { const ch = at(tx, ty); return ch === '#' || ch === 'H' || ch === 'C' || ch === 'F'; };
     let seed = 99;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (let ty = 0; ty < ROWS; ty++) for (let tx = 0; tx < COLS; tx++) {
       if (!isS(tx, ty)) continue;
       const X = tx * T, Y = ty * T, grip = at(tx, ty) === 'H', top = ty === 0 || !isS(tx, ty - 1);
+      if (crumbles.has(ty * COLS + tx)) { rnd(); rnd(); rnd(); continue; } // drawn live while it breaks (keep the seed stream aligned)
       if (grip) {
         // riveted steel climbing panel with yellow/black warning edges
         x.fillStyle = '#23262c'; x.fillRect(X, Y, T + 0.5, T + 0.5);
@@ -247,6 +250,19 @@
   // and different from a friend's). Bots force a variant through __ti.start(i, v).
   const playerSeed = (() => { try { let s = localStorage.getItem('ti_seed'); if (!s) { s = String(1 + Math.floor(Math.random() * 1e9)); localStorage.setItem('ti_seed', s); } return +s; } catch (e) { return 7; } })();
   let laser = null, riser = null, s = {}, mem = {}, grav = 1, inverted = false, winQ = null, winFrom = null;
+  // copy of one baked tile, so a breaking tile and its fragments keep the exact concrete they were disguised as
+  const tileImg = (tx, ty) => { if (!tileLayer) return null; const c = mk(T * k, T * k); c.getContext('2d').drawImage(tileLayer, tx * T * k, ty * T * k, T * k, T * k, 0, 0, T * k, T * k); return c; };
+  // break a tile into n×n chunks of its own picture that tumble away, plus dust
+  function shatter(tx, ty, img, n, dy = 0, delay = 0, kick = 1) {
+    const sz = T / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) debris.push({
+      x: tx * T + i * sz, y: ty * T + dy + j * sz, w: sz, h: sz, img, sx: i * sz, sy: j * sz,
+      vx: ((i + 0.5) / n - 0.5) * 140 * kick + (Math.random() - 0.5) * 40, vy: -Math.random() * 90 * kick - (1 - j / n) * 40,
+      r: 0, vr: (Math.random() - 0.5) * 9, d: delay + Math.random() * 0.04,
+    });
+    puff(tx * T + T / 2, ty * T + dy + 4, 5);
+    for (let i = 0; i < 6; i++) parts.push({ x: tx * T + Math.random() * T, y: ty * T + dy + Math.random() * T, vx: (Math.random() - 0.5) * 160, vy: -60 - Math.random() * 120, life: 0.5, max: 0.5, sz: 1.5 + Math.random() * 2, col: '#6c717c', g: 1100 });
+  }
   let deaths = store.get('deaths', 0) | 0, levelDeaths = 0, lastTaunt = -1;
   let aura = store.get('aura', START_AURA) | 0, streak = store.get('streak', 0) | 0, lastDay = store.get('lastDay', '');
   let skin = store.get('skin', 'classic'), owned = store.get('owned', ['classic']), cleared = store.get('cleared', []), best = store.get('best', 0) | 0;
@@ -280,7 +296,7 @@
   // Pause menu: resume, restart (sublevel 1 / gate / custom retry) or back to the title.
   function pause() { if (state === 'play') { state = 'pause'; stateT = 0; input.l = input.r = input.j = false; sfx.pop(); } }
   function resume() { state = 'play'; stateT = 0; }
-  function toTitle() { state = 'title'; stateT = 0; hudHidden = false; if (li < 0 && customFrom === 'editor' && window.__editor) state = 'editor'; }
+  function toTitle() { flipT = darkT = lagT = 0; state = 'title'; stateT = 0; hudHidden = false; if (li < 0 && customFrom === 'editor' && window.__editor) state = 'editor'; }
   function drawPause() {
     ctx.fillStyle = 'rgba(7,8,12,0.7)'; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -290,14 +306,16 @@
     button(W / 2 - 170, 385, 340, 52, li < 0 ? 'RETRY LEVEL' : `RESTART FROM ${gateOf(li) + 1}/${WORLD_SIZE}`, () => { if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }, false);
     button(W / 2 - 170, 452, 340, 52, li < 0 && customFrom === 'editor' ? 'BACK TO EDITOR' : 'MAIN MENU', toTitle, false);
   }
+  let lastWorldGain = 0, wcSpark = true;
   function worldClear() {
+    flipT = darkT = lagT = 0;
     if (li < 0) {
       state = 'worldclear'; stateT = 0; fade = 0; sfx.win();
       if (window.__editor && customFrom === 'editor') window.__editor.verified(custom);
-      if (customFrom === 'daily') { const k = 'daily' + custom.daily, prev = store.get(k, null); if (prev === null || levelDeaths < prev) store.set(k, levelDeaths); if (prev === null) { aura += DAILY_AURA; saveMeta(); floatText(`+${DAILY_AURA} AURA · daily`, '#f2c400'); } }
+      if (customFrom === 'daily') { const k = 'daily' + custom.daily, prev = store.get(k, null), dd = dailyDeaths(); if (prev === null || dd < prev) store.set(k, dd); if (prev === null) { aura += DAILY_AURA; saveMeta(); floatText(`+${DAILY_AURA} AURA · daily`, '#f2c400'); } }
       else if (customFrom === 'title' && custom.rows) {
         // friend's levels: +5 once per level, at most 3 rewarded levels per day (codes are free to mint)
-        const k = 'cl_' + (window.CUSTOM ? window.CUSTOM.hashRows(custom.rows) : custom.title), dayKey = 'fl_' + new Date().toISOString().slice(0, 10), n = store.get(dayKey, 0) | 0;
+        const k = 'cl_' + (window.CUSTOM ? window.CUSTOM.hashRows(custom.rows) : custom.title), dayKey = 'fl_' + localDay(new Date()), n = store.get(dayKey, 0) | 0;
         if (!store.get(k, false) && n < FRIEND_CAP_PER_DAY) { store.set(k, true); store.set(dayKey, n + 1); aura += FRIEND_AURA; saveMeta(); floatText(`+${FRIEND_AURA} AURA · friend's level (${n + 1}/${FRIEND_CAP_PER_DAY} today)`, '#f2c400'); }
         else floatText(store.get(k, false) ? 'already cleared. no aura.' : 'friend quota done for today.', '#9aa0aa', false);
       }
@@ -306,9 +324,9 @@
     const w = worldOf(li);
     state = 'worldclear'; stateT = 0; fade = 0;
     if (w + 2 > unlocked) unlocked = Math.min(WORLDS.length, w + 2);
-    const firstW = !cleared.includes('w' + w), gainW = firstW ? WORLD_AURA : 5;
+    const firstW = !cleared.includes('w' + w), gainW = firstW ? WORLD_AURA : 5; lastWorldGain = gainW; wcSpark = false;
     if (firstW) cleared.push('w' + w);
-    aura += gainW; floatText(`+${gainW} AURA · world ${firstW ? 'cleared' : 're-cleared'}`, '#f2c400');
+    aura += gainW; auraPulse = 1; // the clear screen shows the payout itself
     selWorld = Math.min(w + 1, unlocked - 1); saveMeta(); sfx.win();
   }
   function nextWorld() {
@@ -347,16 +365,18 @@
     rr(ctx, bx, by, bw, 14, 7); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
     rr(ctx, bx, by, bw * prog, 14, 7); ctx.fillStyle = '#f2c400'; ctx.fill();
     ctx.font = `700 16px ${FONT}`; ctx.fillStyle = '#f2c400'; ctx.fillText(`${Math.round(prog * 100)}%${prog === 0.99 ? '  (stuck. relatable.)' : ''}`, W / 2, 446);
-    drawNarrFace(W / 2, 540, 1.6);
+    drawNarrCam(W / 2 - 48, 492, 96);
     ctx.restore();
   }
   // Deterministic per (run, sublevel, attempt): the bot harness forces a variant, players get a fresh one each death.
   const hash = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + c * 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return (h ^ (h >>> 16)) >>> 0; };
 
+  // local calendar day, zero padded: same shape as the UTC dates older saves hold, and the same day daily.js uses
+  const localDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   function claimDaily() {
-    const d = new Date(), today = d.toISOString().slice(0, 10);
+    const d = new Date(), today = localDay(d);
     if (lastDay === today) return;
-    const yesterday = new Date(d.getTime() - 864e5).toISOString().slice(0, 10);
+    const yesterday = localDay(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1));
     const first = !lastDay;
     streak = lastDay === yesterday ? streak + 1 : 1; lastDay = today;
     // the ladder cycles weekly: day 1 → 5 … day 7 → 40, day 8 → 5 again. First launch pays nothing (you start at exactly 10).
@@ -418,7 +438,7 @@
     ctx.font = `700 ${size}px ${FONT}`;
     while (ctx.measureText(narr.text).width > 760 && size > 14) { size--; ctx.font = `700 ${size}px ${FONT}`; }
     const bw = Math.max(360, ctx.measureText(narr.text).width + 104);
-    return { x: W / 2 - bw / 2, y: 18, w: bw, h: 60 };
+    return { x: W / 2 - bw / 2, y: 14, w: bw + 14, h: 70 };
   }
 
   // API the level scripts use to troll the player.
@@ -430,8 +450,8 @@
     collapse(x0, x1, y0, y1) {
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
         if (!'#CFH'.includes(grid[y][x])) continue;
+        const cr = crumbles.get(y * COLS + x); shatter(x, y, (cr && cr.img) || tileImg(x, y), 2, 0, (x - x0) * 0.025 + (y - y0) * 0.015, 1.2);
         grid[y][x] = '.'; crumbles.delete(y * COLS + x);
-        debris.push({ x: x * T, y: y * T, vx: (Math.random() - 0.5) * 80, vy: -Math.random() * 80, r: 0, vr: (Math.random() - 0.5) * 5, d: (x - x0) * 0.025 + (y - y0) * 0.015 });
       }
       tilesDirty = true; shake = Math.max(shake, 0.35); sfx.collapse();
     },
@@ -492,7 +512,7 @@
   }
   // Custom (player-made) levels run outside the world structure: no aura, retry on death, back to where you came from.
   function loadCustom(level, from = 'title') { custom = level; customFrom = from; forcedVariant = -1; loadLevel(-1); }
-  function leaveCustom() { state = customFrom === 'editor' && window.__editor ? 'editor' : 'title'; stateT = 0; }
+  function leaveCustom() { flipT = darkT = lagT = 0; state = customFrom === 'editor' && window.__editor ? 'editor' : 'title'; stateT = 0; }
 
   const makeHazard = h => ({ ...h, t: h.phase || 0, bx: -999, by: -999, r: h.r || (h.type === 'ball' ? 26 : h.type === 'saw' ? 22 : 0) });
 
@@ -625,7 +645,7 @@
       const fy = grav > 0 ? Math.floor((p.y + p.h + 1) / T) : Math.floor((p.y - 1) / T);
       for (let tx = Math.floor(p.x / T); tx <= Math.floor((p.x + p.w - 0.01) / T); tx++) {
         const key = fy * COLS + tx, c = tileAt(tx, fy);
-        if ((c === 'C' || c === 'F') && !crumbles.has(key)) { crumbles.set(key, { t: 0, gone: false, noReturn: c === 'F' }); sfx.crack(); }
+        if ((c === 'C' || c === 'F') && !crumbles.has(key)) { crumbles.set(key, { t: 0, gone: false, noReturn: c === 'F', img: tileImg(tx, fy), seed: hash(tx, fy, 3) }); tilesDirty = true; sfx.crack(); }
       }
     }
     springs();
@@ -664,12 +684,12 @@
       c.t += dt;
       const tx = key % COLS, ty = (key - tx) / COLS;
       if (!c.gone && c.t >= PH.crumble) {
-        c.gone = true; grid[ty][tx] = '.'; puff(tx * T + T / 2, ty * T + 4, 6);
-        debris.push({ x: tx * T, y: ty * T, vx: 0, vy: 0, r: 0, vr: (Math.random() - 0.5) * 4, d: 0, crumble: true, fall: c.noReturn });
+        c.gone = true; grid[ty][tx] = '.'; shatter(tx, ty, c.img, c.noReturn ? 2 : 3, 5, 0, c.noReturn ? 0.6 : 1);
         if (c.noReturn) { crumbles.delete(key); sfx.collapse(); }
+        tilesDirty = true; // neighbours re-bake their exposed edges
       } else if (c.gone && c.t >= PH.crumble + PH.crumbleBack) {
         const sx = tx * T, sy = ty * T;
-        if (!(p.x < sx + T && p.x + p.w > sx && p.y < sy + T && p.y + p.h > sy)) { grid[ty][tx] = 'C'; crumbles.delete(key); }
+        if (!(p.x < sx + T && p.x + p.w > sx && p.y < sy + T && p.y + p.h > sy)) { grid[ty][tx] = 'C'; crumbles.delete(key); tilesDirty = true; }
       }
     }
     for (let i = crushers.length - 1; i >= 0; i--) {
@@ -761,10 +781,12 @@
     }
   }
 
+  const dailyDeaths = () => store.get('dd' + custom.daily, 0) | 0;
   function die() {
     state = 'dead'; stateT = 0; flipT = 0; darkT = 0; lagT = 0; mood('laugh', 1.6);
     deaths++; levelDeaths++; store.set('deaths', deaths);
-    if (li < 0 && customFrom === 'editor') floatText('testing · free', '#9aa0aa', false); // creators test for free
+    if (li < 0 && customFrom === 'daily') store.set('dd' + custom.daily, dailyDeaths() + 1);
+    if (li < 0 && customFrom !== 'daily') floatText(customFrom === 'editor' ? 'testing · free' : 'custom level · free', '#9aa0aa', false); // codes can't be trusted to be fair
     else if (aura <= DEBT_FLOOR) floatText(`max debt. ${DEBT_FLOOR}. impressive.`, '#9aa0aa', false);
     else { aura--; saveMeta(); floatText(aura < 0 ? `−1 AURA · debt ${aura}` : '−1 AURA', '#e0312f'); }
     if (A.ghost) ghostPrev = ghostCur;
@@ -784,14 +806,8 @@
   function win(q) {
     state = 'win'; stateT = 0; winQ = q; winFrom = { x: p.x + p.w / 2, y: p.y + p.h / 2 }; mood('shock', 2);
     sfx.win(); flash = 0.8; flashCol = '255,255,255';
-    if (li >= 0) {
-      // +2 the first time a sublevel is cleared, +1 the first time it is cleared without dying; nothing is repeatable
-      const first = !cleared.includes(li), clean = levelDeaths === 0 && !cleared.includes('d' + li);
-      const gain = (first ? SUB_AURA : 0) + (clean ? 1 : 0);
-      if (first) cleared.push(li); if (clean) cleared.push('d' + li);
-      if (gain) { aura += gain; saveMeta(); floatText(`+${gain} AURA${clean ? ' · deathless' : ''}`, '#f2c400'); }
-    }
-    burst(q.x, q.y, 24, ['#3ef2ff', '#b26bff', '#ffffff']);
+    if (li >= 0 && !cleared.includes(li)) cleared.push(li); // progress only; aura is paid per world in worldClear()
+    motes(q.x, q.y - 10, 26);
   }
 
   // ---------- particles & narrator ----------
@@ -800,6 +816,10 @@
       const a = Math.random() * Math.PI * 2, v = 150 + Math.random() * 450, life = 0.5 + Math.random() * 0.5;
       parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 150, life, max: life, sz: 3 + Math.random() * 5, col: cols[i % cols.length], g: 1400 });
     }
+  }
+  // warm dust caught in the doorway light, drifting up
+  function motes(x, y, n) {
+    for (let i = 0; i < n; i++) { const life = 0.8 + Math.random() * 0.7; parts.push({ x: x + (Math.random() - 0.5) * 40, y: y + (Math.random() - 0.5) * 50, vx: (Math.random() - 0.5) * 70, vy: -30 - Math.random() * 90, life, max: life, sz: 1.5 + Math.random() * 2.5, col: i % 3 ? '#ffe7b0' : '#fff8e6', g: -40 }); }
   }
   function puff(x, y, n) {
     for (let i = 0; i < n; i++) {
@@ -923,8 +943,8 @@
     ctx.drawImage(tileLayer, 0, 0, W, H);
     for (let ty = 0; ty < ROWS; ty++) for (let tx = 0; tx < COLS; tx++) {
       const c = grid[ty][tx];
-      if (c === 'C' || c === 'F') drawCrumble(tx, ty, c === 'F');
-      else if (c === 'S') drawSpring(tx, ty);
+      if (c === 'S') drawSpring(tx, ty);
+      else if ((c === 'C' || c === 'F') && crumbles.has(ty * COLS + tx)) drawBreaking(tx, ty, crumbles.get(ty * COLS + tx));
     }
     drawHazards();
     for (const sp of spikes) {
@@ -943,7 +963,16 @@
     const gp = ghostPos();
     if (gp && state === 'play') drawGhost(gp.x + p.w / 2, gp.y + p.h / 2);
     if (state === 'play') { drawTrail(); drawPlayer(p.x + p.w / 2, p.y + p.h / 2, 1, 0); }
-    else if (state === 'win') { const e = ease(Math.min(1, stateT / 0.45)); drawPlayer(lerp(winFrom.x, winQ.x, e), lerp(winFrom.y, winQ.y, e), 1 - e, e * 6); }
+    else if (state === 'win') {
+      // walk into the light: the hero slides to the door, darkens to a silhouette and fades while the doorway flares
+      const e = ease(Math.min(1, stateT / 0.5)), fx = winQ.x, fy = winQ.y;
+      ctx.globalAlpha = 1 - e * e; drawPlayer(lerp(winFrom.x, fx, e), lerp(winFrom.y, fy, e), 1 - e * 0.25, 0); ctx.globalAlpha = 1;
+      const fl = Math.sin(Math.min(1, stateT / 0.7) * Math.PI);
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.9 * fl; ctx.drawImage(glowGold, fx - 120, fy - 140, 240, 240);
+      const beam = ctx.createLinearGradient(fx, fy - 40, fx, fy + 20); beam.addColorStop(0, 'rgba(255,240,200,0)'); beam.addColorStop(1, 'rgba(255,240,200,0.55)');
+      ctx.fillStyle = beam; ctx.beginPath(); ctx.moveTo(fx - 15, fy - 32); ctx.lineTo(fx + 15, fy - 32); ctx.lineTo(fx + 70, fy + 20); ctx.lineTo(fx - 70, fy + 20); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    }
     drawParts();
     if (riser) drawRiser();
     if (laser) drawLaser();
@@ -995,21 +1024,40 @@
     };
     const legLen = foot - hipY, thigh = legLen * 0.52, shin = legLen * 0.52, upper = (hipY - shY) * 0.78, fore = (hipY - shY) * 0.72;
     // rim light: a pale, wider pass under the ink so the silhouette reads on dark walls
-    ctx.strokeStyle = 'rgba(255,245,225,0.45)'; ctx.lineWidth = lw * 2.2;
+    ctx.strokeStyle = 'rgba(255,245,225,0.16)'; ctx.lineWidth = lw * 1.7;
     limb(0, hipY, thigh, shin, L2, face); limb(0, shY, upper, fore, A2, face); limb(0, hipY, thigh, shin, L1, face); limb(0, shY, upper, fore, A1, face);
-    ctx.beginPath(); ctx.moveTo(0, shY); ctx.lineTo(0, hipY); ctx.stroke(); ctx.beginPath(); ctx.arc(0, headY, headR + 1.2, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, shY); ctx.lineTo(0, hipY); ctx.stroke(); 
     ctx.lineWidth = lw;
     // far limbs slightly darker for depth
     ctx.strokeStyle = sk.ink; ctx.globalAlpha = 0.75; limb(0, hipY, thigh, shin, L2, face); limb(0, shY, upper, fore, A2, face); ctx.globalAlpha = 1;
     // torso (+ hoodie / suit fill)
-    if (sk.hoodie || sk.suit) { ctx.strokeStyle = sk.hoodie || sk.suit; ctx.lineWidth = lw * 2.8; ctx.beginPath(); ctx.moveTo(0, shY); ctx.lineTo(0, hipY); ctx.stroke(); ctx.strokeStyle = sk.ink; }
-    ctx.lineWidth = lw * 1.5; ctx.beginPath(); ctx.moveTo(0, shY); ctx.lineTo(0, hipY); ctx.stroke(); ctx.lineWidth = lw;
+    const cloth = sk.hoodie || sk.suit || sk.hood;
+    if (cloth) {
+      // garment: shoulders wider than the hem, lit from the top-left
+      const gg = ctx.createLinearGradient(-3.4 * sc, shY, 3.4 * sc, hipY); gg.addColorStop(0, cloth); gg.addColorStop(1, shade(cloth, -0.35));
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.moveTo(-3.4 * sc, shY + 0.6 * sc); ctx.quadraticCurveTo(0, shY - 1.2 * sc, 3.4 * sc, shY + 0.6 * sc);
+      ctx.lineTo(2.7 * sc, hipY + 1 * sc); ctx.quadraticCurveTo(0, hipY + 1.6 * sc, -2.7 * sc, hipY + 1 * sc); ctx.closePath(); ctx.fill();
+      if (sk.suit) {
+        ctx.fillStyle = '#f1f1f1'; ctx.beginPath(); ctx.moveTo(-1.3 * sc, shY); ctx.lineTo(1.3 * sc, shY); ctx.lineTo(0, shY + 3.2 * sc); ctx.fill(); // shirt
+        ctx.fillStyle = '#8a1020'; ctx.beginPath(); ctx.moveTo(-0.5 * sc, shY + 0.5 * sc); ctx.lineTo(0.5 * sc, shY + 0.5 * sc); ctx.lineTo(0.35 * sc, shY + 4.6 * sc); ctx.lineTo(0, shY + 5.4 * sc); ctx.lineTo(-0.35 * sc, shY + 4.6 * sc); ctx.fill(); // tie
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 0.5 * sc; ctx.beginPath(); ctx.moveTo(-1.3 * sc, shY); ctx.lineTo(-0.2 * sc, shY + 5 * sc); ctx.moveTo(1.3 * sc, shY); ctx.lineTo(0.2 * sc, shY + 5 * sc); ctx.stroke(); // lapels
+      } else {
+        ctx.fillStyle = shade(cloth, -0.25); rr(ctx, -1.9 * sc, hipY - 2.6 * sc, 3.8 * sc, 2 * sc, 0.8 * sc); ctx.fill(); // front pocket
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 0.45 * sc; ctx.beginPath(); ctx.moveTo(-0.8 * sc, shY + 0.3 * sc); ctx.lineTo(-0.9 * sc, shY + 2.8 * sc); ctx.moveTo(0.8 * sc, shY + 0.3 * sc); ctx.lineTo(0.9 * sc, shY + 2.4 * sc); ctx.stroke(); // drawstrings
+      }
+      ctx.strokeStyle = sk.ink;
+    }
+    if (!cloth) { ctx.lineWidth = lw * 1.5; ctx.beginPath(); ctx.moveTo(0, shY); ctx.lineTo(0, hipY); ctx.stroke(); }
+    ctx.lineWidth = lw;
     limb(0, hipY, thigh, shin, L1, face); limb(0, shY, upper, fore, A1, face);
     if (sk.embers) for (let i = 0; i < 3; i++) { ctx.fillStyle = `rgba(255,${120 + i * 40},40,${0.5 + 0.4 * Math.sin(clock * 7 + i)})`; ctx.fillRect(-4 * sc + i * 4 * sc, shY - (clock * 30 + i * 9) % 14 * sc, 2 * sc, 2 * sc); }
     // neck + head (+ hood/hair cap on the back)
     ctx.beginPath(); ctx.moveTo(0, shY); ctx.lineTo(0, headY + headR - 1); ctx.stroke();
-    ctx.fillStyle = sk.head; ctx.beginPath(); ctx.arc(0, headY, headR, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = lw * 0.8; ctx.stroke();
-    ctx.fillStyle = sk.hoodie || sk.ink; ctx.beginPath(); ctx.arc(0, headY, headR + 0.6, Math.PI + face * 0.2, Math.PI * 2 - face * 0.6, face < 0); ctx.fill();
+    if (sk.hood) { ctx.fillStyle = sk.hood; ctx.beginPath(); ctx.arc(0, headY, headR + 1.4 * sc, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = sk.head; ctx.beginPath(); ctx.arc(0, headY, headR, 0, Math.PI * 2); ctx.fill();
+    const hs = ctx.createRadialGradient(-headR * 0.4, headY - headR * 0.45, headR * 0.1, 0, headY, headR * 1.05); hs.addColorStop(0, 'rgba(255,255,255,0.38)'); hs.addColorStop(0.55, 'rgba(255,255,255,0)'); hs.addColorStop(1, 'rgba(0,0,0,0.22)');
+    ctx.fillStyle = hs; ctx.fill(); ctx.lineWidth = 0.35 * sc; ctx.globalAlpha = 0.6; ctx.stroke(); ctx.globalAlpha = 1;
+    if (!sk.hood) { ctx.fillStyle = sk.hoodie || sk.ink; ctx.beginPath(); ctx.arc(0, headY, headR + 0.6, Math.PI + face * 0.2, Math.PI * 2 - face * 0.6, face < 0); ctx.fill(); }
     if (!sk.blank) {
       const shut = p.blink < 0.12, look = face * 1.6 * sc;
       ctx.fillStyle = sk.face;
@@ -1018,9 +1066,26 @@
       if (air) ctx.arc(look, headY + 2.2 * sc, 1.3 * sc, 0, Math.PI * 2); else ctx.arc(look, headY + 1.2 * sc, 2 * sc, 0.25, Math.PI - 0.25);
       ctx.stroke();
     }
-    if (sk.acc === 'shades') { ctx.fillStyle = '#0b0b0b'; ctx.fillRect(-headR + 0.5 * sc + face * 0.5, headY - 2.4 * sc, headR * 2 - 1 * sc, 2.6 * sc); }
-    else if (sk.acc === 'crown') { const top = headY - headR; ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(-4 * sc, top + 1); ctx.lineTo(-4 * sc, top - 4 * sc); ctx.lineTo(-2 * sc, top - 1.5 * sc); ctx.lineTo(0, top - 5 * sc); ctx.lineTo(2 * sc, top - 1.5 * sc); ctx.lineTo(4 * sc, top - 4 * sc); ctx.lineTo(4 * sc, top + 1); ctx.fill(); }
-    else if (sk.acc === 'halo') { ctx.strokeStyle = '#fff3a3'; ctx.lineWidth = 1.6 * sc; ctx.beginPath(); ctx.ellipse(0, headY - headR - 3 * sc, 6 * sc, 1.8 * sc, 0, 0, Math.PI * 2); ctx.stroke(); }
+    const gold = (y0, y1) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#fff3b0'); g.addColorStop(0.45, '#f0c43a'); g.addColorStop(1, '#9a6c0c'); return g; };
+    if (sk.acc === 'shades') {
+      // two dark lenses on a bridge, following the gaze, with a sliding glint
+      const lx = face * 1.6 * sc;
+      ctx.fillStyle = '#060608'; ctx.strokeStyle = '#2a2a30'; ctx.lineWidth = 0.4 * sc;
+      for (const ex of [-2.1, 2.1]) { ctx.beginPath(); ctx.ellipse(ex * sc + lx, headY - 0.9 * sc, 1.7 * sc, 1.25 * sc, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      ctx.fillRect(-0.6 * sc + lx, headY - 1.6 * sc, 1.2 * sc, 0.45 * sc);
+      ctx.fillStyle = 'rgba(255,255,255,0.55)'; const gl = ((clock * 0.6) % 1.6) - 0.3; ctx.fillRect((-3 + gl * 2.5) * sc + lx, headY - 1.7 * sc, 0.5 * sc, 1.2 * sc);
+    }
+    else if (sk.acc === 'crown') {
+      const top = headY - headR; ctx.fillStyle = gold(top - 5 * sc, top + 1); ctx.strokeStyle = '#7a5208'; ctx.lineWidth = 0.4 * sc;
+      ctx.beginPath(); ctx.moveTo(-4 * sc, top + 1); ctx.lineTo(-4 * sc, top - 4 * sc); ctx.lineTo(-2 * sc, top - 1.5 * sc); ctx.lineTo(0, top - 5 * sc); ctx.lineTo(2 * sc, top - 1.5 * sc); ctx.lineTo(4 * sc, top - 4 * sc); ctx.lineTo(4 * sc, top + 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+      for (const [gx, col] of [[-2.4, '#d02040'], [0, '#2c6cf0'], [2.4, '#d02040']]) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(gx * sc, top - 0.4 * sc, 0.65 * sc, 0, Math.PI * 2); ctx.fill(); }
+    }
+    else if (sk.acc === 'halo') {
+      const hy = headY - headR - 3 * sc + Math.sin(clock * 2.4) * 0.6 * sc;
+      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,220,120,0.35)'; ctx.lineWidth = 3.2 * sc; ctx.beginPath(); ctx.ellipse(0, hy, 6 * sc, 1.8 * sc, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = gold(hy - 2 * sc, hy + 2 * sc); ctx.lineWidth = 1.2 * sc; ctx.beginPath(); ctx.ellipse(0, hy, 6 * sc, 1.8 * sc, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (sk.chain) { ctx.strokeStyle = gold(shY, shY + 4 * sc); ctx.lineWidth = 0.7 * sc; ctx.beginPath(); ctx.arc(0, shY - 0.5 * sc, 2.6 * sc, 0.35, Math.PI - 0.35); ctx.stroke(); ctx.fillStyle = '#f0c43a'; ctx.beginPath(); ctx.arc(0, shY + 2.3 * sc, 0.9 * sc, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   }
 
@@ -1074,7 +1139,7 @@
       ctx.font = `italic 600 26px ${FONT}`; ctx.fillStyle = '#f2c400'; ctx.fillText(`“${L.title}” · ☠ ${levelDeaths} this level`, W / 2, 300);
       if (stateT > 0.6) {
         if (customFrom === 'daily') {
-          const text = `Trust Issues Daily #${custom.daily}: cleared in ${levelDeaths} death${levelDeaths === 1 ? '' : 's'} ${'💀'.repeat(Math.min(10, levelDeaths))}${levelDeaths === 0 ? '🧢 no cap' : ''}\nYour turn.`;
+          const dd = dailyDeaths(), text = `Trust Issues Daily #${custom.daily}: cleared in ${dd} death${dd === 1 ? '' : 's'} ${'💀'.repeat(Math.min(10, dd))}${dd === 0 ? '🧢 no cap' : ''}\nYour turn.`;
           button(W / 2 - 350, 390, 340, 64, 'SHARE RESULT', () => { if (navigator.share) navigator.share({ text }).catch(() => {}); else { try { navigator.clipboard.writeText(text); toast('Result copied.'); } catch (e) { toast(text); } } }, true);
           button(W / 2 + 10, 390, 340, 64, 'DONE', leaveCustom, false);
         } else button(W / 2 - 170, 390, 340, 64, customFrom === 'editor' ? 'BACK TO EDITOR · share unlocked' : 'DONE', leaveCustom, true);
@@ -1082,9 +1147,29 @@
       return;
     }
     const w = worldOf(li), last = w + 1 >= WORLDS.length;
-    ctx.save(); ctx.font = `900 72px ${FONT}`; ctx.shadowColor = '#3ef2ff'; ctx.shadowBlur = 28; ctx.fillStyle = '#e9fdff'; ctx.fillText(`WORLD ${w + 1} CLEARED`, W / 2, 230); ctx.restore();
-    ctx.font = `italic 600 26px ${FONT}`; ctx.fillStyle = '#f2c400'; ctx.fillText(`“${WORLDS[w].name}” · ☠ ${deaths} · AURA ${aura}`, W / 2, 300);
-    if (stateT > 0.8) {
+    // the title slams down like a stamp (overshoot, then settle), light sweeps across it once
+    const st = clamp(stateT / 0.35, 0, 1), sc = st < 1 ? 2.2 - 1.2 * ease(st) : 1 + Math.max(0, 0.06 - (stateT - 0.35) * 0.3) * Math.sin((stateT - 0.35) * 40);
+    if (st >= 1 && stateT < 0.4) shake = Math.max(shake, 0.4);
+    ctx.save(); ctx.translate(W / 2, 205); ctx.scale(sc, sc); ctx.globalAlpha = Math.min(1, st * 1.5);
+    ctx.font = `400 108px ${DISPLAY}`; ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillText(`WORLD ${w + 1} CLEARED`, 4, 6);
+    const tg = ctx.createLinearGradient(0, -50, 0, 50); tg.addColorStop(0, '#fff8e8'); tg.addColorStop(1, '#d9cfb8'); ctx.fillStyle = tg; ctx.fillText(`WORLD ${w + 1} CLEARED`, 0, 0);
+    if (stateT > 0.4 && stateT < 1.4) { const sx = -520 + (stateT - 0.4) * 1040, sg = ctx.createLinearGradient(sx - 60, 0, sx + 60, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,0.85)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = sg; ctx.fillText(`WORLD ${w + 1} CLEARED`, 0, 0); } // the sweep is glyph-shaped: it is the text, filled with a moving highlight
+    ctx.restore();
+    ctx.font = `italic 600 24px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.75)'; ctx.fillText(`“${WORLDS[w].name}” · ☠ ${deaths} death${deaths === 1 ? '' : 's'} this run`, W / 2, 275);
+    // the reward: a gold medallion with the world's payout counting up, sparks when it lands
+    if (stateT > 0.45) {
+      const rt = clamp((stateT - 0.45) / 0.6, 0, 1), shown = Math.round(lastWorldGain * ease(rt)), pop = 1 + Math.max(0, 0.25 - Math.abs(rt - 1) * 2) * (rt >= 1 ? 1 : 0);
+      if (rt >= 1 && !wcSpark) { wcSpark = true; for (let i = 0; i < 24; i++) { const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 260; parts.push({ x: W / 2 - 80, y: 335, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, life: 0.7, max: 0.7, sz: 2 + Math.random() * 3, col: i % 2 ? '#ffd76a' : '#fff4cf', g: 700 }); } sfx.pop(); }
+      ctx.save(); ctx.translate(W / 2 - 80, 335); ctx.scale(pop, pop);
+      const mg = ctx.createRadialGradient(-6, -8, 2, 0, 0, 26); mg.addColorStop(0, '#fff1b8'); mg.addColorStop(0.5, '#e5b52e'); mg.addColorStop(1, '#8a6410');
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#6d4e0b'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, 0, 18, Math.PI * 1.1, Math.PI * 1.7); ctx.stroke();
+      ctx.fillStyle = '#5a3f08'; ctx.font = `400 24px ${DISPLAY}`; ctx.fillText('A', 0, 2);
+      ctx.restore();
+      ctx.textAlign = 'left'; ctx.font = `400 52px ${DISPLAY}`; ctx.fillStyle = '#f2c400'; ctx.fillText(`+${shown} AURA`, W / 2 - 44, 338);
+      ctx.font = `600 16px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(lastWorldGain === WORLD_AURA ? 'world cleared · balance ' + aura : 're-clear · balance ' + aura, W / 2 - 42, 368); ctx.textAlign = 'center';
+    }
+    if (stateT > 1.1) {
       const text = `I beat World ${w + 1} "${WORLDS[w].name}" of Trust Issues (the hardest game ever made) in ${deaths} deaths 💀. Bet you can't.`;
       button(W / 2 - 350, 390, 340, 64, 'BRAG', () => { if (navigator.share) navigator.share({ text }).catch(() => {}); else { try { navigator.clipboard.writeText(text); toast('Copied. Go ruin a group chat.'); } catch (e) { toast(text); } } }, false);
       button(W / 2 + 10, 390, 340, 64, last ? 'THE END?' : `WORLD ${w + 2}: ${WORLDS[w + 1].name.toUpperCase()}`, nextWorld, true);
@@ -1117,7 +1202,7 @@
     ctx.textAlign = 'left'; ctx.font = `800 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.55)'; ctx.fillText('AURA PACKS · soon', 300, 586);
     PACKS.forEach((pk, i) => button(300 + i * 175, 600, 165, 54, `+${pk.n}`, () => toast(`${pk.n} aura (${pk.tag}): available with the store release.`), false));
     ctx.font = `600 15px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(244,241,234,0.5)';
-    ctx.fillText(aura < 0 ? `AURA DEBT ${aura}. The shop is closed to you. Daily pays +${DAILY_AURA}. World clears pay. Cope.` : `Earn aura: +2 first clear, +1 first deathless clear, +25 world, +5 world re-clear, +${DAILY_AURA} daily, login 5→40 each week, +5 friend levels (3/day). −1 per death. Debt is real.`, W / 2, 685);
+    ctx.fillText(aura < 0 ? `AURA DEBT ${aura}. The shop is closed to you. Daily pays +${DAILY_AURA}. World clears pay. Cope.` : `Earn aura: +${WORLD_AURA} per world cleared (sublevels pay nothing), +5 world re-clear, +${DAILY_AURA} daily, login 5→40 each week, +5 friend levels (3/day). −1 per death. Debt is real.`, W / 2, 685);
   }
 
   function drawGhost(cx, cy) {
@@ -1248,39 +1333,39 @@
     }
   }
 
-  function drawCrumble(tx, ty, falls) {
-    const c = crumbles.get(ty * COLS + tx), jit = c && !c.gone ? (Math.random() - 0.5) * 4 * (1 + c.t * 6) : 0;
-    const x = tx * T + jit, y = ty * T;
-    if (falls) {
-      // rusted steel grating on two brackets
-      ctx.fillStyle = '#5a3a2a'; ctx.fillRect(x + 1, y + 1, T - 2, T - 2);
-      if (texOk(TEX.rust)) ctx.drawImage(TEX.rust, (tx * 53) % 400, (ty * 97) % 400, 96, 96, x + 1, y + 1, T - 2, T - 2);
-      ctx.fillStyle = '#2a1a12'; for (let i = 0; i < 4; i++) ctx.fillRect(x + 4, y + 5 + i * 9, T - 8, 4);
-      ctx.fillStyle = '#8a5a3a'; ctx.fillRect(x + 1, y + 1, T - 2, 2);
-      ctx.fillStyle = '#3a3e45'; ctx.fillRect(x + 3, y + T - 6, 5, 5); ctx.fillRect(x + T - 8, y + T - 6, 5, 5);
-      return;
+  // A tile that was just stepped on: it looked like floor until now. Over PH.crumble seconds it sags, tilts, a crack web
+  // spreads down from the top edge and grit falls off the underside; then shatter() throws its pieces.
+  function drawBreaking(tx, ty, c) {
+    if (c.gone) return;
+    const q = clamp(c.t / PH.crumble, 0, 1), X = tx * T, Y = ty * T, sgn = c.seed % 2 ? 1 : -1;
+    const sag = q * q * 5, tilt = sgn * q * q * 0.06, jit = (Math.random() - 0.5) * 2.5 * q;
+    if (Math.floor(c.t * 30) !== Math.floor((c.t - STEP) * 30)) parts.push({ x: X + Math.random() * T, y: Y + T + sag, vx: (Math.random() - 0.5) * 30, vy: 40 * grav, life: 0.4, max: 0.4, sz: 1.5 + Math.random() * 1.5, col: '#5e636d', g: 900 });
+    ctx.save(); ctx.translate(X + T / 2 + jit, Y + T / 2 + sag); ctx.rotate(tilt);
+    if (c.img) ctx.drawImage(c.img, -T / 2, -T / 2, T, T); else { ctx.fillStyle = '#7b7f88'; ctx.fillRect(-T / 2, -T / 2, T, T); }
+    // crack web: a fixed per-tile branching path, revealed in order as q grows (dark groove + a thin lit lip under it)
+    const segs = crackPath(c.seed), n = Math.ceil(q * segs.length);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const [w, col, off] of [[2.6 + q * 1.5, 'rgba(0,0,0,0.55)', 0], [1.1, 'rgba(255,255,255,0.22)', 1]]) {
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
+      for (let i = 0; i < n; i++) { const [x0, y0, x1, y1] = segs[i]; ctx.moveTo(x0, y0 + off); ctx.lineTo(x1, y1 + off); }
+      ctx.stroke();
     }
-    // cracked concrete slab
-    ctx.fillStyle = '#7b7f88'; ctx.fillRect(x + 1, y + 1, T - 2, T - 2);
-    if (texOk(TEX.concrete2)) ctx.drawImage(TEX.concrete2, (tx * 61) % 400, (ty * 89) % 400, 96, 96, x + 1, y + 1, T - 2, T - 2);
-    ctx.fillStyle = '#9ca2ad'; ctx.fillRect(x + 1, y + 1, T - 2, 3);
-    ctx.strokeStyle = '#2f3238'; ctx.lineWidth = 1.5; ctx.beginPath();
-    ctx.moveTo(x + 6, y + 4); ctx.lineTo(x + 16, y + 17); ctx.lineTo(x + 11, y + 32); ctx.moveTo(x + 16, y + 17); ctx.lineTo(x + 31, y + 23); ctx.lineTo(x + 36, y + 36); ctx.stroke();
-    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x + 1, y + T - 3, T - 2, 2);
+    ctx.fillStyle = `rgba(0,0,0,${0.25 * q})`; ctx.fillRect(-T / 2, T / 2 - 4, T, 4);
+    ctx.restore();
   }
-
-  function drawSpring(tx, ty) {
-    const a = springAnim.get(ty * COLS + tx), sq = a === undefined ? 0 : Math.max(0, 1 - (clock - a) / 0.25);
-    const x = tx * T, base = ty * T + T, top = base - 16 + sq * 8;
-    ctx.fillStyle = '#2b2e34'; ctx.fillRect(x + 4, base - 4, T - 8, 4);
-    ctx.strokeStyle = '#9aa0aa'; ctx.lineWidth = 2.5; ctx.beginPath();
-    for (let i = 0; i <= 5; i++) { const yy = lerp(base - 4, top + 3, i / 5); ctx.lineTo(x + (i % 2 ? 11 : 29), yy); }
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1; ctx.beginPath();
-    for (let i = 0; i <= 5; i++) { const yy = lerp(base - 4, top + 3, i / 5); ctx.lineTo(x + (i % 2 ? 11 : 29) - 1, yy - 1); }
-    ctx.stroke();
-    const pl = ctx.createLinearGradient(0, top, 0, top + 6); pl.addColorStop(0, '#e24a3b'); pl.addColorStop(1, '#8e2419');
-    ctx.fillStyle = pl; rr(ctx, x + 3, top, T - 6, 6, 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(x + 5, top + 1, T - 10, 1.5);
+  const crackCache = new Map();
+  function crackPath(seed) {
+    if (crackCache.has(seed)) return crackCache.get(seed);
+    let z = (seed % 2147483646) + 1; const r = () => (z = (z * 48271) % 2147483647) / 2147483647;
+    const segs = [], walk = (x, y, ang, len, depth) => {
+      for (let i = 0; i < len && depth < 4; i++) {
+        const nx = x + Math.cos(ang) * 7, ny = y + Math.sin(ang) * 7;
+        segs.push([x, y, nx, ny]); x = nx; y = ny; ang += (r() - 0.5) * 1.2;
+        if (r() < 0.3) walk(x, y, ang + (r() < 0.5 ? 1 : -1) * (0.7 + r() * 0.6), 2 + Math.floor(r() * 3), depth + 1);
+      }
+    };
+    walk(-T / 2 + 6 + r() * (T - 12), -T / 2, Math.PI / 2 + (r() - 0.5) * 0.8, 6, 0);
+    crackCache.set(seed, segs); return segs;
   }
 
   function drawMover(m) {
@@ -1295,10 +1380,12 @@
   }
 
   function drawDebris(d) {
-    ctx.save(); ctx.translate(d.x + T / 2, d.y + T / 2); ctx.rotate(d.r);
-    ctx.fillStyle = d.fall ? '#5a3a2a' : d.crumble ? '#7b7f88' : '#5f6570'; ctx.fillRect(-T / 2, -T / 2, T, T);
-    ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(-T / 2, -T / 2, T, 3);
-    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(-T / 2, T / 2 - 3, T, 3);
+    const w = d.w || T, h = d.h || T;
+    ctx.save(); ctx.translate(d.x + w / 2, d.y + h / 2); ctx.rotate(d.r);
+    if (d.img) ctx.drawImage(d.img, d.sx * k, d.sy * k, w * k, h * k, -w / 2, -h / 2, w, h);
+    else { ctx.fillStyle = '#6a6f78'; ctx.fillRect(-w / 2, -h / 2, w, h); }
+    ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(-w / 2, -h / 2, w, 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(-w / 2, h / 2 - 3, w, 3); ctx.fillRect(w / 2 - 2, -h / 2, 2, h);
     ctx.restore();
   }
 
@@ -1368,6 +1455,7 @@
     for (const t of texts) {
       const sz = (t.size || 40) * (t.hud && t.life < 0.7 ? 0.5 + t.life / 1.4 : 1), jx = t.loss ? Math.sin(clock * 50) * 3 * t.life : 0;
       ctx.font = `900 ${sz}px ${FONT}`; ctx.globalAlpha = clamp(t.life * 2, 0, 1);
+      { const hw = ctx.measureText(t.t).width / 2 + 16; t.x = clamp(t.x, hw, W - hw); t.y = clamp(t.y, 60, H - 30); }
       if (t.hud || t.loss) {
         const w = ctx.measureText(t.t).width + 22; rr(ctx, t.x + jx - w / 2, t.y - sz * 0.72, w, sz * 1.44, sz * 0.5); ctx.fillStyle = 'rgba(12,12,16,0.75)'; ctx.fill(); ctx.strokeStyle = t.col; ctx.lineWidth = 2; ctx.stroke();
         if (t.loss) { ctx.strokeStyle = 'rgba(224,49,47,0.9)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(t.x + jx - w * 0.3, t.y - sz * 0.72); ctx.lineTo(t.x + jx - w * 0.1, t.y); ctx.lineTo(t.x + jx + w * 0.05, t.y + sz * 0.72); ctx.stroke(); }
@@ -1383,17 +1471,45 @@
     let size = 24;
     ctx.font = `700 ${size}px ${FONT}`;
     while (ctx.measureText(narr.text).width > bw - 104 && size > 12) { size--; ctx.font = `700 ${size}px ${FONT}`; }
-    const ey = by + bh / 2, ex = bx + 40;
+    const ey = by + bh / 2, cs = bh - 14;
     rr(ctx, bx, by, bw, bh, 14); ctx.fillStyle = 'rgba(18,20,26,0.9)'; ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.5; ctx.stroke();
-    drawNarrFace(ex, ey, 1);
-    ctx.fillStyle = '#f2f3f5'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(narr.text.slice(0, Math.floor(narr.shown)), ex + 30, ey + 1);
+    drawNarrCam(bx + 7, by + 7, cs);
+    ctx.font = `700 ${size}px ${FONT}`; ctx.fillStyle = '#f2f3f5'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(narr.text.slice(0, Math.floor(narr.shown)), bx + cs + 20, ey + 1);
   }
 
   // The narrator: a shaded horned face with moods. smug by default, 'sus' when it starts talking mid-level (the tell),
   // laughs at deaths, is annoyed by wins. Eyes track the hero.
-  function drawNarrFace(cx, cy, sc) {
+  // The narrator streams you. A webcam tile: dim bedroom, RGB strip behind, warm key light from the monitor,
+  // hoodie shoulders, headset with a boom mic, rim light on the head, camera vignette and grain, LIVE tag.
+  function drawNarrCam(x, y, s) {
+    const cx = x + s / 2;
+    ctx.save(); rr(ctx, x, y, s, s, 9); ctx.clip();
+    const bg = ctx.createLinearGradient(0, y, 0, y + s); bg.addColorStop(0, '#1d1726'); bg.addColorStop(1, '#0b0a10'); ctx.fillStyle = bg; ctx.fillRect(x, y, s, s);
+    const hue = (clock * 40) % 360, led = ctx.createRadialGradient(x + s * 0.78, y + s * 0.2, 1, x + s * 0.78, y + s * 0.2, s * 0.75);
+    led.addColorStop(0, `hsla(${hue},85%,60%,0.55)`); led.addColorStop(1, `hsla(${hue},85%,60%,0)`); ctx.fillStyle = led; ctx.fillRect(x, y, s, s);
+    ctx.fillStyle = `hsla(${hue},90%,65%,0.85)`; ctx.fillRect(x, y + s * 0.12, s, 1.5); // the strip itself, on the back wall
+    ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(x + s * 0.06, y + s * 0.22, s * 0.2, s * 0.28); // poster
+    // shoulders in a black hoodie, hood bunched behind the neck, drawstrings
+    const sh = ctx.createLinearGradient(0, y + s * 0.7, 0, y + s); sh.addColorStop(0, '#2a2d36'); sh.addColorStop(1, '#101116');
+    ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(cx, y + s * 1.04, s * 0.5, s * 0.3, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#1a1c23'; ctx.beginPath(); ctx.ellipse(cx, y + s * 0.76, s * 0.2, s * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(240,240,240,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx - s * 0.06, y + s * 0.8); ctx.lineTo(cx - s * 0.07, y + s * 0.95); ctx.moveTo(cx + s * 0.06, y + s * 0.8); ctx.lineTo(cx + s * 0.08, y + s * 0.94); ctx.stroke();
+    drawNarrFace(cx, y + s * 0.5, s / 60, true);
+    // warm monitor glow from the front-left, then lens vignette
+    const key = ctx.createLinearGradient(x, 0, x + s, 0); key.addColorStop(0, 'rgba(255,200,150,0.14)'); key.addColorStop(1, 'rgba(255,200,150,0)'); ctx.fillStyle = key; ctx.fillRect(x, y, s, s);
+    const vg = ctx.createRadialGradient(cx, y + s / 2, s * 0.25, cx, y + s / 2, s * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)'); ctx.fillStyle = vg; ctx.fillRect(x, y, s, s);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)'; for (let i = 0; i < 14; i++) ctx.fillRect(x + Math.random() * s, y + Math.random() * s, 1, 1);
+    ctx.restore();
+    rr(ctx, x, y, s, s, 9); ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.2; ctx.stroke();
+    // LIVE tag, the dot blinks
+    rr(ctx, x + 3, y + s - 13, 27, 10, 3); ctx.fillStyle = '#e0312f'; ctx.fill();
+    ctx.fillStyle = Math.floor(clock * 2) % 2 ? '#fff' : 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(x + 8, y + s - 8, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = `800 7.5px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('LIVE', x + 12, y + s - 7.6);
+  }
+
+  function drawNarrFace(cx, cy, sc, cam = false) {
     const m = narr.mood && clock < narr.moodUntil ? narr.mood : 'smug';
     const shut = narr.blink < 0.14 || m === 'laugh';
     ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc);
@@ -1441,6 +1557,16 @@
     else if (talking) { const o = 1.5 + Math.abs(Math.sin(clock * 22)) * 3; ctx.beginPath(); ctx.ellipse(1.5, 6, 4.5, o, 0, 0, Math.PI * 2); ctx.fill(); if (o > 3) { ctx.fillStyle = '#fff6e8'; ctx.fillRect(-1.5, 6 - o + 0.5, 6, 1.5); } }
     else if (m === 'sus') { ctx.strokeStyle = '#2a0806'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-5, 6); ctx.quadraticCurveTo(2, 7, 8, 3.5); ctx.stroke(); }
     else { ctx.strokeStyle = '#2a0806'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-6, 5); ctx.quadraticCurveTo(2, 10, 8, 3); ctx.stroke(); ctx.fillStyle = '#fff6e8'; ctx.beginPath(); ctx.moveTo(3.5, 4.5); ctx.lineTo(6.5, 4); ctx.lineTo(5.3, 8); ctx.fill(); }
+    if (cam) {
+      // rim light from the RGB strip on the far side of the head
+      ctx.strokeStyle = `hsla(${(clock * 40) % 360},90%,72%,0.65)`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 0, 15.6, -1.2, 0.9); ctx.stroke();
+      // headset: band over the cap, padded cups, boom mic with a foam ball near the mouth
+      ctx.strokeStyle = '#0d0e12'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, -2, 18, Math.PI + 0.35, -0.35); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, -2, 19, Math.PI + 0.6, -0.6); ctx.stroke();
+      for (const sx of [-1, 1]) { rr(ctx, sx * 17.5 - 3.5, -5, 7, 11, 3); ctx.fillStyle = '#16171c'; ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(sx * 17.5 - 2.2, -3.6, 1.2, 8); }
+      ctx.strokeStyle = '#16171c'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-17, 4); ctx.quadraticCurveTo(-15, 12, -7, 11); ctx.stroke();
+      ctx.fillStyle = '#25272e'; ctx.beginPath(); ctx.arc(-6, 10.6, 2.4, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -1534,7 +1660,7 @@
     button(W / 2 + 115, 648, 195, 40, "FRIEND'S CODE", () => { if (window.__editor) window.__editor.askCode(ED); }, false);
     ctx.font = `600 17px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.6)'; ctx.textAlign = 'center';
     ctx.fillText(`AURA ${aura}  ·  streak ${streak}/7  ·  best W${worldOf(Math.max(0, best - 1)) + 1}-${subOf(Math.max(0, best - 1)) + 1}  ·  ☠ ${deaths}`, W / 2, 705);
-    if (!touchMode) { ctx.textAlign = 'right'; ctx.font = `600 14px ${FONT}`; ctx.fillText('← → move · SPACE jump (hold = higher) · cyan walls = wall jump', W - 30, 20); }
+    if (!touchMode) { ctx.textAlign = 'right'; ctx.font = `600 14px ${FONT}`; ctx.fillText('← → move · SPACE jump (hold = higher) · striped walls = wall jump', W - 30, 20); }
   }
 
   function drawEnd() {
@@ -1590,7 +1716,7 @@
     const h = hits.find(r => wx >= r.x && wx <= r.x + r.w && wy >= r.y && wy <= r.y + r.h);
     if (h) { h.fn(); return true; }
     if (state === 'editor') { if (window.__editor) window.__editor.pointer('down', wx, wy); return true; }
-    if (state === 'shop' || state === 'continue' || state === 'load' || state === 'pause') return true;
+    if (state === 'title' || state === 'shop' || state === 'continue' || state === 'load' || state === 'pause') return true;
     return anyPress();
   }
   const toWorld = (clientX, clientY) => [(clientX * dpr - ox) / k, (clientY * dpr - oy) / k];
@@ -1603,7 +1729,9 @@
     play: level => loadCustom(level, 'editor'), playCode: level => loadCustom(level, 'title'),
     exit: () => { state = 'title'; stateT = 0; }, unlockAudio, sfx,
   };
+  const typing = e => e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName || '');
   addEventListener('keydown', e => {
+    if (typing(e)) return;
     const a = KEYS[e.code];
     if (a) e.preventDefault();
     if (e.repeat) return;
@@ -1612,11 +1740,12 @@
     if (state === 'load') return;
     if (state === 'pause') { if (e.code === 'Escape' || e.code === 'Enter') resume(); return; }
     if (state === 'play' && e.code === 'Escape') { pause(); return; }
+    if (state === 'title' && !(e.code === 'Enter' || a === 'j')) return;
     if (state === 'continue') { if (stateT > 0.4 && (e.code === 'Escape' || e.code === 'KeyR' || e.code === 'Enter' || a === 'j')) { if (li < 0 && e.code === 'Escape') leaveCustom(); else if (li < 0) resetAttempt(); else restartRun(); } return; }
     if (anyPress()) return;
     if (a) { if (a === 'j') input.jPressed = true; input[a] = true; }
   });
-  addEventListener('keyup', e => { const a = KEYS[e.code]; if (a) input[a] = false; });
+  addEventListener('keyup', e => { if (typing(e)) return; const a = KEYS[e.code]; if (a) input[a] = false; });
 
   const touches = new Map();
   const zone = x => (x < sw * 0.18 ? 'l' : x < sw * 0.36 ? 'r' : x > sw * 0.6 ? 'j' : null);
@@ -1650,7 +1779,7 @@
   // shortcut: test hook for test/bot.js level-solver; harmless in release, remove if you want zero globals.
   window.__ti = {
     start: (i, v = -1) => { forcedVariant = v; loadLevel(i); }, step: n => { for (let i = 0; i < n; i++) update(STEP); },
-    load: (level, from) => loadCustom(level, from),
+    load: (level, from) => loadCustom(level, from), worldClear: i => { li = i; worldClear(); },
     variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return WORLD_SIZE; },
     get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
   };

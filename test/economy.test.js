@@ -1,5 +1,5 @@
-// Aura rules, enforced: start at 10, first launch pays no login, death −1 (never below −50), first clear +2,
-// first deathless clear +1 (never again), editor tests are free, friend levels +5 capped at 3/day.
+// Aura rules, enforced: start at 10, first launch pays no login, death −1 (never below −50), sublevel clears pay nothing,
+// a world clear pays +20 (first time) / +5 (again), editor tests are free, friend levels +5 capped at 3/day.
 // Run: node test/economy.test.js
 'use strict';
 const assert = require('assert');
@@ -12,28 +12,38 @@ const finish = () => { let n = 0; while (n < 200 && ti.state === 'win') { ti.ste
 
 assert.strictEqual(aura(), 10, `first launch balance is exactly 10 (got ${aura()})`);
 assert.strictEqual(play(0, bot1), 'win', 'bot clears W1-1');
-assert.strictEqual(aura(), 13, 'first clear +2 and first deathless clear +1');
+assert.strictEqual(aura(), 10, 'clearing a sublevel pays nothing, even deathless');
 assert.strictEqual(play(0, bot1), 'win');
-assert.strictEqual(aura(), 13, 'replaying a cleared sublevel deathless pays nothing');
+assert.strictEqual(aura(), 10, 'replaying it pays nothing either');
 const d0 = ti.deaths;
 play(0, (v, i) => { i.r = true; }); // walks into the pit
 assert.strictEqual(ti.deaths, d0 + 1, 'walking into the pit dies');
-assert.strictEqual(aura(), 12, 'a death costs 1');
+assert.strictEqual(aura(), 9, 'a death costs 1');
 
 // editor tests are free
 const C = globalThis.CUSTOM, rows = C.blank().map(r => r.split('')); rows[12][2] = 'P'; rows[12][6] = '^'; rows[12][29] = 'O';
 const lvl = C.compile({ title: 't', say: '', rows: rows.map(r => r.join('')) }); lvl.rows = rows.map(r => r.join(''));
 globalThis.__tiBot = (v, i) => { i.r = true; }; ti.load(lvl, 'editor'); for (let n = 0; n < 600 && ti.state === 'play'; n++) ti.step(1); globalThis.__tiBot = null;
-assert.strictEqual(aura(), 12, 'dying while testing your own level is free');
+assert.strictEqual(aura(), 9, 'dying while testing your own level is free');
 
 // friend levels: +5 once per level, 3 per day
 const friend = (seed) => { const r = C.blank().map(x => x.split('')); r[12][2] = 'P'; r[12][20 + seed] = 'O'; const L = C.compile({ title: 'f' + seed, say: '', rows: r.map(x => x.join('')) }); L.rows = r.map(x => x.join('')); return L; };
 for (let s = 0; s < 4; s++) { globalThis.__tiBot = (v, i) => { i.r = true; }; ti.load(friend(s), 'title'); for (let n = 0; n < 900 && ti.state === 'play'; n++) ti.step(1); globalThis.__tiBot = null; assert.strictEqual(finish(), 'worldclear', 'friend level ' + s + ' cleared'); }
-assert.strictEqual(aura(), 12 + 15, 'three friend levels pay +5 each, the fourth pays nothing');
+assert.strictEqual(aura(), 9 + 15, 'three friend levels pay +5 each, the fourth pays nothing');
 globalThis.__tiBot = (v, i) => { i.r = true; }; ti.load(friend(0), 'title'); for (let n = 0; n < 900 && ti.state === 'play'; n++) ti.step(1); globalThis.__tiBot = null; finish();
-assert.strictEqual(aura(), 27, 'the same friend level never pays twice');
+assert.strictEqual(aura(), 24, 'the same friend level never pays twice');
 
-// debt floor
-storage.set('ti_aura', '-50'); play(0, (v, i) => { i.r = true; });
-assert.ok(+storage.get('ti_aura') >= -50, 'debt never goes below -50');
+// world clear: +20 the first time, +5 after; sublevels along the way pay nothing
+ti.worldClear(9); assert.strictEqual(aura(), 44, 'first world clear pays +20');
+ti.worldClear(9); assert.strictEqual(aura(), 49, 'a world re-clear pays +5');
+
+// debt floor: a fresh install seeded at -49 bottoms out at -50 and stays there
+{
+  const g = require('./load.js')({ storage: new Map([['ti_aura', '-49']]) });
+  const pit = (v, i) => { i.r = true; };
+  globalThis.__tiBot = pit; g.ti.start(0, 0); for (let n = 0; n < 2400 && g.ti.state === 'play'; n++) g.ti.step(1);
+  assert.strictEqual(+g.storage.get('ti_aura'), -50, 'a death at -49 lands on the -50 floor');
+  g.ti.start(0, 0); for (let n = 0; n < 2400 && g.ti.state === 'play'; n++) g.ti.step(1); globalThis.__tiBot = null;
+  assert.strictEqual(+g.storage.get('ti_aura'), -50, 'the floor holds: -50 never goes lower');
+}
 console.log('ok: economy rules');

@@ -12,7 +12,7 @@ Everything a world author needs. Read fully before writing a world file.
 
 ## Map
 32 columns × 18 rows of 40px tiles. Pixel x of tile `tx` is `tx*40`. `build(m => …)` starts with solid borders at x=0, x=31 and a floor from row 13 down. Row 0 is open unless `m.ceiling()`.
-Legend: `#` solid · `H` grippy wall (wall-jumpable; also solid) · `C` crumble (0.32s after stepping, returns after 3s) · `F` falling platform (0.32s after stepping, never returns) · `S` spring · `^` floor spike (sits on the tile above a floor) · `v` ceiling spike (hangs from the tile above it) · `P` player start (needs solid under it) · `O` portal (first `O` in row-major order is index 0).
+Legend: `#` solid · `H` grippy wall (wall-jumpable; also solid) · `C` crumble (0.32s after stepping, returns after 3s) · `F` falling platform (0.32s after stepping, never returns); both render exactly like `#` concrete until stepped on, then sag, crack and shatter, so the narrator is the only tell · `S` spring · `^` floor spike (sits on the tile above a floor) · `v` ceiling spike (hangs from the tile above it) · `P` player start (needs solid under it) · `O` portal (first `O` in row-major order is index 0).
 Helpers: `m.fill(x0,x1,y0,y1,c)`, `m.put(x,y,c)`, `m.pit(x0,x1)` (removes floor rows 13–17), `m.ceiling()`, `m.ledge(x0,x1,y)`, `m.spikes(x0,x1,y=12)`, `m.clear()`.
 
 ## Physics (120 Hz fixed step; the numbers that decide what is possible)
