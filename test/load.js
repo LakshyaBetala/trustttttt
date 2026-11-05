@@ -18,7 +18,7 @@ module.exports = function load({ storage = new Map() } = {}) {
   for (const [k, v] of Object.entries(fake)) Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
   const www = path.join(__dirname, '..', 'www');
   const run = f => vm.runInThisContext(fs.readFileSync(f, 'utf8'), { filename: f });
-  globalThis.WORLDS = []; globalThis.BOTS = {}; // a second load in the same process starts clean (worlds would otherwise accumulate)
+  globalThis.WORLDS = []; globalThis.BOTS = {}; if (globalThis.__tiNoAch === undefined) globalThis.__tiNoAch = true; // achievements off in tests unless a test turns them on // a second load in the same process starts clean (worlds would otherwise accumulate)
   run(path.join(www, 'levels', 'core.js'));
   for (const f of fs.readdirSync(path.join(www, 'levels')).filter(n => /^w\d+\.js$/.test(n)).sort()) {
     const n = globalThis.WORLDS.length; run(path.join(www, 'levels', f));

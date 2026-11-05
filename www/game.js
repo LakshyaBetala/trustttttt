@@ -18,6 +18,27 @@
   const sizeOf = w => WORLDS[w].levels.length, startOf = w => STARTS[w];
   const worldOf = i => { let w = 0; while (w + 1 < WORLDS.length && i >= STARTS[w + 1]) w++; return w; }, subOf = i => i - STARTS[worldOf(i)];
   const sizeAt = i => sizeOf(worldOf(i));
+  // When Menace is equipped the narrator is scared of you: it stops insulting and starts helping (a little).
+  const TAUNTS_MENACE = [
+    'ok. that one was on me. the floor moved.', 'respectfully, that was the saw cheating.', 'you were robbed. i saw it. i did it.', 'my bad. that trap was not supposed to work.',
+    'sorry sorry sorry. one more. you got this.', 'i would like to formally apologise to your thumbs.', 'that was unfair and i am scared to say it was me.', 'please don\'t look at me like that. go again.',
+  ];
+  // Read the level and tell the truth about 1–2 things: fake floor tiles, a camera, an icicle, a cannon rhythm, a belt into something, lava, spikes, a fake exit.
+  function menaceWarnings() {
+    const out = [];
+    for (let y = 0; y < ROWS && out.length < 4; y++) for (let x = 0; x < COLS && out.length < 4; x++) { const c = grid[y][x]; if ((c === 'F' || c === 'C') && !out.some(o => o.k === 'floor')) out.push({ k: 'floor', t: `Real talk: the floor around x${x} is fake. It breaks. Jump it.` }); if (c === '~' && !out.some(o => o.k === 'lava')) out.push({ k: 'lava', t: 'Lava down there. It is real. I checked. (Actually checked.)' }); if (c === 'w' && !out.some(o => o.k === 'win')) out.push({ k: 'win', t: 'The glass panes only hold you while they glow. Count the blink.' }); }
+    for (const h of hazards) {
+      if (h.type === 'cam' && !out.some(o => o.k === 'cam')) out.push({ k: 'cam', t: 'Camera ahead. The beam stops at blocks. Hide under one, then go.' });
+      if (h.type === 'drop' && !out.some(o => o.k === 'drop')) out.push({ k: 'drop', t: `Icicle near x${Math.round(h.x)}. Do NOT stop under it. Run, it misses.` });
+      if (h.type === 'cannon' && !out.some(o => o.k === 'cannon')) out.push({ k: 'cannon', t: `Cannon fires every ${(h.every || 1.5).toFixed(1)}s at head height. Stay low, jump between shots.` });
+      if (h.type === 'ball' && !out.some(o => o.k === 'ball')) out.push({ k: 'ball', t: 'The ball swings on a clock. Wait for it to leave, then commit.' });
+      if (h.type === 'flag' && !out.some(o => o.k === 'flag')) out.push({ k: 'flag', t: 'That checkpoint flag is a liar. Walk past it. Never stop on it.' });
+    }
+    if (portals.some(q => q.fake) && !out.some(o => o.k === 'fake')) out.push({ k: 'fake', t: 'One of the doors is fake. The real one is usually further than you want.' });
+    if (portals.some(q => q.troll) && !out.some(o => o.k === 'troll')) out.push({ k: 'troll', t: 'The exit will move when you touch it. Be ready to go back.' });
+    const n = Math.min(out.length, 1 + (hash(playerSeed, li, 7) % 2)); // 1 or 2 warnings, fixed per player and sublevel
+    return out.slice(0, n).map(o => o.t);
+  }
   const TAUNTS = [
     'skill issue. certified.', 'caught in 4k. by a floor.', "it's giving L.", 'cooked. medium rare.', 'bro thought he was him.',
     'the floor said "bet".', 'npc behaviour, respectfully.', 'lowkey tragic. highkey funny.', 'delulu is not the solulu.', 'main character? nah. side quest.',
@@ -69,6 +90,38 @@
 
   const LOGIN = [5, 10, 15, 20, 25, 30, 40], DAILY_AURA = 10, START_AURA = 10, DEBT_FLOOR = -50, FRIEND_AURA = 5, FRIEND_CAP_PER_DAY = 3;
   const PACKS = [{ n: 100, tag: 'starter' }, { n: 300, tag: '+30 bonus' }, { n: 1000, tag: 'GOAT pack' }];
+  const ACH = [
+    { id: 'first_clear', name: 'First door', desc: 'Clear a sublevel.', aura: 5 },
+    { id: 'first_death', name: 'First blood', desc: 'Die once. Everyone does.', aura: 2 },
+    { id: 'deaths10', name: 'Ten and counting', desc: '10 deaths total.', aura: 5 },
+    { id: 'deaths100', name: 'Century of L\'s', desc: '100 deaths total.', aura: 10 },
+    { id: 'deaths500', name: 'Certified', desc: '500 deaths. Framed.', aura: 25 },
+    { id: 'world1', name: 'Warmed up', desc: 'Clear World 1.', aura: 10 },
+    { id: 'world3', name: 'Halfway there', desc: 'Clear World 3.', aura: 15 },
+    { id: 'all_worlds', name: 'No cap', desc: 'Finish all five worlds.', aura: 50 },
+    { id: 'deathless_world', name: 'Flawless', desc: 'Clear a world without dying.', aura: 40 },
+    { id: 'chaos', name: 'Chaos agent', desc: 'Clear a Chaos Run.', aura: 15 },
+    { id: 'daily1', name: 'Daily driver', desc: 'Clear a Daily Trap.', aura: 5 },
+    { id: 'daily5', name: 'Regular', desc: 'Clear Dailies on 5 different days.', aura: 20 },
+    { id: 'login7', name: 'Week one', desc: '7-day login streak.', aura: 20 },
+    { id: 'skin1', name: 'Drip check', desc: 'Buy a skin.', aura: 5 },
+    { id: 'all_skins', name: 'Wardrobe', desc: 'Own every skin.', aura: 100 },
+    { id: 'architect', name: 'Architect', desc: 'Beat your own level in the creator.', aura: 10 },
+    { id: 'friend', name: 'Trust fall', desc: 'Clear a friend\'s level.', aura: 5 },
+    { id: 'second_wind', name: 'Second wind', desc: 'Survive a hit with an extra life.', aura: 5 },
+    { id: 'speed', name: 'Speedrunner', desc: 'Clear a sublevel in under 3 seconds.', aura: 5 },
+    { id: 'needle', name: 'Thread the needle', desc: '25 near misses.', aura: 10 },
+    { id: 'gullible', name: 'Gullible', desc: 'Walk into 5 fake exits.', aura: 5 },
+    { id: 'afk', name: 'AFK andy', desc: 'Stand still for 30 seconds in a level.', aura: 3 },
+    { id: 'sub100', name: 'Grinder', desc: 'Clear 100 sublevels (any).', aura: 25 },
+  ];
+  let achQueue = [];
+  function unlock(id) {
+    if (window.__tiNoAch) return;
+    const a = ACH.find(x => x.id === id), got = store.get('ach', []); if (!a || got.includes(id)) return;
+    got.push(id); store.set('ach', got); aura += a.aura; saveMeta(); auraPulse = 1; achQueue.push({ a, t: 0 }); sfx.achievement();
+  }
+  const bump = (k, n = 1) => { const v = (store.get('cnt_' + k, 0) | 0) + n; store.set('cnt_' + k, v); return v; };
   const WORLD_AURA = 40, RECLEAR_AURA = 10, ALL_WORLDS_AURA = 100, SUB_AURA = 3; // +3 first clear of a sublevel, −1 per death, +40 first world clear, +10 re-clear, +100 once for all five worlds
 
   const cvs = document.getElementById('c');
@@ -95,33 +148,40 @@
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
   }
-  function noise(dur, vol, freq) {
+  // noise(dur, vol, freq, type='lowpass', when=0): filtered noise burst. All sounds are synthesized; gains stay ≤ 0.2.
+  function noise(dur, vol, freq, type = 'lowpass', when = 0) {
     if (!ac) return;
     if (!noiseBuf) {
       noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    const t = ac.currentTime, src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-    src.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.value = freq;
+    const t = ac.currentTime + when, src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = noiseBuf; f.type = type; f.frequency.value = freq; if (type === 'bandpass') f.Q.value = 2.5;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(f); f.connect(g); g.connect(ac.destination); src.start(t); src.stop(t + dur + 0.05);
   }
   const sfx = {
-    jump: () => tone(320, 640, 0.11, 'square', 0.04),
-    wall: () => tone(260, 700, 0.12, 'square', 0.045),
-    land: () => tone(150, 60, 0.07, 'sine', 0.09),
-    die: () => { noise(0.35, 0.22, 900); tone(420, 50, 0.4, 'sawtooth', 0.05); },
-    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.14, 'triangle', 0.07, i * 0.07)),
-    collapse: () => noise(0.55, 0.2, 380),
-    crack: () => noise(0.15, 0.14, 1400),
-    pop: () => tone(1000, 180, 0.09, 'square', 0.05),
-    flip: () => tone(180, 900, 0.3, 'triangle', 0.07),
-    spring: () => tone(200, 1100, 0.2, 'sine', 0.12),
-    slam: () => { noise(0.3, 0.3, 250); tone(90, 40, 0.25, 'sine', 0.15); },
-    whoosh: () => noise(0.3, 0.08, 2000),
+    // movement: a breathy whoosh under a soft tone, a thud with a little dust on landing
+    jump: () => { noise(0.09, 0.05, 1800, 'highpass'); tone(280, 520, 0.1, 'sine', 0.05); },
+    wall: () => { noise(0.08, 0.06, 1200, 'bandpass'); tone(240, 600, 0.11, 'triangle', 0.05); },
+    land: () => { tone(140, 55, 0.08, 'sine', 0.1); noise(0.05, 0.05, 500); },
+    // death: a wet crunch, a body thud, then a low boom that hangs
+    die: () => { noise(0.08, 0.18, 2400, 'bandpass'); noise(0.3, 0.16, 700); tone(300, 45, 0.45, 'sawtooth', 0.045); tone(70, 30, 0.6, 'sine', 0.12, 0.03); },
+    win: () => { [523, 659, 784, 1047].forEach((f, i) => { tone(f, f, 0.16, 'triangle', 0.06, i * 0.07); tone(f * 2, f * 2, 0.12, 'sine', 0.02, i * 0.07); }); noise(0.25, 0.03, 6000, 'highpass', 0.28); },
+    collapse: () => { noise(0.55, 0.18, 380); tone(60, 30, 0.5, 'sine', 0.1); noise(0.3, 0.06, 1500, 'bandpass', 0.1); },
+    crack: () => { noise(0.12, 0.14, 2200, 'bandpass'); noise(0.08, 0.08, 3800, 'highpass', 0.06); },
+    shatter: () => { for (let i = 0; i < 4; i++) tone(2400 + i * 700, 1800 + i * 500, 0.12, 'triangle', 0.025, i * 0.03); noise(0.2, 0.08, 5000, 'highpass'); },
+    pop: () => { tone(1000, 180, 0.09, 'square', 0.04); noise(0.03, 0.04, 3000, 'highpass'); },
+    flip: () => tone(180, 900, 0.3, 'triangle', 0.06),
+    spring: () => { tone(200, 1100, 0.2, 'sine', 0.1); noise(0.06, 0.04, 2000, 'bandpass'); },
+    slam: () => { noise(0.3, 0.3, 250); tone(90, 40, 0.25, 'sine', 0.15); noise(0.5, 0.05, 120); },
+    whoosh: () => noise(0.3, 0.08, 2000, 'bandpass'),
     tick: () => tone(1400, 1400, 0.012, 'square', 0.008),
-    boom: () => { noise(0.3, 0.18, 300); tone(110, 35, 0.22, 'sine', 0.12); },
+    boom: () => { noise(0.08, 0.2, 900, 'bandpass'); noise(0.35, 0.16, 300); tone(110, 35, 0.3, 'sine', 0.14); },
+    sizzle: () => { noise(0.5, 0.14, 2600, 'bandpass'); noise(0.4, 0.06, 400); },
+    laser: () => { tone(1800, 900, 0.25, 'sawtooth', 0.025); noise(0.25, 0.04, 4000, 'highpass'); },
+    achievement: () => { [660, 880, 1320].forEach((f, i) => tone(f, f, 0.2, 'triangle', 0.06, i * 0.09)); noise(0.3, 0.03, 7000, 'highpass', 0.2); },
   };
   const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* no haptics */ } };
 
@@ -329,7 +389,7 @@
   // Spice: random per-attempt events on top of the fixed variant. All cosmetic or physical-but-avoidable (the easy-mode popup
   // is a block like the ad). Chosen fresh every attempt so no two tries feel identical.
   const NPC_LINES = ['gg', 'skip this one fr', 'the exit is fake btw', 'i did this first try', 'bro is still here?', 'jump. no wait.', 'you dropped this: 👑 (jk)', 'my cousin beat this blindfolded', 'the floor is lava. jk. spikes.', 'rate the game 5 stars pls', 'not an npc. you are tho.', 'lock in.'];
-  let mercy = false;
+  let mercy = false, runDeaths = 0; // deaths since this world run started (Flawless achievement)
   let spiceAt = 0, chaos = false, attemptStart = 0, idleT = 0, flips = [], idleSaid = false, paceSaid = false;
   const SPICE = [
     () => say(['Pro tip: jump now. Trust.', 'Hold still for 3 seconds. Trust me.', 'There is a secret exit behind you. (No.)', 'The next trap is a lie. This sentence too.', 'Your friend did this one first try. Allegedly.'][Math.floor(Math.random() * 5)]),
@@ -400,12 +460,12 @@
     flipT = darkT = lagT = 0;
     if (li < 0) {
       state = 'worldclear'; stateT = 0; fade = 0; sfx.win();
-      if (window.__editor && customFrom === 'editor') window.__editor.verified(custom);
-      if (customFrom === 'daily') { const k = 'daily' + custom.daily, prev = store.get(k, null), dd = dailyDeaths(); if (prev === null || dd < prev) store.set(k, dd); if (prev === null) { aura += DAILY_AURA; saveMeta(); floatText(`+${DAILY_AURA} AURA · daily`, '#f2c400'); } }
+      if (window.__editor && customFrom === 'editor') { window.__editor.verified(custom); unlock('architect'); }
+      if (customFrom === 'daily') { const k = 'daily' + custom.daily, prev = store.get(k, null), dd = dailyDeaths(); if (prev === null || dd < prev) store.set(k, dd); if (prev === null) { unlock('daily1'); if (bump('dailies') >= 5) unlock('daily5'); aura += DAILY_AURA; saveMeta(); floatText(`+${DAILY_AURA} AURA · daily`, '#f2c400'); } }
       else if (customFrom === 'title' && custom.rows) {
         // friend's levels: +5 once per level, at most 3 rewarded levels per day (codes are free to mint)
         const k = 'cl_' + (window.CUSTOM ? window.CUSTOM.hashRows(custom.rows) : custom.title), dayKey = 'fl_' + localDay(new Date()), n = store.get(dayKey, 0) | 0;
-        if (!store.get(k, false) && n < FRIEND_CAP_PER_DAY) { store.set(k, true); store.set(dayKey, n + 1); aura += FRIEND_AURA; saveMeta(); floatText(`+${FRIEND_AURA} AURA · friend's level (${n + 1}/${FRIEND_CAP_PER_DAY} today)`, '#f2c400'); }
+        if (!store.get(k, false) && n < FRIEND_CAP_PER_DAY) { store.set(k, true); store.set(dayKey, n + 1); unlock('friend'); aura += FRIEND_AURA; saveMeta(); floatText(`+${FRIEND_AURA} AURA · friend's level (${n + 1}/${FRIEND_CAP_PER_DAY} today)`, '#f2c400'); }
         else floatText(store.get(k, false) ? 'already cleared. no aura.' : 'friend quota done for today.', '#9aa0aa', false);
       }
       return;
@@ -415,6 +475,8 @@
     if (w + 2 > unlocked) unlocked = Math.min(WORLDS.length, w + 2);
     const firstW = !cleared.includes('w' + w), gainW = (firstW ? WORLD_AURA : RECLEAR_AURA) + (chaos ? 10 : 0); lastWorldGain = gainW; wcSpark = false; chaos = false;
     if (firstW) cleared.push('w' + w);
+    if (w === 0) unlock('world1'); if (w === 2) unlock('world3'); if (runDeaths === 0) unlock('deathless_world'); if (chaos) unlock('chaos');
+    if (WORLDS.every((_, k) => cleared.includes('w' + k))) unlock('all_worlds');
     if (WORLDS.every((_, k) => cleared.includes('w' + k)) && !store.get('allBonus', false)) { store.set('allBonus', true); aura += ALL_WORLDS_AURA; G.later(2.2, () => floatText(`+${ALL_WORLDS_AURA} AURA · ALL WORLDS`, '#f2c400')); }
     aura += gainW; auraPulse = 1; // the clear screen shows the payout itself
     selWorld = Math.min(w + 1, unlocked - 1); saveMeta(); sfx.win();
@@ -472,7 +534,7 @@
     streak = first ? 0 : lastDay === yesterday ? streak + 1 : 1; lastDay = today; // first launch = day 0: nothing claimed yet, tomorrow is rung 1
     // the ladder cycles weekly: day 1 → 5 … day 7 → 40, day 8 → 5 again. First launch pays nothing (you start at exactly 10).
     const gain = streak ? LOGIN[(streak - 1) % LOGIN.length] : 0, next = LOGIN[streak % LOGIN.length];
-    aura += gain; saveMeta();
+    aura += gain; saveMeta(); if (streak >= 7) unlock('login7');
     loginCard = { streak, gain, first, t: 0 }; sfx.pop(); // drawn over the title until CLAIM (the aura is already yours)
     auraPulse = 1;
   }
@@ -506,7 +568,7 @@
     if (owned.includes(id)) { skin = id; saveMeta(); toast(`${sk.name} equipped.${what}`); sfx.win(); return; }
     if (aura < 0) { toast(`You're ${-aura} aura in debt. The shop doesn't take IOUs. Do the Daily.`); sfx.die(); return; }
     if (aura < sk.price) { toast(`Need ${sk.price - aura} more aura. Skill issue.`); sfx.die(); return; }
-    aura -= sk.price; owned.push(id); skin = id; saveMeta(); toast(`${sk.name} bought. Aura -${sk.price}.${what}`); sfx.win();
+    aura -= sk.price; owned.push(id); skin = id; saveMeta(); unlock('skin1'); if (Object.keys(SKINS).every(k => owned.includes(k))) unlock('all_skins'); toast(`${sk.name} bought. Aura -${sk.price}.${what}`); sfx.win();
   }
   let shake = 0, flash = 0, flashCol = '255,46,99', fade = 0, cardT = 9, cardText = null, hudHidden = false;
   let runMult = 1, lagT = 0, lagShown = false, flipT = 0, darkT = 0;
@@ -627,11 +689,12 @@
     li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0;
     cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
     const wasRewind = rewinding;
-    if (i >= 0 && subOf(i) === 0 && !rewinding) { lives = PK().lives || 0; manifest = PK().manifest ? 1 : 0; } rewinding = false; // a world run starts: extra lives / rewinds are armed (not on a MANIFEST rewind)
+    if (i >= 0 && subOf(i) === 0 && !rewinding) { runDeaths = 0; lives = PK().lives || 0; manifest = PK().manifest ? 1 : 0; } rewinding = false; // a world run starts: extra lives / rewinds are armed (not on a MANIFEST rewind)
     if (i >= 0 && subOf(i) === 0) cardText = { big: `WORLD ${worldOf(i) + 1} · ${WORLDS[worldOf(i)].name.toUpperCase()}`, small: WORLDS[worldOf(i)].tagline || '' };
     if (rewindCard) { cardText = rewindCard; rewindCard = null; }
     if (i >= 0 && i + 1 > best) { best = i + 1; saveMeta(); }
     resetAttempt(); say(A.say);
+    if (i >= 0 && skin === 'menace' && !window.__tiBot) { const w = menaceWarnings(); w.forEach((t, k) => G.later(2.8 + k * 3.2, () => { say(t); narr.restoreAt = clock + 3.2; mood('shock', 1); })); } // Menace: the narrator actually helps
     // after the reset (which clears timers): announce the skin's perk at the top of every world run
     if (i >= 0 && subOf(i) === 0 && !wasRewind && SKINS[skin].perk) { const l = SKINS[skin].perk.split('|'); G.later(1.4, () => G.card(`${SKINS[skin].name.toUpperCase()} PERK · ${IMPACT[SKINS[skin].rank].toUpperCase()} HELP`, l[0])); }
   }
@@ -801,6 +864,7 @@
     if (spiceAt && clock >= spiceAt) { spiceAt = 0; SPICE[Math.floor(Math.random() * SPICE.length)](); }
     if (li >= 0 && !window.__tiBot) { // live commentary: standing around, pacing
       idleT = p.onGround && Math.abs(p.vx) < 5 ? idleT + dt : 0;
+      if (idleT > 30) unlock('afk');
       if (idleT > 5 && !idleSaid) { idleSaid = true; say(['you good?', "the level won't solve itself. (it might.)", "afk? the saw isn't.", 'take your time. the acid is patient. (no.)'][deaths % 4]); narr.restoreAt = clock + 3; }
       if (p.onGround && Math.abs(p.vx) > 60 && (!flips.length || Math.sign(p.vx) !== flips[flips.length - 1].d)) { flips.push({ d: Math.sign(p.vx), t: clock }); if (flips.length > 8) flips.shift(); }
       if (!paceSaid && flips.length >= 6 && clock - flips[0].t < 5) { paceSaid = true; say(["pacing won't help. it's the other way. (it isn't.)", 'left, right, left. the door is still there.'][deaths % 2]); narr.restoreAt = clock + 3; }
@@ -894,7 +958,7 @@
           const fk = scared(hx, h.py) ? 0.9 : 1; if (fk < 1) h.fear = clock;
           h.vy += PH.g * dt * fk; h.py += h.vy * dt * fk;
           const ty = Math.floor((h.py + 2) / T), tx = Math.floor(hx / T);
-          if ((ty >= 0 && ty < ROWS && solid(tx, ty)) || h.py > LH + 40) { h.st = 2; burst(hx, h.py, 14, ['#dff6ff', '#9ad4ff', '#ffffff']); puff(hx, h.py, 4); sfx.collapse(); shake = Math.max(shake, 0.2); }
+          if ((ty >= 0 && ty < ROWS && solid(tx, ty)) || h.py > LH + 40) { h.st = 2; burst(hx, h.py, 14, ['#dff6ff', '#9ad4ff', '#ffffff']); puff(hx, h.py, 4); sfx.shatter(); shake = Math.max(shake, 0.2); }
         }
       }
       else if (h.type === 'cam') {
@@ -936,7 +1000,7 @@
     const m = PK().lockIn ? 5 : 3, ax = p.x + m, ay = p.y + m, bx = p.x + p.w - m, by = p.y + p.h - m; // Sigma perk: 3 px more grace on every side
     const hit = (x0, y0, x1, y1) => bx > x0 && ax < x1 && by > y0 && ay < y1;
     const circle = (cx, cy, r) => { const dx = cx - clamp(cx, ax, bx), dy = cy - clamp(cy, ay, by); return dx * dx + dy * dy < r * r; };
-    const nearMiss = (cx, cy, r, key) => { if (!s.nm) s.nm = {}; if (!s.nm[key] && !circle(cx, cy, r) && circle(cx, cy, r + 9)) { s.nm[key] = 1; texts.push({ t: ['CLOSE.', 'that pixel carried.', 'by a hair.'][(deaths + hazards.length) % 3], x: p.x + p.w / 2, y: p.y - 22, life: 0.8, col: '#f4f1ea', size: 20 }); sfx.tick(); } };
+    const nearMiss = (cx, cy, r, key) => { if (!s.nm) s.nm = {}; if (!s.nm[key] && !circle(cx, cy, r) && circle(cx, cy, r + 9)) { s.nm[key] = 1; if (bump('near') >= 25) unlock('needle'); texts.push({ t: ['CLOSE.', 'that pixel carried.', 'by a hair.'][(deaths + hazards.length) % 3], x: p.x + p.w / 2, y: p.y - 22, life: 0.8, col: '#f4f1ea', size: 20 }); sfx.tick(); } };
     if (!inv) {
     for (const h of hazards) if (h.r) { if (circle(h.bx, h.by, h.r)) return die(); nearMiss(h.bx, h.by, h.r, 'h' + hazards.indexOf(h)); }
     for (const h of hazards) {
@@ -963,7 +1027,7 @@
       const x0 = Math.floor(ax / T), x1 = Math.floor(bx / T), y0 = Math.floor(ay / T), y1 = Math.floor(by / T);
       for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
         const c = tileAt(tx, ty);
-        if (c === '~' && by > ty * T + 10) return die('lava');
+        if (c === '~' && by > ty * T + 10) { sfx.sizzle(); return die('lava'); }
         if (c === 'j') { grid[ty][tx] = '.'; p.jumps = 2; p.jumpsLeft = 1; sfx.win(); burst(tx * T + T / 2, ty * T + T / 2, 16, ['#ffffff', '#cfe9ff']); texts.push({ t: 'DOUBLE JUMP', x: p.x + p.w / 2, y: p.y - 26, life: 1.2, col: '#cfe9ff', size: 22, vy: -30 }); }
       }
     }
@@ -984,7 +1048,7 @@
         continue;
       }
       if (q.fake) {
-        q.dead = true; texts.push({ t: 'FAKE!', x: q.x, y: q.y - 40, life: 1.2 });
+        q.dead = true; texts.push({ t: 'FAKE!', x: q.x, y: q.y - 40, life: 1.2 }); if (bump('fake') >= 5) unlock('gullible');
         burst(q.x, q.y, 30, ['#ff2e63', '#ff8fab', '#ffffff']);
         return die();
       }
@@ -997,7 +1061,7 @@
   function die(reason) {
     if (shieldT > 0 && !WALL.has(reason) && state === 'play') return; // shield: nothing lethal lands, whoever asks
     if (lives > 0 && li >= 0 && !WALL.has(reason) && state === 'play') {
-      lives--; shieldT = 0.9; sfx.win(); flash = 0.6; flashCol = '255,215,100'; shake = Math.max(shake, 0.3);
+      lives--; shieldT = 0.9; sfx.win(); unlock('second_wind'); flash = 0.6; flashCol = '255,215,100'; shake = Math.max(shake, 0.3);
       // whatever is crushing the hero right now is removed, so the shield never leaves you buried inside an ad or a crusher
       const over = (x, y, w, h) => p.x < x + w && p.x + p.w > x && p.y < y + h && p.y + p.h > y;
       for (let i = blocks.length - 1; i >= 0; i--) { const b = blocks[i]; if (over(b.x - 6, b.y - 6, b.w + 12, b.h + 12)) { burst(b.x + b.w / 2, b.y + b.h / 2, 18, ['#f4f1ff', '#ffd76a']); if (b.kind === 'narr') narr.hidden = false; blocks.splice(i, 1); } }
@@ -1008,7 +1072,8 @@
       return;
     }
     state = 'dead'; stateT = 0; flipT = 0; darkT = 0; lagT = 0; mood('laugh', 1.6);
-    deaths++; levelDeaths++; store.set('deaths', deaths);
+    deaths++; levelDeaths++; runDeaths++; store.set('deaths', deaths);
+    { const td = bump('deaths'); unlock('first_death'); if (td >= 10) unlock('deaths10'); if (td >= 100) unlock('deaths100'); if (td >= 500) unlock('deaths500'); }
     if (li < 0 && customFrom === 'daily') store.set('dd' + custom.daily, dailyDeaths() + 1);
     if (li < 0 && customFrom !== 'daily') floatText(customFrom === 'editor' ? 'testing · free' : 'custom level · free', '#9aa0aa', false); // codes can't be trusted to be fair
     else if (aura <= DEBT_FLOOR) floatText(`max debt. ${DEBT_FLOOR}. impressive.`, '#9aa0aa', false);
@@ -1020,10 +1085,11 @@
     if (li >= 0) { const m = deathMarks.get(li) || []; m.push({ x: clamp(p.x + p.w / 2, 12, W - 12), y: clamp(p.y + p.h / 2, 70, H - 14) }); if (m.length > 12) m.shift(); deathMarks.set(li, m); } // pit deaths mark the floor edge
     let line;
     const RAGE = { 1: ['ok that one was free. the rest aren\'t.', 'tutorial over. welcome to trust issues.'][deaths % 2], 3: 'three. the floor has a win streak now.', 5: ['five. you\'re doing bits now.', 'five. same trap. same you. it\'s giving loop.'][deaths % 2], 7: 'seven. your thumbs are also lying to you.', 10: ['ten. double digits. respectfully, what\'s the plan.', '10 deaths. the spikes put you in their bio.'][deaths % 2], 12: 'fine. a hint: skill issue.', 15: 'fifteen. i flipped the screen. you earned it.', 20: 'twenty. i said i\'d make it easier. i lied. shocker.', 25: 'twenty-five. uninstalling is a strategy too. no judgement. some judgement.', 30: 'thirty. hardest game ever made says hi. it\'s me. i\'m the game.' };
-    if (RAGE[levelDeaths]) line = RAGE[levelDeaths];
+    if (RAGE[levelDeaths] && skin !== 'menace') line = RAGE[levelDeaths];
     else if (aura < 0 && levelDeaths % 3 === 0) line = `Aura debt: ${aura}. The shop doesn't take IOUs.`;
     else if (levelDeaths === 1 && A.taunt && deaths % 3) line = A.taunt;
     else if (deaths % 7 === 0) line = `Death #${deaths}. Still trusting me?`;
+    else if (skin === 'menace') line = TAUNTS_MENACE[(deaths + levelDeaths) % TAUNTS_MENACE.length];
     else { let i; do i = Math.floor(Math.random() * TAUNTS.length); while (i === lastTaunt); lastTaunt = i; line = TAUNTS[i]; }
     say(line); narr.hidden = false; narr.restoreAt = clock + 2.0;
   }
@@ -1038,7 +1104,8 @@
       narr.restoreAt = clock + 2.5;
     }
     sfx.win(); flash = 0.8; flashCol = '255,255,255';
-    if (li >= 0 && !cleared.includes(li)) { cleared.push(li); aura += SUB_AURA; saveMeta(); floatText(`+${SUB_AURA} AURA · first clear`, '#f2c400'); }
+    if (li >= 0 && !cleared.includes(li)) { cleared.push(li); aura += SUB_AURA; saveMeta(); floatText(`+${SUB_AURA} AURA · first clear`, '#f2c400'); unlock('first_clear'); }
+    if (li >= 0) { if (clock - attemptStart < 3) unlock('speed'); if (bump('subs') >= 100) unlock('sub100'); }
     motes(q.x, q.y - 10, 26);
   }
 
@@ -1145,6 +1212,7 @@
     hits = [];
     if (state === 'title') { drawTitle(); if (loginCard) drawLoginCard(); }
     else if (state === 'shop') drawShop();
+    else if (state === 'trophies') drawTrophies();
     else if (state === 'end') { drawWorld(); drawEnd(); }
     else if (state === 'editor') { if (window.__editor) window.__editor.draw(ED); }
     else if (state === 'continue') { drawWorld(); drawContinue(); }
@@ -1152,7 +1220,7 @@
     else if (state === 'load') { drawWorld(); drawLoad(); }
     else if (state === 'pause') { drawWorld(); drawPause(); }
     else drawWorld();
-    drawToasts();
+    drawToasts(); drawAchievements(1 / 60);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     drawTouch();
     if (flash > 0) { ctx.fillStyle = `rgba(${flashCol},${flash * 0.28})`; ctx.fillRect(0, 0, cvs.width, cvs.height); }
@@ -1361,6 +1429,35 @@
     hits.push({ x, y, w, h, fn });
   }
 
+  function drawAchievements(dt) {
+    if (!achQueue.length) return;
+    const q = achQueue[0]; q.t += dt; if (q.t > 3) { achQueue.shift(); return; }
+    const e = q.t < 0.3 ? ease(q.t / 0.3) : q.t > 2.6 ? 1 - ease((q.t - 2.6) / 0.4) : 1, w = 400, h = 72, x = W - 24 - w * e + (1 - e) * 60, y = 96;
+    ctx.save(); ctx.globalAlpha = e; ctx.fillStyle = 'rgba(0,0,0,0.5)'; rr(ctx, x + 3, y + 5, w, h, 12); ctx.fill();
+    const g = ctx.createLinearGradient(x, y, x + w, y); g.addColorStop(0, '#2a2410'); g.addColorStop(1, '#1a1c23'); ctx.fillStyle = g; rr(ctx, x, y, w, h, 12); ctx.fill(); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.stroke();
+    const mg = ctx.createRadialGradient(x + 36 - 5, y + 36 - 6, 2, x + 36, y + 36, 24); mg.addColorStop(0, '#fff1b8'); mg.addColorStop(0.5, '#e5b52e'); mg.addColorStop(1, '#8a6410'); ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(x + 36, y + 36, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#5a3f08'; ctx.font = `400 22px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🏆', x + 36, y + 37);
+    ctx.textAlign = 'left'; ctx.font = `800 12px ${FONT}`; ctx.fillStyle = '#f2c400'; ctx.fillText('ACHIEVEMENT · +' + q.a.aura + ' AURA', x + 70, y + 20);
+    ctx.font = `400 26px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(q.a.name.toUpperCase(), x + 70, y + 42);
+    ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.7)'; ctx.fillText(q.a.desc, x + 70, y + 60);
+    ctx.restore();
+  }
+  function drawTrophies() {
+    const got = store.get('ach', []);
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    ctx.save(); ctx.font = `400 64px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('TROPHIES', 70, 60); ctx.restore();
+    ctx.textAlign = 'right'; ctx.font = `800 22px ${FONT}`; ctx.fillStyle = '#f2c400'; ctx.fillText(`${got.length} / ${ACH.length}  ·  AURA ${Math.round(auraShown)}`, W - 70, 58);
+    const cols = 4, cw = 280, ch = 86, gap = 12, x0 = (W - (cols * cw + (cols - 1) * gap)) / 2;
+    ACH.forEach((a, n) => {
+      const x = x0 + (n % cols) * (cw + gap), y = 100 + Math.floor(n / cols) * (ch + gap), on = got.includes(a.id);
+      rr(ctx, x, y, cw, ch, 10); ctx.fillStyle = on ? 'rgba(242,196,0,0.12)' : 'rgba(22,24,30,0.8)'; ctx.fill(); ctx.strokeStyle = on ? '#f2c400' : 'rgba(255,255,255,0.12)'; ctx.lineWidth = on ? 1.5 : 1; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.font = `400 26px ${DISPLAY}`; ctx.fillStyle = on ? '#f2c400' : 'rgba(244,241,234,0.3)'; ctx.fillText(on ? '🏆' : '🔒', x + 26, y + 30);
+      ctx.textAlign = 'left'; ctx.font = `400 20px ${DISPLAY}`; ctx.fillStyle = on ? '#f4f1ea' : 'rgba(244,241,234,0.55)'; ctx.fillText(a.name.toUpperCase(), x + 50, y + 26);
+      ctx.font = `600 11px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(a.desc, x + 50, y + 48);
+      ctx.font = `800 11px ${FONT}`; ctx.fillStyle = on ? '#9aa0aa' : '#f2c400'; ctx.fillText(on ? 'CLAIMED' : `+${a.aura} AURA`, x + 50, y + 68);
+    });
+    button(70, 650, 180, 50, '← BACK', () => { state = 'title'; stateT = 0; }, false);
+  }
   function drawToasts() {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `700 22px ${FONT}`;
     toasts.forEach((t, i) => {
@@ -2083,6 +2180,7 @@
     button(W / 2 - 310, 648, 195, 40, 'SHOP', () => { state = 'shop'; stateT = 0; unlockAudio(); }, false);
     button(W / 2 - 98, 648, 195, 40, 'CREATE A LEVEL', () => { if (window.__editor) { state = 'editor'; stateT = 0; unlockAudio(); window.__editor.open(ED); } }, false);
     button(W / 2 + 115, 648, 195, 40, "FRIEND'S CODE", () => { if (window.__editor) window.__editor.askCode(ED); }, false);
+    button(W / 2 + 320, 648, 150, 40, `🏆 ${store.get('ach', []).length}/${ACH.length}`, () => { state = 'trophies'; stateT = 0; unlockAudio(); }, false);
     ctx.font = `600 17px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.6)'; ctx.textAlign = 'center';
     ctx.fillText(`AURA ${aura}  ·  streak ${streak}/7  ·  best W${worldOf(Math.max(0, best - 1)) + 1}-${subOf(Math.max(0, best - 1)) + 1}  ·  ☠ ${deaths}`, W / 2, 705);
     if (!touchMode) { ctx.textAlign = 'right'; ctx.font = `600 14px ${FONT}`; ctx.fillText('← → move · SPACE jump (hold = higher) · striped walls = wall jump', W - 30, 20); }
@@ -2157,7 +2255,7 @@
     const h = hits.find(r => wx >= r.x && wx <= r.x + r.w && wy >= r.y && wy <= r.y + r.h);
     if (h) { pressFx = { x: h.x, y: h.y, t: clock }; sfx.tick(); h.fn(); return 'btn'; }
     if (state === 'editor') { if (window.__editor) window.__editor.pointer('down', wx, wy); return 'btn'; }
-    if (state === 'title' || state === 'shop' || state === 'continue' || state === 'load' || state === 'pause') return true;
+    if (state === 'title' || state === 'shop' || state === 'trophies' || state === 'continue' || state === 'load' || state === 'pause') return true;
     return anyPress();
   }
   const toWorld = (clientX, clientY) => [(clientX * dpr - ox) / k, (clientY * dpr - oy) / k];
@@ -2176,7 +2274,7 @@
     const a = KEYS[e.code];
     if (a) e.preventDefault();
     if (e.repeat) return;
-    if (state === 'shop') { if (e.code === 'Escape') { state = 'title'; stateT = 0; } return; }
+    if (state === 'shop' || state === 'trophies') { if (e.code === 'Escape') { state = 'title'; stateT = 0; } return; }
     if (state === 'editor') { if (window.__editor) window.__editor.key(e.code); return; }
     if (a && a !== 'j') { lastDir = a === 'r' ? 1 : -1; input[a] = true; } // held directions survive load wipes and the continue screen
     if (state === 'load') return;
@@ -2230,7 +2328,7 @@
     variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return sizeOf(0); }, worldOf, subOf, sizeOf, startOf,
     get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
     get shieldT() { return shieldT; }, get lockedIn() { return lockT < 0.15; }, get lives() { return lives; }, get halo() { return lives > 0; }, get manifest() { return manifest; }, get hazardsFear() { return bullets.some(b => b.fear && clock - b.fear < 0.05) || hazards.some(h => h.fear && clock - h.fear < 0.05); },
-    spice: i => SPICE[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; }, redeem,
+    get ach() { return ACH; }, unlock, spice: i => SPICE[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; }, redeem,
     endNow: () => { state = 'end'; stateT = 0; fade = 1; endBurst = 0; say('You beat it. All of it. I have nothing. Go outside.'); },
     get hero() { return { x: p.x, y: p.y, tx: Math.floor((p.x + p.w / 2) / T), ty: Math.floor((p.y + p.h / 2) / T) }; },
   };
