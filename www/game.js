@@ -948,6 +948,7 @@
       g.addColorStop(0, 'rgba(5,2,15,0)'); g.addColorStop(1, 'rgba(5,2,15,0.985)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     }
+    drawBullets();
     drawTexts();
     if (!narr.hidden) { const b = narrBox(); drawBubble(b.x, b.y, b.w, b.h); }
     drawHud(); drawCard();
@@ -1232,6 +1233,10 @@
         ctx.restore();
       }
     }
+  }
+
+  // Bullets are drawn after the blackout overlay so a dark level never hides an incoming shot.
+  function drawBullets() {
     for (const b of bullets) {
       ctx.fillStyle = 'rgba(90,90,90,0.25)'; ctx.beginPath(); ctx.arc(b.x - Math.sign(b.vx) * 14, b.y, 6, 0, Math.PI * 2); ctx.fill();
       const g = ctx.createRadialGradient(b.x - 3, b.y - 3, 1, b.x, b.y, b.r); g.addColorStop(0, '#8a8f98'); g.addColorStop(1, '#1b1e23');

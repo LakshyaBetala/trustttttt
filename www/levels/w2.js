@@ -77,6 +77,8 @@
         m.put(2, 12, 'P'); m.put(30, 12, 'O');
       }),
       hazards: [{ type: 'ball', x: 16, y: 0, len: 400, speed: 1.8 }],
+      // once you leave the start floor a slow acid rise starts, so burning every plate and retreating is a death, not a strand
+      onJump(s, p, G) { if (!s.riser && p.tx <= 6) { s.riser = 1; G.riser(35, 2); } },
       variants: [
         { tick: at(20, (s, p, G) => { G.laser(150, 0.5); G.say('Coach is coming to check your form.'); }) },
         { tick: at(20, (s, p, G) => { G.spikes(29, 29, 12); G.say('Grass! Lol no. Spikes.'); }) },
