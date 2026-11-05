@@ -27,12 +27,14 @@
   // Stick-figure skins: ink = line colour, head = head fill, acc = accessory, extra = outfit detail.
   // Five skins; the first two are reachable with starter aura, the last is the grind.
   const SKINS = {
-    classic: { name: 'Classic', price: 0, ink: '#15161c', head: '#f3e6d3', face: '#15161c', blurb: 'default drip' },
-    npc: { name: 'NPC', price: 15, ink: '#6b7280', head: '#9ca3af', face: '#374151', blank: true, blurb: 'no thoughts' },
-    sigma: { name: 'Sigma', price: 40, ink: '#0b0b0f', head: '#e8d8c3', face: '#0b0b0f', acc: 'shades', suit: '#1a1a24', blurb: 'grindset' },
-    rizz: { name: 'Rizz', price: 90, ink: '#5b1b7a', head: '#f6d8c8', face: '#5b1b7a', acc: 'crown', hoodie: '#e14bd0', blurb: 'unspoken' },
-    goat: { name: 'GOAT', price: 180, ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: true, blurb: 'touched grass' },
+    classic: { name: 'Classic', price: 0, ink: '#15161c', head: '#f3e6d3', face: '#15161c', blurb: 'The OG. No drip, pure skill.|Respect the default. It has seen things.' },
+    npc: { name: 'NPC', price: 20, ink: '#6b7280', head: '#9ca3af', face: '#374151', blank: true, blurb: 'Grey. Blank. Feels nothing.|Walks into the saw. Honestly relatable.' },
+    sigma: { name: 'Sigma', price: 50, ink: '#0b0b0f', head: '#e8d8c3', face: '#0b0b0f', acc: 'shades', suit: '#1a1a24', blurb: 'Shades on. Grindset activated.|Dies in silence. Retries in silence.' },
+    rizz: { name: 'Rizz', price: 100, ink: '#5b1b7a', head: '#f6d8c8', face: '#5b1b7a', acc: 'crown', hoodie: '#e14bd0', blurb: 'Crown and hoodie. Unspoken.|The narrator can\'t lie to this fit. (It can.)' },
+    goat: { name: 'GOAT', price: 200, ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: true, blurb: 'Halo. Glow. Touched grass, came back.|For the one who finished world 5. Or paid.' },
   };
+  const LOGIN = [5, 10, 15, 20, 25, 30, 40], DAILY_AURA = 10, START_AURA = 10;
+  const PACKS = [{ n: 100, tag: 'starter' }, { n: 300, tag: '+30 bonus' }, { n: 1000, tag: 'GOAT pack' }];
   const SUB_AURA = 2, WORLD_AURA = 25; // aura is scarce: +2 per first sublevel clear (+1 if deathless), +25 per world
 
   const cvs = document.getElementById('c');
@@ -240,15 +242,22 @@
   let runSeed = 1, forcedVariant = -1, variantIdx = 0;
   let laser = null, riser = null, s = {}, mem = {}, grav = 1, inverted = false, winQ = null, winFrom = null;
   let deaths = store.get('deaths', 0) | 0, levelDeaths = 0, lastTaunt = -1;
-  let aura = store.get('aura', 0) | 0, streak = store.get('streak', 0) | 0, lastDay = store.get('lastDay', '');
+  let aura = store.get('aura', START_AURA) | 0, streak = store.get('streak', 0) | 0, lastDay = store.get('lastDay', '');
   let skin = store.get('skin', 'classic'), owned = store.get('owned', ['classic']), cleared = store.get('cleared', []), best = store.get('best', 0) | 0;
   let unlocked = clamp(store.get('unlocked', 1) | 0, 1, WORLDS.length), selWorld = clamp(store.get('selWorld', 0) | 0, 0, unlocked - 1);
   if (!SKINS[skin]) skin = 'classic';
   const toasts = [], gibs = [];
   let hits = [], auraShown = aura, auraPulse = 0;
   const toast = text => { toasts.push({ text, t: 2.6 }); };
-  // aura chips: big text that hangs in front of the hero, then flies into the HUD counter
-  const floatText = (t, col, hud = true) => { texts.push({ t, x: p.x + p.w / 2, y: p.y - 18, life: 1.5, col, size: 30, hud, vy: -60 }); };
+  // aura chips. Gains: a gold chip lifts, sparkles and flies into the HUD counter. Losses: a red chip cracks, shakes and
+  // drops while the counter shudders.
+  let auraShake = 0;
+  const floatText = (t, col, hud = true) => {
+    const loss = col === '#e0312f', x = p.x + p.w / 2, y = p.y - 18;
+    texts.push({ t, x, y, life: loss ? 1.2 : 1.5, col, size: 30, hud: hud && !loss, loss, vy: loss ? 30 : -60 });
+    if (loss) { auraShake = 1; for (let i = 0; i < 8; i++) parts.push({ x, y, vx: (Math.random() - 0.5) * 240, vy: -Math.random() * 180, life: 0.7, max: 0.7, sz: 3 + Math.random() * 3, col: '#e0312f', g: 900 }); }
+    else for (let i = 0; i < 10; i++) parts.push({ x: x + (Math.random() - 0.5) * 50, y: y + (Math.random() - 0.5) * 30, vx: (Math.random() - 0.5) * 60, vy: -40 - Math.random() * 80, life: 0.9, max: 0.9, sz: 2 + Math.random() * 3, col: '#ffe08a', g: -60 });
+  };
   const saveMeta = () => {
     store.set('aura', aura); store.set('streak', streak); store.set('lastDay', lastDay); store.set('skin', skin); store.set('owned', owned);
     store.set('cleared', cleared); store.set('best', best); store.set('unlocked', unlocked); store.set('selWorld', selWorld);
@@ -262,11 +271,24 @@
     state = 'continue'; stateT = 0;
   }
   function restartRun() { sfx.whoosh(); if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }
+  // Pause menu: resume, restart (sublevel 1 / gate / custom retry) or back to the title.
+  function pause() { if (state === 'play') { state = 'pause'; stateT = 0; input.l = input.r = input.j = false; sfx.pop(); } }
+  function resume() { state = 'play'; stateT = 0; }
+  function toTitle() { state = 'title'; stateT = 0; hudHidden = false; if (li < 0 && customFrom === 'editor' && window.__editor) state = 'editor'; }
+  function drawPause() {
+    ctx.fillStyle = 'rgba(7,8,12,0.7)'; ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `400 84px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('PAUSED', W / 2, 200);
+    ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText('the traps are also resting. they needed it.', W / 2, 250);
+    button(W / 2 - 170, 310, 340, 60, 'RESUME', resume, true);
+    button(W / 2 - 170, 385, 340, 52, li < 0 ? 'RETRY LEVEL' : `RESTART FROM ${gateOf(li) + 1}/${WORLD_SIZE}`, () => { if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }, false);
+    button(W / 2 - 170, 452, 340, 52, li < 0 && customFrom === 'editor' ? 'BACK TO EDITOR' : 'MAIN MENU', toTitle, false);
+  }
   function worldClear() {
     if (li < 0) {
       state = 'worldclear'; stateT = 0; fade = 0; sfx.win();
       if (window.__editor && customFrom === 'editor') window.__editor.verified(custom);
-      if (customFrom === 'daily') { const k = 'daily' + custom.daily, prev = store.get(k, null); if (prev === null || levelDeaths < prev) store.set(k, levelDeaths); if (prev === null) { aura += 30; saveMeta(); floatText('+30 AURA · daily', '#f2c400'); } }
+      if (customFrom === 'daily') { const k = 'daily' + custom.daily, prev = store.get(k, null); if (prev === null || levelDeaths < prev) store.set(k, levelDeaths); if (prev === null) { aura += DAILY_AURA; saveMeta(); floatText(`+${DAILY_AURA} AURA · daily`, '#f2c400'); } }
       else if (customFrom === 'title') { aura += 1; saveMeta(); floatText("+1 AURA · friend's level", '#f2c400'); }
       return;
     }
@@ -324,10 +346,10 @@
     const d = new Date(), today = d.toISOString().slice(0, 10);
     if (lastDay === today) return;
     const yesterday = new Date(d.getTime() - 864e5).toISOString().slice(0, 10);
-    streak = lastDay === yesterday ? streak + 1 : 1; lastDay = today; aura += 3;
-    let msg = `Daily login: +3 AURA · streak ${streak}/7`;
-    if (streak >= 7) { aura += 40; streak = 0; msg = 'WEEK STREAK. +40 AURA. Touch grass.'; }
-    saveMeta(); toast(msg);
+    streak = lastDay === yesterday ? streak + 1 : 1; lastDay = today;
+    const gain = LOGIN[Math.min(streak, LOGIN.length) - 1]; aura += gain;
+    saveMeta(); toast(streak >= 7 ? `Day ${streak}. +${gain} AURA. Touch grass.` : `Day ${streak} login: +${gain} AURA · tomorrow +${LOGIN[Math.min(streak, LOGIN.length - 1)]}`);
+    auraPulse = 1;
   }
 
   function buySkin(id) {
@@ -783,7 +805,7 @@
       const ty = Math.floor((g.y + 4) / T), tx = Math.floor(g.x / T);
       if (g.vy > 0 && solid(tx, ty)) { g.y = ty * T - 4; g.vy *= -0.35; g.vx *= 0.6; g.vr *= 0.5; }
     }
-    auraShown += (aura - auraShown) * Math.min(1, dt * 5); auraPulse = Math.max(0, auraPulse - dt * 2);
+    auraShown += (aura - auraShown) * Math.min(1, dt * 5); auraPulse = Math.max(0, auraPulse - dt * 2); auraShake = Math.max(0, auraShake - dt * 2.5);
   }
   function updateNarr(dt) {
     if (narr.restoreAt && clock >= narr.restoreAt && state === 'play') say(A.say);
@@ -838,6 +860,7 @@
     else if (state === 'continue') { drawWorld(); drawContinue(); }
     else if (state === 'worldclear') { drawWorld(); drawWorldClear(); }
     else if (state === 'load') { drawWorld(); drawLoad(); }
+    else if (state === 'pause') { drawWorld(); drawPause(); }
     else drawWorld();
     drawToasts();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1045,16 +1068,18 @@
       ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x + cw / 2, y + 172, 34, 7, 0, 0, Math.PI * 2); ctx.fill();
       drawPlayer(x + cw / 2, y + 150 + Math.sin(clock * 2 + n) * 3, 2.6, 0, sk, 'idle');
       ctx.textAlign = 'center'; ctx.font = `400 34px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(sk.name.toUpperCase(), x + cw / 2, y + 215);
-      ctx.font = `italic 600 15px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.55)'; ctx.fillText(sk.blurb, x + cw / 2, y + 240);
+      ctx.font = `italic 600 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)';
+      sk.blurb.split('|').forEach((line, k) => ctx.fillText(line, x + cw / 2, y + 236 + k * 17));
       ctx.font = `800 18px ${FONT}`; ctx.fillStyle = isOn ? '#f2c400' : has ? '#9aa0aa' : aura >= sk.price ? '#f2c400' : 'rgba(255,255,255,0.4)';
-      ctx.fillText(isOn ? 'EQUIPPED' : has ? 'tap to equip' : sk.price ? `${sk.price} AURA` : 'FREE', x + cw / 2, y + 272);
+      ctx.fillText(isOn ? 'EQUIPPED' : has ? 'tap to equip' : sk.price ? `${sk.price} AURA` : 'FREE', x + cw / 2, y + 278);
       hits.push({ x, y, w: cw, h: ch, fn: () => buySkin(id) });
     });
     button(70, 600, 180, 54, '← BACK', () => { state = 'title'; stateT = 0; }, false);
-    // shortcut: no billing plugin yet, so no price is shown; wire Play Billing / StoreKit here and read the store's localized price
-    button(W - 70 - 420, 600, 420, 54, 'GET AURA · coming soon', () => { toast('Aura packs arrive with the store release.'); }, false);
-    ctx.font = `600 15px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(244,236,255,0.5)';
-    ctx.fillText(aura < 0 ? `AURA DEBT ${aura}. The shop is closed to you. Daily pays +30. Deathless clears pay +1. Cope.` : 'Earn aura: +2 first clear, +1 every deathless clear, +25 world, +5 re-clear, +30 daily, +40 week streak. −1 per death. Debt is real.', W / 2, 685);
+    // shortcut: no billing plugin yet, so packs show no price; wire Play Billing / StoreKit here and read the store's localized price
+    ctx.textAlign = 'left'; ctx.font = `800 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.55)'; ctx.fillText('AURA PACKS · soon', 300, 586);
+    PACKS.forEach((pk, i) => button(300 + i * 175, 600, 165, 54, `+${pk.n}`, () => toast(`${pk.n} aura (${pk.tag}): available with the store release.`), false));
+    ctx.font = `600 15px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(244,241,234,0.5)';
+    ctx.fillText(aura < 0 ? `AURA DEBT ${aura}. The shop is closed to you. Daily pays +${DAILY_AURA}. Deathless clears pay +1. Cope.` : `Earn aura: +2 first clear, +1 every deathless clear, +25 world, +5 re-clear, +${DAILY_AURA} daily, login 5→40 over a week. −1 per death. Debt is real.`, W / 2, 685);
   }
 
   function drawGhost(cx, cy) {
@@ -1299,10 +1324,13 @@
   function drawTexts() {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const t of texts) {
-      const sz = (t.size || 40) * (t.hud && t.life < 0.7 ? 0.5 + t.life / 1.4 : 1);
+      const sz = (t.size || 40) * (t.hud && t.life < 0.7 ? 0.5 + t.life / 1.4 : 1), jx = t.loss ? Math.sin(clock * 50) * 3 * t.life : 0;
       ctx.font = `900 ${sz}px ${FONT}`; ctx.globalAlpha = clamp(t.life * 2, 0, 1);
-      if (t.hud) { const w = ctx.measureText(t.t).width + 22; rr(ctx, t.x - w / 2, t.y - sz * 0.72, w, sz * 1.44, sz * 0.5); ctx.fillStyle = 'rgba(12,12,16,0.75)'; ctx.fill(); ctx.strokeStyle = t.col; ctx.lineWidth = 2; ctx.stroke(); }
-      ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillText(t.t, t.x + 2, t.y + 2); ctx.fillStyle = t.col || '#ff2e63'; ctx.fillText(t.t, t.x, t.y);
+      if (t.hud || t.loss) {
+        const w = ctx.measureText(t.t).width + 22; rr(ctx, t.x + jx - w / 2, t.y - sz * 0.72, w, sz * 1.44, sz * 0.5); ctx.fillStyle = 'rgba(12,12,16,0.75)'; ctx.fill(); ctx.strokeStyle = t.col; ctx.lineWidth = 2; ctx.stroke();
+        if (t.loss) { ctx.strokeStyle = 'rgba(224,49,47,0.9)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(t.x + jx - w * 0.3, t.y - sz * 0.72); ctx.lineTo(t.x + jx - w * 0.1, t.y); ctx.lineTo(t.x + jx + w * 0.05, t.y + sz * 0.72); ctx.stroke(); }
+      }
+      ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillText(t.t, t.x + jx + 2, t.y + 2); ctx.fillStyle = t.col || '#ff2e63'; ctx.fillText(t.t, t.x + jx, t.y);
     }
     ctx.globalAlpha = 1;
   }
@@ -1383,11 +1411,18 @@
 
   function drawHud() {
     ctx.font = `800 22px ${FONT}`; ctx.textBaseline = 'middle';
-    ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(244,241,234,0.85)'; ctx.fillText(li < 0 ? 'CUSTOM' : `W${worldOf(li) + 1} · ${subOf(li) + 1}/${WORLD_SIZE}`, 56, 48);
-    if (levelDeaths >= 3) { ctx.fillStyle = levelDeaths >= 10 ? '#e0312f' : '#ff8a5b'; ctx.font = `800 ${18 + Math.min(10, levelDeaths)}px ${FONT}`; ctx.fillText(`☠ ×${levelDeaths}`, 56, 80 + (levelDeaths >= 10 ? Math.sin(clock * 30) * 1.5 : 0)); ctx.font = `800 22px ${FONT}`; }
+    // pause button (top-left), then the level label
+    if (state === 'play') {
+      rr(ctx, 44, 30, 40, 36, 8); ctx.fillStyle = 'rgba(20,22,28,0.6)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = 'rgba(244,241,234,0.85)'; ctx.fillRect(57, 39, 5, 18); ctx.fillRect(66, 39, 5, 18);
+      hits.push({ x: 36, y: 22, w: 56, h: 52, fn: pause });
+    }
+    ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(244,241,234,0.85)'; ctx.fillText(li < 0 ? 'CUSTOM' : `W${worldOf(li) + 1} · ${subOf(li) + 1}/${WORLD_SIZE}`, 100, 48);
+    if (levelDeaths >= 3) { ctx.fillStyle = levelDeaths >= 10 ? '#e0312f' : '#ff8a5b'; ctx.font = `800 ${18 + Math.min(10, levelDeaths)}px ${FONT}`; ctx.fillText(`☠ ×${levelDeaths}`, 100, 80 + (levelDeaths >= 10 ? Math.sin(clock * 30) * 1.5 : 0)); ctx.font = `800 22px ${FONT}`; }
     if (!hudHidden) {
-      ctx.save(); ctx.translate(W - 56, 48); ctx.scale(1 + auraPulse * 0.25, 1 + auraPulse * 0.25);
-      ctx.textAlign = 'right'; ctx.fillStyle = aura < 0 ? '#e0312f' : '#f2c400'; ctx.fillText(`AURA ${Math.round(auraShown)}`, 0, 0); ctx.restore();
+      const sh = auraShake > 0 ? (Math.random() - 0.5) * 8 * auraShake : 0;
+      ctx.save(); ctx.translate(W - 56 + sh, 48 + sh * 0.5); ctx.scale(1 + auraPulse * 0.25, 1 + auraPulse * 0.25);
+      ctx.textAlign = 'right'; ctx.fillStyle = auraShake > 0.3 ? '#ff5a4a' : aura < 0 ? '#e0312f' : '#f2c400'; ctx.fillText(`AURA ${Math.round(auraShown)}`, 0, 0); ctx.restore();
     }
   }
 
@@ -1469,8 +1504,8 @@
 
   // Touch controls: a left/right pad bottom-left, a big jump pad bottom-right. Zones are much larger than the drawn pads.
   function drawTouch() {
-    if (!touchMode || !['play', 'dead', 'win', 'load'].includes(state)) return;
-    const s = Math.min(sw, sh) * dpr, size = s * 0.2, y = cvs.height - size * 0.62, pad = s * 0.04;
+    if (!touchMode || !['play', 'dead', 'win', 'load', 'pause'].includes(state)) return;
+    const s = Math.min(sw, sh) * dpr, size = s * 0.2, y = cvs.height - size * 0.62 - s * 0.03, pad = s * 0.06;
     const btn = (x, w, on, kind) => {
       // frosted glass pad: soft fill, hairline edge, top highlight
       rr(ctx, x - w / 2, y - size / 2, w, size, size * 0.22);
@@ -1506,7 +1541,7 @@
     const h = hits.find(r => wx >= r.x && wx <= r.x + r.w && wy >= r.y && wy <= r.y + r.h);
     if (h) { h.fn(); return true; }
     if (state === 'editor') { if (window.__editor) window.__editor.pointer('down', wx, wy); return true; }
-    if (state === 'shop' || state === 'continue' || state === 'load') return true;
+    if (state === 'shop' || state === 'continue' || state === 'load' || state === 'pause') return true;
     return anyPress();
   }
   const toWorld = (clientX, clientY) => [(clientX * dpr - ox) / k, (clientY * dpr - oy) / k];
@@ -1526,6 +1561,8 @@
     if (state === 'shop') { if (e.code === 'Escape') { state = 'title'; stateT = 0; } return; }
     if (state === 'editor') { if (window.__editor) window.__editor.key(e.code); return; }
     if (state === 'load') return;
+    if (state === 'pause') { if (e.code === 'Escape' || e.code === 'Enter') resume(); return; }
+    if (state === 'play' && e.code === 'Escape') { pause(); return; }
     if (state === 'continue') { if (stateT > 0.4 && (e.code === 'Escape' || e.code === 'KeyR' || e.code === 'Enter' || a === 'j')) { if (li < 0 && e.code === 'Escape') leaveCustom(); else if (li < 0) resetAttempt(); else restartRun(); } return; }
     if (anyPress()) return;
     if (a) { if (a === 'j') input.jPressed = true; input[a] = true; }

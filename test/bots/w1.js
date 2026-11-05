@@ -7,8 +7,11 @@
   const wallClimb = (v, i, side) => { if (!v.onGround && v.wall === side) i.jPressed = true; };
 
   (root.BOTS = root.BOTS || {})[1] = [
-    (v, i) => { hold(i, 1); jumpAt(v, i, [290, 310], [565, 585], [915, 935]); wallClimb(v, i, 1); },
+    // 1 No cap: gap, a 2-tall wall cleared with a plain running jump, collapse/spikes/saw at the end
+    (v, i) => { hold(i, 1); jumpAt(v, i, [290, 310], [520, 545], [915, 935]); },
+    // 2 Skill issue
     (v, i) => { hold(i, v.cx > 1160 ? -1 : 1); jumpAt(v, i, [205, 215], [445, 455], [735, 745], [965, 980]); },
+    // 3 Ad break
     (v, i, s) => {
       const b = v.blocks[0], edge = b ? b.x + b.w : 0;
       s.p = s.p || 0;
@@ -21,7 +24,7 @@
       else if (s.p === 2) { hold(i, 1); jumpAt(v, i, [edge - 40, edge - 8]); }
       else { hold(i, -1); i.j = false; }
     },
-    (v, i) => { hold(i, 1); i.j = false; if (v.onGround && (near(v, 325, 345) || near(v, 555, 575) || near(v, 810, 830))) i.jPressed = true; },
+    // 4 Hold it: spring 1 short hold, spring 2 full hold
     (v, i, s) => {
       hold(i, 1); s.ph = s.ph || 0;
       if (s.ph === 0) { i.j = false; if (v.vy < -1100) { s.ph = 1; s.n = 0; } }
@@ -29,7 +32,15 @@
       if (s.ph === 2) { i.j = false; if (v.vy < -1100) s.ph = 3; }
       if (s.ph === 3) i.j = true;
     },
+    // 5 Sigma speed: short (cut) jumps only
+    (v, i) => { hold(i, 1); i.j = false; if (v.onGround && (near(v, 325, 345) || near(v, 555, 575) || near(v, 810, 830))) i.jPressed = true; },
+    // 6 Reconnecting
     (v, i, s) => { if (s.t) { hold(i, -1); i.j = false; return; } hold(i, 1); jumpAt(v, i, [195, 215], [390, 405], [630, 645], [870, 885]); },
+    // 7 The hardest level: walk. if the door runs away, walk back.
+    (v, i, s) => { hold(i, s.back && v.cx > 920 ? -1 : 1); i.j = false; },
+    // 8 Nothing: walk. don't jump.
+    (v, i) => { hold(i, 1); i.j = false; },
+    // 9 No rush
     (v, i) => {
       const [m1, m2] = v.movers;
       i.j = true;
@@ -38,8 +49,7 @@
       hold(i, 1);
       if (v.onGround && v.tx <= 7 && v.cx >= 285 && m1.x >= 400 && m1.x <= 470) i.jPressed = true;
     },
-    (v, i) => { hold(i, 1); jumpAt(v, i, [535, 555], [790, 805]); },
-    (v, i, s) => { hold(i, s.a ? -1 : 1); jumpAt(v, i, [165, 180], [405, 415], [660, 670], [895, 910]); },
+    // 10 Honest
     (v, i, s) => {
       const m = v.movers[0];
       if (s.t) { hold(i, -1); i.j = true; if (v.onGround && v.cx <= 430) i.jPressed = true; wallClimb(v, i, -1); return; }

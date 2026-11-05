@@ -6,9 +6,9 @@
   defineWorld('Warm-up', 'the game is lying to you', [
     {
       title: 'No cap',
-      say: 'Jump the gap. Grip the cyan wall. No tricks, no cap.',
+      say: 'Jump the gap. Hop the wall. No tricks, no cap.',
       taunt: 'Okay that was cap.',
-      map: build(m => { m.pit(8, 9); m.fill(15, 16, 9, 12, 'H'); m.put(2, 12, 'P'); m.put(28, 12, 'O'); }),
+      map: build(m => { m.pit(8, 9); m.fill(15, 16, 11, 12, 'H'); m.put(2, 12, 'P'); m.put(28, 12, 'O'); }),
       variants: [
         { tick(s, p, G) { if (!s.a && p.tx >= 22) { s.a = 1; G.collapse(24, 26, 13, 17); G.say('The floor was cap too.'); } } },
         { tick(s, p, G) { if (!s.a && p.tx >= 22) { s.a = 1; G.spikes(24, 26, 12); G.say('Spikes were not in the brochure.'); } } },
@@ -42,17 +42,6 @@
       },
     },
     {
-      title: 'Sigma speed',
-      say: "Sigma mode engaged. Speed x2. You're him.",
-      taunt: 'Too fast. Too furious. Too dead.',
-      map: build(m => { m.pit(9, 11); m.fill(15, 16, 12, 12, '^'); m.pit(21, 23); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
-      tick(s, p, G) {
-        if (!s.a && p.tx >= 4) { s.a = 1; G.speed(1.8); }
-        if (!s.b && p.tx >= 10) { s.b = 1; G.dark(99); G.card('LOW POWER MODE', '1% aura. Good luck.'); }
-        if (!s.c && p.tx >= 18) { s.c = 1; G.popup('battery', 1000, 0.5); }
-      },
-    },
-    {
       title: 'Hold it',
       say: 'Hold JUMP on springs for max height. Trust.',
       taunt: 'You held. Cute.',
@@ -62,6 +51,17 @@
         m.put(2, 12, 'P'); m.put(28, 7, 'O');
       }),
       tick(s, p, G) { if (!s.a && p.tx >= 14) { s.a = 1; G.say('Okay THIS time actually hold. Pinky promise.'); } },
+    },
+    {
+      title: 'Sigma speed',
+      say: "Sigma mode engaged. Speed x2. You're him.",
+      taunt: 'Too fast. Too furious. Too dead.',
+      map: build(m => { m.pit(9, 11); m.fill(15, 16, 12, 12, '^'); m.pit(21, 23); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
+      tick(s, p, G) {
+        if (!s.a && p.tx >= 4) { s.a = 1; G.speed(1.8); }
+        if (!s.b && p.tx >= 10) { s.b = 1; G.dark(99); G.card('LOW POWER MODE', '1% aura. Good luck.'); }
+        if (!s.c && p.tx >= 18) { s.c = 1; G.popup('battery', 1000, 0.5); }
+      },
     },
     {
       title: 'Reconnecting',
@@ -83,6 +83,28 @@
       },
     },
     {
+      title: 'The hardest level',
+      say: 'This is the hardest level in the game. Nobody has beaten it. Good luck.',
+      taunt: 'How. HOW.',
+      map: build(m => { m.put(2, 12, 'P'); m.put(28, 12, 'O'); }),
+      variants: [
+        { tick(s, p, G) { if (!s.a && p.tx >= 20) { s.a = 1; G.say("...that's it. That's the level. Walk."); } } },
+        { tick(s, p, G) { if (!s.a && p.tx >= 26) { s.a = 1; s.back = 1; G.movePortal(0, 22, 12); G.say('The door is shy. Go back. Yes, back.'); } } },
+        { tick(s, p, G) { if (!s.a && p.tx >= 12) { s.a = 1; G.popup('rate', p.cx - 260, 0.6); G.say('Rate the hardest level. Five stars. Behind you.'); } } },
+      ],
+    },
+    {
+      title: 'Nothing',
+      say: 'Okay THAT was the easy one. This is the real hardest level.',
+      taunt: 'Hm?',
+      map: build(m => { m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
+      variants: [
+        { hazards: [{ type: 'saw', x0: 8, y0: 5, x1: 24, y1: 5, speed: 3 }], tick(s, p, G) { if (!s.a && p.tx >= 15) { s.a = 1; G.say('The saw is decorative. Probably.'); } } },
+        { hazards: [{ type: 'ball', x: 16, y: 2, len: 120, speed: 2.4 }], tick(s, p, G) { if (!s.a && p.tx >= 15) { s.a = 1; G.say('The ball can\'t reach you. Allegedly.'); } } },
+        { hazards: [{ type: 'cannon', x: 28, y: 5, dir: -1, every: 1.2, speed: 380 }], tick(s, p, G) { if (!s.a && p.tx >= 15) { s.a = 1; G.say('It shoots over your head. Unless you jump. Don\'t jump.'); } } },
+      ],
+    },
+    {
       title: 'No rush',
       say: 'No rush. Take your time. Chill. Relax. Breathe.',
       taunt: 'Okay, maybe a LITTLE rush.',
@@ -94,34 +116,8 @@
       },
     },
     {
-      title: 'Upside down',
-      say: 'Gravity is a social construct.',
-      taunt: 'Down bad. Literally.',
-      map: build(m => {
-        m.ceiling(); m.fill(14, 15, 1, 1, 'v'); m.fill(22, 24, 1, 3, '#'); m.fill(25, 27, 12, 12, '^');
-        m.put(2, 12, 'P'); m.put(30, 12, 'O');
-      }),
-      tick(s, p, G) {
-        if (!s.a && p.onGround && p.tx >= 8) { s.a = 1; G.gravity(-1); G.flipScreen(99); G.say('Up is down. Screen too. Cope.'); }
-        if (s.a && !s.b && p.cx >= 1000) { s.b = 1; G.gravity(1); G.flipScreen(0); G.say('Jk. Gravity is real.'); }
-      },
-    },
-    {
-      title: 'Ratioed',
-      say: "You've been ratioed. Everything about you is smaller now.",
-      taunt: 'Smol and gone.',
-      troll: [0],
-      map: build(m => { m.pit(5, 6); m.fill(11, 12, 12, 12, '^'); m.pit(17, 19); m.put(2, 12, 'P'); m.put(24, 12, 'O'); m.put(29, 12, 'O'); }),
-      tick(s, p, G) {
-        if (!s.z && p.tx >= 3) { s.z = 1; G.size(16); }
-        if (!s.a && p.tx >= 14) { s.a = 1; G.invert(true); G.say('Hands reversed. Ratioed again.'); }
-        if (!s.h && p.tx >= 25) { s.h = 1; G.dropHud(0.5); G.say('Your aura is getting heavy.'); }
-      },
-      onTroll(s, p, G) { G.say("That one's fake. You knew that. Right?"); G.laser(-500, 0.2); },
-    },
-    {
       title: 'Honest',
-      say: "Last one. I'm being honest now. Fr fr.",
+      say: "Last one. Cyan wall: jump at it, then jump AGAIN off it. Honest tip. Fr fr.",
       taunt: 'Honestly? Skill issue.',
       troll: [0],
       map: build(m => {

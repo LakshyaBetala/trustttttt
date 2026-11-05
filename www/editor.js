@@ -10,6 +10,10 @@
   const GX = 24, GY = 68, GS = 0.76, CELL = 40 * GS, PX = 1024, PW = 232;
   let rows = store.get('draft', null) || C.blank(), title = store.get('draftTitle', 'My trap') || 'My trap';
   let verifiedHash = store.get('verified', ''), sel = '#', painting = false, lastCell = -1, api = null, overlay = null;
+  const undo = [], snapshot = () => { undo.push(rows.slice()); if (undo.length > 30) undo.shift(); };
+  let tplIdx = -1;
+  // starter templates: the daily traps (bot-verified, so they are known-solvable starting points)
+  const templates = () => (root.DAILY ? root.DAILY.TEMPLATES.map(t => ({ name: t.title, rows: t.rows })) : []).concat([{ name: 'Empty', rows: C.blank() }]);
   const ZONE_COL = { L: '#e0312f', A: '#7bc043', K: '#8a8f98', G: '#5b8def', I: '#c84bd6', Z: '#f2c400', D: '#222', Q: '#2bb3c0', U: '#ff7a3d', s: '#ff5fa0', a: '#f2c400', n: '#f4f1ea', h: '#f2c400', R: '#f2c400', '!': '#c0392b' };
   const ZONE_SYM = { L: '⇢', A: '≈', K: '▼', G: '⇅', I: '⇄', Z: '»', D: '●', Q: '…', U: '↻', s: '▾', a: 'AD', n: '💬', h: 'A', R: '◌', '!': '▲' };
 
@@ -54,13 +58,15 @@
     ctx.stroke(); ctx.restore();
     // top bar
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = `800 22px ${FONT}`; ctx.fillStyle = '#f4f1ea';
-    ctx.fillText(title, GX + 150, 34);
-    ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.5)'; ctx.fillText(isVerified() ? '✓ verified · ready to share' : 'beat it in TEST to unlock SHARE', GX + 150, 54);
-    ed.button(GX, 14, 110, 40, '← BACK', () => { save(); ed.exit(); }, false);
-    ed.button(GX + 440, 14, 100, 40, 'TITLE', () => prompt('title'), false);
-    ed.button(GX + 550, 14, 100, 40, 'CLEAR', () => { rows = C.blank(); verifiedHash = ''; save(); }, false);
-    ed.button(GX + 660, 14, 120, 40, 'TEST ▶', test, true);
-    ed.button(GX + 790, 14, 120, 40, isVerified() ? 'SHARE' : 'SHARE 🔒', share, isVerified());
+    ctx.fillText(title, GX + 112, 30);
+    ctx.font = `600 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.5)'; ctx.fillText(isVerified() ? '✓ verified · ready to share' : 'beat it in TEST to unlock SHARE', GX + 112, 52);
+    ed.button(GX, 14, 100, 40, '← BACK', () => { save(); ed.exit(); }, false);
+    ed.button(GX + 330, 14, 90, 40, 'TITLE', () => prompt('title'), false);
+    ed.button(GX + 428, 14, 120, 40, 'TEMPLATE', () => { const t = templates(); tplIdx = (tplIdx + 1) % t.length; snapshot(); rows = t[tplIdx].rows.slice(); verifiedHash = ''; save(); ed.toast(`Template: ${t[tplIdx].name}. Edit it, beat it, share it.`); }, false);
+    ed.button(GX + 556, 14, 90, 40, 'UNDO', () => { if (undo.length) { rows = undo.pop(); verifiedHash = ''; save(); } }, false);
+    ed.button(GX + 654, 14, 90, 40, 'CLEAR', () => { snapshot(); rows = C.blank(); verifiedHash = ''; save(); }, false);
+    ed.button(GX + 752, 14, 110, 40, 'TEST ▶', test, true);
+    ed.button(GX + 870, 14, 128, 40, isVerified() ? 'SHARE' : 'SHARE 🔒', share, isVerified());
     // palette
     ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(PX, GY, PW, CELL * C.ROWS);
     const cw = 56, ch = 52, cols = 4;
@@ -84,7 +90,7 @@
     if (type === 'up') { painting = false; lastCell = -1; return; }
     const gx = Math.floor((wx - GX) / CELL), gy = Math.floor((wy - GY) / CELL);
     if (gx < 0 || gx >= C.COLS || gy < 0 || gy >= C.ROWS) { if (type === 'down') painting = false; return; }
-    if (type === 'down') painting = true;
+    if (type === 'down') { painting = true; snapshot(); }
     if (!painting) return;
     const key = gy * C.COLS + gx;
     if (key === lastCell) return;
