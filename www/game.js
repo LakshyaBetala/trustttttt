@@ -241,6 +241,8 @@
   let li = 0, L = LEVELS[0], A = LEVELS[0], grid = LEVELS[0].map.map(r => r.split(''));
   let spikes = [], portals = [], debris = [], crushers = [], parts = [], texts = [], movers = [], blocks = [], timers = [], hazards = [], bullets = [];
   let runSeed = 1, forcedVariant = -1, variantIdx = 0;
+  let moved = false, pendingChasers = [];
+  const onMove = fn => { if (moved) fn(); else pendingChasers.push(fn); };
   // Each player gets their own trap layout per sublevel, decided once on first launch and kept forever (learnable,
   // and different from a friend's). Bots force a variant through __ti.start(i, v).
   const playerSeed = (() => { try { let s = localStorage.getItem('ti_seed'); if (!s) { s = String(1 + Math.floor(Math.random() * 1e9)); localStorage.setItem('ti_seed', s); } return +s; } catch (e) { return 7; } })();
@@ -449,8 +451,9 @@
     gravity(g) { grav = g; p.onGround = false; p.coyote = 0; p.ride = null; sfx.flip(); },
     invert(v) { inverted = v; sfx.flip(); },
     crusher(cx) { const w = 90; crushers.push({ x: clamp(cx - w / 2, T, W - T - w), y: -100, w, h: 70, vy: 1200, wait: 0, landed: false }); },
-    laser(speed, delay = 0.5) { laser = { x: speed > 0 ? -40 : W + 40, speed, delay }; },
-    riser(speed, delay = 0.5) { riser = { y: H + 10, speed, delay }; },
+    // chasers arm on the player's first input of the attempt, never while they are still reading the level
+    laser(speed, delay = 0.5) { onMove(() => { laser = { x: speed > 0 ? -40 : W + 40, speed, delay }; }); },
+    riser(speed, delay = 0.5) { onMove(() => { riser = { y: H + 10, speed, delay }; }); },
     riserSpeed(v) { if (riser) riser.speed = v; },
     set(x0, x1, y, c) { for (let x = x0; x <= x1; x++) { grid[y][x] = c; crumbles.delete(y * COLS + x); } tilesDirty = true; rebuildSpikes(); },
     // hazard specs (tiles may be fractional): {type:'ball', x, y, len, speed, amp} pendulum from pivot (x,y);
@@ -515,7 +518,7 @@
     });
     Object.assign(p, { w: 26, h: 26, vx: 0, vy: 0, onGround: false, coyote: 0, buffer: 0, face: 1, sx: 1, sy: 1, trail: [], ride: null, lock: 0, wc: 0, lastWall: 0 });
     grav = 1; inverted = false; laser = null; riser = null; debris = []; crushers = []; blocks = []; timers = []; s = {};
-    runMult = 1; lagT = 0; flipT = 0; darkT = 0;
+    runMult = 1; lagT = 0; flipT = 0; darkT = 0; moved = false; pendingChasers = [];
     narr.hidden = false; hudHidden = false; ghostCur = []; ghostI = 0;
     spikeAnim.clear(); crumbles.clear(); springAnim.clear(); rebuildSpikes(); tilesDirty = true;
     state = 'play'; stateT = 0;
@@ -576,6 +579,7 @@
 
   function updatePlay(dt) {
     if (window.__tiBot) window.__tiBot(view(), input, s);
+    if (!moved && (input.l || input.r || input.jPressed)) { moved = true; for (const f of pendingChasers) f(); pendingChasers = []; }
     for (const m of movers) moveMover(m, dt);
     if (p.ride) { moveX(p.ride.dx); p.y = p.ride.y - p.h; }
     let dir = (input.r ? 1 : 0) - (input.l ? 1 : 0);
