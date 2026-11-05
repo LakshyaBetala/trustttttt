@@ -1120,7 +1120,7 @@
     let line;
     const RAGE = { 1: ['ok that one was free. the rest aren\'t.', 'tutorial over. welcome to trust issues.'][deaths % 2], 3: 'three. the floor has a win streak now.', 5: ['five. you\'re doing bits now.', 'five. same trap. same you. it\'s giving loop.'][deaths % 2], 7: 'seven. your thumbs are also lying to you.', 10: ['ten. double digits. respectfully, what\'s the plan.', '10 deaths. the spikes put you in their bio.'][deaths % 2], 12: 'fine. a hint: skill issue.', 15: 'fifteen. i flipped the screen. you earned it.', 20: 'twenty. i said i\'d make it easier. i lied. shocker.', 25: 'twenty-five. uninstalling is a strategy too. no judgement. some judgement.', 30: 'thirty. hardest game ever made says hi. it\'s me. i\'m the game.' };
     const cc = reason ? (causeCount[reason] = (causeCount[reason] || 0) + 1) : 0;
-    if (RAGE[levelDeaths] && skin !== 'menace') line = RAGE[levelDeaths];
+    if (RAGE[levelDeaths] && skin !== 'menace' && (levelDeaths > 1 || deaths === 1)) line = RAGE[levelDeaths]; // the 'first death' line only once per game: cause lines own the first death elsewhere
     else if (reason && CAUSE[reason] && skin !== 'menace' && (cc === 1 || cc % 3 === 0)) line = CAUSE[reason][(cc + deaths) % 3];
     else if (aura < 0 && levelDeaths % 3 === 0) line = `Aura debt: ${aura}. The shop doesn't take IOUs.`;
     else if (levelDeaths === 1 && A.taunt && deaths % 3) line = A.taunt;
