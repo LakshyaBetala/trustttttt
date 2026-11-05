@@ -405,6 +405,13 @@
     else if (sk.fx === 'rizz') { if (idle && fxT > 0.55) { fxT = 0; texts.push({ t: '♥', x: cx + (Math.random() - 0.5) * 24, y: p.y - 6, life: 1.0, col: Math.random() < 0.5 ? '#ff5fa2' : '#ffd1e6', size: 14 + Math.random() * 8, vy: -45 }); } }
     else if (sk.fx === 'goat') { if (moving && fxT > 0.04) { fxT = 0; parts.push({ x: cx + (Math.random() - 0.5) * 14, y: cy + (Math.random() - 0.5) * 30, vx: (Math.random() - 0.5) * 20, vy: -20, life: 0.7, max: 0.7, sz: 1.5 + Math.random() * 2.5, col: Math.random() < 0.6 ? '#ffd76a' : '#fff6d0', g: -50 }); } }
   }
+  // shortcut: test-only promo codes, remove before the store release
+  const PROMO = { rizz12345: 500 };
+  function redeem(code) {
+    const n = PROMO[String(code || '').trim().toLowerCase()];
+    if (!n) { toast('Not a code. Nice try.'); sfx.die(); return; }
+    aura += n; saveMeta(); auraPulse = 1; toast(`+${n} AURA. Testing privileges.`); sfx.win();
+  }
   function buySkin(id) {
     const sk = SKINS[id];
     if (owned.includes(id)) { skin = id; saveMeta(); toast(`${sk.name} equipped.`); sfx.win(); return; }
@@ -1014,7 +1021,7 @@
     const inPlay = pose === undefined;
     const moving = inPlay ? Math.abs(p.vx) > 30 : false, air = inPlay ? !p.onGround : false;
     const vy = inPlay ? p.vy * grav : 0, wall = inPlay && air ? wallSide(0) : 0, face = inPlay ? p.face : 1;
-    sc *= 1.55; // a one-tile-tall hero: drawn taller than its forgiving 26px hit box; feet stay on the box bottom
+    sc *= 1.7; // drawn ~1.1 tiles tall over a forgiving 26px hit box (feet stay on the box bottom); physics never reads this
     const h = p.h * sc, foot = p.h / 2, headR = 4.3 * sc, lw = 2.5 * sc; // one tile tall, limbs thick enough to read on a 6" phone
     const t = clock * (moving ? 11 : 2.2);
     ctx.save(); ctx.translate(cx, cy); if (rot) ctx.rotate(rot); if (inPlay && grav < 0) ctx.scale(1, -1);
@@ -1232,6 +1239,7 @@
     // shortcut: no billing plugin yet, so packs show no price; wire Play Billing / StoreKit here and read the store's localized price
     ctx.textAlign = 'left'; ctx.font = `800 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.55)'; ctx.fillText('AURA PACKS · soon', 300, 586);
     PACKS.forEach((pk, i) => button(300 + i * 175, 600, 165, 54, `+${pk.n}`, () => toast(`${pk.n} aura (${pk.tag}): available with the store release.`), false));
+    button(850, 600, 165, 54, 'CODE', () => { if (window.__editor) window.__editor.askPromo(ED, redeem); }, false);
     ctx.font = `600 15px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(244,241,234,0.5)';
     ctx.fillText(aura < 0 ? `AURA DEBT ${aura}. The shop is closed to you. Daily pays +${DAILY_AURA}. World clears pay. Cope.` : `Earn aura: +${WORLD_AURA} per world cleared (sublevels pay nothing), +5 world re-clear, +${DAILY_AURA} daily, login 5→40 each week, +5 friend levels (3/day). −1 per death. Debt is real.`, W / 2, 685);
   }
@@ -1311,6 +1319,7 @@
         ctx.restore();
         // iron ball: rust texture under a spherical shade
         ctx.save(); ctx.translate(h.bx, h.by);
+        ctx.scale(1.1, 1.1); // visual only: the ball's collision radius is unchanged
         ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(3, 26, 20, 5, 0, 0, Math.PI * 2); ctx.fill();
         if (texOk(TEX.rust)) { ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(TEX.rust, 60, 60, 200, 200, -26, -26, 52, 52); ctx.restore(); }
         const g = ctx.createRadialGradient(-9, -9, 3, 0, 0, 26);
@@ -1327,13 +1336,13 @@
         // motion blur ring + sparks
         ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke();
         ctx.rotate(clock * 14);
-        if (texOk(TEX.saw)) ctx.drawImage(TEX.saw, -31, -31, 62, 62); else ctx.drawImage(sawSprite, -30, -30, 60, 60);
+        if (texOk(TEX.saw)) ctx.drawImage(TEX.saw, -34, -34, 68, 68); else ctx.drawImage(sawSprite, -33, -33, 66, 66); // 10% over the 22px hit radius
         ctx.rotate(-clock * 14);
         for (let i = 0; i < 3; i++) { const a = clock * 20 + i * 2.1, r = 28 + (clock * 60 + i * 17) % 14; ctx.fillStyle = `rgba(255,${160 + i * 30},60,${0.9 - (r - 28) / 16})`; ctx.fillRect(Math.cos(a) * r, Math.sin(a) * r, 2, 2); }
         ctx.restore();
       } else if (h.type === 'cannon') {
         const x = h.x * T, y = h.y * T, d = h.dir || 1, cx = x + T / 2, cy = y + T / 2;
-        ctx.save(); ctx.translate(cx, cy); if (d < 0) ctx.scale(-1, 1);
+        ctx.save(); ctx.translate(cx, cy); if (d < 0) ctx.scale(-1, 1); ctx.scale(1.1, 1.1);
         if (texOk(TEX.cannon)) {
           const f = clamp(1 - (h.t % (h.every || 1.5)) * 5, 0, 1), rec = f * 6;
           ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(0, 19, 34, 5, 0, 0, Math.PI * 2); ctx.fill();
@@ -1829,6 +1838,7 @@
     get stateT() { return stateT; }, get lagT() { return lagT; }, get fade() { return fade; },
     variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return WORLD_SIZE; },
     get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
+    get hero() { return { x: p.x, y: p.y, tx: Math.floor((p.x + p.w / 2) / T), ty: Math.floor((p.y + p.h / 2) / T) }; },
   };
 
   // ---------- main loop ----------

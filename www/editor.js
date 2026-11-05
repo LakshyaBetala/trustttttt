@@ -171,10 +171,12 @@
     input.style.cssText = 'width:100%;box-sizing:border-box;font-size:15px;padding:10px;border-radius:8px;border:1px solid #444;background:#0f1116;color:#fff;font-family:inherit';
     if (kind === 'share') { h.textContent = 'Your level code — send it to a friend'; input.value = value; input.rows = 4; input.readOnly = true; }
     else if (kind === 'code') { h.textContent = "Paste a friend's level code"; input.placeholder = 'TI1.…'; }
+    else if (kind === 'promo') { h.textContent = 'Enter a code'; input.placeholder = 'code'; }
     else { h.textContent = 'Level title'; input.value = value; input.maxLength = 24; }
     const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;margin-top:12px;justify-content:flex-end';
     const mk = (label, fn, primary) => { const b = document.createElement('button'); b.textContent = label; b.style.cssText = `padding:10px 16px;border-radius:10px;border:0;font-weight:800;cursor:pointer;background:${primary ? '#f2c400' : '#2b2e34'};color:${primary ? '#1a1a1a' : '#fff'}`; b.onclick = fn; row.appendChild(b); };
     if (kind === 'share') { mk('Copy', () => { input.select(); try { navigator.clipboard.writeText(value); } catch (e) { document.execCommand('copy'); } api.toast('Copied.'); }, true); mk('Close', hideOverlay, false); }
+    else if (kind === 'promo') { mk('Redeem', () => { const v = input.value; hideOverlay(); if (promoCb) promoCb(v); }, true); mk('Cancel', hideOverlay, false); }
     else if (kind === 'code') { mk('Play', () => { const c = C.decode(input.value); if (!c) { h.textContent = 'That code is not valid. Ask for it again.'; return; } hideOverlay(); const level = C.compile(c); level.rows = c.rows; api.playCode(level); }, true); mk('Cancel', hideOverlay, false); }
     else { mk('Save', () => { title = input.value.trim() || 'My trap'; save(); hideOverlay(); }, true); mk('Cancel', hideOverlay, false); }
     // Escape closes, Enter presses the primary button (the game's own key handler ignores keys typed in here)
@@ -184,5 +186,6 @@
   function hideOverlay() { if (overlay) { overlay.remove(); overlay = null; } }
   function prompt(kind) { showOverlay(kind, title); }
 
-  root.__editor = { draw, pointer, key, verified, open: ed => { api = ed; sel = '#'; }, askCode: ed => { api = ed; showOverlay('code'); } };
+  let promoCb = null;
+  root.__editor = { draw, pointer, key, verified, open: ed => { api = ed; sel = '#'; }, askCode: ed => { api = ed; showOverlay('code'); }, askPromo: (ed, cb) => { api = ed; promoCb = cb; showOverlay('promo'); } };
 })(typeof window !== 'undefined' ? window : globalThis);
