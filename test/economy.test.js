@@ -52,5 +52,7 @@ ti.worldClear(9); assert.strictEqual(aura(), 52, 'a world re-clear pays +5');
   assert.deepStrictEqual(ids.map(k => SK[k].price), [0, 20, 50, 100, 200, 500], 'skin prices');
   for (const k of ids) { const s = SK[k]; assert.ok(s.tier && s.tierCol && s.effect && s.blurb.split('|').length === 3, `skin ${k} card data`); assert.ok(s.blurb.split('|').every(l => l.length <= 36), `skin ${k} blurb lines fit the card`); }
   assert.strictEqual(new Set(ids.map(k => SK[k].fx)).size, ids.length, 'every skin has its own single effect');
+  for (const k of ['sigma', 'rizz', 'goat']) { const l = SK[k].perk.split('|'); assert.ok(l.length === 3 && l.every(x => x.length <= 52), `${k} perk is three short lines`); }
+  for (const k of ['classic', 'npc', 'ohio']) assert.ok(!SK[k].perk, `${k} has no perk`);
 }
 console.log('ok: economy rules + skin audit');

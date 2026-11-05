@@ -37,11 +37,11 @@
     ohio: { name: 'Ohio', price: 50, tier: 'MID', tierCol: '#8cf542', ink: '#0f2a0a', head: '#d4ff7a', face: '#0f2a0a', hoodie: '#39b54a', glitch: true, fx: 'ohio',
       blurb: 'Only in Ohio. Glitches on purpose.|Physics is a suggestion there.|Lime hoodie. Cursed energy.', effect: 'glitch jitter + static trail' },
     sigma: { name: 'Sigma', price: 100, tier: 'VALID', tierCol: '#c9ced6', ink: '#0b0b0f', head: '#e8d8c3', face: '#0b0b0f', acc: 'shades', suit: '#1a1a24', fx: 'sigma',
-      blurb: 'Shades on. Grindset activated.|Dies in silence. Retries in silence.|Suit stays clean. You don\'t.', effect: 'dark smoke trail while you move', perk: 'perk: LOCK IN, danger rings + 3px of grace on every hit' },
+      blurb: 'Shades on. Grindset activated.|Dies in silence. Retries in silence.|Suit stays clean. You don\'t.', effect: 'dark smoke trail while you move', perk: 'Danger shows a red ring before it hits you.|Close calls that would kill others miss you.|Small help. Still hard.' },
     rizz: { name: 'Rizz', price: 200, tier: 'GOATED', tierCol: '#3ee0ff', ink: '#0e2a5a', head: '#f6d8c8', face: '#0e2a5a', acc: 'crown', hoodie: '#19c8ff', fx: 'rizz',
-      blurb: 'Electric fit. Crown. Unspoken rizz.|The narrator can\'t lie to this.|(It can. It will.)', effect: 'hearts float up when you chill', perk: 'perk: CHARM, chasers wait +0.5s, cannons fire 15% slower' },
+      blurb: 'Electric fit. Crown. Unspoken rizz.|The narrator can\'t lie to this.|(It can. It will.)', effect: 'hearts float up when you chill', perk: 'Lasers and acid start a little later.|Cannons shoot a little slower.|More time to react. Hearts mean it works.' },
     goat: { name: 'GOAT', price: 500, tier: 'MYTHIC', tierCol: '#f2c400', ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: true, chain: true, fx: 'goat',
-      blurb: 'Touched grass. Came back glowing.|For whoever finished world 5.|Or paid. No judgment. Some judgment.', effect: 'gold light trail while you move', perk: 'perk: HALO, one extra life per world run (0.9s shield)' },
+      blurb: 'Touched grass. Came back glowing.|For whoever finished world 5.|Or paid. No judgment. Some judgment.', effect: 'gold light trail while you move', perk: 'One extra life every world run.|A deadly hit bounces off and a gold shield|protects you for a moment. Falling still kills.' },
   };
   const LOGIN = [5, 10, 15, 20, 25, 30, 40], DAILY_AURA = 10, START_AURA = 10, DEBT_FLOOR = -50, FRIEND_AURA = 5, FRIEND_CAP_PER_DAY = 3;
   const PACKS = [{ n: 100, tag: 'starter' }, { n: 300, tag: '+30 bonus' }, { n: 1000, tag: 'GOAT pack' }];
@@ -299,7 +299,7 @@
   // No checkpoints anywhere: every death past a world's first sublevel restarts that world from sublevel 1.
   const gateOf = () => 0;
   let halo = false; // GOAT perk: one extra life per world run, armed when a world starts from sublevel 1
-  let shieldT = 0, lockT = 0; // GOAT shield seconds left; Sigma LOCK IN: seconds since a hazard was last in range (drives the rings), no time scaling anywhere
+  let shieldT = 0, lockT = 99; // GOAT shield seconds left; Sigma LOCK IN: seconds since a hazard was last in range (drives the rings), no time scaling anywhere
   function afterDeath() {
     if (li < 0 || subOf(li) === gateOf(li)) { resetAttempt(); return; }
     if (halo && skin === 'goat') { halo = false; resetAttempt(); say('Halo spent. Same sublevel, no restart. Once.'); floatText('HALO · respawn', '#f2c400', false); burst(p.x + p.w / 2, p.y + p.h / 2, 30, ['#ffd76a', '#fff6d0', '#ffffff']); return; }
@@ -449,10 +449,11 @@
   function showInterstitial() { if (store.get('adsFree', false)) return false; return false; }
   function buySkin(id) {
     const sk = SKINS[id];
-    if (owned.includes(id)) { skin = id; saveMeta(); toast(`${sk.name} equipped.`); sfx.win(); return; }
+    const what = sk.perk ? ' ' + sk.perk.split('|').slice(0, 2).join(' ') : '';
+    if (owned.includes(id)) { skin = id; saveMeta(); toast(`${sk.name} equipped.${what}`); sfx.win(); return; }
     if (aura < 0) { toast(`You're ${-aura} aura in debt. The shop doesn't take IOUs. Do the Daily.`); sfx.die(); return; }
     if (aura < sk.price) { toast(`Need ${sk.price - aura} more aura. Skill issue.`); sfx.die(); return; }
-    aura -= sk.price; owned.push(id); skin = id; saveMeta(); toast(`${sk.name} bought. Aura -${sk.price}.`); sfx.win();
+    aura -= sk.price; owned.push(id); skin = id; saveMeta(); toast(`${sk.name} bought. Aura -${sk.price}.${what}`); sfx.win();
   }
   let shake = 0, flash = 0, flashCol = '255,46,99', fade = 0, cardT = 9, cardText = null, hudHidden = false;
   let runMult = 1, lagT = 0, lagShown = false, flipT = 0, darkT = 0;
@@ -569,7 +570,7 @@
   let custom = null, customFrom = 'title';
   function loadLevel(i) {
     li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0;
-    if (i >= 0 && subOf(i) === 0) { halo = true; const pk = SKINS[skin].perk; if (pk) toast(`${SKINS[skin].name.toUpperCase()} ${pk.replace('perk: ', '')}`); } // a world run starts: GOAT's extra life is armed, the perk is announced cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
+    if (i >= 0 && subOf(i) === 0) { halo = true; const pk = SKINS[skin].perk; if (pk) { const l = pk.split('|'); G.later(1.2, () => G.card(`${SKINS[skin].name.toUpperCase()} PERK`, l[0] + ' ' + l[1])); } } // a world run starts: GOAT's extra life is armed, the perk is announced cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
     if (i >= 0 && subOf(i) === 0) cardText = { big: `WORLD ${worldOf(i) + 1} · ${WORLDS[worldOf(i)].name.toUpperCase()}`, small: WORLDS[worldOf(i)].tagline || '' };
     if (i >= 0 && i + 1 > best) { best = i + 1; saveMeta(); }
     resetAttempt(); say(A.say);
@@ -604,7 +605,7 @@
     });
     Object.assign(p, { w: 26, h: 26, vx: 0, vy: 0, onGround: false, coyote: 0, buffer: 0, face: 1, sx: 1, sy: 1, trail: [], ride: null, lock: 0, wc: 0, lastWall: 0 });
     grav = 1; inverted = false; laser = null; riser = null; debris = []; crushers = []; blocks = []; timers = []; s = {};
-    runMult = 1; lagT = 0; flipT = 0; darkT = 0; moved = false; pendingChasers = [];
+    runMult = 1; lagT = 0; flipT = 0; darkT = 0; moved = false; pendingChasers = []; lockT = 99; shieldT = 0;
     narr.hidden = false; hudHidden = false; ghostCur = []; ghostI = 0;
     spikeAnim.clear(); crumbles.clear(); springAnim.clear(); rebuildSpikes(); tilesDirty = true;
     state = 'play'; stateT = 0;
@@ -1309,10 +1310,13 @@
       ctx.font = `italic 600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.68)';
       sk.blurb.split('|').forEach((line, k) => ctx.fillText(line, tx, y + 86 + k * 17));
       ctx.font = `800 12px ${FONT}`; ctx.fillStyle = sk.tierCol; ctx.fillText('✦ ' + sk.effect, tx, y + 150);
-      if (sk.perk) { ctx.font = `700 11.5px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.8)'; ctx.fillText('★ ' + sk.perk, tx, y + 168); }
+      if (sk.perk) {
+        const lines = sk.perk.split('|'); rr(ctx, tx - 6, y + 160, cw - (tx - x) - 4, 14 + lines.length * 14, 6); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fill();
+        ctx.font = `700 11px ${FONT}`; lines.forEach((l, k) => { ctx.fillStyle = k ? 'rgba(244,241,234,0.78)' : sk.tierCol; ctx.fillText((k ? '' : '★ ') + l, tx, y + 170 + k * 14); });
+      }
       ctx.font = `800 18px ${FONT}`; ctx.fillStyle = isOn ? '#f2c400' : has ? '#9aa0aa' : aura >= sk.price ? '#f2c400' : 'rgba(255,255,255,0.4)';
-      ctx.fillText(isOn ? 'EQUIPPED' : has ? 'TAP TO EQUIP' : sk.price ? `${sk.price} AURA` : 'FREE', tx, y + ch - 26);
-      if (!has && sk.price && aura < sk.price && aura >= 0) { ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.fillText(`${sk.price - aura} more`, tx + 110, y + ch - 26); }
+      ctx.fillText(isOn ? 'EQUIPPED' : has ? 'TAP TO EQUIP' : sk.price ? `${sk.price} AURA` : 'FREE', tx, y + ch - 14);
+      if (!has && sk.price && aura < sk.price && aura >= 0) { ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.fillText(`${sk.price - aura} more`, tx + 110, y + ch - 14); }
       hits.push({ x, y, w: cw, h: ch, fn: () => buySkin(id) });
     });
     button(70, 600, 180, 54, '← BACK', () => { state = 'title'; stateT = 0; }, false);

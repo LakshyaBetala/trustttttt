@@ -46,8 +46,10 @@ const pit = (v, i) => { i.r = true; };
   const C = globalThis.CUSTOM, r = C.blank().map(x => x.split('')); r[12][2] = 'P'; r[12][12] = 'W'; r[12][29] = 'O';
   const L = C.compile({ title: 't', say: '', rows: r.map(x => x.join('')) }); L.rows = r.map(x => x.join(''));
   const { ti } = fresh('sigma');
-  globalThis.__tiBot = (v, i) => { i.r = v.cx < 430; }; ti.load(L, 'title');
+  globalThis.__tiBot = (v, i) => { i.r = v.cx < 430; }; ti.load(L, 'title'); ti.step(5);
+  assert.ok(!ti.lockedIn, 'nothing in range at spawn: no rings');
   let n = 0; while (n++ < 2400 && ti.state === 'play' && !ti.lockedIn) ti.step(1);
+  assert.ok(ti.hero.x > 300, `rings came on near the saw, not at spawn (x=${Math.round(ti.hero.x)})`);
   globalThis.__tiBot = null;
   assert.ok(ti.lockedIn, 'Sigma LOCK IN rings came on with the saw in range');
 }
