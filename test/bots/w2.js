@@ -11,15 +11,17 @@
   const gate = (v, i, s, key, x0, open) => {
     if (s[key]) return true;
     if (v.cx < x0 - 28) { hold(i, 1); return false; }
+    if (v.cx > x0 + 20) { hold(i, -1); return false; } // overshot the spot (landing momentum): walk back first
     if (open(s._t)) { s[key] = 1; hold(i, 1); return true; }
     hold(i, 0); return false;
   };
   const ball = (t, speed, amp = 1.1) => amp * Math.sin(t * speed); // pendulum angle; <0 = left of pivot
   const mod = (t, m) => ((t % m) + m) % m;
-  // bullets of a cannon firing every `every` s from x=start towards -x; returns x positions still in flight (x > minX)
+  // bullets of a cannon firing every `every` s from x=start towards -x: x positions in flight (x > minX) plus the next
+  // two not yet fired (x > start), so a jump can be checked against bullets that will exist before it lands.
   const bullets = (t, every, start, minX) => {
     const out = [];
-    for (let k = 1; k * every <= t; k++) { const x = start - 420 * (t - k * every); if (x > minX) out.push(x); }
+    for (let k = 1; k * every <= t + 2 * every; k++) { const x = start - 420 * (t - k * every); if (x > minX) out.push(x); }
     return out;
   };
 
@@ -35,7 +37,7 @@
     // 2 Leg day: wait at the pit edge until the ball just passed its lowest point, then jump the pit; hop 22-23.
     (v, i, s) => {
       clock(s);
-      if (!gate(v, i, s, '_go', 455, t => { const a = ball(t, 2); return a > 0.6; })) return;
+      if (!gate(v, i, s, '_go', 455, t => { const m = mod(t, Math.PI / 2); return m > 0.05 && m < 0.5; })) return;
       jumpAt(v, i, [455, 475], [840, 860]);
     },
     // 3 Spotter: onto the bench, wait for the vertical saw to rise, cross; jump off the bench end over 24-25.
@@ -65,11 +67,11 @@
         if (v.onGround && v.cx > 620) s._b = 1;
         return;
       }
-      if (!gate(v, i, s, '_c', 695, t => { const m = mod(t, 2 * Math.PI / 1.8); return m > 1.85 && m < 2.3; })) return;
-      jumpAt(v, i, [680, 700], [890, 910], [1085, 1105]);
+      if (!gate(v, i, s, '_c', 668, t => { const m = mod(t, 2 * Math.PI / 1.8); return m > 1.85 && m < 2.3; })) return;
+      jumpAt(v, i, [670, 700], [845, 900], [1060, 1130]);
     },
     // 6 Cardio: same jump spots at either speed; the saw at 27-28 is simply flown over.
-    (v, i, s) => { clock(s); hold(i, v.cx > 1200 ? -1 : 1); jumpAt(v, i, [230, 250], [650, 665], [1040, 1060]); },
+    (v, i, s) => { clock(s); hold(i, 1); jumpAt(v, i, [230, 250], [650, 665], [1040, 1060]); },
     // 7 Deadlift: on the ceiling, jump "down" over the spikes, then over the saw when it is just ahead.
     (v, i, s) => {
       const t = clock(s);
@@ -83,16 +85,20 @@
     (v, i, s) => {
       const t = clock(s), bs = bullets(t, 1.6, 1196, 840);
       i.j = true;
-      if (!gate(v, i, s, '_a', 490, t => { const a = ball(t, 1.7); return a < -0.6; })) return;
-      if (v.cx < 740) { jumpAt(v, i, [520, 545]); return; }
+      if (!gate(v, i, s, '_a', 490, t => { const m = mod(t, Math.PI / 1.7); return m > 0.05 && m < 0.6; })) return;
+      if (v.cx < 720) { jumpAt(v, i, [500, 520]); return; }
+      // hop over the 1-tall block at x 800 only when a jump from here meets no floor bullet (none can reach x < 840 anyway)
       if (!s._h) {
-        // hop over the block at 20 only if no bullet meets the landing (~980) or the flight
-        const ok = bs.every(x => { const xl = x - 420 * 0.68; return x < 900 || xl > 1060 || (x > 1100 && xl > 1040); }) && bs.every(x => Math.abs(x - 980) > 160 || x < 900);
-        if (v.onGround && near(v, 745, 770)) { if (ok) { s._h = 1; i.jPressed = true; hold(i, 1); } else hold(i, 0); return; }
-        hold(i, 1); return;
+        if (!gate(v, i, s, '_g', 760, () => !jumpHits(bs.map(x => x - 420 * 0.1), 770, 500))) return;
+        jumpAt(v, i, [755, 790]);
+        if (i.jPressed) s._h = 1;
+        return;
       }
-      hold(i, 1);
-      if (v.onGround && v.cx > 900) { const d = bs.map(x => x - v.cx).filter(d => d > 0); if (d.length && Math.min(...d) > 110 && Math.min(...d) < 330) i.jPressed = true; }
+      hold(i, v.cx > 1192 ? -1 : 1); // past the portal (x 1180) after a bullet hop: walk back into it
+      if (v.onGround && v.cx > 900 && v.cx <= 1192) {
+        const d = bs.map(x => x - v.cx).filter(d => d > 0);
+        if (d.length && Math.min(...d) < 330 && !jumpHits(bs, v.cx, 500)) i.jPressed = true;
+      }
     },
     // 9 PR attempt: three ledge jumps ahead of the acid, wait at the top until the ball swings away, run.
     (v, i, s) => {
@@ -106,15 +112,16 @@
     (v, i, s) => {
       clock(s);
       i.j = true;
-      const safe = t => Math.abs(ball(t, 1.8)) > 0.5;
+      // ball just passed its lowest point and is swinging away while the player crosses under the pivot (x 540)
+      const safe = t => { const m = mod(t, Math.PI / 1.8); return m > 0.05 && m < 0.7; };
       if (!s.t) {
-        if (!gate(v, i, s, '_a', 500, safe)) return;
-        jumpAt(v, i, [500, 520]);
+        if (!gate(v, i, s, '_a', 470, safe)) return;
+        jumpAt(v, i, [470, 490]);
         return;
       }
       hold(i, -1);
-      if (v.onGround && near(v, 1000, 1020)) i.jPressed = true;
-      if (v.onGround && near(v, 660, 690)) { if (safe(s._t)) i.jPressed = true; else hold(i, 0); }
+      if (v.onGround && near(v, 1020, 1040)) i.jPressed = true;
+      if (v.onGround && near(v, 650, 700)) { if (safe(s._t)) i.jPressed = true; else hold(i, 0); }
     },
   ];
 })(typeof window !== 'undefined' ? window : globalThis);

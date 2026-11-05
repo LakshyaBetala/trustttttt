@@ -1,18 +1,18 @@
 // World 4 solver bots: one universal safe route per sublevel, valid for every variant.
-// Levels expose hazard positions in s.hz / s.bul (see levels/w4.js expose/bullets) so routes can wait for a gap.
+// Levels expose ball/saw positions in s.hz (see levels/w4.js expose) so routes can wait for a gap; bullets come from the view.
 (function (root) {
   'use strict';
   const hold = (i, dir) => { i.l = dir < 0; i.r = dir > 0; };
   const near = (v, a, b) => v.cx >= a && v.cx <= b;
   const jumpAt = (v, i, ...wins) => { i.j = true; if (v.onGround && wins.some(([a, b]) => near(v, a, b))) i.jPressed = true; };
-  // Wrecking ball: wait 150px before the pivot (facing `dir`) until the ball crosses the bottom moving toward you:
-  // it then swings high over your side and only returns to the floor a half period later. Returns true while waiting.
+  // Wrecking ball: wait 150px before the pivot (facing `dir`) until the ball crosses the bottom swinging AWAY from you:
+  // you run under while it rises on the far side (~17px clearance); going as it swings toward you skims it by ~5px.
   const ballWait = (v, i, s, dir) => {
     for (const b of s.hz || []) {
       if (b.spec.type !== 'ball') continue;
       const px = b.spec.x * 40, w = px - dir * 150, rel = (v.cx - w) * dir;
       if (rel < -30 || rel > 6) continue;
-      const go = b.vx * dir < 0 && Math.abs(b.x - px) < 60;
+      const go = b.vx * dir > 0 && Math.abs(b.x - px) < 60;
       if (!go) { hold(i, 0); return true; }
     }
     return false;
@@ -27,11 +27,16 @@
     (v, i) => { hold(i, 1); i.j = v.cx < 700; },
     (v, i) => { hold(i, 1); jumpAt(v, i, [335, 350], [575, 590], [815, 830]); },
     (v, i, s) => {
-      const b = (s.bul || []).filter(q => q.x > v.cx).sort((a, c) => a.x - c.x)[0], d = b ? b.x - v.cx : 9999;
-      hold(i, near(v, 480, 570) && d > 300 && d < 650 ? 0 : 1);
+      // Real bullets (cannon phase varies). Before the pit (x<555) and past x=800 hop bullets in place: a running
+      // bullet jump there lands in the pit / past the portal (1020). Between, wait at the pit edge until the next
+      // bullet is jumpable so one running jump clears both. s.bhop: the current jump is an in-place hop.
+      const b = v.bullets.filter(q => q.x > v.cx).sort((a, c) => a.x - c.x)[0], d = b ? b.x - v.cx : 9999;
+      const stay = v.cx > 800 || near(v, 340, 555);
+      hold(i, near(v, 555, 575) && d > 330 && d < 700 ? 0 : 1);
       i.j = true;
-      if (v.onGround && d >= 60 && d <= 330) i.jPressed = true;
-      else jumpAt(v, i, [575, 590]);
+      if (v.onGround && d >= 60 && d <= (stay ? 160 : 330)) { i.jPressed = true; s.bhop = stay; }
+      else { jumpAt(v, i, [575, 590]); if (i.jPressed) s.bhop = false; }
+      if (s.bhop && (i.jPressed || !v.onGround)) hold(i, 0);
     },
     (v, i, s) => { hold(i, s.inv ? -1 : 1); jumpAt(v, i, [410, 425], [660, 675]); },
     (v, i, s) => {

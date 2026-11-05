@@ -1,1 +1,133 @@
-// World 3 bots.
+// World 3 solver bots: one universal safe route per sublevel, valid for every variant.
+// Timed hazards are identical across variants, so bots predict them from elapsed time; popups are read from view.blocks.
+(function (root) {
+  'use strict';
+  const hold = (i, dir) => { i.l = dir < 0; i.r = dir > 0; };
+  const near = (v, a, b) => v.cx >= a && v.cx <= b;
+  const jumpAt = (v, i, ...wins) => { i.j = true; if (v.onGround && wins.some(([a, b]) => near(v, a, b))) i.jPressed = true; };
+  const wallClimb = (v, i, side) => { if (!v.onGround && v.wall === side) i.jPressed = true; };
+  const clock = s => (s._n = (s._n || 0) + 1) / 120; // seconds since the attempt started (bot runs once per 120 Hz step)
+  // stand clear of a dropping block: step out if under it, else freeze until it rests. Returns true while a block is dropping.
+  const dropping = (v, i) => {
+    const b = v.blocks.find(b => b.st !== 'rest');
+    if (!b) return false;
+    if (!v.onGround) return true; // mid-air: keep the current input, a stopped hop lands on whatever was being dodged
+    if (v.cx + 40 > b.x && v.cx - 40 < b.x + b.w) hold(i, v.cx < b.x + b.w / 2 ? -1 : 1); else hold(i, 0);
+    return true;
+  };
+  const hug = b => (b ? [b.x - 30, b.x - 5] : [-9, -9]); // jump window pressed against a resting block's left face (climbs it)
+  const bulletNear = (t, cannons, lo, hi) => cannons.some(c => {
+    const x0 = (c.x + 0.5) * 40 + c.dir * 24;
+    for (let ts = c.every - (c.phase || 0); ts <= t; ts += c.every) { const x = x0 + c.dir * c.speed * (t - ts); if (x >= lo && x <= hi) return true; }
+    return false;
+  });
+  const ballLow = (t, b, dur, thr) => { // true if the ball's centre dips below y=thr during the next `dur` seconds
+    for (let u = 0; u <= dur; u += 1 / 60) { const a = 1.1 * Math.sin((t + u + (b.phase || 0)) * b.speed); if (b.y * 40 + Math.cos(a) * b.len > thr) return true; }
+    return false;
+  };
+  const sawX = (t, h) => h.x0 * 40 + (h.x1 - h.x0) * 40 * (1 - Math.cos(t * h.speed)) / 2;
+  const sawHit = (t, h, v) => { for (let u = 0; u <= 0.3; u += 1 / 60) if (Math.abs(sawX(t + u, h) - (v.cx + v.vx * u)) < 48) return true; return false; };
+
+  const C2 = [{ x: 30, y: 12, dir: -1, every: 1.5, speed: 380 }];
+  const C7 = [{ x: 30, y: 1, dir: -1, every: 1.6, speed: 380, phase: 0.2 }];
+  const BA = { x: 11, y: 1, len: 454, speed: 1.5 }, BB = { x: 21, y: 1, len: 454, speed: 1.5, phase: 0.7 };
+  const SAW4 = { x0: 14, y0: 12.45, x1: 18, y1: 12.45, speed: 2.5 };
+  const B8 = { x: 16, y: 0, len: 420, speed: 1.5 };
+  const B10 = { x: 6, y: 1, len: 454, speed: 1.5 };
+
+  (root.BOTS = root.BOTS || {})[3] = [
+    // 1 Seen: hop the pit, wait for the bubble to land, cross it, clear whatever the end throws.
+    (v, i) => {
+      if (dropping(v, i)) return;
+      hold(i, 1); jumpAt(v, i, [160, 180], [400, 440], [925, 945], hug(v.blocks[1]));
+    },
+    // 2 Pinged: hop bullets, jump the step, wait for the popup, climb it to the moved portal.
+    (v, i, s) => {
+      const t = clock(s), b = v.blocks[0];
+      i.j = true;
+      if (s._hop && !v.onGround && t - s._hop < 0.7) { hold(i, 0); return; }
+      if (!dropping(v, i)) { hold(i, 1); jumpAt(v, i, [500, 540], hug(b)); }
+      // past the step, hop in place: a running hop would carry the player under the dropping popup
+      if (v.onGround && !i.jPressed && bulletNear(t, C2, v.cx + 60, v.cx + 150)) { i.jPressed = true; if (v.cx > 650) { s._hop = t; hold(i, 0); } }
+    },
+    // 3 Left on read: wait on solid ground for each ball to swing clear, sprint the crumble gates, finish past the end trap.
+    (v, i, s) => {
+      const t = clock(s), b = v.blocks[0];
+      if (dropping(v, i)) return;
+      i.j = true;
+      if (v.cx < 240) { hold(i, 1); return; }
+      if (v.cx < 262) { hold(i, ballLow(t, BA, 1.3, 440) ? 0 : 1); return; }
+      if (v.onGround && v.ty === 12 && near(v, 600, 652)) { hold(i, ballLow(t, BB, 1.3, 440) ? 0 : 1); return; }
+      hold(i, 1); jumpAt(v, i, [945, 965], hug(b));
+    },
+    // 4 Muted: spring over the wall, land short of the saw lane, hop the saw when it is about to hit, hug-jump the wall.
+    (v, i, s) => {
+      const t = clock(s);
+      if (dropping(v, i)) return;
+      i.j = true;
+      if (!v.onGround && v.cy < 350) { hold(i, v.cx < 453 ? 1 : 0); return; } // spring flight: clear the wall, then drop short of the saw lane
+      hold(i, 1); jumpAt(v, i, [855, 875]);
+      if (v.onGround && near(v, 460, 760) && sawHit(t, SAW4, v)) i.jPressed = true;
+    },
+    // 5 Spam: board the low mover as it leaves its left end (between bullets), hop to the high mover, drop onto the ledge.
+    (v, i, s) => {
+      const [m1, m2] = v.movers, b = v.blocks[0];
+      i.j = true;
+      if (v.riding && v.cy > 400) { hold(i, 0); if (m1.x >= 520) { hold(i, 1); i.jPressed = true; } return; }
+      if (v.riding) { hold(i, m2.x >= 820 ? 1 : 0); return; }
+      if (v.onGround && v.cx > 950) s._f = 1; // landed past the pit: the mover-flight rule below no longer applies
+      if (!s._f && v.ty <= 11 && !v.onGround) { hold(i, v.cy < 400 && v.cx > 900 ? 0 : 1); return; }
+      if (v.cx < 320) { hold(i, v.cx < 290 ? 1 : 0); if (v.onGround && v.cx >= 280 && m1.x <= 335 && m1.dir > 0) { hold(i, 1); i.jPressed = true; } return; }
+      if (dropping(v, i)) return;
+      hold(i, 1); if (v.ty === 12) jumpAt(v, i, [955, 1075], hug(b));
+    },
+    // 6 Read receipts: take the troll portal, then wall-climb the right wall to the real one.
+    (v, i, s) => {
+      i.j = true;
+      if (!s.t) { hold(i, 1); return; }
+      if (v.cy < 110) { hold(i, -1); return; }
+      hold(i, 1); jumpAt(v, i, [1170, 1195]); wallClimb(v, i, 1);
+    },
+    // 7 Group call: walk on the ceiling, run-jump the ceiling spikes, hop bullets in place, finish on the floor.
+    (v, i, s) => {
+      const t = clock(s), b = v.blocks[0];
+      i.j = true;
+      if (!s.g) { hold(i, 1); return; }
+      if (s.g === 1) {
+        if (s._hop && t - s._hop < 0.7) { hold(i, 0); return; }
+        hold(i, 1); jumpAt(v, i, [430, 470], [690, 740]);
+        if (v.onGround && !i.jPressed && bulletNear(t, C7, v.cx + 60, v.cx + 150)) { i.jPressed = true; s._hop = t; hold(i, 0); }
+        return;
+      }
+      if (v.onGround) s._f = 1;
+      if (!s._f) { hold(i, v.cx < 900 ? 1 : 0); return; } // falling after the flip-back: land before the end trap
+      if (dropping(v, i)) return;
+      hold(i, 1); jumpAt(v, i, [955, 1075], hug(b));
+    },
+    // 8 Typing: wait for the bubble, climb it, wait out the ball, jump off its far end, finish past the end trap.
+    (v, i, s) => {
+      const t = clock(s);
+      if (dropping(v, i)) return;
+      i.j = true;
+      if (!s.a) { hold(i, 1); return; }
+      if (v.ty === 11 && v.onGround) {
+        if (v.cx < 548) { hold(i, ballLow(t, B8, 1.0, 390) ? 0 : 1); return; }
+        hold(i, 1); jumpAt(v, i, [750, 800]); return;
+      }
+      if (!v.onGround) { hold(i, 1); return; }
+      hold(i, 1); jumpAt(v, i, [425, 455], [955, 1075], hug(v.blocks[1]));
+    },
+    // 9 Unsend: climb the falling platforms; once the level flips the controls, flip the held direction.
+    (v, i, s) => { hold(i, s.i ? -1 : 1); jumpAt(v, i, [180, 215], [370, 387], [610, 627], [850, 867]); },
+    // 10 Admin: take the middle (troll) portal, step out from under the bubble, wait for the ball, run back to spawn.
+    (v, i, s) => {
+      const t = clock(s);
+      i.j = false;
+      if (!s.t) { hold(i, 1); return; }
+      const tt = t - (s._t0 || (s._t0 = t));
+      if (v.cx > 445) { hold(i, -1); return; }
+      if (!s._go && ballLow(tt, B10, 1.2, 440)) { hold(i, 0); return; }
+      s._go = 1; hold(i, -1); // committed: never stop inside the swing
+    },
+  ];
+})(typeof window !== 'undefined' ? window : globalThis);

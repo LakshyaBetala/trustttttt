@@ -48,7 +48,7 @@
       say: 'The cannon is decorative. Walk. Do not jump, jumping is cringe.',
       taunt: 'Decorative. Like your aura.',
       map: build(m => { m.pit(7, 9); m.put(14, 12, '#'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
-      hazards: [{ type: 'cannon', x: 30, y: 12, dir: -1, every: 1.5, speed: 480, phase: 1.0 }],
+      hazards: [{ type: 'cannon', x: 30, y: 12, dir: -1, every: 2.0, speed: 480, phase: 0.25 }],
       variants: [
         { tick(s, p, G) { once(s, 'a', p.tx >= 17, () => { G.spikes(20, 21, 12); G.say('Spikes AND bullets. Multitask.'); }); } },
         { say: 'The cannon shoots blanks. Walk under them. Trust.', tick(s, p, G) { once(s, 'a', p.tx >= 17, () => { G.collapse(20, 21, 13, 17); G.say('Not blanks. Also the floor left.'); }); } },
@@ -73,7 +73,7 @@
         },
         {
           tick(s, p, G) {
-            once(s, 'a', p.tx >= 6, () => { G.popup('ad', 560, 0.6); G.hazard({ type: 'cannon', x: 30, y: 10, dir: -1, every: 1.0, speed: 500 }); G.say('AD: climb it. Ignore the cannon. It is sponsored.'); });
+            once(s, 'a', p.tx >= 6, () => { G.popup('ad', 560, 0.6); G.hazard({ type: 'cannon', x: 30, y: 12, dir: -1, every: 1.5, speed: 500 }); G.say('AD: climb it. Ignore the cannon. It is sponsored.'); });
             once(s, 'b', s.a && p.onGround && p.ty <= 9 && p.tx >= 9 && p.tx <= 18, () => { G.laser(460, 0.5); G.say('Wall behind you. Bullets ahead. Keep low.'); });
           },
         },
@@ -95,7 +95,7 @@
         { say: 'Gravity is optional. The saw is not. Hop it.', hazards: [{ type: 'saw', x0: 17, y0: 1.55, x1: 18.5, y1: 1.55, speed: 2.5 }], tick: flipTick },
         {
           say: 'Gravity is optional. Nothing up there. Enjoy the view.',
-          tick(s, p, G) { flipTick(s, p, G); once(s, 'c', s.h, () => { G.crusher(1120); G.say('Something is up there. Was. Now it is down here.'); }); },
+          tick(s, p, G) { flipTick(s, p, G); once(s, 'c', s.h, () => { G.spikes(27, 28, 12); G.say('Something is up there. Was. Now it is down here.'); }); },
         },
       ],
     },
@@ -104,16 +104,16 @@
       say: 'Spring, then ledge. Hold JUMP on the spring. The ledge is solid. Mostly.',
       taunt: 'Mostly.',
       map: build(m => { m.put(5, 12, 'S'); m.fill(10, 18, 6, 6, 'C'); m.fill(22, 30, 6, 6, '#'); m.put(2, 12, 'P'); m.put(29, 5, 'O'); }),
-      tick(s, p, G) { once(s, 'l', true, () => G.laser(360, 0.4)); },
+      tick(s, p, G) { once(s, 'l', true, () => G.laser(360, 0.7)); },
       variants: [
         {
           map: build(m => { m.put(5, 12, 'S'); m.fill(10, 18, 6, 6, 'C'); m.fill(22, 30, 6, 6, '#'); m.fill(13, 14, 2, 2, '#'); m.fill(13, 14, 3, 3, 'v'); m.put(2, 12, 'P'); m.put(29, 5, 'O'); }),
-          tick(s, p, G) { once(s, 'l', true, () => G.laser(360, 0.4)); once(s, 'a', p.onGround && p.ty <= 6, () => G.say('Low ceiling. No hopping. Wall behind you.')); },
+          tick(s, p, G) { once(s, 'l', true, () => G.laser(360, 0.7)); once(s, 'a', p.onGround && p.ty <= 6, () => G.say('Low ceiling. No hopping. Wall behind you.')); },
         },
         {
           say: 'Spring, ledge, portal. Nothing drops on you this time.',
           tick(s, p, G) {
-            once(s, 'l', true, () => G.laser(360, 0.4));
+            once(s, 'l', true, () => G.laser(360, 0.7));
             once(s, 'a', p.onGround && p.ty <= 6, () => { G.popup('battery', 930, 0.1); G.say('Something dropped. Jump it. Wall behind you.'); });
           },
         },
@@ -122,7 +122,7 @@
           onJump(s, p, G) {
             if (!s.m && p.tx >= 18 && p.ty <= 6) { s.m = 1; G.movePortal(0, 29, 12); G.laser(0, 99); G.say('Portal went downstairs. Wall is gone. Stand still at the end.'); }
           },
-          tick(s, p, G) { once(s, 'l', true, () => G.laser(360, 0.4)); },
+          tick(s, p, G) { once(s, 'l', true, () => G.laser(360, 0.7)); },
         },
       ],
     },
@@ -130,25 +130,25 @@
       title: 'Lights out',
       say: 'Climb the cyan wall. Lights stay on. Nothing on the ledge.',
       taunt: 'Lights off. Ledge on. You off.',
-      map: build(m => { m.ceiling(); m.fill(19, 19, 5, 12, 'H'); m.fill(20, 30, 5, 5, '#'); m.put(2, 12, 'P'); m.put(29, 4, 'O'); }),
+      map: build(m => { m.ceiling(); m.pit(20, 30); m.fill(19, 19, 5, 12, 'H'); m.fill(20, 30, 5, 5, '#'); m.put(2, 12, 'P'); m.put(29, 4, 'O'); }),
       variants: [
         {
           tick(s, p, G) {
-            once(s, 'd', p.tx >= 12, () => { G.dark(2.5); G.say('Low power mode. Climb by feel.'); });
-            once(s, 'top', p.onGround && p.ty <= 4, () => { G.set(21, 30, 5, 'F'); G.say('Ledge is on a timer. Do not stop.'); });
+            once(s, 'd', p.tx >= 12, () => { G.dark(2.5); G.say('Low aura mode. Climb by feel.'); });
+            once(s, 'top', p.onGround && p.ty <= 4, () => { G.set(21, 30, 5, 'F'); G.laser(200, 2); G.say('Ledge is on a timer. Do not stop.'); });
           },
         },
         {
           tick(s, p, G) {
-            once(s, 'd', p.tx >= 12, () => { G.dark(2.5); G.say('Low power mode. Climb by feel.'); });
-            once(s, 'top', p.onGround && p.ty <= 4, () => { G.crusher(1000); G.say('Something on the ledge. Hop it.'); });
+            once(s, 'd', p.tx >= 12, () => { G.dark(2.5); G.say('Low aura mode. Climb by feel.'); });
+            once(s, 'top', p.onGround && p.ty <= 4, () => { G.set(23, 24, 5, '.'); G.laser(200, 2); G.say('Something on the ledge. Hop it.'); });
           },
         },
         {
           say: 'Climb the cyan wall. The ledge has a cannon. I am honest now.',
           tick(s, p, G) {
             once(s, 'd', p.tx >= 12, () => { G.dark(2.5); G.say('Honest AND dark. Climb by feel.'); });
-            once(s, 'top', p.onGround && p.ty <= 4, () => { G.hazard({ type: 'cannon', x: 30, y: 4, dir: -1, every: 1.2, speed: 500, phase: 0.9 }); G.say('Told you. Cannon. Hop the bullets.'); });
+            once(s, 'top', p.onGround && p.ty <= 4, () => { G.hazard({ type: 'cannon', x: 30, y: 4, dir: -1, every: 1.2, speed: 500, phase: 0.9 }); G.laser(200, 2); G.say('Told you. Cannon. Hop the bullets.'); });
           },
         },
       ],
@@ -164,7 +164,7 @@
           tick(s, p, G) {
             once(s, 'z', p.tx >= 3, () => G.speed(1.5));
             once(s, 'i', p.tx >= 5, () => { G.invert(true); s.inv = 1; G.say('Flipped. Deal with it.'); });
-            once(s, 'h', p.tx >= 16, () => { G.dropHud(0.4); G.say('Your aura is heavy.'); });
+            once(s, 'h', p.tx >= 26 && p.onGround, () => { G.dropHud(0.4); G.say('Your aura is heavy.'); });
           },
         },
         {
@@ -172,7 +172,7 @@
           tick(s, p, G) {
             once(s, 'z', p.tx >= 3, () => G.speed(1.5));
             once(s, 'i', p.tx >= 5, () => G.say('Controls are normal. That was the trick.'));
-            once(s, 'h', p.tx >= 16, () => { G.dropHud(0.4); G.say('Your aura is heavy.'); });
+            once(s, 'h', p.tx >= 26 && p.onGround, () => { G.dropHud(0.4); G.say('Your aura is heavy.'); });
           },
         },
         {
@@ -180,7 +180,7 @@
             once(s, 'z', p.tx >= 3, () => G.speed(1.5));
             once(s, 'i', p.tx >= 5, () => { G.invert(true); s.inv = 1; G.say('Flipped. Deal with it.'); });
             once(s, 'u', p.tx >= 18, () => { G.invert(false); s.inv = 0; G.say('Flipped back. Keep up.'); });
-            once(s, 'h', p.tx >= 16, () => { G.dropHud(0.4); G.say('Your aura is heavy.'); });
+            once(s, 'h', p.tx >= 26 && p.onGround, () => { G.dropHud(0.4); G.say('Your aura is heavy.'); });
           },
         },
       ],
@@ -205,7 +205,7 @@
       map: build(m => { m.pit(8, 14); m.fill(8, 14, 13, 13, 'C'); m.put(18, 12, '#'); m.spikes(25, 26); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
       hazards: [
         { type: 'ball', x: 11, y: -2, len: 500, amp: 0.45, speed: 1.6 },
-        { type: 'cannon', x: 30, y: 12, dir: -1, every: 1.3, speed: 480, phase: 0.2 },
+        { type: 'cannon', x: 30, y: 12, dir: -1, every: 2.0, speed: 480, phase: 1.0 },
       ],
       variants: [
         { tick(s, p, G) { once(s, 'l', true, () => G.laser(380, 1.0)); } },
@@ -217,12 +217,12 @@
           },
         },
         {
-          map: build(m => { m.pit(8, 14); m.fill(8, 14, 13, 13, 'C'); m.put(18, 12, '#'); m.fill(19, 24, 13, 13, 'C'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
+          map: build(m => { m.pit(8, 14); m.fill(8, 14, 13, 13, 'C'); m.put(18, 12, '#'); m.pit(19, 24); m.fill(19, 24, 13, 13, 'C'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
           hazards: [
             { type: 'ball', x: 11, y: -2, len: 500, amp: 0.6, speed: 1.6 },
-            { type: 'cannon', x: 30, y: 12, dir: -1, every: 1.3, speed: 480, phase: 0.2 },
+            { type: 'cannon', x: 30, y: 12, dir: -1, every: 2.0, speed: 480, phase: 1.0 },
           ],
-          tick(s, p, G) { once(s, 'l', true, () => { G.laser(420, 1.0); G.say('No spikes this time. The floor after the pillar is also a lie.'); }); },
+          tick(s, p, G) { once(s, 'l', true, () => { G.laser(380, 1.0); G.say('No spikes this time. The floor after the pillar is also a lie.'); }); },
         },
       ],
     },

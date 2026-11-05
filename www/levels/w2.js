@@ -9,7 +9,7 @@
   const seq = (...fns) => (s, p, G, dt) => fns.forEach(f => f(s, p, G, dt));
   const cardio = (s, p, G) => { if (!s.z && p.tx >= 3) { s.z = 1; G.speed(1.7); } };
   const deadlift = (s, p, G) => {
-    if (!s.g && p.onGround && p.tx >= 5) { s.g = 1; G.gravity(-1); G.say('Up. Walk the ceiling. Spikes, then the saw. Jump DOWN over it.'); }
+    if (!s.g && p.onGround && p.tx >= 3) { s.g = 1; G.gravity(-1); G.say('Up. Walk the ceiling. Spikes, then the saw. Jump DOWN over it.'); }
     if (s.g === 1 && p.tx >= 25) { s.g = 2; G.gravity(1); G.say('Rack it. Down you go.'); }
   };
   const sweat = (s, p, G) => { if (!s.r) { s.r = 1; G.riser(80, 0.5); } };
@@ -73,14 +73,14 @@
       say: 'Plates fall when you step on them. Wrecking ball swings over the rack. Wait on the solid bench, nowhere else.',
       taunt: 'Bench has a weight limit. You.',
       map: build(m => {
-        m.pit(7, 28); m.fill(9, 12, 12, 12, 'F'); m.fill(15, 17, 12, 12, '#'); m.fill(20, 22, 12, 12, 'F'); m.fill(25, 27, 12, 12, 'F');
+        m.pit(7, 28); m.fill(9, 12, 12, 12, 'F'); m.fill(15, 17, 12, 12, '#'); m.fill(19, 22, 12, 12, 'F'); m.fill(25, 28, 12, 12, 'F');
         m.put(2, 12, 'P'); m.put(30, 12, 'O');
       }),
       hazards: [{ type: 'ball', x: 16, y: 0, len: 400, speed: 1.8 }],
       variants: [
         { tick: at(20, (s, p, G) => { G.laser(150, 0.5); G.say('Coach is coming to check your form.'); }) },
         { tick: at(20, (s, p, G) => { G.spikes(29, 29, 12); G.say('Grass! Lol no. Spikes.'); }) },
-        { tick: at(20, (s, p, G) => { G.dropHud(0.6); G.say('Your aura is heavy. Like, physically.'); }) },
+        { tick: at(16, (s, p, G) => { G.dropHud(0.6); G.say('Your aura is heavy. Like, physically.'); }) },
       ],
     },
     {
@@ -90,7 +90,7 @@
       map: build(m => {
         m.pit(7, 8); m.spikes(12, 13); m.pit(17, 19); m.put(2, 12, 'P'); m.put(30, 12, 'O');
       }),
-      hazards: [{ type: 'saw', x0: 27, y0: 12.45, x1: 28, y1: 12.45, speed: 4 }],
+      hazards: [{ type: 'saw', x0: 28.5, y0: 12.45, x1: 29.5, y1: 12.45, speed: 4 }],
       tick: cardio,
       variants: [
         { tick: seq(cardio, at(15, (s, p, G) => { G.spikes(21, 22, 12); G.say('Incline mode. Spikes are the incline.'); })) },
@@ -107,7 +107,7 @@
       tick: deadlift,
       variants: [
         { tick: seq(deadlift, at(8, (s, p, G) => { G.spikes(14, 14, 1, 'v'); G.say('Extra plate. Extra spike.'); })) },
-        { tick: seq(deadlift, at(8, (s, p, G) => { G.dropBubble(0.4); G.say('...'); })) },
+        { tick: seq(deadlift, at(8, (s, p, G) => { G.lag(0.5); G.say('Reconnecting. Hold the lift.'); })) },
         { tick: seq(deadlift, at(8, (s, p, G) => { G.flipScreen(99); G.say('Vertigo. Part of the lift.'); })) },
       ],
     },
@@ -144,8 +144,8 @@
       say: 'Last set. Touch the grass at the end and you are free. I would never lie on a rest day.',
       taunt: 'Grass was fake. Like your gains.',
       troll: [0],
-      map: build(m => { m.spikes(14, 15); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
-      hazards: [{ type: 'ball', x: 14.5, y: -2, len: 420, speed: 1.8 }],
+      map: build(m => { m.spikes(13, 14); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
+      hazards: [{ type: 'ball', x: 13.5, y: -2, len: 420, speed: 1.8 }],
       onTroll: grass,
       variants: [
         { onTroll(s, p, G) { grass(s, p, G); G.spikes(22, 23, 12); } },

@@ -842,7 +842,23 @@
   }
 
   // ---------- rendering ----------
+  // Dev hook: renders the app icon / splash from the game's own art so store assets match the game (see assets/).
+  let iconMode = '';
+  window.__icon = mode => { iconMode = mode; narr.mood = 'smug'; };
+  function drawIcon() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const bg = ctx.createRadialGradient(cvs.width / 2, cvs.height * 0.42, 10, cvs.width / 2, cvs.height / 2, cvs.height * 0.75);
+    bg.addColorStop(0, '#2a2e38'); bg.addColorStop(1, '#0f1115'); ctx.fillStyle = bg; ctx.fillRect(0, 0, cvs.width, cvs.height);
+    ctx.setTransform(k, 0, 0, k, ox, oy);
+    if (iconMode === 'splash') { drawLogo(W / 2, H / 2 - 30, 1.25); ctx.font = `italic 600 22px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(244,241,234,0.7)'; ctx.fillText('hardest game ever made. allegedly.', W / 2, H / 2 + 190); return; }
+    const cx = W / 2, cy = H / 2 + 14, r = 300;
+    ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 22; ctx.beginPath(); ctx.arc(cx, cy - 14, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(cx, cy - 14, r - 14, 0, Math.PI * 2); ctx.stroke();
+    narr.blink = 1; narr.shown = narr.text.length; drawNarrFace(cx, cy, 13.5);
+  }
+
   function render() {
+    if (iconMode) { drawIcon(); return; }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const inMenu = state === 'title' || state === 'end';
     const par = inMenu ? Math.sin(clock * 0.3) * 6 : -((p.x + p.w / 2) - W / 2) / (W / 2) * 8;

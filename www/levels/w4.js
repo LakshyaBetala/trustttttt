@@ -19,12 +19,6 @@
       return { spec: h, x: q.x, y: q.y, vx: (q.x - o.x) / dt, vy: (q.y - o.y) / dt };
     });
   };
-  // cannon(x, every, speed): bullet x positions of a cannon at tile x firing left (dir -1), phase 0, open corridor.
-  const bullets = (s, h) => {
-    const x0 = (h.x + 0.5) * T + h.dir * 24, v = h.dir * (h.speed || 420), out = [];
-    for (let k = 1; k * h.every <= s.ht; k++) { const x = x0 + v * (s.ht - k * h.every); if (x > 40 && x < 1240) out.push({ x, y: (h.y + 0.5) * T }); }
-    return out;
-  };
 
   const BALL = (x, extra) => ({ type: 'ball', x, y: 1, len: 440, speed: 2.0, ...extra });
   const SAW = (x0, x1, y = 12.45, speed = 7) => ({ type: 'saw', x0, y0: y, x1, y1: y, speed });
@@ -119,7 +113,7 @@
           say: 'Hold both springs. The ceiling spikes are decorative.',
           tick(s, p, G) {
             if (!s.a && !p.onGround && p.tx >= 19) { s.a = 1; G.lag(0.6); G.say('Reconnecting...'); }
-            if (!s.b && p.tx >= 26) { s.b = 1; G.popup('rate', 1180, 0.5); G.say('Rate the level before you leave. Quickly.'); }
+            if (!s.b && p.tx >= 26) { s.b = 1; G.popup('rate', 950, 0.5); G.say('Rate the level before you leave. Quickly.'); }
           },
         },
       ],
@@ -139,11 +133,12 @@
       title: 'Low power',
       say: 'Cannon on the right. Bullets are slow. Jump late.',
       taunt: 'Jumped late. As instructed.',
-      map: build(m => { m.pit(15, 16); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
+      // portal 7 tiles short of the cannon: a bullet spawning next to the portal would give no tell
+      map: build(m => { m.pit(15, 16); m.put(2, 12, 'P'); m.put(25, 12, 'O'); }),
       variants: [
-        { hazards: [{ type: 'cannon', x: 30, y: 12, dir: -1, every: 1.4 }], tick(s, p, G, dt) { s.ht = (s.ht || 0) + dt; s.bul = bullets(s, { x: 30, y: 12, dir: -1, every: 1.4 }); if (!s.d && p.tx >= 6) { s.d = 1; G.dark(99); G.card('LOW POWER MODE', 'bullets still full brightness'); } } },
-        { say: 'Bullets are faster today. Jump early.', hazards: [{ type: 'cannon', x: 30, y: 12, dir: -1, every: 1.1, speed: 460 }], tick(s, p, G, dt) { s.ht = (s.ht || 0) + dt; s.bul = bullets(s, { x: 30, y: 12, dir: -1, every: 1.1, speed: 460 }); if (!s.d && p.tx >= 6) { s.d = 1; G.flipScreen(99); G.say('Low power mode flips the screen. Known issue.'); } } },
-        { hazards: [{ type: 'cannon', x: 30, y: 12, dir: -1, every: 1.4, speed: 520 }], tick(s, p, G, dt) { s.ht = (s.ht || 0) + dt; s.bul = bullets(s, { x: 30, y: 12, dir: -1, every: 1.4, speed: 520 }); if (!s.d && p.tx >= 6) { s.d = 1; G.dark(99); } if (!s.l && p.tx >= 12) { s.l = 1; G.lag(0.5); G.say('Reconnecting... bullets do not wait.'); } } },
+        { hazards: [{ type: 'cannon', x: 30, y: 12, dir: -1, every: 1.4 }], tick(s, p, G) { if (!s.d && p.tx >= 6) { s.d = 1; G.dark(99); G.card('LOW POWER MODE', 'bullets still full brightness'); } } },
+        { say: 'Bullets are faster today. Jump early.', hazards: [{ type: 'cannon', x: 30, y: 12, dir: -1, every: 1.1, speed: 460 }], tick(s, p, G) { if (!s.d && p.tx >= 6) { s.d = 1; G.flipScreen(99); G.say('Low power mode flips the screen. Known issue.'); } } },
+        { hazards: [{ type: 'cannon', x: 30, y: 12, dir: -1, every: 1.4, speed: 520 }], tick(s, p, G) { if (!s.d && p.tx >= 6) { s.d = 1; G.dark(99); } if (!s.l && p.tx >= 12) { s.l = 1; G.lag(0.5); G.say('Reconnecting... bullets do not wait.'); } } },
       ],
     },
     {
@@ -173,9 +168,10 @@
       troll: [0],
       map: build(m => { m.spikes(12, 13); m.put(2, 12, 'P'); m.put(28, 12, 'O'); }),
       tick(s, p, G, dt) { expose(s, dt); },
+      onTroll(s, p, G) { s.t = 1; G.card('WORLD 5', '"lol no"'); G.addPortal(2, 12); G.set(11, 17, 13, 'C'); G.laser(-120, 0.8); const b = BALL(15); G.hazard(b); track(s, b, s.ht - 1 / 120); G.say("Real one's at spawn. Bridge crumbles. Ball's on fire. Laser's slow. Go."); },
       variants: [
-        { onTroll(s, p, G) { s.t = 1; G.card('WORLD 5', '"lol no"'); G.addPortal(2, 12); G.set(11, 17, 13, 'C'); G.laser(-120, 0.8); const b = BALL(15); G.hazard(b); track(s, b, s.ht - 1 / 120); G.say("Real one's at spawn. Bridge crumbles. Ball's on fire. Laser's slow. Go."); } },
-        { say: 'Last one. This time the portal is real. Fr fr.', onTroll(s, p, G) { s.t = 1; G.card('WORLD 5', '"you wish"'); G.addPortal(2, 12); G.set(14, 20, 13, 'C'); G.laser(-120, 0.8); const b = BALL(18); G.hazard(b); track(s, b, s.ht - 1 / 120); G.say('It was not. Back to spawn. Mind the ball.'); } },
+        {},
+        { say: 'Last one. This time the portal is real. Fr fr.', onTroll(s, p, G) { s.t = 1; G.card('WORLD 5', '"you wish"'); G.addPortal(2, 12); G.set(18, 24, 13, 'C'); G.laser(-120, 0.8); const b = BALL(13); G.hazard(b); track(s, b, s.ht - 1 / 120); G.say('It was not. Back to spawn. Mind the ball.'); } },
         { onTroll(s, p, G) { s.t = 1; G.card('WORLD 5', '"almost"'); G.addPortal(2, 12); G.set(9, 14, 13, 'C'); G.laser(-120, 0.8); G.flipScreen(99); const b = BALL(12); G.hazard(b); track(s, b, s.ht - 1 / 120); G.say('Spawn. Ball over the spikes. Screen upside down. You got this.'); } },
       ],
     },

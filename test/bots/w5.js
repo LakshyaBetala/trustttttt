@@ -14,7 +14,7 @@
     (v, i) => { toEnd(v, i); jumpAt(v, i, [255, 275], [495, 525], [765, 785]); },
     (v, i, s) => {
       const b = v.blocks[0];
-      if (s.b) { toEnd(v, i); i.j = false; return; }
+      if (s.b) { toEnd(v, i); const bu = v.bullets.find(b => b.vx < 0 && b.x - v.cx > 30 && b.x - v.cx < 110); i.j = !!bu; if (bu && v.onGround) i.jPressed = true; return; }
       if (!b) { hold(i, 1); i.j = true; return; }
       if (b.st !== 'rest') { hold(i, v.cx > 200 ? -1 : 0); i.j = false; return; }
       hold(i, 1); jumpAt(v, i, [255, 285]);
