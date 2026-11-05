@@ -15,6 +15,7 @@
     { k: '[', name: 'Belt ←', kind: 'tile', hint: 'Conveyor. Carries you left. Into things.' },
     { k: 'S', name: 'Spring', kind: 'thing', hint: 'Hold jump = high. Tap = low.' },
     { k: 'f', name: 'Checkpoint', kind: 'thing', hint: 'Says CHECKPOINT. Then leaves. There are no checkpoints.' },
+    { k: 'N', name: 'NPC', kind: 'thing', hint: 'A bystander. Harmless. Says something random when you pass. Probably wrong.' },
     { k: 'i', name: 'Icicle', kind: 'thing', hint: 'Hangs here. Drops when you get close. Keep running and it misses.' },
     { k: 'c', name: 'Camera', kind: 'thing', hint: 'Sweeps a red laser below it. Cross when the beam is away.' },
     { k: '^', name: 'Spikes', kind: 'thing', hint: 'Floor spikes.' },
@@ -94,6 +95,7 @@
         else if (c === 'B') { m = '.'; hazards.push({ type: 'ball', x: x + 0.5, y: y + 0.5, len: 160, speed: 2.2, amp: 1.1 }); }
         else if (c === 'f') { m = '.'; hazards.push({ type: 'flag', x, y }); }
         else if (c === 'i') { m = '.'; hazards.push({ type: 'drop', x, y }); }
+        else if (c === 'N') { m = '.'; hazards.push({ type: 'npc', x, y }); }
         else if (c === 'c') { m = '.'; hazards.push({ type: 'cam', x, y, a0: -0.8, a1: 0.8, speed: 1.2 }); }
         else if (c === 'W') { m = '.'; hazards.push({ type: 'saw', x0: x + 0.5, y0: y + 0.5, x1: Math.min(COLS - 1.5, x + 4.5), y1: y + 0.5, speed: 3 }); }
         else if (c === '>' || c === '<') { m = '.'; hazards.push({ type: 'cannon', x, y, dir: c === '>' ? 1 : -1, every: 1.5, speed: 420 }); }

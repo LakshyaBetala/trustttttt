@@ -308,6 +308,7 @@
   const gateOf = () => 0;
   // Spice: random per-attempt events on top of the fixed variant. All cosmetic or physical-but-avoidable (the easy-mode popup
   // is a block like the ad). Chosen fresh every attempt so no two tries feel identical.
+  const NPC_LINES = ['gg', 'skip this one fr', 'the exit is fake btw', 'i did this first try', 'bro is still here?', 'jump. no wait.', 'you dropped this: 👑 (jk)', 'my cousin beat this blindfolded', 'the floor is lava. jk. spikes.', 'rate the game 5 stars pls', 'not an npc. you are tho.', 'lock in.'];
   let spiceAt = 0, chaos = false, attemptStart = 0, idleT = 0, flips = [], idleSaid = false, paceSaid = false;
   const SPICE = [
     () => say(['Pro tip: jump now. Trust.', 'Hold still for 3 seconds. Trust me.', 'There is a secret exit behind you. (No.)', 'The next trap is a lie. This sentence too.', 'Your friend did this one first try. Allegedly.'][Math.floor(Math.random() * 5)]),
@@ -835,6 +836,12 @@
       h.t += dt;
       if (h.type === 'ball') { const a = (h.amp || 1.1) * Math.sin(h.t * h.speed); h.bx = h.x * T + Math.sin(a) * h.len; h.by = h.y * T + Math.cos(a) * h.len; }
       else if (h.type === 'saw') { const u = (1 - Math.cos(h.t * h.speed)) / 2; h.bx = lerp(h.x0 * T, h.x1 * T, u); h.by = lerp(h.y0 * T, h.y1 * T, u); }
+      else if (h.type === 'npc') {
+        if (h.line === undefined) h.line = NPC_LINES[Math.floor(Math.random() * NPC_LINES.length)];
+        const nx = (h.x + 0.5) * T, d = Math.abs(p.x + p.w / 2 - nx);
+        if (!h.said && d < 90) { h.said = 1; texts.push({ t: h.line, x: nx, y: h.y * T - 14, life: 2.2, col: '#f4f1ea', size: 16, vy: -8 }); sfx.tick(); }
+        h.face = p.x + p.w / 2 < nx ? -1 : 1;
+      }
       else if (h.type === 'drop') {
         // hangs until something passes close underneath, then falls and shatters on the first solid tile. A steady runner
         // clears it (0.6 s to fall 12 tiles); hesitating under it is the death.
@@ -1462,6 +1469,16 @@
   function drawHazards() {
     if (!sawSprite) sawSprite = renderSaw();
     for (const h of hazards) {
+      if (h.type === 'npc') { // a grey bystander: idle sway, waves when talking, looks at you
+        const nx = (h.x + 0.5) * T, ny = (h.y + 1) * T, wave = h.said && clock - (h.wt || (h.wt = clock)) < 1.5;
+        ctx.save(); ctx.translate(nx, ny); if ((h.face || 1) < 0) ctx.scale(-1, 1);
+        ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; const sw = Math.sin(clock * 1.7) * 1.5;
+        ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(sw, -14); ctx.moveTo(sw, -14); ctx.lineTo(-5, 0); ctx.moveTo(sw, -14); ctx.lineTo(5, 0); ctx.stroke(); // body + legs
+        ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(-7, -14); ctx.moveTo(0, -24); if (wave) { const a = Math.sin(clock * 14) * 0.5; ctx.lineTo(8 + Math.cos(a) * 8, -32 - Math.sin(a) * 6); } else ctx.lineTo(7, -14); ctx.stroke(); // arms
+        ctx.fillStyle = '#9ca3af'; ctx.beginPath(); ctx.arc(0, -35, 7, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#374151'; ctx.fillRect(1, -37, 2, 2); ctx.fillRect(4, -37, 2, 2);
+        if (!h.said && Math.abs(p.x + p.w / 2 - nx) < 220) { ctx.fillStyle = 'rgba(244,241,234,0.8)'; ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('…', 0, -50); }
+        ctx.restore(); continue;
+      }
       if (h.type === 'drop') {
         if (h.st === 2) continue;
         const hx = (h.x + 0.5) * T, top = h.st ? h.py - 34 : (h.y + 1) * T, wob = !h.st && Math.abs(p.x + p.w / 2 - hx) < 140 ? Math.sin(clock * 30) * 1.5 : 0;
