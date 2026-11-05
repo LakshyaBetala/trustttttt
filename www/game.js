@@ -268,8 +268,8 @@
   };
 
   // No checkpoints: a death anywhere past a world's first sublevel restarts that world.
-  // World 1 has a mid-world gate (sublevel 6) so a first-time player can clear it in about an hour; later worlds have none.
-  const gateOf = i => (worldOf(i) === 0 && subOf(i) >= 5 ? 5 : 0);
+  // No checkpoints anywhere: every death past a world's first sublevel restarts that world from sublevel 1.
+  const gateOf = () => 0;
   function afterDeath() {
     if (li < 0 || subOf(li) === gateOf(li)) { resetAttempt(); return; }
     state = 'continue'; stateT = 0;
