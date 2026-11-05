@@ -41,6 +41,17 @@ const pit = (v, i) => { i.r = true; };
   assert.strictEqual(ti.state, 'play', 'GOAT: the spike hit did not kill');
   assert.ok(ti.shieldT > 0.8 && !ti.halo, `shield running (${ti.shieldT.toFixed(2)}s) and halo spent`);
 }
+// GOAT vs the falling ad in W1-3: the crush is absorbed, the ad is cleared, the hero keeps playing
+{
+  const { ti } = fresh('goat');
+  ti.start(0, 0); ti.start(2, 0); // halo armed by the world start, then straight into Ad break
+  globalThis.__tiBot = (v, i) => { i.r = v.cx < 700; }; // trigger the ad (x ≥ 480) and wait under where it lands (x 600+)
+  let n = 0; while (n++ < 3000 && ti.state === 'play' && ti.halo) ti.step(1);
+  assert.ok(!ti.halo && ti.state === 'play', `the ad crush was absorbed (state ${ti.state})`);
+  n = 0; while (n++ < 200 && ti.state === 'play') ti.step(1); // the shield runs out while still standing where the ad fell
+  globalThis.__tiBot = null;
+  assert.strictEqual(ti.state, 'play', 'not buried in the ad afterwards: still alive after the shield ends');
+}
 // Sigma: a saw in range lights the LOCK IN rings; the smaller hit box survives a graze that kills Classic
 {
   const C = globalThis.CUSTOM, r = C.blank().map(x => x.split('')); r[12][2] = 'P'; r[12][12] = 'W'; r[12][29] = 'O';

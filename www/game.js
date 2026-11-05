@@ -874,8 +874,13 @@
 
   const dailyDeaths = () => store.get('dd' + custom.daily, 0) | 0;
   function die(reason) {
+    if (shieldT > 0 && reason !== 'pit' && state === 'play') return; // GOAT shield: nothing lethal lands, whoever asks
     if (skin === 'goat' && halo && li >= 0 && reason !== 'pit' && state === 'play') {
       halo = false; shieldT = 0.9; sfx.win(); flash = 0.6; flashCol = '255,215,100'; shake = Math.max(shake, 0.3);
+      // whatever is crushing the hero right now is removed, so the shield never leaves you buried inside an ad or a crusher
+      const over = (x, y, w, h) => p.x < x + w && p.x + p.w > x && p.y < y + h && p.y + p.h > y;
+      for (let i = blocks.length - 1; i >= 0; i--) { const b = blocks[i]; if (over(b.x - 6, b.y - 6, b.w + 12, b.h + 12)) { burst(b.x + b.w / 2, b.y + b.h / 2, 18, ['#f4f1ff', '#ffd76a']); if (b.kind === 'narr') narr.hidden = false; blocks.splice(i, 1); } }
+      for (let i = crushers.length - 1; i >= 0; i--) { const c = crushers[i]; if (c.wait <= 0 && over(c.x - 6, c.y - 6, c.w + 12, c.h + 12)) { burst(c.x + c.w / 2, c.y + c.h, 18, ['#8a8f98', '#ffd76a']); crushers.splice(i, 1); } }
       burst(p.x + p.w / 2, p.y + p.h / 2, 26, ['#ffd76a', '#fff6d0', '#ffffff']);
       texts.push({ t: 'HALO · extra life', x: p.x + p.w / 2, y: p.y - 30, life: 1.4, col: '#f2c400', size: 26, vy: -30 });
       say('Halo took that one. ONE. Don\'t get used to it.'); mood('shock', 1.5);
@@ -1191,7 +1196,7 @@
       ctx.beginPath(); ctx.moveTo(-4 * sc, top + 1); ctx.lineTo(-4 * sc, top - 4 * sc); ctx.lineTo(-2 * sc, top - 1.5 * sc); ctx.lineTo(0, top - 5 * sc); ctx.lineTo(2 * sc, top - 1.5 * sc); ctx.lineTo(4 * sc, top - 4 * sc); ctx.lineTo(4 * sc, top + 1); ctx.closePath(); ctx.fill(); ctx.stroke();
       for (const [gx, col] of [[-2.4, '#d02040'], [0, '#2c6cf0'], [2.4, '#d02040']]) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(gx * sc, top - 0.4 * sc, 0.65 * sc, 0, Math.PI * 2); ctx.fill(); }
     }
-    else if (sk.acc === 'halo') {
+    else if (sk.acc === 'halo' && (!inPlay || li < 0 || halo || shieldT > 0)) {
       const hy = headY - headR - 3 * sc + Math.sin(clock * 2.4) * 0.6 * sc;
       ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,220,120,0.35)'; ctx.lineWidth = 3.2 * sc; ctx.beginPath(); ctx.ellipse(0, hy, 6 * sc, 1.8 * sc, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
       ctx.strokeStyle = gold(hy - 2 * sc, hy + 2 * sc); ctx.lineWidth = 1.2 * sc; ctx.beginPath(); ctx.ellipse(0, hy, 6 * sc, 1.8 * sc, 0, 0, Math.PI * 2); ctx.stroke();
@@ -1777,7 +1782,8 @@
       const k = skin, txt = k === 'goat' ? (shieldT > 0 ? '◯ HALO · shield' : halo ? '◯ HALO ready' : '◯ HALO used') : k === 'sigma' ? (lockT < 0.15 ? '◎ LOCKED IN' : '◎ LOCK IN · 3px grace') : '♥ CHARM on';
       const on = k === 'goat' ? halo || shieldT > 0 : true;
       ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'left'; const tw = ctx.measureText(txt).width + 18, cy = levelDeaths >= 3 ? 108 : 80;
-      rr(ctx, 100, cy - 11, tw, 22, 11); ctx.fillStyle = 'rgba(20,22,28,0.6)'; ctx.fill(); ctx.strokeStyle = on ? SKINS[k].tierCol : 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1; ctx.stroke();
+      const br = shieldT > 0 ? 0.35 + Math.abs(Math.sin(clock * 16)) * 0.5 : on ? 0.08 + Math.abs(Math.sin(clock * 2.2)) * 0.12 : 0;
+      rr(ctx, 100, cy - 11, tw, 22, 11); ctx.fillStyle = 'rgba(20,22,28,0.6)'; ctx.fill(); if (br) { ctx.fillStyle = SKINS[k].tierCol + Math.round(br * 255).toString(16).padStart(2, '0'); ctx.fill(); } ctx.strokeStyle = on ? SKINS[k].tierCol : 'rgba(255,255,255,0.18)'; ctx.lineWidth = on ? 1.5 : 1; ctx.stroke();
       ctx.fillStyle = on ? SKINS[k].tierCol : 'rgba(244,241,234,0.4)'; ctx.fillText(txt, 109, cy + 1); ctx.font = `800 22px ${FONT}`;
     }
     if (!hudHidden) {
@@ -1797,14 +1803,23 @@
     ctx.font = `600 ${14 * dpr}px ${FONT}`; ctx.fillStyle = '#9d8bc7'; ctx.fillText('the game is not frozen. you are.', cvs.width / 2, cvs.height / 2 + 20 * dpr);
   }
 
+  // Level / perk card: a cinematic band sweeps in from both sides, the title lands with a small overshoot,
+  // the subtitle rises into place; everything slides up and out at the end. Cheap: flat fills, one text shadow.
   function drawCard() {
-    if (cardT > 1.7) return;
-    const a = cardT < 0.2 ? cardT / 0.2 : cardT > 1.2 ? (1.7 - cardT) / 0.5 : 1;
-    ctx.save(); ctx.globalAlpha = clamp(a, 0, 1); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = `400 96px ${DISPLAY}`; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 18; ctx.fillStyle = '#f4f1ea';
-    ctx.fillText(cardText ? cardText.big : li < 0 ? L.title : `${subOf(li) + 1} / ${WORLD_SIZE}`, W / 2, 290);
-    ctx.shadowBlur = 0; ctx.font = `italic 600 30px ${FONT}`; ctx.fillStyle = '#f2c400';
-    ctx.fillText(cardText ? cardText.small : `“${L.title}”`, W / 2, 352);
+    if (cardT > 1.9) return;
+    const tIn = clamp(cardT / 0.28, 0, 1), tOut = clamp((cardT - 1.45) / 0.45, 0, 1), e = ease(tIn), a = (1 - tOut) * clamp(cardT / 0.12, 0, 1);
+    const big = cardText ? cardText.big : li < 0 ? L.title : `${subOf(li) + 1} / ${WORLD_SIZE}`, small = cardText ? cardText.small : `“${L.title}”`;
+    const bandH = 170, by = 236 - tOut * 40, bw = W * e;
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.fillStyle = 'rgba(8,8,14,0.55)'; ctx.fillRect(W / 2 - bw / 2, by, bw, bandH);
+    ctx.fillStyle = '#f2c400'; ctx.fillRect(W / 2 - bw / 2, by, bw, 2); ctx.fillRect(W / 2 - bw / 2, by + bandH - 2, bw, 2);
+    const sc = 1.25 - 0.25 * e + (tIn >= 1 ? Math.max(0, 0.05 - (cardT - 0.28) * 0.25) * Math.sin((cardT - 0.28) * 36) : 0);
+    ctx.save(); ctx.translate(W / 2, by + 62); ctx.scale(sc, sc); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `400 ${cardText && big.length > 14 ? 72 : 96}px ${DISPLAY}`; ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 16; ctx.fillStyle = '#f4f1ea';
+    ctx.fillText(big, 0, 0); ctx.restore(); // the card keeps whatever world transform render() set (shake, flip, death zoom)
+    ctx.globalAlpha = a * clamp((cardT - 0.15) / 0.25, 0, 1);
+    ctx.font = `italic 600 ${small.length > 60 ? 24 : 30}px ${FONT}`; ctx.fillStyle = '#f2c400'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(small, W / 2, by + 128 + (1 - clamp((cardT - 0.15) / 0.3, 0, 1)) * 14);
     ctx.restore();
   }
 
