@@ -87,6 +87,7 @@
       say: 'This is the hardest level in the game. Nobody has beaten it. Good luck.',
       taunt: 'How. HOW.',
       map: build(m => { m.put(2, 12, 'P'); m.put(28, 12, 'O'); }),
+      hazards: [{ type: 'flag', x: 12, y: 12, line: 'Checkpoints? In MY game? It walked. Like you should.' }], // the fake checkpoint gag, harmless
       variants: [
         { tick(s, p, G) { if (!s.a && p.tx >= 20) { s.a = 1; G.say("...that's it. That's the level. Walk."); } } },
         { tick(s, p, G) { if (!s.a && p.tx >= 26) { s.a = 1; s.back = 1; G.movePortal(0, 22, 12); G.say('The door is shy. Go back. Yes, back.'); } } },

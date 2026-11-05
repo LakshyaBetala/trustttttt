@@ -29,7 +29,7 @@ WORLDS.forEach((w, wi) => {
       (V.fake || []).forEach(f => assert.ok(f < m, `${n} v${vi}: fake portal index out of range`));
       (V.troll || []).forEach(f => assert.ok(f < m, `${n} v${vi}: troll portal index out of range`));
       assert.ok((V.fake || []).length + (V.troll || []).length < m || (V.onTroll || L.onTroll), `${n} v${vi}: needs a real portal or an onTroll that adds one`);
-      for (const h of V.hazards || []) assert.ok(['ball', 'saw', 'cannon'].includes(h.type), `${n} v${vi}: unknown hazard ${h.type}`);
+      for (const h of V.hazards || []) assert.ok(['ball', 'saw', 'cannon', 'flag'].includes(h.type), `${n} v${vi}: unknown hazard ${h.type}`);
     });
     total++;
   });

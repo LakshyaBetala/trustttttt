@@ -11,7 +11,10 @@
     { k: 'C', name: 'Crumble', kind: 'tile', hint: 'Looks like floor. Breaks 0.3s after a step, then comes back.' },
     { k: 'F', name: 'Falling', kind: 'tile', hint: 'Looks like floor. Falls after a step, gone for good.' },
     { k: 'T', name: 'Trapdoor', kind: 'tile', hint: 'Looks like floor. Opens the instant you stand on it.' },
+    { k: ']', name: 'Belt →', kind: 'tile', hint: 'Conveyor. Carries you right while you stand on it.' },
+    { k: '[', name: 'Belt ←', kind: 'tile', hint: 'Conveyor. Carries you left. Into things.' },
     { k: 'S', name: 'Spring', kind: 'thing', hint: 'Hold jump = high. Tap = low.' },
+    { k: 'f', name: 'Checkpoint', kind: 'thing', hint: 'Says CHECKPOINT. Then leaves. There are no checkpoints.' },
     { k: '^', name: 'Spikes', kind: 'thing', hint: 'Floor spikes.' },
     { k: 'v', name: 'Ceiling spikes', kind: 'thing', hint: 'Hang from the block above.' },
     { k: '!', name: 'Hidden spikes', kind: 'zone', hint: 'Invisible until you get close. Rude.' },
@@ -87,6 +90,7 @@
         else if (c === 'R') { m = '.'; marker = [x, y]; }
         else if (c === 'M') { m = '.'; movers.push({ x0: x, x1: Math.min(COLS - 4, x + 5), y, w: 3, speed: 140 }); }
         else if (c === 'B') { m = '.'; hazards.push({ type: 'ball', x: x + 0.5, y: y + 0.5, len: 160, speed: 2.2, amp: 1.1 }); }
+        else if (c === 'f') { m = '.'; hazards.push({ type: 'flag', x, y }); }
         else if (c === 'W') { m = '.'; hazards.push({ type: 'saw', x0: x + 0.5, y0: y + 0.5, x1: Math.min(COLS - 1.5, x + 4.5), y1: y + 0.5, speed: 3 }); }
         else if (c === '>' || c === '<') { m = '.'; hazards.push({ type: 'cannon', x, y, dir: c === '>' ? 1 : -1, every: 1.5, speed: 420 }); }
         else if (ZONES[c]) { m = '.'; zones.push([x, y, c]); }
