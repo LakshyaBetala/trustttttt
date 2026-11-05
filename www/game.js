@@ -34,7 +34,7 @@
     rizz: { name: 'Rizz', price: 100, ink: '#5b1b7a', head: '#f6d8c8', face: '#5b1b7a', acc: 'crown', hoodie: '#e14bd0', blurb: 'Crown and hoodie. Unspoken.|The narrator can\'t lie to this fit. (It can.)' },
     goat: { name: 'GOAT', price: 200, ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: true, blurb: 'Halo. Glow. Touched grass, came back.|For the one who finished world 5. Or paid.' },
   };
-  const LOGIN = [5, 10, 15, 20, 25, 30, 40], DAILY_AURA = 10, START_AURA = 10;
+  const LOGIN = [5, 10, 15, 20, 25, 30, 40], DAILY_AURA = 10, START_AURA = 10, DEBT_FLOOR = -50, FRIEND_AURA = 5, FRIEND_CAP_PER_DAY = 3;
   const PACKS = [{ n: 100, tag: 'starter' }, { n: 300, tag: '+30 bonus' }, { n: 1000, tag: 'GOAT pack' }];
   const SUB_AURA = 2, WORLD_AURA = 25; // aura is scarce: +2 per first sublevel clear (+1 if deathless), +25 per world
 
@@ -293,7 +293,12 @@
       state = 'worldclear'; stateT = 0; fade = 0; sfx.win();
       if (window.__editor && customFrom === 'editor') window.__editor.verified(custom);
       if (customFrom === 'daily') { const k = 'daily' + custom.daily, prev = store.get(k, null); if (prev === null || levelDeaths < prev) store.set(k, levelDeaths); if (prev === null) { aura += DAILY_AURA; saveMeta(); floatText(`+${DAILY_AURA} AURA · daily`, '#f2c400'); } }
-      else if (customFrom === 'title' && custom.rows) { const k = 'cl_' + (window.CUSTOM ? window.CUSTOM.hashRows(custom.rows) : custom.title); if (!store.get(k, false)) { store.set(k, true); aura += 5; saveMeta(); floatText("+5 AURA · friend's level", '#f2c400'); } }
+      else if (customFrom === 'title' && custom.rows) {
+        // friend's levels: +5 once per level, at most 3 rewarded levels per day (codes are free to mint)
+        const k = 'cl_' + (window.CUSTOM ? window.CUSTOM.hashRows(custom.rows) : custom.title), dayKey = 'fl_' + new Date().toISOString().slice(0, 10), n = store.get(dayKey, 0) | 0;
+        if (!store.get(k, false) && n < FRIEND_CAP_PER_DAY) { store.set(k, true); store.set(dayKey, n + 1); aura += FRIEND_AURA; saveMeta(); floatText(`+${FRIEND_AURA} AURA · friend's level (${n + 1}/${FRIEND_CAP_PER_DAY} today)`, '#f2c400'); }
+        else floatText(store.get(k, false) ? 'already cleared. no aura.' : 'friend quota done for today.', '#9aa0aa', false);
+      }
       return;
     }
     const w = worldOf(li);
@@ -350,9 +355,12 @@
     const d = new Date(), today = d.toISOString().slice(0, 10);
     if (lastDay === today) return;
     const yesterday = new Date(d.getTime() - 864e5).toISOString().slice(0, 10);
+    const first = !lastDay;
     streak = lastDay === yesterday ? streak + 1 : 1; lastDay = today;
-    const gain = LOGIN[Math.min(streak, LOGIN.length) - 1]; aura += gain;
-    saveMeta(); toast(streak >= 7 ? `Day ${streak}. +${gain} AURA. Touch grass.` : `Day ${streak} login: +${gain} AURA · tomorrow +${LOGIN[Math.min(streak, LOGIN.length - 1)]}`);
+    // the ladder cycles weekly: day 1 → 5 … day 7 → 40, day 8 → 5 again. First launch pays nothing (you start at exactly 10).
+    const gain = first ? 0 : LOGIN[(streak - 1) % LOGIN.length], next = LOGIN[streak % LOGIN.length];
+    aura += gain; saveMeta();
+    toast(first ? `Day 1. ${START_AURA} aura to your name. Come back tomorrow for +${next}.` : `Day ${streak} login: +${gain} AURA · tomorrow +${next}`);
     auraPulse = 1;
   }
 
@@ -751,7 +759,9 @@
   function die() {
     state = 'dead'; stateT = 0; flipT = 0; darkT = 0; lagT = 0; mood('laugh', 1.6);
     deaths++; levelDeaths++; store.set('deaths', deaths);
-    aura--; saveMeta(); floatText(aura < 0 ? `−1 AURA · debt ${aura}` : '−1 AURA', '#e0312f');
+    if (li < 0 && customFrom === 'editor') floatText('testing · free', '#9aa0aa', false); // creators test for free
+    else if (aura <= DEBT_FLOOR) floatText(`max debt. ${DEBT_FLOOR}. impressive.`, '#9aa0aa', false);
+    else { aura--; saveMeta(); floatText(aura < 0 ? `−1 AURA · debt ${aura}` : '−1 AURA', '#e0312f'); }
     if (A.ghost) ghostPrev = ghostCur;
     burst(p.x + p.w / 2, p.y + p.h / 2, 16, ['#c0392b', '#8a8f98', SKINS[skin].head]);
     for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2; gibs.push({ x: p.x + p.w / 2, y: p.y + p.h / 2, vx: Math.cos(a) * (150 + Math.random() * 300), vy: Math.sin(a) * (200 + Math.random() * 300), r: Math.random() * 6, vr: (Math.random() - 0.5) * 20, len: i === 0 ? 0 : 7 + Math.random() * 6, life: 1.4 }); }
@@ -770,9 +780,11 @@
     state = 'win'; stateT = 0; winQ = q; winFrom = { x: p.x + p.w / 2, y: p.y + p.h / 2 }; mood('shock', 2);
     sfx.win(); flash = 0.8; flashCol = '255,255,255';
     if (li >= 0) {
-      const first = !cleared.includes(li), gain = (first ? SUB_AURA : 0) + (levelDeaths === 0 ? 1 : 0);
-      if (first) cleared.push(li);
-      if (gain) { aura += gain; saveMeta(); floatText(`+${gain} AURA${levelDeaths === 0 ? ' · deathless' : ''}`, '#f2c400'); }
+      // +2 the first time a sublevel is cleared, +1 the first time it is cleared without dying; nothing is repeatable
+      const first = !cleared.includes(li), clean = levelDeaths === 0 && !cleared.includes('d' + li);
+      const gain = (first ? SUB_AURA : 0) + (clean ? 1 : 0);
+      if (first) cleared.push(li); if (clean) cleared.push('d' + li);
+      if (gain) { aura += gain; saveMeta(); floatText(`+${gain} AURA${clean ? ' · deathless' : ''}`, '#f2c400'); }
     }
     burst(q.x, q.y, 24, ['#3ef2ff', '#b26bff', '#ffffff']);
   }
@@ -1099,7 +1111,7 @@
     ctx.textAlign = 'left'; ctx.font = `800 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.55)'; ctx.fillText('AURA PACKS · soon', 300, 586);
     PACKS.forEach((pk, i) => button(300 + i * 175, 600, 165, 54, `+${pk.n}`, () => toast(`${pk.n} aura (${pk.tag}): available with the store release.`), false));
     ctx.font = `600 15px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(244,241,234,0.5)';
-    ctx.fillText(aura < 0 ? `AURA DEBT ${aura}. The shop is closed to you. Daily pays +${DAILY_AURA}. Deathless clears pay +1. Cope.` : `Earn aura: +2 first clear, +1 every deathless clear, +25 world, +5 re-clear, +${DAILY_AURA} daily, login 5→40 over a week. −1 per death. Debt is real.`, W / 2, 685);
+    ctx.fillText(aura < 0 ? `AURA DEBT ${aura}. The shop is closed to you. Daily pays +${DAILY_AURA}. World clears pay. Cope.` : `Earn aura: +2 first clear, +1 first deathless clear, +25 world, +5 world re-clear, +${DAILY_AURA} daily, login 5→40 each week, +5 friend levels (3/day). −1 per death. Debt is real.`, W / 2, 685);
   }
 
   function drawGhost(cx, cy) {

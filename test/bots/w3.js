@@ -53,11 +53,15 @@
     // 3 Left on read: wait on solid ground for each ball to swing clear, sprint the crumble gates, finish past the end trap.
     (v, i, s) => {
       const t = clock(s), b = v.blocks[0];
-      if (dropping(v, i)) return;
       i.j = true;
       if (v.cx < 240) { hold(i, 1); return; }
       if (v.cx < 262) { hold(i, ballLow(t, BA, 1.3, 440) ? 0 : 1); return; }
-      if (v.onGround && v.ty === 12 && near(v, 600, 652)) { hold(i, ballLow(t, BB, 1.3, 440) ? 0 : 1); return; }
+      // island stop at cx~640: the only spot both balls clear by 15px standing still (each ball reaches the rest of the island).
+      // Wait there for the right ball and for the v1 popup to land (the left ball only gets further away from here), then commit.
+      if (!s._go && v.onGround && near(v, 628, 652)) {
+        if (ballLow(t, BB, 1.3, 440) || v.blocks.some(k => k.st !== 'rest')) { hold(i, 0); return; }
+        s._go = 1;
+      }
       hold(i, 1); jumpAt(v, i, [945, 965], hug(b));
     },
     // 4 Muted: spring over the wall, land short of the saw lane, hop the saw when it is about to hit, hug-jump the wall.
@@ -66,7 +70,7 @@
       if (dropping(v, i)) return;
       i.j = true;
       if (!v.onGround && v.cy < 350) { hold(i, v.cx < 453 ? 1 : 0); return; } // spring flight: clear the wall, then drop short of the saw lane
-      hold(i, 1); jumpAt(v, i, [855, 875]);
+      hold(i, 1); jumpAt(v, i, [820, 845]);
       if (v.onGround && near(v, 460, 760) && sawHit(t, SAW4, v)) i.jPressed = true;
     },
     // 5 Spam: board the low mover as it leaves its left end (between bullets), hop to the high mover, drop onto the ledge.
@@ -125,7 +129,7 @@
       i.j = false;
       if (!s.t) { hold(i, 1); return; }
       const tt = t - (s._t0 || (s._t0 = t));
-      if (v.cx > 445) { hold(i, -1); return; }
+      if (v.cx > 452) { hold(i, -1); return; } // stop just left of the resting bubble (x>=460): further left is closer to the ball's pivot
       if (!s._go && ballLow(tt, B10, 1.2, 440)) { hold(i, 0); return; }
       s._go = 1; hold(i, -1); // committed: never stop inside the swing
     },

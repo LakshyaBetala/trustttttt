@@ -1,0 +1,33 @@
+// Loads the real game into node with a fake DOM (every canvas call is swallowed). Shared by run.js and the economy test.
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+
+module.exports = function load({ storage = new Map() } = {}) {
+  const absorb = new Proxy(function () {}, {
+    get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'then' ? undefined : absorb),
+    apply: () => absorb, construct: () => absorb, set: () => true,
+  });
+  const canvas = { width: 0, height: 0, style: {}, getContext: () => absorb, addEventListener() {} };
+  const fake = {
+    window: globalThis, document: { getElementById: () => canvas, createElement: () => ({ ...canvas }), addEventListener() {}, visibilityState: 'visible' },
+    innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1, location: { search: '' },
+    navigator: { vibrate() {} }, matchMedia: () => ({ matches: false }),
+    localStorage: { getItem: k => (storage.has(k) ? storage.get(k) : null), setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) },
+    addEventListener() {}, requestAnimationFrame() {}, performance: { now: () => 0 },
+  };
+  for (const [k, v] of Object.entries(fake)) Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
+  const www = path.join(__dirname, '..', 'www');
+  const run = f => vm.runInThisContext(fs.readFileSync(f, 'utf8'), { filename: f });
+  run(path.join(www, 'levels', 'core.js'));
+  for (const f of fs.readdirSync(path.join(www, 'levels')).filter(n => /^w\d+\.js$/.test(n)).sort()) {
+    const n = globalThis.WORLDS.length; run(path.join(www, 'levels', f));
+    if (globalThis.WORLDS.length > n) globalThis.WORLDS[n].num = +f.match(/\d+/)[0];
+  }
+  run(path.join(www, 'custom.js'));
+  run(path.join(www, 'daily.js'));
+  run(path.join(www, 'game.js'));
+  run(path.join(__dirname, 'harness.js'));
+  const botsDir = path.join(__dirname, 'bots');
+  if (fs.existsSync(botsDir)) for (const f of fs.readdirSync(botsDir).filter(n => /^(w\d+|daily)\.js$/.test(n)).sort()) run(path.join(botsDir, f));
+  return { storage, ti: globalThis.__ti };
+};

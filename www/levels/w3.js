@@ -71,7 +71,7 @@
       map: build(m => { m.pit(7, 25); m.fill(7, 25, 13, 13, 'C'); m.fill(15, 17, 13, 13, '#'); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
       hazards: [{ type: 'ball', x: 11, y: 1, len: 454, speed: 1.5 }, { type: 'ball', x: 21, y: 1, len: 454, speed: 1.5, phase: 0.7 }],
       variants: [
-        { tick(s, p, G) { if (!s.a && p.tx >= 26) { s.a = 1; G.spikes(27, 27, 12); G.say('gc: "one more thing"'); } } },
+        { tick(s, p, G) { if (!s.a && p.tx >= 24) { s.a = 1; G.spikes(27, 27, 12); G.say('gc: "one more thing"'); } } },
         {
           say: 'gc: "the right ball is decorative. fr."',
           hazards: [{ type: 'ball', x: 11, y: 1, len: 454, speed: 1.5 }, { type: 'ball', x: 21, y: 1, len: 300, speed: 1.5, phase: 0.7 }],
@@ -80,7 +80,7 @@
         {
           say: 'gc: "the left ball is decorative. fr fr."',
           hazards: [{ type: 'ball', x: 11, y: 1, len: 420, speed: 1.5 }, { type: 'ball', x: 21, y: 1, len: 454, speed: 1.5, phase: 0.7 }],
-          tick(s, p, G) { if (!s.a && p.tx >= 26) { s.a = 1; G.collapse(27, 28, 13, 17); G.say('gc: "floor left the chat"'); } },
+          tick(s, p, G) { if (!s.a && p.tx >= 24) { s.a = 1; G.collapse(27, 28, 13, 17); G.say('gc: "floor left the chat"'); } },
         },
       ],
     },
