@@ -6,8 +6,8 @@ for (const f of fs.readdirSync(dir).filter(n => /^w\d+\.js$/.test(n)).sort()) re
 
 assert.ok(WORLDS.length >= 1, 'expected at least one world');
 const checkMap = (map, n) => {
-  assert.strictEqual(map.length, 18, `${n}: needs 18 rows`);
-  map.forEach((r, y) => assert.strictEqual(r.length, 32, `${n}: row ${y} must be 32 wide`));
+  assert.ok(map.length >= 18 && map.length <= 54, `${n}: 18–54 rows`);
+  map.forEach((r, y) => assert.ok(r.length >= 32 && r.length <= 96 && r.length === map[0].length, `${n}: row ${y} width ${r.length} must match row 0 (32–96)`));
   const find = c => map.flatMap((r, y) => [...r].map((ch, x) => (ch === c ? [x, y] : null))).filter(Boolean);
   const P = find('P'), O = find('O');
   assert.strictEqual(P.length, 1, `${n}: needs exactly one P`);
@@ -18,7 +18,8 @@ const checkMap = (map, n) => {
 };
 let total = 0;
 WORLDS.forEach((w, wi) => {
-  assert.ok(w.levels.length >= 10 && w.levels.length <= 14, `world ${wi + 1} (${w.name}) must have 10–14 sublevels (has ${w.levels.length})`);
+  assert.ok(w.levels.length >= 10 && w.levels.length <= 15, `world ${wi + 1} (${w.name}) must have 10–15 sublevels (has ${w.levels.length})`);
+  if (wi) assert.ok(w.levels.length >= WORLDS[wi - 1].levels.length, `world ${wi + 1} has at least as many sublevels as world ${wi}`);
   w.levels.forEach((L, i) => {
     const n = `W${wi + 1}-${i + 1}`;
     const nO = checkMap(L.map, n);

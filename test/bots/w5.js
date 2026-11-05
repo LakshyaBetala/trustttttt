@@ -45,5 +45,23 @@
       if (wait(0, 170, 420, 300, 440, 0.8) || wait(390, 415, 420, 400, 540, 0.4) || wait(845, 870, 980, 870, 1000, 0.5) || wait(950, 975, 980, 960, 1100, 0.45)) { go(0); return; }
       go(1); jumpAt(v, i, [600, 625]);
     },
+    // 13: camera (deterministic beam, like 12) → wait at x≈485 until the ball is leaving its left extreme, full jump the
+    // pit → ride the belt off onto plain floor, full jump the saw, never stop under the icicles → let a bullet pass,
+    // climb the wall, troll portal → gravity flips: walk the ceiling home, hopping the two spike strips.
+    (v, i, s) => {
+      s.n = (s.n || 0) + 1;
+      const d = s.inv ? -1 : 1, go = dir => hold(i, dir * d);
+      const beam = dt => 220 + 187 * Math.tan(0.35 * Math.sin((s.n - 1) / 120 + dt)); // cam beam x at hero height
+      const clear = (x0, x1, dur) => { for (let k = 0; k <= dur; k += 0.05) { const b = beam(k); if (b > x0 && b < x1) return false; } return true; };
+      if (s.t) { go(v.cx > 112 ? -1 : 1); jumpAt(v, i, [945, 975], [465, 490]); return; }
+      if (v.cy < 125 && v.cx > 1100) { go(-1); return; }
+      if (v.cx > 1150) { go(1); jumpAt(v, i, [1150, 1195]); wallClimb(v, i, 1); return; }
+      const ball = v.hazards.find(h => h.type === 'ball'), bx = ball.x, pb = s.pb === undefined ? bx : s.pb; s.pb = bx;
+      if (near(v, 0, 160) && !clear(120, 240, 0.5)) { go(0); return; }          // mouth of the cone
+      if (near(v, 205, 230) && !clear(200, 320, 0.4)) { go(0); return; }        // under the hide block
+      if (near(v, 470, 500) && v.onGround && !(bx < 400 && bx >= pb)) { go(0); return; } // ball still swinging over the pit
+      if (near(v, 1100, 1135) && v.onGround && !v.bullets.some(b => b.x > 1140)) { go(0); return; } // let a bullet pass first
+      go(1); jumpAt(v, i, [470, 500], [776, 795]);
+    },
   ];
 })(typeof window !== 'undefined' ? window : globalThis);

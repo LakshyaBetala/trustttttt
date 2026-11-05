@@ -3,10 +3,10 @@
 // S spring · ^ floor spike · v ceiling spike · P start · O portal.
 (function (root) {
   'use strict';
-  const COLS = 32, ROWS = 18, FLOOR = 13;
 
-  function build(edit) {
-    const g = [];
+  // build(edit, cols = 32, rows = 18): bigger grids scroll (the camera follows the hero). The floor is the bottom 5 rows.
+  function build(edit, COLS = 32, ROWS = 18) {
+    const FLOOR = ROWS - 5, g = [];
     for (let y = 0; y < ROWS; y++) {
       const row = [];
       for (let x = 0; x < COLS; x++) row.push(x === 0 || x === COLS - 1 || y >= FLOOR ? '#' : '.');
@@ -19,6 +19,7 @@
       ceiling() { m.fill(1, COLS - 2, 0, 0, '#'); },
       ledge(x0, x1, y, c = '#') { m.fill(x0, x1, y, y, c); },
       spikes(x0, x1, y = FLOOR - 1) { m.fill(x0, x1, y, y, '^'); },
+      lava(x0, x1, y0 = FLOOR, y1 = ROWS - 1) { m.fill(x0, x1, y0, y1, '~'); },
       clear() { m.fill(1, COLS - 2, 0, ROWS - 1, '.'); },
     };
     edit(m);

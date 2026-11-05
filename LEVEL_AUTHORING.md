@@ -58,3 +58,6 @@ Hazard `{ type: 'cam', x, y, a0, a1, speed }`: a security camera under tile (x, 
 Hazard `{ type: 'npc', x, y }`: a harmless bystander standing on tile (x, y+1). Picks a random line per attempt and says it when the hero passes. Creator code `N`.
 
 Worlds may have 10–14 sublevels (`sizeOf(w)`); flat indexes are cumulative (`startOf(w)`), so bots are indexed by `BOTS[world][sub]`.
+
+## Multi-screen levels (v1.3)
+`build(edit, cols, rows)` makes a bigger grid (up to 96×54); the camera follows the hero with a 60 px lead and clamps to the level. All hazard/zone coordinates stay in tiles. Legend additions: `~` lava (kills on overlap below its surface, `m.lava(x0, x1, y0?, y1?)`), `w` window platform (solid while lit, 2.9 s cycle, flickers before switching), `j` wings pickup (grants a double jump for the rest of the attempt; a level can also set `doubleJump: true` or call `G.doubleJump()`). Vertical movers: `movers: [{ x0, x1, y, y1, w, speed }]`. Bots see world coordinates, unchanged.

@@ -281,5 +281,40 @@
         },
       ],
     },
+    {
+      // W5-13, the last level: one screen that chains everything. Camera + hide block, a wrecking ball timing the pit
+      // jump, a belt with a fake checkpoint feeding a saw, an icicle corridor that kills anyone who stops, a grip-wall
+      // climb with a cannon across it, and the balcony portal: the last lie. Gravity flips, acid rises, and the real
+      // portal is at spawn on the ceiling, over the whole course, past two "decorative" spike strips.
+      title: 'The last lie',
+      say: 'Last level. Confession: I lied. Every single level. Not this one. The exit on the balcony is real. I checked.',
+      taunt: 'I checked. I never said what I found.',
+      troll: [0],
+      map: build(m => {
+        m.ceiling(); m.fill(4, 6, 6, 7, '#'); m.put(5, 11, '#'); m.pit(13, 14); m.fill(16, 19, 13, 13, ']');
+        m.put(26, 7, '#'); m.fill(26, 27, 3, 3, '#'); m.fill(30, 30, 2, 12, 'H'); m.fill(21, 22, 1, 1, 'v'); m.fill(9, 10, 1, 1, 'v');
+        m.put(2, 12, 'P'); m.put(27, 2, 'O');
+      }),
+      hazards: [
+        { type: 'cam', x: 5, y: 7, a0: -0.35, a1: 0.35, speed: 1.0 },
+        { type: 'ball', x: 13.5, y: -3.5, len: 600, amp: 0.3, speed: 1.5 },
+        { type: 'flag', x: 17, y: 12, line: 'Checkpoints were lie number forty. The belt is real. The saw is real. Jump.' },
+        { type: 'saw', x0: 21, y0: 12.45, x1: 22.5, y1: 12.45, speed: 4 },
+        { type: 'drop', x: 23, y: 1 }, { type: 'drop', x: 24, y: 1 }, { type: 'drop', x: 25, y: 1 },
+        { type: 'cannon', x: 26, y: 7, dir: 1, every: 0.7, speed: 300 },
+      ],
+      onTroll(s, p, G) { s.t = 1; G.card('YOU WIN', '"i checked. i lied."'); G.gravity(-1); G.addPortal(2, 1); G.riser(160, 1.0); G.say('Ok. THAT was the last lie. Real one is at spawn. On the ceiling. The acid is real too. Zoom.'); },
+      variants: [
+        {},
+        {
+          say: 'Last level. I lied. A lot. This one is honest. The balcony exit is real. I checked. Lights stay on.',
+          onTroll(s, p, G) { s.t = 1; G.card('YOU WIN', '"i checked. i lied."'); G.gravity(-1); G.addPortal(2, 1); G.riser(160, 1.0); G.dark(6); G.say('Last lie, promise. Spawn. Ceiling. Lights off. Acid on. By feel.'); },
+        },
+        {
+          say: 'Last level. I lied. All of it. Clean slate. The balcony exit is real. I checked. Controls stay normal.',
+          onTroll(s, p, G) { s.t = 1; G.card('YOU WIN', '"i checked. i lied."'); G.gravity(-1); G.addPortal(2, 1); G.riser(160, 1.0); G.invert(true); s.inv = 1; G.say('Last lie. Spawn. Ceiling. Left is right. Acid is acid. Lock in.'); },
+        },
+      ],
+    },
   ]);
 })(typeof window !== 'undefined' ? window : globalThis);
