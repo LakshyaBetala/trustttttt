@@ -1,1 +1,183 @@
-// World 4: authored separately (see test/run.js --world 4).
+// World 4 "Cooked": everything is on fire. Gravity flips, inverted hands, blackouts, screen flips, fast saws,
+// wrecking balls, cannons, crumble/falling platforms over acid, and a narrator who lies about which way is up.
+(function (root) {
+  'use strict';
+  const { build, defineWorld } = root;
+  const T = 40, lerp = (a, b, t) => a + (b - a) * t;
+
+  // Mirror of the engine's ball/saw motion so bots (and tells) can read hazard positions from `s.hz`.
+  const hzPos = (h, t) => {
+    if (h.type === 'ball') { const a = (h.amp || 1.1) * Math.sin(t * h.speed); return { x: h.x * T + Math.sin(a) * h.len, y: h.y * T + Math.cos(a) * h.len }; }
+    const u = (1 - Math.cos(t * h.speed)) / 2; return { x: lerp(h.x0 * T, h.x1 * T, u), y: lerp(h.y0 * T, h.y1 * T, u) };
+  };
+  // track(s, spec): register a hazard spec (static ones with t0 = 0, runtime ones at the time they were added).
+  const track = (s, spec, t0 = 0) => { (s.hzSpec = s.hzSpec || []).push({ ...spec, t0 }); };
+  const expose = (s, dt) => {
+    s.ht = (s.ht || 0) + dt;
+    s.hz = (s.hzSpec || []).map(h => {
+      const t = (h.phase || 0) + s.ht - h.t0 - dt, q = hzPos(h, t), o = hzPos(h, t - dt);
+      return { spec: h, x: q.x, y: q.y, vx: (q.x - o.x) / dt, vy: (q.y - o.y) / dt };
+    });
+  };
+  // cannon(x, every, speed): bullet x positions of a cannon at tile x firing left (dir -1), phase 0, open corridor.
+  const bullets = (s, h) => {
+    const x0 = (h.x + 0.5) * T + h.dir * 24, v = h.dir * (h.speed || 420), out = [];
+    for (let k = 1; k * h.every <= s.ht; k++) { const x = x0 + v * (s.ht - k * h.every); if (x > 40 && x < 1240) out.push({ x, y: (h.y + 0.5) * T }); }
+    return out;
+  };
+
+  const BALL = (x, extra) => ({ type: 'ball', x, y: 1, len: 440, speed: 2.0, ...extra });
+  const SAW = (x0, x1, y = 12.45, speed = 7) => ({ type: 'saw', x0, y0: y, x1, y1: y, speed });
+  const sawLevel = (hz, more) => ({ hazards: hz, tick(s, p, G, dt) { if (!s.hzSpec) hz.forEach(h => track(s, h)); expose(s, dt); if (more) more(s, p, G, dt); } });
+  // Variant ticks replace the sublevel tick on merge, so shared per-sublevel logic lives in these factories.
+  const heat = (x0, x1, line, extra) => (s, p, G) => {
+    if (!s.c && p.tx >= 4) { s.c = 1; G.card('COOKED', 'everything is fine'); }
+    if (!s.a && p.tx >= 12) { s.a = 1; G.spikes(x0, x1, 12); if (extra) extra(G); G.say(line); }
+  };
+  const upside = (x0, x1, end) => (s, p, G) => {
+    if (!s.g && p.onGround && p.tx >= 4) { s.g = 1; G.gravity(-1); G.flipScreen(99); G.spikes(x0, x1, 1, 'v'); G.say('Up is down. Screen too. The ceiling has teeth.'); }
+    if (s.g === 1 && p.cx >= 1000) { s.g = 2; end(G); }
+  };
+
+  defineWorld('Cooked', 'the floor is lava. so is everything else.', [
+    {
+      title: 'Mid heat',
+      say: "Welcome to Cooked. Nothing's on fire yet. (Lie.)",
+      taunt: 'Lightly toasted.',
+      map: build(m => { m.pit(9, 10); m.pit(26, 27); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
+      variants: [
+        { say: 'Two gaps. Zero spikes. Fr.', tick: heat(16, 17, 'Spikes are a form of fire. Legally.') },
+        { say: 'The middle is safe. Walk it.', tick: heat(17, 18, 'The middle is on fire now. My bad.') },
+        { say: 'Skip the jump. Save your energy.', tick: heat(16, 18, 'Floor behind you is gone too. Whatever.', G => G.collapse(5, 7, 13, 17)) },
+      ],
+    },
+    {
+      title: 'Which way is up',
+      say: "Gravity's fine. Up is up. Don't overthink it.",
+      taunt: 'Up was down. Classic.',
+      map: build(m => { m.ceiling(); m.spikes(24, 26); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
+      variants: [
+        { tick: upside(13, 14, G => { G.gravity(1); G.flipScreen(0); G.say('Gravity restored. You fall now. Hope the floor is ok.'); }) },
+        { say: 'Gravity will NOT flip this time. Promise.', tick: upside(14, 15, G => { G.gravity(1); G.flipScreen(0); G.say('Jk. Down you go.'); }) },
+        { say: 'Gravity comes back at the end. Pinky promise.', tick: upside(13, 15, G => { G.movePortal(0, 30, 1); G.say('It does not. Portal came to you instead.'); }) },
+      ],
+    },
+    {
+      title: 'Hot floor',
+      say: 'Platforms fall when you step. Acid rises. Hold nothing back.',
+      taunt: 'Floor said bye.',
+      map: build(m => { m.pit(5, 26); m.fill(9, 11, 13, 13, 'F'); m.fill(15, 17, 13, 13, 'F'); m.fill(21, 23, 13, 13, 'F'); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
+      variants: [
+        { tick(s, p, G) { if (!s.r) { s.r = 1; G.riser(75, 1.5); } } },
+        { say: "Acid's off today. Chill. Take the scenic route.", tick(s, p, G) { if (!s.r) { s.r = 1; G.laser(260, 0.8); G.say('Acid off. Laser on. Scenic.'); } } },
+        { tick(s, p, G) { if (!s.r) { s.r = 1; G.riser(75, 1.5); } if (!s.d && p.tx >= 8) { s.d = 1; G.dark(99); G.card('LOW POWER MODE', 'platforms not included'); } } },
+      ],
+    },
+    {
+      title: 'Hands reversed',
+      say: 'Left is left. Right is right. Saws are saws.',
+      taunt: 'Wrong hand. Wrong saw.',
+      map: build(m => { m.pit(6, 7); m.pit(26, 27); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
+      variants: [
+        { ...sawLevel([SAW(13, 15)], (s, p, G) => { if (!s.inv && p.tx >= 4) { s.inv = true; G.invert(true); G.say('Left is right. Right is left. Saw is saw.'); } }) },
+        { ...sawLevel([SAW(20, 22)], (s, p, G) => { if (!s.inv && p.tx >= 4) { s.inv = true; G.invert(true); G.say('Hands swapped. Saw moved. You noticed, right?'); } }) },
+        {
+          say: 'Two saws. One brain. Good luck.',
+          ...sawLevel([SAW(13, 15), SAW(20, 22)], (s, p, G) => {
+            if (!s.inv && p.tx >= 4) { s.inv = true; G.invert(true); G.say('Hands swapped.'); }
+            if (s.inv && !s.un && p.tx >= 24) { s.un = 1; s.inv = false; G.invert(false); G.say('Hands back. Just as you got used to it.'); }
+          }),
+        },
+      ],
+    },
+    {
+      title: 'Ball is life',
+      say: 'The ball is on fire. So is the floor. So are you. Wait for it.',
+      taunt: 'Ratioed by a ball.',
+      map: build(m => { m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
+      variants: [
+        { ...sawLevel([BALL(10), BALL(20)]) },
+        { say: 'Balls are slow. Just run under.', ...sawLevel([BALL(13), BALL(23)]) },
+        {
+          say: 'One ball. Nothing else. Trust.',
+          ...sawLevel([BALL(16, { amp: 1.3 })], (s, p, G) => { if (!s.k && p.tx >= 19) { s.k = 1; G.crusher(1080); G.say('Nothing else except the ceiling. Hop it.'); } }),
+        },
+      ],
+    },
+    {
+      title: 'Hold it (again)',
+      say: 'Release on the first spring, hold on the second. Trust.',
+      taunt: 'You trusted. Again.',
+      map: build(m => {
+        m.put(6, 12, 'S'); m.fill(11, 11, 7, 12, '#'); m.fill(16, 29, 4, 4, 'v'); m.put(20, 12, 'S'); m.spikes(21, 22);
+        m.put(2, 12, 'P'); m.put(28, 12, 'O');
+      }),
+      variants: [
+        { tick(s, p, G) { if (!s.a && p.onGround && p.tx >= 14) { s.a = 1; G.dark(99); G.card('LOW POWER MODE', 'the ceiling is still there'); } } },
+        { tick(s, p, G) { if (!s.a && p.onGround && p.tx >= 14) { s.a = 1; G.flipScreen(99); G.say('Screen flipped. Spikes are now on the floor. (They are not.)'); } } },
+        {
+          say: 'Hold both springs. The ceiling spikes are decorative.',
+          tick(s, p, G) {
+            if (!s.a && !p.onGround && p.tx >= 19) { s.a = 1; G.lag(0.6); G.say('Reconnecting...'); }
+            if (!s.b && p.tx >= 26) { s.b = 1; G.popup('rate', 1180, 0.5); G.say('Rate the level before you leave. Quickly.'); }
+          },
+        },
+      ],
+    },
+    {
+      title: 'Crumble era',
+      say: "Bridge crumbles. Saws are fast. Don't stop. Don't think.",
+      taunt: 'You stopped. Or thought.',
+      map: build(m => { m.pit(5, 26); m.fill(5, 26, 13, 13, 'C'); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
+      variants: [
+        { ...sawLevel([SAW(10, 13), SAW(16, 19)]) },
+        { say: 'First saw is gone. Walk the start.', ...sawLevel([SAW(16, 19), SAW(22, 24)]) },
+        { say: 'No saws in the middle. Also nothing behind you.', ...sawLevel([SAW(10, 13), SAW(22, 24)], (s, p, G) => { if (!s.l && p.tx >= 5) { s.l = 1; G.laser(260, 1.2); G.say('Something is behind you.'); } }) },
+      ],
+    },
+    {
+      title: 'Low power',
+      say: 'Cannon on the right. Bullets are slow. Jump late.',
+      taunt: 'Jumped late. As instructed.',
+      map: build(m => { m.pit(15, 16); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
+      variants: [
+        { hazards: [{ type: 'cannon', x: 30, y: 12, dir: -1, every: 1.4 }], tick(s, p, G, dt) { s.ht = (s.ht || 0) + dt; s.bul = bullets(s, { x: 30, y: 12, dir: -1, every: 1.4 }); if (!s.d && p.tx >= 6) { s.d = 1; G.dark(99); G.card('LOW POWER MODE', 'bullets still full brightness'); } } },
+        { say: 'Bullets are faster today. Jump early.', hazards: [{ type: 'cannon', x: 30, y: 12, dir: -1, every: 1.1, speed: 460 }], tick(s, p, G, dt) { s.ht = (s.ht || 0) + dt; s.bul = bullets(s, { x: 30, y: 12, dir: -1, every: 1.1, speed: 460 }); if (!s.d && p.tx >= 6) { s.d = 1; G.flipScreen(99); G.say('Low power mode flips the screen. Known issue.'); } } },
+        { hazards: [{ type: 'cannon', x: 30, y: 12, dir: -1, every: 1.4, speed: 520 }], tick(s, p, G, dt) { s.ht = (s.ht || 0) + dt; s.bul = bullets(s, { x: 30, y: 12, dir: -1, every: 1.4, speed: 520 }); if (!s.d && p.tx >= 6) { s.d = 1; G.dark(99); } if (!s.l && p.tx >= 12) { s.l = 1; G.lag(0.5); G.say('Reconnecting... bullets do not wait.'); } } },
+      ],
+    },
+    {
+      title: 'Upside down and cooked',
+      say: 'Ceiling run. Saws up there. Jump means down. Or up. Figure it out.',
+      taunt: 'Down is up. Dead is dead.',
+      map: build(m => { m.ceiling(); m.spikes(24, 26); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
+      variants: [
+        { ...sawLevel([SAW(12, 13, 1.55)], (s, p, G) => {
+          if (!s.g && p.onGround && p.tx >= 3) { s.g = 1; G.gravity(-1); G.say('Up. Saw ahead. Jump is now a drop.'); }
+          if (s.g === 1 && p.cx >= 940) { s.g = 2; G.gravity(1); G.say('Down. Mind the spikes you cannot land on.'); }
+        }) },
+        { say: 'No hand swap this time. Only gravity.', ...sawLevel([SAW(18.3, 19, 1.55)], (s, p, G) => {
+          if (!s.g && p.onGround && p.tx >= 3) { s.g = 1; s.inv = true; G.gravity(-1); G.invert(true); G.say('Gravity AND hands. Cope.'); }
+          if (s.g === 1 && p.cx >= 940) { s.g = 2; G.gravity(1); G.say('Hands stay swapped. Gravity does not.'); }
+        }) },
+        { say: 'One saw. Lights on. Easy mode.', ...sawLevel([SAW(12, 13, 1.55), SAW(18.3, 19, 1.55)], (s, p, G) => {
+          if (!s.g && p.onGround && p.tx >= 3) { s.g = 1; G.gravity(-1); G.flipScreen(99); G.dark(99); G.say('Two saws. Lights off. Screen flipped. Easy.'); }
+          if (s.g === 1 && p.cx >= 940) { s.g = 2; G.gravity(1); G.flipScreen(0); G.say('Lights still off. Enjoy the landing.'); }
+        }) },
+      ],
+    },
+    {
+      title: 'World 5 (jk)',
+      say: 'Last one. Portal on the right. No tricks. I grew as a person.',
+      taunt: 'Growth was cap.',
+      troll: [0],
+      map: build(m => { m.spikes(12, 13); m.put(2, 12, 'P'); m.put(28, 12, 'O'); }),
+      tick(s, p, G, dt) { expose(s, dt); },
+      variants: [
+        { onTroll(s, p, G) { s.t = 1; G.card('WORLD 5', '"lol no"'); G.addPortal(2, 12); G.set(11, 17, 13, 'C'); G.laser(-120, 0.8); const b = BALL(15); G.hazard(b); track(s, b, s.ht - 1 / 120); G.say("Real one's at spawn. Bridge crumbles. Ball's on fire. Laser's slow. Go."); } },
+        { say: 'Last one. This time the portal is real. Fr fr.', onTroll(s, p, G) { s.t = 1; G.card('WORLD 5', '"you wish"'); G.addPortal(2, 12); G.set(14, 20, 13, 'C'); G.laser(-120, 0.8); const b = BALL(18); G.hazard(b); track(s, b, s.ht - 1 / 120); G.say('It was not. Back to spawn. Mind the ball.'); } },
+        { onTroll(s, p, G) { s.t = 1; G.card('WORLD 5', '"almost"'); G.addPortal(2, 12); G.set(9, 14, 13, 'C'); G.laser(-120, 0.8); G.flipScreen(99); const b = BALL(12); G.hazard(b); track(s, b, s.ht - 1 / 120); G.say('Spawn. Ball over the spikes. Screen upside down. You got this.'); } },
+      ],
+    },
+  ]);
+})(typeof window !== 'undefined' ? window : globalThis);

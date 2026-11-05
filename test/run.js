@@ -3,7 +3,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const world = +opt('--world', 0), only = opt('--only'), json = args.includes('--json');
+const world = +opt('--world', 0), only = opt('--only'), json = args.includes('--json'), daily = args.includes('--daily');
 
 // absorb: a value that accepts any property access / call and quietly returns itself (numbers coerce to 0).
 const absorb = new Proxy(function () {}, {
@@ -25,12 +25,14 @@ const www = path.join(__dirname, '..', 'www');
 const load = f => vm.runInThisContext(fs.readFileSync(f, 'utf8'), { filename: f });
 load(path.join(www, 'levels', 'core.js'));
 for (const f of fs.readdirSync(path.join(www, 'levels')).filter(n => /^w\d+\.js$/.test(n)).sort()) load(path.join(www, 'levels', f));
+load(path.join(www, 'custom.js'));
+load(path.join(www, 'daily.js'));
 load(path.join(www, 'game.js'));
 load(path.join(__dirname, 'harness.js'));
 const botsDir = path.join(__dirname, 'bots');
-if (fs.existsSync(botsDir)) for (const f of fs.readdirSync(botsDir).filter(n => /^w\d+\.js$/.test(n)).sort()) load(path.join(botsDir, f));
+if (fs.existsSync(botsDir)) for (const f of fs.readdirSync(botsDir).filter(n => /^(w\d+|daily)\.js$/.test(n)).sort()) load(path.join(botsDir, f));
 
-const results = globalThis.runBots({ world, only: only !== undefined ? +only : undefined });
+const results = daily ? globalThis.runDaily({ verbose: only !== undefined }) : globalThis.runBots({ world, only: only !== undefined ? +only : undefined });
 const fails = results.filter(r => !r.ok);
 if (json) console.log(JSON.stringify(results, null, 1));
 else {

@@ -44,7 +44,7 @@
     L: (G, x, y) => { G.laser(220, 0.4); G.say('Oh. You moved. RUN.'); },
     A: G => { G.riser(120, 0.6); G.say('Acid. Up you go.'); },
     K: (G, x, y, p) => { G.crusher(p.cx); G.say('Heads up.'); },
-    G: G => { G.gravity(-1); G.say('Gravity is a social construct.'); },
+    G: G => { G.gravity(G.grav > 0 ? -1 : 1); G.say(G.grav < 0 ? 'Gravity is a social construct.' : 'Jk. Gravity is real.'); },
     I: G => { G.invert(true); G.say('Hands reversed. Cope.'); },
     Z: G => { G.speed(1.8); G.say("Sigma mode. You're him."); },
     D: G => { G.dark(99); G.card('LOW POWER MODE', '1% aura.'); },

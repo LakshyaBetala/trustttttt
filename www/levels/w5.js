@@ -148,7 +148,7 @@
           say: 'Climb the cyan wall. The ledge has a cannon. I am honest now.',
           tick(s, p, G) {
             once(s, 'd', p.tx >= 12, () => { G.dark(2.5); G.say('Honest AND dark. Climb by feel.'); });
-            once(s, 'top', p.onGround && p.ty <= 4, () => { G.hazard({ type: 'cannon', x: 30, y: 4, dir: -1, every: 0.6, speed: 500 }); G.say('Told you. Cannon. Hop the bullets.'); });
+            once(s, 'top', p.onGround && p.ty <= 4, () => { G.hazard({ type: 'cannon', x: 30, y: 4, dir: -1, every: 1.2, speed: 500, phase: 0.9 }); G.say('Told you. Cannon. Hop the bullets.'); });
           },
         },
       ],
@@ -213,7 +213,7 @@
           say: 'Last one. Ball, crumble, cannon, wall. Nothing falls from the sky. The portal is honest.',
           tick(s, p, G) {
             once(s, 'l', true, () => G.laser(380, 1.0));
-            once(s, 'c', p.tx >= 14, () => { G.crusher(778); G.say('Something fell from the sky. My bad.'); });
+            once(s, 'c', p.tx >= 19, () => { G.crusher(1080); G.say('Something fell on the spikes. Jump higher. My bad.'); });
           },
         },
         {

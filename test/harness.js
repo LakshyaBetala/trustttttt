@@ -3,6 +3,22 @@
 (function (root) {
   'use strict';
   root.BOTS = root.BOTS || {};
+  // Daily templates: compiled custom levels, one bot each.
+  root.runDaily = function (opts = {}) {
+    const ti = root.__ti, results = [];
+    (root.DAILY ? root.DAILY.TEMPLATES : []).forEach((t, n) => {
+      const bot = (root.BOTS.daily || [])[n], d0 = ti.deaths, trace = [];
+      if (!bot) { results.push({ level: `daily-${n}`, ok: false, last: 'no bot' }); return; }
+      root.__tiBot = (view, input, s) => { bot(view, input, s); trace.push(`${Math.round(view.cx)},${Math.round(view.cy)}${view.onGround ? 'g' : ''}${input.jPressed ? 'J' : ''}`); };
+      ti.load(root.DAILY.forDay(n), 'title');
+      let steps = 0; const max = opts.maxSteps || 120 * 25;
+      while (steps < max && ti.state === 'play') { ti.step(1); steps++; }
+      const ok = ti.deaths === d0 && ti.state === 'win';
+      results.push({ level: `daily-${n} ${t.title}`, variant: 0, ok, simSeconds: +(steps / 120).toFixed(2), ...(ok ? {} : { last: trace.filter((_, k) => k % 6 === 0).slice(-(opts.verbose ? 60 : 12)).join(' ') }) });
+      root.__tiBot = null;
+    });
+    return results;
+  };
   root.runBots = function (opts = {}) {
     const ti = root.__ti, results = [], ws = ti.worldSize;
     for (let i = 0; i < ti.count; i++) {

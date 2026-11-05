@@ -1,1 +1,157 @@
-// World 2: authored separately (see test/run.js --world 2).
+// World 2 "Touch grass": gym/outdoors. Wrecking balls, sawblades, falling platforms, the first cannon.
+// Narrator is a toxic gym bro. Balls and saws are deterministic (angle = amp·sin(t·speed) from attempt start),
+// so every timed crossing has a safe spot to wait on; variants change the trap after the timed part.
+(function (root) {
+  'use strict';
+  const { build, defineWorld } = root;
+  const at = (x, fn) => (s, p, G) => { if (!s.a && p.tx >= x) { s.a = 1; fn(s, p, G); } };
+  // a variant's tick replaces the sublevel's on merge, so levels with a base tick chain it explicitly
+  const seq = (...fns) => (s, p, G, dt) => fns.forEach(f => f(s, p, G, dt));
+  const cardio = (s, p, G) => { if (!s.z && p.tx >= 3) { s.z = 1; G.speed(1.7); } };
+  const deadlift = (s, p, G) => {
+    if (!s.g && p.onGround && p.tx >= 5) { s.g = 1; G.gravity(-1); G.say('Up. Walk the ceiling. Spikes, then the saw. Jump DOWN over it.'); }
+    if (s.g === 1 && p.tx >= 25) { s.g = 2; G.gravity(1); G.say('Rack it. Down you go.'); }
+  };
+  const sweat = (s, p, G) => { if (!s.r) { s.r = 1; G.riser(80, 0.5); } };
+  const top = fn => (s, p, G) => { if (!s.a && p.onGround && p.ty <= 4) { s.a = 1; fn(s, p, G); } };
+  function grass(s, p, G) {
+    s.t = 1; G.card('GRASS TOUCHED', '"now go home"'); G.addPortal(2, 12); G.laser(-280, 0.8);
+    G.say('Home is at spawn. Coach is behind you. Same ball. Go.');
+  }
+
+  defineWorld('Touch grass', 'no pain, no gain. mostly pain.', [
+    {
+      title: 'Warm-up set',
+      say: "Welcome to the gym, twig. Warm-up set. The wrecking ball is decor. Nobody gets hit by decor.",
+      taunt: 'Warm-up. You died in the warm-up.',
+      map: build(m => { m.pit(7, 8); m.pit(13, 18); m.fill(13, 18, 13, 13, 'F'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
+      hazards: [{ type: 'ball', x: 23.5, y: -2, len: 300, speed: 1.6 }],
+      variants: [
+        { tick: at(21, (s, p, G) => { G.spikes(25, 26, 12); G.say('Spikes. Part of the set. Push through.'); }) },
+        { tick: at(21, (s, p, G) => { G.collapse(25, 26, 13, 17); G.say('Floor skipped leg day.'); }) },
+        { tick: at(21, (s, p, G) => { G.hazard({ type: 'saw', x0: 24.6, y0: 12.45, x1: 26.4, y1: 12.45, speed: 3 }); G.say('Saw. That is cardio, bro.'); }) },
+      ],
+    },
+    {
+      title: 'Leg day',
+      say: "Leg day. The ball swings slow. Just go, don't overthink it, overthinking is for cardio people.",
+      taunt: 'Overthink it next time.',
+      map: build(m => { m.pit(12, 15); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
+      hazards: [{ type: 'ball', x: 14, y: 1, len: 350, speed: 2 }],
+      variants: [
+        { tick: at(18, (s, p, G) => { G.spikes(22, 23, 12); G.say('Lunges. Over the spikes. Form matters.'); }) },
+        { tick: at(18, (s, p, G) => { G.collapse(22, 23, 13, 17); G.say('Floor said "not my set".'); }) },
+        { tick: at(18, (s, p, G) => { G.laser(380, 0.3); G.say('Coach is walking over. Coach does not walk slow.'); }) },
+      ],
+    },
+    {
+      title: 'Spotter',
+      say: 'Take the bench. The saw is your spotter. It spots you right in the ribs if you hesitate.',
+      taunt: 'Spotter did his job.',
+      map: build(m => { m.fill(10, 21, 10, 10, '#'); m.spikes(10, 21); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
+      hazards: [{ type: 'saw', x0: 15.5, y0: 7, x1: 15.5, y1: 11.2, speed: 2.2 }],
+      variants: [
+        { tick: at(22, (s, p, G) => { G.spikes(24, 25, 12); G.say('Dismount. Over the spikes. Stick the landing.'); }) },
+        { tick: at(22, (s, p, G) => { G.collapse(24, 25, 13, 17); G.say('Floor is a construct. Build your own.'); }) },
+        { tick: at(22, (s, p, G) => { G.dark(99); G.say('Gym closes at 9. Lights off. Find the door.'); }) },
+      ],
+    },
+    {
+      title: 'Cannon fodder',
+      say: 'Medicine ball launcher. Jump over the balls, obviously. Obviously.',
+      taunt: 'Obviously not.',
+      map: build(m => { m.pit(7, 8); m.fill(16, 16, 11, 12, '#'); m.put(2, 12, 'P'); m.put(28, 12, 'O'); }),
+      hazards: [{ type: 'cannon', x: 30, y: 11, dir: -1, every: 1.3, speed: 420 }],
+      variants: [
+        { tick: at(19, (s, p, G) => { G.lag(0.5); G.say('Reconnecting. The balls are not.'); }) },
+        { tick: at(19, (s, p, G) => { G.spikes(22, 23, 12); G.say('Spikes. Now you HAVE to jump. Time it, twig.'); }) },
+        { tick: at(19, (s, p, G) => { G.riser(120, 0.5); G.say('Sweat is rising. Mostly yours.'); }) },
+      ],
+    },
+    {
+      title: 'Bench press',
+      say: 'Plates fall when you step on them. Wrecking ball swings over the rack. Wait on the solid bench, nowhere else.',
+      taunt: 'Bench has a weight limit. You.',
+      map: build(m => {
+        m.pit(7, 28); m.fill(9, 12, 12, 12, 'F'); m.fill(15, 17, 12, 12, '#'); m.fill(20, 22, 12, 12, 'F'); m.fill(25, 27, 12, 12, 'F');
+        m.put(2, 12, 'P'); m.put(30, 12, 'O');
+      }),
+      hazards: [{ type: 'ball', x: 16, y: 0, len: 400, speed: 1.8 }],
+      variants: [
+        { tick: at(20, (s, p, G) => { G.laser(150, 0.5); G.say('Coach is coming to check your form.'); }) },
+        { tick: at(20, (s, p, G) => { G.spikes(29, 29, 12); G.say('Grass! Lol no. Spikes.'); }) },
+        { tick: at(20, (s, p, G) => { G.dropHud(0.6); G.say('Your aura is heavy. Like, physically.'); }) },
+      ],
+    },
+    {
+      title: 'Cardio',
+      say: 'Treadmill set to "oops". Everything comes at you faster now. Do not slow down.',
+      taunt: 'Treadmill 1, you 0.',
+      map: build(m => {
+        m.pit(7, 8); m.spikes(12, 13); m.pit(17, 19); m.put(2, 12, 'P'); m.put(30, 12, 'O');
+      }),
+      hazards: [{ type: 'saw', x0: 27, y0: 12.45, x1: 28, y1: 12.45, speed: 4 }],
+      tick: cardio,
+      variants: [
+        { tick: seq(cardio, at(15, (s, p, G) => { G.spikes(21, 22, 12); G.say('Incline mode. Spikes are the incline.'); })) },
+        { tick: seq(cardio, at(15, (s, p, G) => { G.speed(1); G.say('Treadmill broke. You jump like a normal person now.'); })) },
+        { tick: seq(cardio, at(15, (s, p, G) => { G.size(16); G.say('Cut weight. You are smol. Smol jumps the same, fr.'); })) },
+      ],
+    },
+    {
+      title: 'Deadlift',
+      say: 'Deadlift. Pick up the whole gym. With your back. Gravity is negotiable.',
+      taunt: 'Back snapped. Thought so.',
+      map: build(m => { m.ceiling(); m.fill(11, 12, 1, 1, 'v'); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
+      hazards: [{ type: 'saw', x0: 16, y0: 1.3, x1: 22, y1: 1.3, speed: 2 }],
+      tick: deadlift,
+      variants: [
+        { tick: seq(deadlift, at(8, (s, p, G) => { G.spikes(14, 14, 1, 'v'); G.say('Extra plate. Extra spike.'); })) },
+        { tick: seq(deadlift, at(8, (s, p, G) => { G.dropBubble(0.4); G.say('...'); })) },
+        { tick: seq(deadlift, at(8, (s, p, G) => { G.flipScreen(99); G.say('Vertigo. Part of the lift.'); })) },
+      ],
+    },
+    {
+      title: 'Protein shaker',
+      say: 'Ball AND launcher. Jump the wrecking ball, walk through the launcher balls. Trust the shaker.',
+      taunt: 'Shaken, not alive.',
+      map: build(m => { m.fill(20, 20, 12, 12, '#'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
+      hazards: [{ type: 'ball', x: 14, y: -1, len: 460, speed: 1.7 }, { type: 'cannon', x: 30, y: 12, dir: -1, every: 1.6, speed: 420 }],
+      variants: [
+        { tick: at(9, (s, p, G) => { G.spikes(14, 15, 12); G.say('Spikes under the ball. Jump when it is NOT there. Easy.'); }) },
+        { tick: at(9, (s, p, G) => { G.collapse(14, 15, 13, 17); G.say('Rack collapsed. Jump it. Mind the ball.'); }) },
+        { tick: at(9, (s, p, G) => { G.spikes(14, 15, 12); G.dark(99); G.say('Spikes under the ball. Also lights off. Also you are fine.'); }) },
+      ],
+    },
+    {
+      title: 'PR attempt',
+      say: 'PR attempt. Sweat is rising, climb the rack. The ball at the top is where PRs go to die.',
+      taunt: 'No PR. Only L.',
+      map: build(m => {
+        m.ceiling(); m.fill(5, 8, 10, 10, '#'); m.fill(10, 13, 7, 7, '#'); m.fill(15, 30, 4, 4, '#');
+        m.put(1, 12, 'P'); m.put(29, 3, 'O');
+      }),
+      hazards: [{ type: 'ball', x: 24, y: -4, len: 300, speed: 1.5 }],
+      tick: sweat,
+      variants: [
+        { tick: seq(sweat, top((s, p, G) => { G.lag(0.6); G.say('Reconnecting. The ball is not.'); })) },
+        { tick: seq(sweat, top((s, p, G) => { G.flipScreen(99); G.say('Vertigo. The top is upside down. The ball is not.'); })) },
+        { tick: seq(sweat, top((s, p, G) => { G.dark(99); G.say('Lights. Off. Listen for the rope.'); })) },
+      ],
+    },
+    {
+      title: 'Touch grass',
+      say: 'Last set. Touch the grass at the end and you are free. I would never lie on a rest day.',
+      taunt: 'Grass was fake. Like your gains.',
+      troll: [0],
+      map: build(m => { m.spikes(14, 15); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
+      hazards: [{ type: 'ball', x: 14.5, y: -2, len: 420, speed: 1.8 }],
+      onTroll: grass,
+      variants: [
+        { onTroll(s, p, G) { grass(s, p, G); G.spikes(22, 23, 12); } },
+        { onTroll(s, p, G) { grass(s, p, G); G.collapse(22, 23, 13, 17); } },
+        { onTroll(s, p, G) { grass(s, p, G); G.speed(1.5); G.dropHud(0.5); G.say('Sigma mode. Coach is faster too. Also catch.'); } },
+      ],
+    },
+  ]);
+})(typeof window !== 'undefined' ? window : globalThis);
