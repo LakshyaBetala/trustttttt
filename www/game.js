@@ -1729,7 +1729,7 @@
       ctx.fillStyle = 'rgba(244,241,234,0.85)'; ctx.fillRect(57, 39, 5, 18); ctx.fillRect(66, 39, 5, 18);
       hits.push({ x: 36, y: 22, w: 56, h: 52, fn: pause });
     }
-    ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(244,241,234,0.85)'; ctx.fillText(li < 0 ? 'CUSTOM' : `W${worldOf(li) + 1} · ${subOf(li) + 1}/${WORLD_SIZE}`, 100, 48);
+    ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(244,241,234,0.85)'; ctx.fillText(li < 0 ? (customFrom === 'daily' ? `DAILY #${custom.daily}` : 'CUSTOM') : `W${worldOf(li) + 1} · ${subOf(li) + 1}/${WORLD_SIZE}`, 100, 48);
     if (levelDeaths >= 3) { ctx.fillStyle = levelDeaths >= 10 ? '#e0312f' : '#ff8a5b'; ctx.font = `800 ${18 + Math.min(10, levelDeaths)}px ${FONT}`; ctx.fillText(`☠ ×${levelDeaths}`, 100, 80 + (levelDeaths >= 10 ? Math.sin(clock * 30) * 1.5 : 0)); ctx.font = `800 22px ${FONT}`; }
     if (!hudHidden) {
       const sh = auraShake > 0 ? (Math.random() - 0.5) * 8 * auraShake : 0;

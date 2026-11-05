@@ -13,8 +13,10 @@ Trust Issues is a trap platformer with a narrator who lies to you, levels that a
 What makes it different
 - **Your version is yours.** Every sublevel has several trap layouts. The game picks yours on first launch and keeps it, so you can learn it, and your friend's version is a different one. Compare notes. Argue.
 - **The narrator is the villain.** It gives you tips. Most are lies. When it starts talking mid-level, that's the tell.
-- **Aura.** Lose 1 per death. Earn it back by clearing whole worlds (+20 each), the Daily Trap (+10) and your login streak. Go negative and the shop locks you out until you dig yourself out.
-- **Daily Trap.** One level a day, the same for everyone. Share your 💀 count in the group chat.
+- **Aura.** Lose 1 per death. Earn it back with first clears (+3), whole worlds (+20), the Daily Trap (+10) and a 7-day login ladder (5→40). Go negative and the shop locks you out until you dig yourself out.
+- **Skins with perks.** Six tiers from free to 500 aura. Sigma forgives late jumps, Rizz makes the lasers hesitate, GOAT gives one respawn per world run. Everything else is drip.
+- **Daily Trap.** Seven hand-built nightmares on a weekly loop, the same for everyone that day. Share your 💀 count in the group chat.
+- **No checkpoints.** Not even the ones that say CHECKPOINT. Especially not those.
 - **Make your own.** 32 props: wrecking balls, saws, cannons, trapdoors, hidden spikes, fake doors, gravity flips, blackouts, fake ads. You can only share a level you've beaten yourself, so nothing impossible gets passed around.
 - **Skins.** Five stick-figure fits, from NPC to GOAT.
 
