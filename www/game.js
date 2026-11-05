@@ -864,7 +864,7 @@
     if (spiceAt && clock >= spiceAt) { spiceAt = 0; SPICE[Math.floor(Math.random() * SPICE.length)](); }
     if (li >= 0 && !window.__tiBot) { // live commentary: standing around, pacing
       idleT = p.onGround && Math.abs(p.vx) < 5 ? idleT + dt : 0;
-      if (idleT > 30) unlock('afk');
+      if (idleT > 30 && state === 'play') unlock('afk');
       if (idleT > 5 && !idleSaid) { idleSaid = true; say(['you good?', "the level won't solve itself. (it might.)", "afk? the saw isn't.", 'take your time. the acid is patient. (no.)'][deaths % 4]); narr.restoreAt = clock + 3; }
       if (p.onGround && Math.abs(p.vx) > 60 && (!flips.length || Math.sign(p.vx) !== flips[flips.length - 1].d)) { flips.push({ d: Math.sign(p.vx), t: clock }); if (flips.length > 8) flips.shift(); }
       if (!paceSaid && flips.length >= 6 && clock - flips[0].t < 5) { paceSaid = true; say(["pacing won't help. it's the other way. (it isn't.)", 'left, right, left. the door is still there.'][deaths % 2]); narr.restoreAt = clock + 3; }
@@ -1299,6 +1299,21 @@
     drawBullets();
     drawTexts();
     ctx.restore(); // back to screen space
+    if ((LW > W || LH > H) && state === 'play') { // the level continues: chevrons on the edge the exit is beyond
+      // only when no door is on screen: point at the nearest off-screen one (fakes included, the cue never reveals which is real)
+      const live = portals.filter(q => !q.dead), onScreen = live.some(q => q.x - camX >= 0 && q.x - camX <= W && q.y - camY >= 0 && q.y - camY <= H);
+      const hx = p.x + p.w / 2, hy = p.y + p.h / 2, q = onScreen ? null : live.sort((a, b) => Math.hypot(a.x - hx, a.y - hy) - Math.hypot(b.x - hx, b.y - hy))[0] || null;
+      if (q) {
+        const sx = q.x - camX, sy = q.y - camY, off = true;
+        if (off) {
+          const dx = sx < 0 ? -1 : sx > W ? 1 : 0, dy = sy < 0 ? -1 : sy > H ? 1 : 0, ang = Math.atan2(dy, dx), pulse = 0.5 + 0.5 * Math.sin(clock * 5);
+          const ex = clamp(sx, 70, W - 70), ey = clamp(sy, 110, H - 110);
+          ctx.save(); ctx.translate(ex, ey); ctx.rotate(ang); ctx.globalAlpha = 0.45 + pulse * 0.45;
+          for (let i = 0; i < 3; i++) { const o = i * 14 + pulse * 6; ctx.strokeStyle = i ? 'rgba(242,196,0,0.7)' : '#f2c400'; ctx.lineWidth = 4 - i; ctx.beginPath(); ctx.moveTo(o - 10, -14); ctx.lineTo(o + 2, 0); ctx.lineTo(o - 10, 14); ctx.stroke(); }
+          ctx.rotate(-ang); ctx.font = `800 11px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#f2c400'; ctx.fillText('CONTINUES', 0, dy ? (dy < 0 ? 34 : -30) : 32); ctx.restore();
+        }
+      }
+    }
     if (!narr.hidden) { const b = narrBox(); drawBubble(b.x, b.y, b.w, b.h); }
     drawHud(); drawCard();
   }
@@ -2099,10 +2114,12 @@
       if (pk.lives) bits.push(shieldT > 0 ? '◯ SHIELD' : lives > 0 ? `◯ ${lives} ${lives > 1 ? 'LIVES' : 'LIFE'}` : '◯ 0 LIVES');
       if (pk.charm) bits.push('♥ CHARM'); if (pk.lockIn) bits.push(lockT < 0.15 ? '◎ LOCKED IN' : '◎ LOCK IN'); if (pk.fear) bits.push('😨 FEAR'); if (pk.manifest) bits.push(manifest ? '✨ MANIFEST ready' : '✨ MANIFEST used');
       const txt = bits.join(' · '), on = pk.lives ? lives > 0 || shieldT > 0 : pk.manifest ? manifest > 0 : true;
+      if (!txt) { /* no perk active */ } else {
       ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'left'; const tw = ctx.measureText(txt).width + 18, cy = levelDeaths >= 3 ? 108 : 80;
       const br = shieldT > 0 ? 0.35 + Math.abs(Math.sin(clock * 16)) * 0.5 : on ? 0.08 + Math.abs(Math.sin(clock * 2.2)) * 0.12 : 0;
       rr(ctx, 100, cy - 11, tw, 22, 11); ctx.fillStyle = 'rgba(20,22,28,0.6)'; ctx.fill(); if (br) { ctx.fillStyle = SKINS[k].tierCol + Math.round(br * 255).toString(16).padStart(2, '0'); ctx.fill(); } ctx.strokeStyle = on ? SKINS[k].tierCol : 'rgba(255,255,255,0.18)'; ctx.lineWidth = on ? 1.5 : 1; ctx.stroke();
       ctx.fillStyle = on ? SKINS[k].tierCol : 'rgba(244,241,234,0.4)'; ctx.fillText(txt, 109, cy + 1); ctx.font = `800 22px ${FONT}`;
+      }
     }
     if (!hudHidden) {
       const sh = auraShake > 0 ? (Math.random() - 0.5) * 8 * auraShake : 0;
@@ -2177,10 +2194,10 @@
       const open = i < unlocked, x = x0 + i * (cw + gap);
       button(x, 596, cw, 40, open ? `${i + 1} · ${w.name}` : `${i + 1} · 🔒`, () => { if (open) { selWorld = i; saveMeta(); } else toast(`Locked. Clear world ${i} first.`); }, open && i === selWorld);
     });
-    button(W / 2 - 310, 648, 195, 40, 'SHOP', () => { state = 'shop'; stateT = 0; unlockAudio(); }, false);
-    button(W / 2 - 98, 648, 195, 40, 'CREATE A LEVEL', () => { if (window.__editor) { state = 'editor'; stateT = 0; unlockAudio(); window.__editor.open(ED); } }, false);
-    button(W / 2 + 115, 648, 195, 40, "FRIEND'S CODE", () => { if (window.__editor) window.__editor.askCode(ED); }, false);
-    button(W / 2 + 320, 648, 150, 40, `🏆 ${store.get('ach', []).length}/${ACH.length}`, () => { state = 'trophies'; stateT = 0; unlockAudio(); }, false);
+    button(W / 2 - 400, 648, 180, 40, 'SHOP', () => { state = 'shop'; stateT = 0; unlockAudio(); }, false);
+    button(W / 2 - 208, 648, 200, 40, 'CREATE A LEVEL', () => { if (window.__editor) { state = 'editor'; stateT = 0; unlockAudio(); window.__editor.open(ED); } }, false);
+    button(W / 2 + 4, 648, 190, 40, "FRIEND'S CODE", () => { if (window.__editor) window.__editor.askCode(ED); }, false);
+    button(W / 2 + 206, 648, 194, 40, `🏆 TROPHIES ${store.get('ach', []).length}/${ACH.length}`, () => { state = 'trophies'; stateT = 0; unlockAudio(); }, false);
     ctx.font = `600 17px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.6)'; ctx.textAlign = 'center';
     ctx.fillText(`AURA ${aura}  ·  streak ${streak}/7  ·  best W${worldOf(Math.max(0, best - 1)) + 1}-${subOf(Math.max(0, best - 1)) + 1}  ·  ☠ ${deaths}`, W / 2, 705);
     if (!touchMode) { ctx.textAlign = 'right'; ctx.font = `600 14px ${FONT}`; ctx.fillText('← → move · SPACE jump (hold = higher) · striped walls = wall jump', W - 30, 20); }

@@ -24,6 +24,13 @@
   // 12: fires once the player goes over the first bench instead of under the camera
   const form = (s, p, G) => { if (!s.b && p.onGround && p.ty <= 9) { s.b = 1; G.say('Over the top? Fine. Bench 2 is a treadmill. The ball is NOT decor this time.'); } };
 
+  // 13: lane-aware triggers for the two-screen map (the upper deck is rows <= 4, the lower lane rows >= 11)
+  const deck = (x, fn) => (s, p, G) => { if (!s.a && p.ty <= 4 && p.tx >= x) { s.a = 1; fn(s, p, G); } };
+  const twoADay = (s, p, G) => {
+    if (!s.b && p.ty <= 4 && p.tx >= 31) { s.b = 1; G.say('Cardio deck. Checkpoint, treadmill, exit at the end. Do NOT fall in the hole, the hole is lava.'); }
+    if (!s.c && p.ty >= 11 && p.tx >= 55) { s.c = 1; G.say('Ok the hole was the way. Wings: jump, then jump AGAIN in the air. The camera past the lava is form-check only.'); }
+  };
+
   defineWorld('Touch grass', 'no pain, no gain. mostly pain.', [
     {
       title: 'Warm-up set',
@@ -171,7 +178,7 @@
       }),
       hazards: [
         { type: 'flag', x: 15, y: 12, line: 'Checkpoint got deleted. HR called it a liability. Keep going.' },
-        { type: 'drop', x: 17, y: 0 }, { type: 'drop', x: 26, y: 0 },
+        { type: 'drop', x: 15, y: 0 }, { type: 'drop', x: 26, y: 0 }, // the first one hangs over the flag: stop to celebrate, die
       ],
       tick: rest,
       variants: [
@@ -200,6 +207,35 @@
         { tick: seq(form, at(24, (s, p, G) => { G.spikes(28, 29, 12); G.say('Cooldown. Spikes. Form matters.'); })) },
         { tick: seq(form, at(24, (s, p, G) => { G.collapse(28, 29, 13, 17); G.say('Floor quit the gym.'); })) },
         { tick: seq(form, at(24, (s, p, G) => { G.speed(1.6); G.spikes(28, 29, 12); G.say('Pre-workout kicked in. You are fast now. The spikes are still spikes.'); })) },
+      ],
+    },
+    {
+      title: 'Two-a-day',
+      say: 'Two-a-day, twig. Two rooms. Lava pit first: the glass bridge is bulletproof, rest on it if you need. You will need.',
+      taunt: 'Two rooms. You cleared zero.',
+      fake: [0],
+      // 64 wide. Lower lane: glass bridge over lava (the glass switches off while you "rest"), treadmill pulling back into the
+      // pit, crumble floor over lava, elevator + grip-wall shaft. Upper deck: fake checkpoint, spikes/hole variant, treadmill
+      // into the hole (the hole is the route: it drops onto the wings island). Back along the bottom: double jump the basin,
+      // dash under the camera while the bench hides the beam, real door at the far left. The deck's door is fake.
+      map: build(m => {
+        m.fill(1, 4, 9, 9, '#'); m.put(2, 10, 'w'); m.put(2, 12, 'P');
+        m.lava(11, 20); m.fill(15, 16, 13, 13, 'w'); m.fill(21, 23, 13, 13, '['); m.lava(24, 25, 14, 17); m.fill(24, 25, 13, 13, 'C');
+        m.fill(27, 27, 1, 11, 'H'); m.fill(30, 30, 5, 12, 'H');
+        m.fill(31, 55, 5, 5, '#'); m.fill(50, 55, 5, 5, ']'); m.fill(58, 62, 5, 5, '#');
+        m.fill(37, 40, 8, 8, '#'); m.lava(35, 45, 14, 17); m.lava(48, 54);
+        m.put(58, 12, 'j'); m.put(61, 4, 'O'); m.put(32, 12, 'O');
+      }, 64, 18),
+      movers: [{ x0: 28, x1: 28, y: 12, y1: 9, w: 2, speed: 120 }],
+      hazards: [
+        { type: 'flag', x: 36, y: 4, line: 'Checkpoint got relocated. To my pocket. Keep going.' },
+        { type: 'cam', x: 38, y: 5, a0: -0.6, a1: 0.7, speed: 1.2 },
+      ],
+      tick: twoADay,
+      variants: [
+        { tick: seq(twoADay, deck(44, (s, p, G) => { G.spikes(48, 49, 4); G.say('Incline. Spikes on the deck. Hop them, then the treadmill.'); })) },
+        { tick: seq(twoADay, deck(44, (s, p, G) => { G.collapse(48, 49, 5, 5); G.say('Deck skipped leg day. Hop the gap. Not the hole. The gap.'); })) },
+        { tick: seq(twoADay, deck(44, (s, p, G) => { G.spikes(48, 49, 4); G.dark(99); G.say('Lights off, spikes on. Same hop, twig.'); })) },
       ],
     },
   ]);
