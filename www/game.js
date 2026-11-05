@@ -38,6 +38,9 @@
   // Skins. price ladder free → 1000. perks = what the skin does for you (flags, cumulative up the ladder):
   //   lockIn (rings + grace) < charm (chasers hesitate) < lives (one extra life per world) < fear (nearby traps 10% slower) < manifest (1–2 soft rewinds per world).
   //   rank = how much it helps, 1–5 stars, shown on the card. Looks-only skins have no perks.
+  // Skins. Perk impact scales with price (impact 1–5 shown as a meter in the shop); every perk is ≤ ~10% help:
+  //   Sigma LOCK IN < Delulu MANIFEST < Rizz CHARM < GOAT HALO < Menace FEAR. Looks-only skins have no perks.
+  // perk lines: [what it does] | [how much it helps] | [detail]. Lines 1–2 are complete sentences (they are read aloud at world start).
   const SKINS = {
     classic: { name: 'Classic', price: 0, tier: 'DEFAULT', tierCol: '#9aa0aa', ink: '#15161c', head: '#f3e6d3', face: '#15161c', fx: '',
       blurb: 'The OG. No drip, pure skill.|Respect the default. It has seen|things. Mostly spikes.', effect: 'classic motion trail. nothing else.' },
@@ -47,21 +50,22 @@
       blurb: 'Only in Ohio. Glitches on purpose.|Physics is a suggestion there.|Lime hoodie. Cursed energy.', effect: 'glitch jitter + static trail' },
     sigma: { name: 'Sigma', price: 100, tier: 'VALID', tierCol: '#c9ced6', ink: '#0b0b0f', head: '#e8d8c3', face: '#0b0b0f', acc: 'shades', suit: '#1a1a24', fx: 'sigma', perks: { lockIn: 1 }, rank: 1,
       blurb: 'Shades on. Grindset activated.|Dies in silence. Retries in silence.|Suit stays clean. You don\'t.', effect: 'dark smoke trail while you move',
-      perk: 'A red ring warns you before a hit.|Close calls miss you.|Tiny help. Still hard.' },
-    rizz: { name: 'Rizz', price: 200, tier: 'GOATED', tierCol: '#3ee0ff', ink: '#0e2a5a', head: '#f6d8c8', face: '#0e2a5a', acc: 'crown', hoodie: '#19c8ff', fx: 'rizz', perks: { charm: 1 }, rank: 2,
-      blurb: 'Electric fit. Crown. Unspoken rizz.|The narrator can\'t lie to this.|(It can. It will.)', effect: 'hearts float up when you chill',
-      perk: 'Lasers and acid start a bit later.|Cannons shoot a bit slower.|More time to react.' },
-    goat: { name: 'GOAT', price: 500, tier: 'MYTHIC', tierCol: '#f2c400', ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: 'gold', chain: true, fx: 'goat', perks: { lives: 1 }, rank: 3,
-      blurb: 'Touched grass. Came back glowing.|For whoever finished world 5.|Or paid. No judgment. Some judgment.', effect: 'gold light trail while you move',
-      perk: 'One extra life per world run.|A deadly hit bounces off, gold shield|for a moment. Falls still kill.' },
-    menace: { name: 'Menace', price: 750, tier: 'MENACE', tierCol: '#ff3b1f', ink: '#1a0a0a', head: '#2a1414', face: '#ff3b1f', hoodie: '#8a0f0f', acc: 'horns', glow: 'red', fx: 'menace', perks: { fear: 1 }, rank: 4,
-      blurb: 'Red hoodie. Little horns. Big problem.|The narrator is scared of you. (Not.)|For 750 aura and zero sleep.', effect: 'fire trail · red glow · the narrator sweats',
-      perk: 'Traps are scared of you: anything deadly|within arm\'s reach moves 10% slower.|Balls, saws, bullets, lasers, acid, icicles.' },
-    delulu: { name: 'Delulu', price: 1000, tier: 'DELULU', tierCol: '#ffa6e8', ink: '#5a2a66', head: '#fff0f7', face: '#5a2a66', hoodie: '#ff8fd8', acc: 'star', glow: 'pink', fx: 'delulu', perks: { manifest: 1 }, rank: 5,
+      perk: 'LOCK IN: a red ring flashes on anything deadly near you.|Tiny help: you see it coming and grazes miss by a hair.|Works on every level.' },
+    delulu: { name: 'Delulu', price: 200, tier: 'DELULU', tierCol: '#ffa6e8', ink: '#5a2a66', head: '#fff0f7', face: '#5a2a66', hoodie: '#ff8fd8', acc: 'star', glow: 'pink', fx: 'delulu', perks: { manifest: 1 }, rank: 2,
       blurb: 'Pink hoodie. Star clip. Zero evidence.|Believes the exit is real every time.|The solulu. Allegedly.', effect: 'pink glow · pastel stars on every jump',
-      perk: 'MANIFEST: die on sublevel 2+ and the game|believes you: restart ONE level back, not|from the start. 1–2 times per world. Random.' },
+      perk: 'MANIFEST: once per world, a death sends you one level back instead of the start.|Small help: one bad run costs one level, not the whole world.|Spent on the first death past level 1.' },
+    rizz: { name: 'Rizz', price: 500, tier: 'GOATED', tierCol: '#3ee0ff', ink: '#0e2a5a', head: '#f6d8c8', face: '#0e2a5a', acc: 'crown', hoodie: '#19c8ff', fx: 'rizz', perks: { charm: 1 }, rank: 3,
+      blurb: 'Electric fit. Crown. Unspoken rizz.|The narrator can\'t lie to this.|(It can. It will.)', effect: 'hearts float up when you chill',
+      perk: 'CHARM: lasers and acid start half a second later and cannons fire slower.|Medium help: every chase and every shot gives you more room.|Hearts show it working.' },
+    goat: { name: 'GOAT', price: 750, tier: 'MYTHIC', tierCol: '#f2c400', ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: 'gold', chain: true, fx: 'goat', perks: { lives: 1 }, rank: 4,
+      blurb: 'Touched grass. Came back glowing.|For whoever finished world 5.|Or paid. No judgment. Some judgment.', effect: 'gold light trail while you move',
+      perk: 'HALO: one extra life every world run. A deadly hit bounces off and a gold shield covers you for a moment.|Big help: one free mistake per world. A fall or a sweep respawns you right there instead.|The halo over your head shows it is ready.' },
+    menace: { name: 'Menace', price: 1000, tier: 'MENACE', tierCol: '#ff3b1f', ink: '#1a0a0a', head: '#2a1414', face: '#ff3b1f', hoodie: '#8a0f0f', acc: 'horns', glow: 'red', fx: 'menace', perks: { fear: 1 }, rank: 5,
+      blurb: 'Red hoodie. Little horns. Big problem.|The narrator is scared of you. (Not.)|For 1000 aura and zero sleep.', effect: 'fire trail · red glow · the narrator sweats',
+      perk: 'FEAR: everything deadly near you slows down by 10%. Balls, saws, bullets, lasers, acid, icicles.|Biggest help: it never runs out and it works on every single trap.|Scared things flinch orange.' },
   };
-  const PK = () => SKINS[skin].perks || {}; // the equipped skin's perk flags
+  const IMPACT = ['', 'tiny', 'small', 'medium', 'big', 'biggest'];
+  const PK = () => (li < 0 || (window.__tiBot && !window.__tiPerks) ? {} : SKINS[skin].perks || {}); // perk flags: campaign only, never for bots
 
   const LOGIN = [5, 10, 15, 20, 25, 30, 40], DAILY_AURA = 10, START_AURA = 10, DEBT_FLOOR = -50, FRIEND_AURA = 5, FRIEND_CAP_PER_DAY = 3;
   const PACKS = [{ n: 100, tag: 'starter' }, { n: 300, tag: '+30 bonus' }, { n: 1000, tag: 'GOAT pack' }];
@@ -229,7 +233,9 @@
   // Static solids are baked into one layer. Crumble (C) and falling (F) tiles bake as plain concrete so they look like
   // the floor around them; a tile that has started cracking is left out and drawn live from a crop taken of its intact look.
   function renderTiles() {
-    const c = mk(LW * tk, LH * tk), x = c.getContext('2d'); x.scale(tk, tk);
+    const cw = Math.ceil(LW * tk), chh = Math.ceil(LH * tk);
+    if (!tileLayer || tileLayer.width !== cw || tileLayer.height !== chh) tileLayer = mk(cw, chh);
+    const c = tileLayer, x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cw, chh); x.scale(tk, tk);
     const at = (tx, ty) => (tx >= 0 && tx < COLS && ty >= 0 && ty < ROWS ? grid[ty][tx] : '');
     const isS = (tx, ty) => { const ch = at(tx, ty); return ch === '#' || ch === 'H' || ch === 'C' || ch === 'F' || ch === '[' || ch === ']'; };
     let seed = 99;
@@ -334,14 +340,14 @@
     () => { const kind = levelDeaths >= 4 ? 'easy' : 'rate'; G.popup(kind, p.x + p.w / 2 + 260, 0.8); G.later(3.3, () => { const i = blocks.findIndex(b => b.kind === kind); if (i >= 0) { burst(blocks[i].x + blocks[i].w / 2, blocks[i].y + blocks[i].h / 2, 12, ['#f4f1ff']); blocks.splice(i, 1); sfx.pop(); } }); }, // closes itself: never a permanent wall
     () => { mood('laugh', 1.2); say('lol'); },
   ];
-  let manifest = 0, rewinding = false; // Delulu: soft rewinds left in this world run (1 or 2, rolled at world start)
+  let manifest = 0, rewinding = false, rewindCard = null; // Delulu: soft rewinds left in this world run (1 or 2, rolled at world start)
   let lives = 0; // extra lives left in this world run (GOAT 1, Menace 1, Delulu 2), armed when a world starts from sublevel 1
   let shieldT = 0, lockT = 99; // GOAT shield seconds left; Sigma LOCK IN: seconds since a hazard was last in range (drives the rings), no time scaling anywhere
   function afterDeath() {
     if (li < 0 || subOf(li) === gateOf(li)) { resetAttempt(); return; }
     if (manifest > 0 && subOf(li) > 0) { // Delulu: rewind one sublevel instead of the restart screen
       manifest--; sfx.whoosh(); const small = manifest ? 'the game believed you. one more in the tank.' : 'the game believed you. that was the last time.';
-      rewinding = true; startLoad(li - 1); G.later(0.5, () => { cardText = { big: 'MANIFESTED ✨', small }; cardT = 0; });
+      rewinding = true; rewindCard = { big: 'MANIFESTED ✨', small }; startLoad(li - 1);
       return;
     }
     if (lives > 0) { lives--; resetAttempt(); say(lives ? 'Extra life spent. One left.' : 'Extra life spent. That was the last one.'); floatText('EXTRA LIFE · respawn', '#f2c400', false); burst(p.x + p.w / 2, p.y + p.h / 2, 30, ['#ffd76a', '#fff6d0', '#ffffff']); return; }
@@ -354,6 +360,7 @@
   function toTitle() { flipT = darkT = lagT = 0; chaos = false; state = 'title'; stateT = 0; hudHidden = false; if (li < 0 && customFrom === 'editor' && window.__editor) state = 'editor'; }
   // 7-day calendar: claimed days lit, today pulsing, tomorrow's reward shown. Tap CLAIM to dismiss.
   function drawLoginCard() {
+    hits = []; // modal: nothing under it is tappable
     const c = loginCard; c.t += 1 / 60;
     ctx.fillStyle = 'rgba(5,4,10,0.72)'; ctx.fillRect(0, 0, W, H);
     const cw = 760, chh = 330, x = W / 2 - cw / 2, y = H / 2 - chh / 2 - 20, day = (c.streak - 1) % 7;
@@ -462,9 +469,9 @@
     if (lastDay === today) return;
     const yesterday = localDay(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1));
     const first = !lastDay;
-    streak = lastDay === yesterday ? streak + 1 : 1; lastDay = today;
+    streak = first ? 0 : lastDay === yesterday ? streak + 1 : 1; lastDay = today; // first launch = day 0: nothing claimed yet, tomorrow is rung 1
     // the ladder cycles weekly: day 1 → 5 … day 7 → 40, day 8 → 5 again. First launch pays nothing (you start at exactly 10).
-    const gain = first ? 0 : LOGIN[(streak - 1) % LOGIN.length], next = LOGIN[streak % LOGIN.length];
+    const gain = streak ? LOGIN[(streak - 1) % LOGIN.length] : 0, next = LOGIN[streak % LOGIN.length];
     aura += gain; saveMeta();
     loginCard = { streak, gain, first, t: 0 }; sfx.pop(); // drawn over the title until CLAIM (the aura is already yours)
     auraPulse = 1;
@@ -487,6 +494,7 @@
   function redeem(code) {
     const n = PROMO[String(code || '').trim().toLowerCase()];
     if (!n) { toast('Not a code. Nice try.'); sfx.die(); return; }
+    const used = store.get('redeemed', []); if (used.includes(code)) { toast('Already used. Codes are one-time. Nice try.'); sfx.die(); return; } used.push(code); store.set('redeemed', used);
     aura += n; saveMeta(); auraPulse = 1; toast(`+${n} AURA. Testing privileges.`); sfx.win();
   }
   // shortcut: no ad SDK yet. Call showInterstitial() at world restarts once AdMob is wired; store 'adsFree' (₹49 IAP) must skip it.
@@ -515,7 +523,7 @@
   let lastDir = 1; // when LEFT and RIGHT are both held, the one pressed last wins (never a dead stop)
   let touchMode = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   const embers = Array.from({ length: 28 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 4 + Math.random() * 10, ph: Math.random() * 6.28, c: '220,210,200' }));
-  const qLevel = parseInt(new URLSearchParams(location.search).get('level'), 10);
+  const qLevel = location.protocol === 'http:' ? parseInt(new URLSearchParams(location.search).get('level'), 10) : NaN; // dev server only: the app runs on https://localhost
   // shortcut: ?level=N is a dev/test entry point only; a normal run always starts at level 1 (runs are continuous).
   let startLevel = clamp(qLevel ? qLevel - 1 : 0, 0, LEVELS.length - 1);
 
@@ -618,12 +626,14 @@
   function loadLevel(i) {
     li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0;
     cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
-    if (i >= 0 && subOf(i) === 0 && !rewinding) { lives = PK().lives || 0; manifest = PK().manifest ? 1 + (Math.random() < 0.5 ? 1 : 0) : 0; } rewinding = false; // a world run starts: extra lives / rewinds are armed (not on a MANIFEST rewind)
+    const wasRewind = rewinding;
+    if (i >= 0 && subOf(i) === 0 && !rewinding) { lives = PK().lives || 0; manifest = PK().manifest ? 1 : 0; } rewinding = false; // a world run starts: extra lives / rewinds are armed (not on a MANIFEST rewind)
     if (i >= 0 && subOf(i) === 0) cardText = { big: `WORLD ${worldOf(i) + 1} · ${WORLDS[worldOf(i)].name.toUpperCase()}`, small: WORLDS[worldOf(i)].tagline || '' };
+    if (rewindCard) { cardText = rewindCard; rewindCard = null; }
     if (i >= 0 && i + 1 > best) { best = i + 1; saveMeta(); }
     resetAttempt(); say(A.say);
     // after the reset (which clears timers): announce the skin's perk at the top of every world run
-    if (i >= 0 && subOf(i) === 0 && SKINS[skin].perk) { const l = SKINS[skin].perk.split('|'); G.later(1.4, () => G.card(`${SKINS[skin].name.toUpperCase()} PERK`, l[0] + ' ' + l[1])); }
+    if (i >= 0 && subOf(i) === 0 && !wasRewind && SKINS[skin].perk) { const l = SKINS[skin].perk.split('|'); G.later(1.4, () => G.card(`${SKINS[skin].name.toUpperCase()} PERK · ${IMPACT[SKINS[skin].rank].toUpperCase()} HELP`, l[0])); }
   }
   // Custom (player-made) levels run outside the world structure: no aura, retry on death, back to where you came from.
   function loadCustom(level, from = 'title') { custom = level; customFrom = from; forcedVariant = -1; loadLevel(-1); }
@@ -720,6 +730,7 @@
   }
 
   function updatePlay(dt) {
+    p.px = p.x; p.py = p.y;
     if (window.__tiBot) window.__tiBot(view(), input, s);
     if (!moved && (input.l || input.r || input.jPressed)) { moved = true; for (const f of pendingChasers) f(); pendingChasers = []; }
     for (const m of movers) moveMover(m, dt);
@@ -921,11 +932,12 @@
 
   function checkHazards() {
     if (p.y > LH + 60 || p.y + p.h < -60) return die('pit');
-    if (shieldT > 0) return; // GOAT shield: nothing lethal lands
-    const m = PK().lockIn ? 6 : 3, ax = p.x + m, ay = p.y + m, bx = p.x + p.w - m, by = p.y + p.h - m; // Sigma perk: 3 px more grace on every side
+    const inv = shieldT > 0; // shield: lethal checks skipped below, portals still work
+    const m = PK().lockIn ? 5 : 3, ax = p.x + m, ay = p.y + m, bx = p.x + p.w - m, by = p.y + p.h - m; // Sigma perk: 3 px more grace on every side
     const hit = (x0, y0, x1, y1) => bx > x0 && ax < x1 && by > y0 && ay < y1;
     const circle = (cx, cy, r) => { const dx = cx - clamp(cx, ax, bx), dy = cy - clamp(cy, ay, by); return dx * dx + dy * dy < r * r; };
     const nearMiss = (cx, cy, r, key) => { if (!s.nm) s.nm = {}; if (!s.nm[key] && !circle(cx, cy, r) && circle(cx, cy, r + 9)) { s.nm[key] = 1; texts.push({ t: ['CLOSE.', 'that pixel carried.', 'by a hair.'][(deaths + hazards.length) % 3], x: p.x + p.w / 2, y: p.y - 22, life: 0.8, col: '#f4f1ea', size: 20 }); sfx.tick(); } };
+    if (!inv) {
     for (const h of hazards) if (h.r) { if (circle(h.bx, h.by, h.r)) return die(); nearMiss(h.bx, h.by, h.r, 'h' + hazards.indexOf(h)); }
     for (const h of hazards) {
       if (h.type === 'drop' && h.st === 1) { const hx = (h.x + 0.5) * T; if (hit(hx - 7, h.py - 30, hx + 7, h.py + 2)) return die(); }
@@ -957,10 +969,11 @@
     }
     for (const c of crushers) if (c.wait <= 0 && hit(c.x, c.y, c.x + c.w, c.y + c.h)) return die();
     for (const b of blocks) if (b.st === 'fall' && hit(b.x, b.y, b.x + b.w, b.y + b.h)) return die();
-    if (laser && laser.delay <= 0 && (laser.speed > 0 ? p.x < laser.x : p.x + p.w > laser.x)) return die();
-    if (riser && p.y + p.h - 4 > riser.y) return die();
+    if (laser && laser.delay <= 0 && (laser.speed > 0 ? p.x < laser.x : p.x + p.w > laser.x)) return die('laser');
+    if (riser && p.y + p.h - 4 > riser.y) return die('riser');
     const gp = ghostPos();
     if (gp && hit(gp.x + 5, gp.y + 5, gp.x + p.w - 5, gp.y + p.h - 5)) return die();
+    }
     for (const q of portals) {
       if (q.md > 0 || q.dead) continue;
       const dx = q.x - (p.x + p.w / 2), dy = q.y - (p.y + p.h / 2);
@@ -979,10 +992,11 @@
     }
   }
 
+  const WALL = new Set(['pit', 'laser', 'riser']); // a sweep or a fall cannot be shielded: the extra life respawns you in place instead (afterDeath)
   const dailyDeaths = () => store.get('dd' + custom.daily, 0) | 0;
   function die(reason) {
-    if (shieldT > 0 && reason !== 'pit' && state === 'play') return; // GOAT shield: nothing lethal lands, whoever asks
-    if (lives > 0 && li >= 0 && reason !== 'pit' && state === 'play') {
+    if (shieldT > 0 && !WALL.has(reason) && state === 'play') return; // shield: nothing lethal lands, whoever asks
+    if (lives > 0 && li >= 0 && !WALL.has(reason) && state === 'play') {
       lives--; shieldT = 0.9; sfx.win(); flash = 0.6; flashCol = '255,215,100'; shake = Math.max(shake, 0.3);
       // whatever is crushing the hero right now is removed, so the shield never leaves you buried inside an ad or a crusher
       const over = (x, y, w, h) => p.x < x + w && p.x + p.w > x && p.y < y + h && p.y + p.h > y;
@@ -1187,7 +1201,8 @@
     const gp = ghostPos();
     if (gp && state === 'play') drawGhost(gp.x + p.w / 2, gp.y + p.h / 2);
     if (state === 'play') {
-      drawTrail(); drawPlayer(p.x + p.w / 2, p.y + p.h / 2, 1, 0);
+      const ia = renderAlpha, ix = p.px === undefined ? p.x : lerp(p.px, p.x, ia), iy = p.py === undefined ? p.y : lerp(p.py, p.y, ia);
+      drawTrail(); drawPlayer(ix + p.w / 2, iy + p.h / 2, 1, 0);
       if (shieldT > 0) { // GOAT shield: a gold bubble that thins out as it runs down
         const cx = p.x + p.w / 2, cy = p.y + p.h / 2 - 6, r = 34 + Math.sin(clock * 18) * 2, a = Math.min(1, shieldT / 0.3);
         ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(glowGold, cx - 60, cy - 60, 120, 120); ctx.globalCompositeOperation = 'source-over';
@@ -1326,7 +1341,10 @@
   }
 
   // Buttons as physical plates: primary = painted amber steel, secondary = dark brushed steel; both with a drop shadow and screws.
+  let pressFx = null; // {x,y,t}: the last tapped button sinks and flashes for a moment
   function button(x, y, w, h, label, fn, primary) {
+    const pressed = pressFx && pressFx.x === x && pressFx.y === y && clock - pressFx.t < 0.14;
+    ctx.save(); if (pressed) { ctx.translate(x + w / 2, y + h / 2); ctx.scale(0.96, 0.96); ctx.translate(-x - w / 2, -y - h / 2 + 2); }
     ctx.fillStyle = 'rgba(0,0,0,0.45)'; rr(ctx, x + 2, y + 5, w, h, 8); ctx.fill();
     rr(ctx, x, y, w, h, 8); ctx.fillStyle = primary ? '#e3b400' : '#30343c'; ctx.fill();
     if (texOk(TEX.metal)) { ctx.save(); rr(ctx, x, y, w, h, 8); ctx.clip(); ctx.globalAlpha = primary ? 0.22 : 0.5; ctx.drawImage(TEX.metal, 0, 0, 512, Math.max(32, Math.round(512 * h / w)), x, y, w, h); ctx.globalAlpha = 1; ctx.restore(); }
@@ -1334,9 +1352,12 @@
     rr(ctx, x, y, w, h, 8); ctx.fillStyle = g; ctx.fill();
     ctx.lineWidth = 1.2; ctx.strokeStyle = primary ? 'rgba(90,60,0,0.8)' : 'rgba(0,0,0,0.7)'; ctx.stroke();
     ctx.fillStyle = 'rgba(0,0,0,0.45)'; for (const [sx, sy] of [[x + 9, y + 9], [x + w - 9, y + 9], [x + 9, y + h - 9], [x + w - 9, y + h - 9]]) { ctx.beginPath(); ctx.arc(sx, sy, 2.2, 0, Math.PI * 2); ctx.fill(); }
-    ctx.font = `800 ${Math.min(26, h * 0.5)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    let fs = Math.min(26, h * 0.5); ctx.font = `800 ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    while (ctx.measureText(label).width > w - 24 && fs > 11) { fs -= 1; ctx.font = `800 ${fs}px ${FONT}`; } // never spill out of the plate
     ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillText(label, x + w / 2 + 1, y + h / 2 + 2);
     ctx.fillStyle = primary ? '#1a1400' : '#f4f1ea'; ctx.fillText(label, x + w / 2, y + h / 2 + 1);
+    if (pressed) { rr(ctx, x, y, w, h, 8); ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fill(); }
+    ctx.restore();
     hits.push({ x, y, w, h, fn });
   }
 
@@ -1435,7 +1456,9 @@
       ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(x + cw / 2, y + 168, 34, 7, 0, 0, Math.PI * 2); ctx.fill();
       drawPlayer(x + cw / 2, y + 132 + Math.sin(clock * 2 + n) * 3, 2.5, 0, sk, 'idle');
       ctx.textAlign = 'left'; ctx.font = `400 30px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(sk.name.toUpperCase(), tx, y + 200);
-      ctx.textAlign = 'right'; ctx.font = `800 12px ${FONT}`; ctx.fillStyle = sk.rank ? '#f2c400' : 'rgba(244,241,234,0.4)'; ctx.fillText(sk.rank ? 'HELPS ' + '★'.repeat(sk.rank) + '☆'.repeat(5 - sk.rank) : 'LOOKS ONLY', x + cw - 12, y + 200); ctx.textAlign = 'left';
+      // impact meter: five segments lit to the skin's rank, labelled tiny → biggest
+      ctx.textAlign = 'right'; ctx.font = `800 11px ${FONT}`; ctx.fillStyle = sk.rank ? sk.tierCol : 'rgba(244,241,234,0.4)'; ctx.fillText(sk.rank ? `IMPACT · ${IMPACT[sk.rank].toUpperCase()}` : 'LOOKS ONLY', x + cw - 12, y + 192); ctx.textAlign = 'left';
+      for (let q = 0; q < 5; q++) { rr(ctx, x + cw - 12 - (5 - q) * 13, y + 199, 10, 6, 2); ctx.fillStyle = sk.rank && q < sk.rank ? sk.tierCol : 'rgba(255,255,255,0.12)'; ctx.fill(); }
       ctx.font = `italic 600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.68)';
       let ly = y + 226; for (const l of wrap(sk.blurb.split('|').join(' '), inner)) { ctx.fillText(l, tx, ly); ly += 16; }
       ctx.font = `800 11.5px ${FONT}`; ctx.fillStyle = sk.tierCol; ly += 4; for (const l of wrap('✦ ' + sk.effect, inner)) { ctx.fillText(l, tx, ly); ly += 15; }
@@ -1446,10 +1469,10 @@
       hits.push({ x, y, w: cw, h: ch, fn: () => buySkin(id) });
     });
     // page arrows
-    ctx.textAlign = 'center'; ctx.font = `800 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(`${shopPage + 1} / ${pages}  ·  ${all.length} skins  ·  ★ = how much the perk helps`, W / 2, 530);
+    ctx.textAlign = 'center'; ctx.font = `800 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(`${shopPage + 1} / ${pages}  ·  IMPACT = how much the perk helps (never over 10%)`, W / 2, 530);
     ctx.font = `600 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.5)'; ctx.fillText(`Free to play: the campaign pays ~${SUB_AURA * LEVELS.length + WORLD_AURA * WORLDS.length + ALL_WORLDS_AURA} aura, each world re-clear +${RECLEAR_AURA} (+10 in Chaos), Daily +${DAILY_AURA}/day, login up to +40/day. Every skin is reachable without paying.`, W / 2, 556);
-    if (shopPage > 0) button(W / 2 - 230, 510, 120, 40, '◀ BACK', () => { shopPage--; sfx.tick(); }, false);
-    if (shopPage < pages - 1) button(W / 2 + 110, 510, 120, 40, 'MORE ▶', () => { shopPage++; sfx.tick(); }, true);
+    if (shopPage > 0) button(W / 2 - 500, 510, 120, 40, '◀ BACK', () => { shopPage--; sfx.tick(); }, false);
+    if (shopPage < pages - 1) button(W / 2 + 380, 510, 120, 40, 'MORE ▶', () => { shopPage++; sfx.tick(); }, true);
     button(70, 600, 180, 54, '← BACK', () => { state = 'title'; stateT = 0; }, false);
     // shortcut: no billing plugin yet, so packs show no price; wire Play Billing / StoreKit here and read the store's localized price
     ctx.textAlign = 'left'; ctx.font = `800 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.55)'; ctx.fillText('AURA PACKS · soon', 300, 586);
@@ -1977,7 +2000,7 @@
     if (state === 'play' && li >= 0 && SKINS[skin].perk) {
       const k = skin, pk = PK(), bits = [];
       if (pk.lives) bits.push(shieldT > 0 ? '◯ SHIELD' : lives > 0 ? `◯ ${lives} ${lives > 1 ? 'LIVES' : 'LIFE'}` : '◯ 0 LIVES');
-      if (pk.charm) bits.push('♥ CHARM'); if (pk.lockIn) bits.push(lockT < 0.15 ? '◎ LOCKED IN' : '◎ LOCK IN'); if (pk.fear) bits.push('😨 FEAR'); if (pk.manifest) bits.push(`✨ MANIFEST ${manifest}`);
+      if (pk.charm) bits.push('♥ CHARM'); if (pk.lockIn) bits.push(lockT < 0.15 ? '◎ LOCKED IN' : '◎ LOCK IN'); if (pk.fear) bits.push('😨 FEAR'); if (pk.manifest) bits.push(manifest ? '✨ MANIFEST ready' : '✨ MANIFEST used');
       const txt = bits.join(' · '), on = pk.lives ? lives > 0 || shieldT > 0 : pk.manifest ? manifest > 0 : true;
       ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'left'; const tw = ctx.measureText(txt).width + 18, cy = levelDeaths >= 3 ? 108 : 80;
       const br = shieldT > 0 ? 0.35 + Math.abs(Math.sin(clock * 16)) * 0.5 : on ? 0.08 + Math.abs(Math.sin(clock * 2.2)) * 0.12 : 0;
@@ -2013,11 +2036,14 @@
     ctx.fillStyle = '#f2c400'; ctx.fillRect(W / 2 - bw / 2, by, bw, 2); ctx.fillRect(W / 2 - bw / 2, by + bandH - 2, bw, 2);
     const sc = 1.25 - 0.25 * e + (tIn >= 1 ? Math.max(0, 0.05 - (cardT - 0.28) * 0.25) * Math.sin((cardT - 0.28) * 36) : 0);
     ctx.save(); ctx.translate(W / 2, by + 62); ctx.scale(sc, sc); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = `400 ${cardText && big.length > 14 ? 72 : 96}px ${DISPLAY}`; ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 16; ctx.fillStyle = '#f4f1ea';
-    ctx.fillText(big, 0, 0); ctx.restore(); // the card keeps whatever world transform render() set (shake, flip, death zoom)
+    let fs = 96; ctx.font = `400 ${fs}px ${DISPLAY}`; while (ctx.measureText(big).width * 1.25 > W - 80 && fs > 40) { fs -= 4; ctx.font = `400 ${fs}px ${DISPLAY}`; }
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(big, 3, 4); ctx.fillStyle = '#f4f1ea'; ctx.fillText(big, 0, 0); ctx.restore(); // offset shadow instead of a per-frame blur // the card keeps whatever world transform render() set (shake, flip, death zoom)
     ctx.globalAlpha = a * clamp((cardT - 0.15) / 0.25, 0, 1);
-    ctx.font = `italic 600 ${small.length > 60 ? 24 : 30}px ${FONT}`; ctx.fillStyle = '#f2c400'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(small, W / 2, by + 128 + (1 - clamp((cardT - 0.15) / 0.3, 0, 1)) * 14);
+    let ss = small.length > 60 ? 24 : 30; ctx.font = `italic 600 ${ss}px ${FONT}`; ctx.fillStyle = '#f2c400'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const lines = []; { let line = ''; for (const wd of small.split(' ')) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > W - 160 && line) { lines.push(line); line = wd; } else line = t; } if (line) lines.push(line); }
+    if (lines.length > 2) { ss = 20; ctx.font = `italic 600 ${ss}px ${FONT}`; lines.length = 0; let line = ''; for (const wd of small.split(' ')) { const t = line ? line + ' ' + wd : wd; if (ctx.measureText(t).width > W - 120 && line) { lines.push(line); line = wd; } else line = t; } if (line) lines.push(line); }
+    const sy = by + 128 + (1 - clamp((cardT - 0.15) / 0.3, 0, 1)) * 14 - (lines.length - 1) * ss * 0.6;
+    lines.slice(0, 2).forEach((l, k) => ctx.fillText(l, W / 2, sy + k * ss * 1.2));
     ctx.restore();
   }
 
@@ -2129,8 +2155,8 @@
     if (portrait()) return true;
     const wx = (clientX * dpr - ox) / k, wy = (clientY * dpr - oy) / k;
     const h = hits.find(r => wx >= r.x && wx <= r.x + r.w && wy >= r.y && wy <= r.y + r.h);
-    if (h) { h.fn(); return true; }
-    if (state === 'editor') { if (window.__editor) window.__editor.pointer('down', wx, wy); return true; }
+    if (h) { pressFx = { x: h.x, y: h.y, t: clock }; sfx.tick(); h.fn(); return 'btn'; }
+    if (state === 'editor') { if (window.__editor) window.__editor.pointer('down', wx, wy); return 'btn'; }
     if (state === 'title' || state === 'shop' || state === 'continue' || state === 'load' || state === 'pause') return true;
     return anyPress();
   }
@@ -2152,13 +2178,14 @@
     if (e.repeat) return;
     if (state === 'shop') { if (e.code === 'Escape') { state = 'title'; stateT = 0; } return; }
     if (state === 'editor') { if (window.__editor) window.__editor.key(e.code); return; }
+    if (a && a !== 'j') { lastDir = a === 'r' ? 1 : -1; input[a] = true; } // held directions survive load wipes and the continue screen
     if (state === 'load') return;
     if (state === 'pause') { if (e.code === 'Escape' || e.code === 'Enter') resume(); return; }
     if (state === 'play' && e.code === 'Escape') { pause(); return; }
     if (state === 'title' && !(e.code === 'Enter' || a === 'j')) return;
     if (state === 'continue') { if (stateT > 0.4 && (e.code === 'Escape' || e.code === 'KeyR' || e.code === 'Enter' || a === 'j')) { if (li < 0 && e.code === 'Escape') leaveCustom(); else if (li < 0) resetAttempt(); else restartRun(); } return; }
     if (anyPress()) return;
-    if (a) { if (a === 'j') input.jPressed = true; if (a === 'l' || a === 'r') lastDir = a === 'r' ? 1 : -1; input[a] = true; }
+    if (a === 'j') { input.jPressed = true; input.j = true; }
   };
   const onKeyUp = e => { if (typing(e)) return; const a = KEYS[e.code]; if (a) input[a] = false; };
   addEventListener('keydown', onKeyDown); addEventListener('keyup', onKeyUp);
@@ -2176,7 +2203,7 @@
   cvs.addEventListener('touchstart', e => {
     e.preventDefault(); touchMode = true;
     const t0 = e.changedTouches[0];
-    if (t0 && tap(t0.clientX, t0.clientY)) return;
+    if (t0 && tap(t0.clientX, t0.clientY) === 'btn') return; // a swallowed tap (load wipe, continue) still registers the thumb on its pad
     for (const t of e.changedTouches) touches.set(t.identifier, zone(t.clientX));
     syncTouch();
   }, { passive: false });
@@ -2203,7 +2230,7 @@
     variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return sizeOf(0); }, worldOf, subOf, sizeOf, startOf,
     get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
     get shieldT() { return shieldT; }, get lockedIn() { return lockT < 0.15; }, get lives() { return lives; }, get halo() { return lives > 0; }, get manifest() { return manifest; }, get hazardsFear() { return bullets.some(b => b.fear && clock - b.fear < 0.05) || hazards.some(h => h.fear && clock - h.fear < 0.05); },
-    spice: i => SPICE[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; },
+    spice: i => SPICE[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; }, redeem,
     endNow: () => { state = 'end'; stateT = 0; fade = 1; endBurst = 0; say('You beat it. All of it. I have nothing. Go outside.'); },
     get hero() { return { x: p.x, y: p.y, tx: Math.floor((p.x + p.w / 2) / T), ty: Math.floor((p.y + p.h / 2) / T) }; },
   };
@@ -2213,7 +2240,7 @@
   addEventListener('resize', resize);
   claimDaily();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') claimDaily(); });
-  let last = performance.now(), acc = 0;
+  let last = performance.now(), acc = 0, renderAlpha = 1;
   function frame(now) {
     let dt = Math.min(0.1, (now - last) / 1000);
     last = now;
@@ -2221,6 +2248,7 @@
     acc += dt;
     if (portrait()) acc = 0; // paused behind the "rotate your phone" overlay
     try { while (acc >= STEP) { update(STEP); acc -= STEP; } } catch (e) { acc = 0; console.error(e); } // a bad tick must never freeze the game
+    renderAlpha = clamp(acc / STEP, 0, 1); // where between the last two sim steps this frame falls (smooth on 90/144 Hz screens)
     // fake lag: the sim keeps running, the picture freezes
     try {
       if (lagT > 0) { lagT -= dt; if (!lagShown) { render(); drawLag(); lagShown = true; } }

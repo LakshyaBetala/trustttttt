@@ -1,6 +1,7 @@
 // Skin perks and the touch/keyboard direction rule. Run: node test/perks.test.js
 'use strict';
 const assert = require('assert');
+globalThis.__tiPerks = true; // perks apply to bots only in this test
 const fresh = skinId => require('./load.js')({ storage: new Map([['ti_skin', JSON.stringify(skinId)], ['ti_owned', JSON.stringify(['classic', skinId])], ['ti_aura', '100'], ['ti_unlocked', '5']]) });
 const pit = (v, i) => { i.r = true; };
 // GOAT: the first death past sublevel 1 of a world run respawns on the same sublevel; the second one restarts the world
@@ -44,18 +45,18 @@ const pit = (v, i) => { i.r = true; };
 // Delulu MANIFEST: a death on sublevel 2 rewinds to sublevel 1 (not the restart screen) while charges last
 {
   const { ti } = fresh('delulu');
-  ti.start(0, 0); assert.ok(ti.manifest >= 1 && ti.manifest <= 2, `Delulu rolls 1–2 rewinds (${ti.manifest})`);
+  ti.start(0, 0); assert.strictEqual(ti.manifest, 1, 'Delulu: one rewind per world run');
   ti.start(1, 0); globalThis.__tiBot = pit; let n = 0; while (n++ < 3000 && ti.state === 'play') ti.step(1); n = 0; while (n++ < 400 && (ti.state === 'dead' || ti.li !== 0)) ti.step(1);
   assert.strictEqual(ti.li, 0, 'MANIFEST: rewound one sublevel instead of restarting the world');
-  assert.ok(ti.manifest <= 1, `the rewind did not re-arm the charges (${ti.manifest})`);
+  assert.strictEqual(ti.manifest, 0, 'the rewind did not re-arm the charge');
   globalThis.__tiBot = null;
 }
 // Menace FEAR: a bullet passing the hero moves 10% slower while within 150 px
 {
   const { ti } = fresh('menace');
-  const C = globalThis.CUSTOM, r = C.blank().map(x => x.split('')); r[12][2] = 'P'; r[12][20] = '<'; r[12][29] = 'O';
-  const L = C.compile({ title: 't', say: '', rows: r.map(x => x.join('')) }); L.rows = r.map(x => x.join(''));
-  ti.load(L, 'title'); let n = 0, slow = false; while (n++ < 1500 && ti.state === 'play') { ti.step(1); if (ti.hazardsFear) slow = true; }
+  globalThis.__tiBot = globalThis.BOTS[2][3]; ti.start(ti.startOf(1) + 3, 0); // W2-4 Cannon fodder on the real route: bullets pass within arm's reach
+  let n = 0, slow = false; while (n++ < 1500 && ti.state === 'play') { ti.step(1); if (ti.hazardsFear) slow = true; }
+  globalThis.__tiBot = null;
   assert.ok(slow, 'FEAR flagged a bullet near the hero');
 }
 // GOAT vs the falling ad in W1-3: the crush is absorbed, the ad is cleared, the hero keeps playing
@@ -71,10 +72,8 @@ const pit = (v, i) => { i.r = true; };
 }
 // Sigma: a saw in range lights the LOCK IN rings; the smaller hit box survives a graze that kills Classic
 {
-  const C = globalThis.CUSTOM, r = C.blank().map(x => x.split('')); r[12][2] = 'P'; r[12][12] = 'W'; r[12][29] = 'O';
-  const L = C.compile({ title: 't', say: '', rows: r.map(x => x.join('')) }); L.rows = r.map(x => x.join(''));
   const { ti } = fresh('sigma');
-  globalThis.__tiBot = (v, i) => { i.r = v.cx < 430; }; ti.load(L, 'title'); ti.step(5);
+  globalThis.__tiBot = globalThis.BOTS[2][2]; ti.start(ti.startOf(1) + 2, 0); ti.step(5); // W2-3 Spotter on the real route: the saw sweeps the bench you cross
   assert.ok(!ti.lockedIn, 'nothing in range at spawn: no rings');
   let n = 0; while (n++ < 2400 && ti.state === 'play' && !ti.lockedIn) ti.step(1);
   assert.ok(ti.hero.x > 300, `rings came on near the saw, not at spawn (x=${Math.round(ti.hero.x)})`);

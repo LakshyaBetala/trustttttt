@@ -52,9 +52,19 @@ ti.worldClear(9); assert.strictEqual(aura(), 77, 'a world re-clear pays +10');
   assert.deepStrictEqual(ids.map(k => SK[k].price), [0, 20, 50, 100, 200, 500, 750, 1000], 'skin prices');
   for (const k of ids) { const s = SK[k]; assert.ok(s.tier && s.tierCol && s.effect && s.blurb.split('|').length === 3, `skin ${k} card data`); assert.ok(s.blurb.split('|').every(l => l.length <= 44), `skin ${k} blurb lines fit the card`); }
   assert.strictEqual(new Set(ids.map(k => SK[k].fx)).size, ids.length, 'every skin has its own single effect');
-  for (const k of ['sigma', 'rizz', 'goat', 'menace', 'delulu']) { const l = SK[k].perk.split('|'); assert.ok(l.length === 3 && l.every(x => x.length <= 52), `${k} perk is three short lines`); }
+  for (const k of ['sigma', 'delulu', 'rizz', 'goat', 'menace']) { const l = SK[k].perk.split('|'); assert.ok(l.length === 3, `${k} perk is three lines`); }
   for (const k of ['classic', 'npc', 'ohio']) assert.ok(!SK[k].perk && !SK[k].perks, `${k} has no perk`);
-  const ranks = ['sigma', 'rizz', 'goat', 'menace', 'delulu'].map(k => SK[k].rank); assert.deepStrictEqual(ranks, [1, 2, 3, 4, 5], 'perks are ranked by price: each pricier skin helps more');
-  assert.deepStrictEqual(['sigma', 'rizz', 'goat', 'menace', 'delulu'].map(k => Object.keys(SK[k].perks).join()), ['lockIn', 'charm', 'lives', 'fear', 'manifest'], 'five different perks, one each');
+  const ranks = ['sigma', 'delulu', 'rizz', 'goat', 'menace'].map(k => SK[k].rank); assert.deepStrictEqual(ranks, [1, 2, 3, 4, 5], 'perks are ranked by price: each pricier skin helps more');
+  assert.deepStrictEqual(['sigma', 'delulu', 'rizz', 'goat', 'menace'].map(k => Object.keys(SK[k].perks).join()), ['lockIn', 'manifest', 'charm', 'lives', 'fear'], 'five different perks, one each');
+}
+// all-worlds bonus fires once; chaos pays +10 on top; promo codes are one-time
+{
+  const g = require('./load.js')({ storage: new Map([['ti_aura', '0'], ['ti_unlocked', '5']]) }), T = g.ti;
+  for (let w = 0; w < 5; w++) T.worldClear(T.startOf(w));
+  assert.strictEqual(+g.storage.get('ti_aura'), 40 * 5 + 100, 'five first clears + the all-worlds bonus once');
+  T.worldClear(T.startOf(0)); assert.strictEqual(+g.storage.get('ti_aura'), 300 + 10, 'a re-clear pays +10 and the bonus does not repeat');
+  T.chaos = true; T.worldClear(T.startOf(1)); assert.strictEqual(+g.storage.get('ti_aura'), 310 + 20, 'chaos re-clear pays +20'); assert.ok(!T.chaos, 'chaos ends with the clear');
+  T.redeem('rizz12345'); const a1 = +g.storage.get('ti_aura'); T.redeem('rizz12345'); assert.strictEqual(+g.storage.get('ti_aura'), a1, 'a promo code pays once');
+  assert.strictEqual(a1, 330 + 500, 'the test code pays 500');
 }
 console.log('ok: economy rules + skin audit');
