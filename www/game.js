@@ -892,8 +892,8 @@
     if (inPlay) ctx.scale(p.sx, p.sy);
     if (inPlay && p.onGround) { ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(0, foot + 1, 10 * sc, 2.5 * sc, 0, 0, Math.PI * 2); ctx.fill(); }
     if (sk.glow) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.drawImage(glowGold, -40 * sc, -40 * sc, 80 * sc, 80 * sc); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
-    // joints (y grows downward): hip at foot-9.5, shoulder at foot-17, head centre near the top of the box
-    const hipY = foot - 9.5 * sc, shY = foot - 17 * sc, headY = -foot + headR + 0.5 * sc;
+    // joints (y grows downward), laid out from the figure's top: head, neck, shoulders, hips, feet on the box bottom
+    const top = foot - h, headY = top + headR, shY = top + 2 * headR + 0.5 * sc, hipY = shY + (foot - shY) * 0.5;
     // two-segment limbs: [thigh, shin] and [upper arm, forearm] angles from straight down, positive = forward (facing)
     let L1, L2, A1, A2, lean = 0;
     const s = Math.sin(t), s2 = Math.sin(t + Math.PI);
@@ -907,7 +907,7 @@
       const kx = x0 + Math.sin(a1) * l1 * dir, ky = y0 + Math.cos(a1) * l1, fx = kx + Math.sin(a1 + a2) * l2 * dir, fy = ky + Math.cos(a1 + a2) * l2;
       ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
     };
-    const thigh = 5.5 * sc, shin = 5 * sc, upper = 4.5 * sc, fore = 4.5 * sc;
+    const legLen = foot - hipY, thigh = legLen * 0.52, shin = legLen * 0.52, upper = (hipY - shY) * 0.78, fore = (hipY - shY) * 0.72;
     // rim light: a pale, wider pass under the ink so the silhouette reads on dark walls
     ctx.strokeStyle = 'rgba(255,245,225,0.45)'; ctx.lineWidth = lw * 2.2;
     limb(0, hipY, thigh, shin, L2, face); limb(0, shY, upper, fore, A2, face); limb(0, hipY, thigh, shin, L1, face); limb(0, shY, upper, fore, A1, face);
