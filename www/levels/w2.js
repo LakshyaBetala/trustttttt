@@ -109,7 +109,7 @@
       variants: [
         { tick: seq(cardio, at(15, (s, p, G) => { G.spikes(21, 22, 12); G.say('Incline mode. Spikes are the incline.'); })) },
         { tick: seq(cardio, at(15, (s, p, G) => { G.speed(1); G.say('Treadmill broke. You jump like a normal person now.'); })) },
-        { tick: seq(cardio, at(15, (s, p, G) => { G.size(16); G.say('Cut weight. You are smol. Smol jumps the same, fr.'); })) },
+        { tick: seq(cardio, at(15, (s, p, G) => { G.size(16); G.say('Cut weight. You are tiny now. Tiny jumps the same, fr.'); })) },
       ],
     },
     {

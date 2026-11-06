@@ -67,4 +67,13 @@ ti.worldClear(9); assert.strictEqual(aura(), 77, 'a world re-clear pays +10');
   T.redeem('rizz12345'); const a1 = +g.storage.get('ti_aura'); T.redeem('rizz12345'); assert.strictEqual(+g.storage.get('ti_aura'), a1, 'a promo code pays once');
   assert.strictEqual(a1, 330 + 500, 'the test code pays 500');
 }
+// replay consistency: a second run through World 1 pays only the +10 re-clear; sublevels, achievements and the all-worlds bonus never pay twice
+{
+  const g = require('./load.js')({ storage: new Map([['ti_aura', '0'], ['ti_unlocked', '5']]) }), T = g.ti;
+  const runWorld = () => { for (let i = 0; i < T.sizeOf(0); i++) { globalThis.__tiBot = globalThis.BOTS[1][i]; T.start(T.startOf(0) + i, 0); let n = 0; while (n++ < 4000 && T.state === 'play') T.step(1); assert.strictEqual(T.state, 'win', `W1-${i + 1} cleared on replay`); } globalThis.__tiBot = null; T.worldClear(T.startOf(0)); };
+  runWorld(); const first = +g.storage.get('ti_aura');
+  assert.strictEqual(first, 3 * T.sizeOf(0) + 40, 'first run: +3 per sublevel and +40 for the world');
+  runWorld(); assert.strictEqual(+g.storage.get('ti_aura'), first + 10, 'second run: only the +10 re-clear');
+  runWorld(); assert.strictEqual(+g.storage.get('ti_aura'), first + 20, 'third run: again only +10');
+}
 console.log('ok: economy rules + skin audit');

@@ -123,7 +123,7 @@
     {
       title: 'Ball is life',
       say: 'The ball is on fire. So is the floor. So are you. Wait for it.',
-      taunt: 'Ratioed by a ball.',
+      taunt: 'Bodied by a ball.',
       map: build(m => { m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
       variants: [
         { ...sawLevel([BALL(10), BALL(20)]) },

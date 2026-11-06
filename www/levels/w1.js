@@ -55,7 +55,7 @@
     {
       title: 'Sigma speed',
       say: "Sigma mode engaged. Speed x2. You're him.",
-      taunt: 'Too fast. Too furious. Too dead.',
+      taunt: 'Speed x2. Reaction x0.5. Math.',
       map: build(m => { m.pit(9, 11); m.fill(15, 16, 12, 12, '^'); m.pit(21, 23); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
       tick(s, p, G) {
         if (!s.a && p.tx >= 4) { s.a = 1; G.speed(1.8); }
@@ -119,7 +119,7 @@
     {
       title: 'Honest',
       say: "Last one. Cyan wall: jump at it, then jump AGAIN off it. Honest tip. Fr fr.",
-      taunt: 'Honestly? Skill issue.',
+      taunt: 'Honest tip. Dishonest thumbs.',
       troll: [0],
       map: build(m => {
         m.fill(7, 9, 8, 12, 'H'); m.pit(10, 25); m.fill(22, 25, 13, 13, 'C');
@@ -155,9 +155,9 @@
       ],
     },
     {
-      title: 'Caught in 4K',
+      title: 'Camera 1. You 0. Footage pending',
       say: 'Last one, fr this time. Security cam. Red beam = caught = dead. Walk under it, the beam is slow.',
-      taunt: 'Caught in 4K. Clip it.',
+      taunt: 'Camera 1. You 0. Footage pending. Clip it.',
       troll: [0],
       map: build(m => {
         m.ceiling(); m.fill(5, 10, 1, 8, '#'); m.put(7, 10, '#'); // the shelf under the cam is the only blind spot

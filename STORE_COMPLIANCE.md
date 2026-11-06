@@ -43,3 +43,15 @@ Status key: ✅ done in this repo · ⏳ needs an account/device/Mac · ❌ not 
 2. Generate icons/splash (`npx @capacitor/assets generate`).
 3. Host the privacy policy and put the URL in both listings.
 4. Keep a `CHANGELOG` of copy changes: every taunt/prop string is reviewable at store submission.
+
+## Release checklist (v1.4, 2026-11-07)
+1. `android/app/build.gradle`: bump `versionCode` (currently 1) and `versionName` ("1.0") per upload; Play rejects a reused versionCode.
+2. Create an upload keystore (`keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`), keep it OUT of git, add a `signingConfigs.release` block reading credentials from `~/.gradle/gradle.properties`, then `./gradlew bundleRelease` → `app/build/outputs/bundle/release/app-release.aab`. Enrol in Play App Signing on first upload.
+3. Remove test-only code: `PROMO` / the CODE button in the shop (game.js), `?level=` is already http-only. Keep `window.__ti` (harmless) or strip it.
+4. Monetization: aura packs and "NO ADS · ₹49" are stubs that toast. Either hide both buttons for the first release or wire Play Billing (`@capacitor-community/in-app-purchases`) with products `aura_100`, `aura_300`, `aura_1000`, `no_ads` and a Restore button.
+5. Ads: none shipped. `showInterstitial()` is the hook; if AdMob is added, update the Data safety form (ads SDK collects device identifiers) and the privacy policy.
+6. Data safety: "No data collected or shared" is true today (localStorage only, no network).
+7. Assets: `assets/icon.png` (narrator) and `assets/splash.png` are generated; run `npx @capacitor/assets generate --android` after any icon change. Capture 8 landscape screenshots (title, W2 gym, W4 lava zig-zag, death stamp, shop, creator, trophies, Daily share) + a 1024×500 feature graphic.
+8. Content rating: cartoon stick-figure "pop", no blood; narrator copy audited PG (2026-11-07). Expect Everyone / PEGI 3.
+9. Closed test: 12 testers × 14 days for a new personal account, then production.
+10. Device pass on a real phone: audio (first-tap unlock), haptics, immersive bars, touch pads, a full World 1 run.

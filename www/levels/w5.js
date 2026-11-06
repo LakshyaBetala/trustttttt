@@ -275,7 +275,7 @@
       // real one is back at spawn, on the ceiling, over both cameras, with something behind you.
       title: 'Final boss: the cameras',
       say: 'Two cameras. Hide under the blocks when the beam is on your side. The balcony portal is real. Trust the balcony.',
-      taunt: 'Caught in 4K. Literally.',
+      taunt: 'The beam saw you first. It always does.',
       troll: [0],
       map: build(m => {
         m.ceiling(); m.fill(5, 7, 13, 13, ']'); m.fill(9, 11, 2, 8, '#'); m.put(10, 11, '#'); m.pit(16, 18);

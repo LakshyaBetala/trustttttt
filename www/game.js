@@ -31,7 +31,7 @@
       if (h.type === 'cam' && !out.some(o => o.k === 'cam')) out.push({ k: 'cam', t: 'Camera ahead. The beam stops at blocks. Hide under one, then go.' });
       if (h.type === 'drop' && !out.some(o => o.k === 'drop')) out.push({ k: 'drop', t: `Icicle near x${Math.round(h.x)}. Do NOT stop under it. Run, it misses.` });
       if (h.type === 'cannon' && !out.some(o => o.k === 'cannon')) out.push({ k: 'cannon', t: `Cannon fires every ${(h.every || 1.5).toFixed(1)}s at head height. Stay low, jump between shots.` });
-      if (h.type === 'ball' && !out.some(o => o.k === 'ball')) out.push({ k: 'ball', t: 'The ball swings on a clock. Wait for it to leave, then commit.' });
+      if (h.type === 'ball' && !out.some(o => o.k === 'ball')) out.push({ k: 'ball', t: 'Ball is on a metronome. Wait for the far swing, then commit.' });
       if (h.type === 'flag' && !out.some(o => o.k === 'flag')) out.push({ k: 'flag', t: 'That checkpoint flag is a liar. Walk past it. Never stop on it.' });
     }
     if (portals.some(q => q.fake) && !out.some(o => o.k === 'fake')) out.push({ k: 'fake', t: 'One of the doors is fake. The real one is usually further than you want.' });
@@ -59,14 +59,14 @@
   const CAUSE_NAME = { pit: 'fell in a hole', lava: 'lava', spikes: 'spikes', saw: 'the saw', ball: 'wrecking ball', cannon: 'cannonball', laser: 'the laser', riser: 'acid', cam: 'security camera', drop: 'icicle', crusher: 'crusher', block: 'a popup', fake: 'a fake exit', skill: 'skill issue' };
   const TAUNTS = [
     'skill issue. certified.', 'caught in 4k. by a floor.', "it's giving L.", 'cooked. medium rare.', 'bro thought he was him.',
-    'the floor said "bet".', 'npc behaviour, respectfully.', 'lowkey tragic. highkey funny.', 'delulu is not the solulu.', 'main character? nah. side quest.',
-    'that was a choice.', 'fanum taxed your aura.', 'lock in. or don\'t. i get paid either way.', 'mid jump. mid life.', 'no shot. and yet.',
+    'the floor said "bet".', 'npc behaviour, respectfully.', 'lowkey tragic. highkey funny.', 'delulu was the solulu. until the spikes.', 'main character? nah. side quest.',
+    'you chose that. with your whole chest.', 'the floor fanum taxed your aura. (it keeps it.)', 'lock in. or don\'t. i get paid either way.', 'mid jump. mid life.', 'no shot. and yet.',
     'you fumbled a straight line.', 'rizzless. frictionless. lifeless.', 'crying is free. aura is not.', 'clip it. post it. get ratioed.',
-    'the floor has a higher IQ. it stayed still.', 'your thumbs filed a complaint.', 'even the NPC is embarrassed for you.', 'that jump was a cry for help.', 'gravity: 1. you: still 0.', 'the spikes are getting bored of you.', 'skill issue is now a medical term.', 'your ancestors watched that. they logged off.', 'bro got cooked by a tutorial.', 'respawn speedrun any%. new record.',
+    'the floor has a higher IQ. it stayed still.', 'your thumbs filed a complaint.', 'even the NPC is embarrassed for you.', 'that jump was a cry for help.', 'gravity: 1. you: still 0.', 'the spikes are getting bored of you.', 'skill issue is now a medical term.', 'your ancestors watched that. they logged off.', 'bro got cooked by a tutorial.', 'death% any%. new PB. nobody clapped.',
   ];
   // In-game props only: styled as game cards, never as OS/system dialogs (store policy).
   const POPUPS = {
-    ad: { w: 360, h: 120, title: 'Sponsored (not really)', body: 'Hot singles in your level', foot: 'SKIP AD IN 5 · fake ad, real block' },
+    ad: { w: 360, h: 120, title: 'Sponsored (not really)', body: 'Hot traps in your area', foot: 'SKIP AD IN 5 · fake ad, real block' },
     rate: { w: 300, h: 90, title: 'Rate this trap?', body: '★★★★★', foot: 'the stars are also a trap' },
     battery: { w: 260, h: 70, title: '⚡ 1% aura', body: 'Low Aura Mode on', foot: '' },
     easy: { w: 330, h: 104, title: 'EASY MODE unlocked', body: 'TAP TO ENABLE', foot: 'tapping does nothing. enabling does nothing.' },
@@ -87,23 +87,34 @@
       blurb: 'Grey. Blank. Feels nothing.|Walks into the saw. Relatable.|Head empty. No thoughts. Vibes.', effect: '"…" bubble when you stand still' },
     ohio: { name: 'Ohio', price: 50, tier: 'MID', tierCol: '#8cf542', ink: '#0f2a0a', head: '#d4ff7a', face: '#0f2a0a', hoodie: '#39b54a', glitch: true, fx: 'ohio',
       blurb: 'Only in Ohio. Glitches on purpose.|Physics is a suggestion there.|Lime hoodie. Cursed energy.', effect: 'glitch jitter + static trail' },
-    sigma: { name: 'Sigma', price: 100, tier: 'VALID', tierCol: '#c9ced6', ink: '#0b0b0f', head: '#e8d8c3', face: '#0b0b0f', acc: 'shades', suit: '#1a1a24', fx: 'sigma', perks: { lockIn: 1 }, rank: 1,
-      blurb: 'Shades on. Grindset activated.|Dies in silence. Retries in silence.|Suit stays clean. You don\'t.', effect: 'dark smoke trail while you move',
+    sigma: { name: 'Sigma', price: 100, tier: 'LOCKS IN', tierCol: '#c9ced6', ink: '#0b0b0f', head: '#e8d8c3', face: '#0b0b0f', acc: 'shades', suit: '#1a1a24', fx: 'sigma', perks: { lockIn: 1 }, rank: 1,
+      blurb: 'Shades on. Grindset activated. Sigma reads|the room before it reads him: danger gets|a red ring a moment before it lands.', effect: 'dark smoke trail while you move',
       perk: 'LOCK IN: a red ring flashes on anything deadly near you.|Tiny help: you see it coming and grazes miss by a hair.|Works on every level.' },
-    delulu: { name: 'Delulu', price: 200, tier: 'DELULU', tierCol: '#ffa6e8', ink: '#5a2a66', head: '#fff0f7', face: '#5a2a66', hoodie: '#ff8fd8', acc: 'star', glow: 'pink', fx: 'delulu', perks: { manifest: 1 }, rank: 2,
-      blurb: 'Pink hoodie. Star clip. Zero evidence.|Believes the exit is real every time.|The solulu. Allegedly.', effect: 'pink glow · pastel stars on every jump',
+    delulu: { name: 'Delulu', price: 200, tier: 'MANIFESTS', tierCol: '#ffa6e8', ink: '#5a2a66', head: '#fff0f7', face: '#5a2a66', hoodie: '#ff8fd8', acc: 'star', glow: 'pink', fx: 'delulu', perks: { manifest: 1 }, rank: 2,
+      blurb: 'Pink hoodie. Star clip. Zero evidence.|Believes so hard the game bends once:|one death a world costs one level, not all.', effect: 'pink glow · pastel stars on every jump',
       perk: 'MANIFEST: once per world, a death sends you one level back instead of the start.|Small help: one bad run costs one level, not the whole world.|Spent on the first death past level 1.' },
-    rizz: { name: 'Rizz', price: 500, tier: 'GOATED', tierCol: '#3ee0ff', ink: '#0e2a5a', head: '#f6d8c8', face: '#0e2a5a', acc: 'crown', hoodie: '#19c8ff', fx: 'rizz', perks: { charm: 1 }, rank: 3,
-      blurb: 'Electric fit. Crown. Unspoken rizz.|The narrator can\'t lie to this.|(It can. It will.)', effect: 'hearts float up when you chill',
+    rizz: { name: 'Rizz', price: 500, tier: 'CHARMS TRAPS', tierCol: '#3ee0ff', ink: '#0e2a5a', head: '#f6d8c8', face: '#0e2a5a', acc: 'crown', hoodie: '#19c8ff', fx: 'rizz', perks: { charm: 1 }, rank: 3,
+      blurb: 'Electric fit. Crown. Unspoken rizz.|Even the traps hesitate a beat|before they go for him. Just a beat.', effect: 'hearts float up when you chill',
       perk: 'CHARM: lasers and acid start half a second later and cannons fire slower.|Medium help: every chase and every shot gives you more room.|Hearts show it working.' },
-    goat: { name: 'GOAT', price: 750, tier: 'MYTHIC', tierCol: '#f2c400', ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: 'gold', chain: true, fx: 'goat', perks: { lives: 1 }, rank: 4,
-      blurb: 'Touched grass. Came back glowing.|For whoever finished world 5.|Or paid. No judgment. Some judgment.', effect: 'gold light trail while you move',
+    goat: { name: 'GOAT', price: 750, tier: 'EXTRA LIFE', tierCol: '#f2c400', ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: 'gold', chain: true, fx: 'goat', perks: { lives: 1 }, rank: 4,
+      blurb: 'Touched grass. Came back with a halo.|The halo eats one hit per world run|so the GOAT never dies on the first mistake.', effect: 'gold light trail while you move',
       perk: 'HALO: one extra life every world run. A deadly hit bounces off and a gold shield covers you for a moment.|Big help: one free mistake per world. A fall or a sweep respawns you right there instead.|The halo over your head shows it is ready.' },
-    menace: { name: 'Menace', price: 1000, tier: 'MENACE', tierCol: '#ff3b1f', ink: '#1a0a0a', head: '#2a1414', face: '#ff3b1f', hoodie: '#8a0f0f', acc: 'horns', glow: 'red', fx: 'menace', perks: { fear: 1 }, rank: 5,
-      blurb: 'Red hoodie. Little horns. Big problem.|The narrator is scared of you. (Not.)|For 1000 aura and zero sleep.', effect: 'fire trail · red glow · the narrator sweats',
+    menace: { name: 'Menace', price: 1000, tier: 'TRAPS FEAR YOU', tierCol: '#ff3b1f', ink: '#1a0a0a', head: '#2a1414', face: '#ff3b1f', hoodie: '#8a0f0f', acc: 'horns', glow: 'red', fx: 'menace', perks: { fear: 1 }, rank: 5,
+      blurb: 'Red hoodie. Little horns. Big problem.|Traps flinch and slow down near him.|The narrator stops insulting. Out of fear.', effect: 'fire trail · red glow · the narrator sweats',
       perk: 'FEAR: everything deadly near you slows down by 10%. Balls, saws, bullets, lasers, acid, icicles.|Biggest help: it never runs out and it works on every single trap.|Scared things flinch orange.' },
   };
   const IMPACT = ['', 'tiny', 'small', 'medium', 'big', 'biggest'];
+  // per-skin voice: jump pitch/timbre and an extra death flourish (everything stays ≤ 0.1 gain)
+  SKINS.npc.voice = { pitch: 0.8, wave: 'triangle' };
+  SKINS.ohio.voice = { pitch: 1.1, wave: 'square', extra: () => tone(900, 300, 0.05, 'square', 0.02, 0.05), die: () => { for (let i = 0; i < 4; i++) tone(200 + Math.random() * 800, 100, 0.05, 'square', 0.03, i * 0.06); } };
+  SKINS.sigma.voice = { pitch: 0.7, air: 900, die: () => tone(120, 40, 0.5, 'sine', 0.08) };
+  SKINS.rizz.voice = { pitch: 1.15, die: () => [880, 1100, 1320].forEach((f, i) => tone(f, f * 0.5, 0.12, 'triangle', 0.03, i * 0.05)) };
+  SKINS.goat.voice = { pitch: 1.25, extra: () => tone(1320, 1320, 0.08, 'triangle', 0.02), die: () => [1047, 784, 523].forEach((f, i) => tone(f, f, 0.2, 'triangle', 0.04, i * 0.1)) };
+  SKINS.menace.voice = { pitch: 0.6, wave: 'sawtooth', air: 600, die: () => { noise(0.5, 0.12, 180); tone(55, 30, 0.8, 'sawtooth', 0.06); } };
+  SKINS.delulu.voice = { pitch: 1.3, extra: () => tone(1760, 2200, 0.06, 'sine', 0.02), die: () => [1568, 1760, 2093].forEach((f, i) => tone(f, f, 0.1, 'sine', 0.03, i * 0.04)) };
+  // death burst colours per skin
+  SKINS.ohio.gibCols = ['#8cff3a', '#ff2ea6', '#ffffff']; SKINS.sigma.gibCols = ['#2b2b33', '#8a8f98', '#c9ced6']; SKINS.rizz.gibCols = ['#19c8ff', '#ff5fa2', '#ffffff'];
+  SKINS.goat.gibCols = ['#ffd76a', '#fff6d0', '#ffffff']; SKINS.menace.gibCols = ['#ff3b1f', '#ff8a1f', '#2a1414']; SKINS.delulu.gibCols = ['#ffa6e8', '#c9b6ff', '#fff6a6'];
   const PK = () => (li < 0 || (window.__tiBot && !window.__tiPerks) ? {} : SKINS[skin].perks || {}); // perk flags: campaign only, never for bots
 
   const LOGIN = [5, 10, 15, 20, 25, 30, 40], DAILY_AURA = 10, START_AURA = 10, DEBT_FLOOR = -50, FRIEND_AURA = 5, FRIEND_CAP_PER_DAY = 3;
@@ -137,7 +148,7 @@
   function unlock(id) {
     if (window.__tiNoAch) return;
     const a = ACH.find(x => x.id === id), got = store.get('ach', []); if (!a || got.includes(id)) return;
-    got.push(id); store.set('ach', got); aura += a.aura; saveMeta(); auraPulse = 1; achQueue.push({ a, t: 0 }); sfx.achievement();
+    got.push(id); store.set('ach', got); aura += a.aura; saveMeta(); auraPulse = 1; noteAura(a.aura); achQueue.push({ a, t: 0 }); sfx.achievement();
   }
   const bump = (k, n = 1) => { const v = (store.get('cnt_' + k, 0) | 0) + n; store.set('cnt_' + k, v); return v; };
   const WORLD_AURA = 40, RECLEAR_AURA = 10, ALL_WORLDS_AURA = 100, SUB_AURA = 3; // +3 first clear of a sublevel, −1 per death, +40 first world clear, +10 re-clear, +100 once for all five worlds
@@ -188,11 +199,11 @@
   }
   const sfx = {
     // movement: a breathy whoosh under a soft tone, a thud with a little dust on landing
-    jump: () => { noise(0.09, 0.05, 1800, 'highpass'); tone(280, 520, 0.1, 'sine', 0.05); },
+    jump: () => { const v = SKINS[skin].voice || {}; noise(0.09, 0.05, v.air || 1800, 'highpass'); tone((v.pitch || 1) * 280, (v.pitch || 1) * 520, 0.1, v.wave || 'sine', 0.05); if (v.extra) v.extra(); },
     wall: () => { noise(0.08, 0.06, 1200, 'bandpass'); tone(240, 600, 0.11, 'triangle', 0.05); },
     land: () => { tone(140, 55, 0.08, 'sine', 0.1); noise(0.05, 0.05, 500); },
     // death: a wet crunch, a body thud, then a low boom that hangs
-    die: () => { noise(0.08, 0.18, 2400, 'bandpass'); noise(0.3, 0.16, 700); tone(300, 45, 0.45, 'sawtooth', 0.045); tone(70, 30, 0.6, 'sine', 0.12, 0.03); },
+    die: () => { const v = SKINS[skin].voice || {}; noise(0.08, 0.18, 2400, 'bandpass'); noise(0.3, 0.16, 700); tone((v.pitch || 1) * 300, 45, 0.45, 'sawtooth', 0.045); tone(70, 30, 0.6, 'sine', 0.12, 0.03); if (v.die) v.die(); },
     win: () => { [523, 659, 784, 1047].forEach((f, i) => { tone(f, f, 0.16, 'triangle', 0.06, i * 0.07); tone(f * 2, f * 2, 0.12, 'sine', 0.02, i * 0.07); }); noise(0.25, 0.03, 6000, 'highpass', 0.28); },
     collapse: () => { noise(0.55, 0.18, 380); tone(60, 30, 0.5, 'sine', 0.1); noise(0.3, 0.06, 1500, 'bandpass', 0.1); },
     crack: () => { noise(0.12, 0.14, 2200, 'bandpass'); noise(0.08, 0.08, 3800, 'highpass', 0.06); },
@@ -249,8 +260,8 @@
   const GLOWS = { gold: () => glowGold, red: () => glowRed, pink: () => glowPink };
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
     sw = window.innerWidth; sh = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (sw * sh))); // ≤ ~2.6 Mpx of canvas: sharp on phones, kinder on big screens and batteries
     cvs.width = Math.round(sw * dpr); cvs.height = Math.round(sh * dpr);
     cvs.style.width = sw + 'px'; cvs.style.height = sh + 'px';
     const s = Math.min(sw / W, sh / H);
@@ -418,10 +429,12 @@
   const toast = text => { toasts.push({ text, t: 2.6 }); };
   // aura chips. Gains: a gold chip lifts, sparkles and flies into the HUD counter. Losses: a red chip cracks, shakes and
   // drops while the counter shudders.
-  let auraShake = 0;
+  let auraShake = 0, auraFlash = 0, auraDelta = 0, auraDeltaT = 0; // flash: +1 gold / −1 red fade; delta: the running change shown beside the counter
+  const noteAura = n => { auraDelta = (auraDeltaT > 0 ? auraDelta : 0) + n; auraDeltaT = 1.6; auraFlash = n > 0 ? 1 : -1; };
   const floatText = (t, col, hud = true) => {
     const loss = col === '#e0312f', x = p.x + p.w / 2, y = p.y - 18;
-    texts.push({ t, x, y, life: loss ? 1.2 : 1.5, col, size: 30, hud: hud && !loss, loss, vy: loss ? 30 : -60 });
+    const m = /^([+−-])(\d+) AURA/.exec(t); if (m) noteAura((m[1] === '+' ? 1 : -1) * +m[2]);
+    texts.push({ t, x, y, life: loss ? 1.2 : 1.5, col, size: 30, hud, loss, vy: loss ? 30 : -60 });
     if (loss) { auraShake = 1; for (let i = 0; i < 8; i++) parts.push({ x, y, vx: (Math.random() - 0.5) * 240, vy: -Math.random() * 180, life: 0.7, max: 0.7, sz: 3 + Math.random() * 3, col: '#e0312f', g: 900 }); }
     else for (let i = 0; i < 10; i++) parts.push({ x: x + (Math.random() - 0.5) * 50, y: y + (Math.random() - 0.5) * 30, vx: (Math.random() - 0.5) * 60, vy: -40 - Math.random() * 80, life: 0.9, max: 0.9, sz: 2 + Math.random() * 3, col: '#ffe08a', g: -60 });
   };
@@ -442,7 +455,7 @@
     () => say(['Pro tip: jump now. Trust.', 'Hold still for 3 seconds. Trust me.', 'There is a secret exit behind you. (No.)', 'The next trap is a lie. This sentence too.', 'Your friend did this one first try. Allegedly.'][Math.floor(Math.random() * 5)]),
     () => G.card('LEVEL SKIPPED', 'jk. you wish.'),
     () => toast('🏆 Achievement: still here'),
-    () => { lagT = 0.3; lagShown = false; toast('Connection lost. Jk, it was never connected.'); },
+    () => { lagT = 0.3; lagShown = false; toast('Connection lost. jk, it was never connected.'); },
     () => { auraShown = -99; auraShake = 0.6; texts.push({ t: 'AURA −∞', x: p.x + p.w / 2, y: p.y - 24, life: 0.8, col: '#e0312f', size: 22, vy: -30 }); },
     () => { const kind = levelDeaths >= 4 ? 'easy' : 'rate'; G.popup(kind, p.x + p.w / 2 + 260, 0.8); G.later(3.3, () => { const i = blocks.findIndex(b => b.kind === kind); if (i >= 0) { burst(blocks[i].x + blocks[i].w / 2, blocks[i].y + blocks[i].h / 2, 12, ['#f4f1ff']); blocks.splice(i, 1); sfx.pop(); } }); }, // closes itself: never a permanent wall
     () => { mood('laugh', 1.2); say('lol'); },
@@ -525,7 +538,7 @@
     if (w === 0) unlock('world1'); if (w === 2) unlock('world3'); if (runDeaths === 0) unlock('deathless_world'); if (chaos) unlock('chaos');
     if (WORLDS.every((_, k) => cleared.includes('w' + k))) unlock('all_worlds');
     if (WORLDS.every((_, k) => cleared.includes('w' + k)) && !store.get('allBonus', false)) { store.set('allBonus', true); aura += ALL_WORLDS_AURA; G.later(2.2, () => floatText(`+${ALL_WORLDS_AURA} AURA · ALL WORLDS`, '#f2c400')); }
-    aura += gainW; auraPulse = 1; // the clear screen shows the payout itself
+    aura += gainW; auraPulse = 1; noteAura(gainW); // the clear screen shows the payout itself
     selWorld = Math.min(w + 1, unlocked - 1); saveMeta(); sfx.win();
   }
   function nextWorld() {
@@ -535,7 +548,7 @@
   }
   // Transition between sublevels: a panel wipes over, the next level loads behind it, a fake loading bar stalls at 99%.
   const TIPS = [
-    "Loading… the game doesn't actually load. This is for vibes.", 'Tip: the floor is not your friend.', 'Calibrating lies…',
+    "Loading… the game doesn't actually load. This is for vibes.", 'Tip: the floor has a break animation. Watch it once.', 'Calibrating lies…',
     'Downloading skill… 404.', 'Your aura is being judged.', 'Hydrate. Then suffer.', 'Tip: jump. Or don\'t. Both are wrong.',
     '99% of players quit here. You\'re the 1%. The bottom 1%.', 'Reticulating traps…', 'The narrator is stretching.', 'Tip: trust nothing. Especially tips.',
     'Hardest game ever made. Source: me.', '0.3% of players finish world 3. Allegedly.', 'Aura debt is a lifestyle.',
@@ -615,7 +628,7 @@
     if (owned.includes(id)) { skin = id; saveMeta(); toast(`${sk.name} equipped.${what}`); sfx.win(); return; }
     if (aura < 0) { toast(`You're ${-aura} aura in debt. The shop doesn't take IOUs. Do the Daily.`); sfx.die(); return; }
     if (aura < sk.price) { toast(`Need ${sk.price - aura} more aura. Skill issue.`); sfx.die(); return; }
-    aura -= sk.price; owned.push(id); skin = id; saveMeta(); unlock('skin1'); if (Object.keys(SKINS).every(k => owned.includes(k))) unlock('all_skins'); toast(`${sk.name} bought. Aura -${sk.price}.${what}`); sfx.win();
+    aura -= sk.price; owned.push(id); skin = id; saveMeta(); noteAura(-sk.price); unlock('skin1'); if (Object.keys(SKINS).every(k => owned.includes(k))) unlock('all_skins'); toast(`${sk.name} bought. Aura -${sk.price}.${what}`); sfx.win();
   }
   let shake = 0, flash = 0, flashCol = '255,46,99', fade = 0, cardT = 9, cardText = null, hudHidden = false;
   let runMult = 1, lagT = 0, lagShown = false, flipT = 0, darkT = 0;
@@ -1127,7 +1140,7 @@
     else if (aura <= DEBT_FLOOR) floatText(`max debt. ${DEBT_FLOOR}. impressive.`, '#9aa0aa', false);
     else { aura--; saveMeta(); floatText(aura < 0 ? `−1 AURA · debt ${aura}` : '−1 AURA', '#e0312f'); }
     if (A.ghost) ghostPrev = ghostCur;
-    burst(p.x + p.w / 2, p.y + p.h / 2, 16, ['#c0392b', '#8a8f98', SKINS[skin].head]);
+    burst(p.x + p.w / 2, p.y + p.h / 2, 16, SKINS[skin].gibCols || ['#c0392b', '#8a8f98', SKINS[skin].head]);
     for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2; gibs.push({ x: p.x + p.w / 2, y: p.y + p.h / 2, vx: Math.cos(a) * (150 + Math.random() * 300), vy: Math.sin(a) * (200 + Math.random() * 300), r: Math.random() * 6, vr: (Math.random() - 0.5) * 20, len: i === 0 ? 0 : 7 + Math.random() * 6, life: 1.4 }); }
     shake = 0.7; flash = 1; flashCol = '255,46,99'; sfx.die(); buzz(45);
     if (li >= 0) { const m = deathMarks.get(li) || []; m.push({ x: clamp(p.x + p.w / 2, 12, W - 12), y: clamp(p.y + p.h / 2, 70, H - 14) }); if (m.length > 12) m.shift(); deathMarks.set(li, m); } // pit deaths mark the floor edge
@@ -1196,6 +1209,7 @@
       if (g.vy > 0 && solid(tx, ty)) { g.y = ty * T - 4; g.vy *= -0.35; g.vx *= 0.6; g.vr *= 0.5; }
     }
     auraShown += (aura - auraShown) * Math.min(1, dt * 5); auraPulse = Math.max(0, auraPulse - dt * 2); auraShake = Math.max(0, auraShake - dt * 2.5);
+    auraFlash *= Math.max(0, 1 - dt * 2.2); auraDeltaT = Math.max(0, auraDeltaT - dt);
   }
   function updateNarr(dt) {
     if (narr.restoreAt && clock >= narr.restoreAt && state === 'play') say(A.say);
@@ -1264,6 +1278,7 @@
     if (state === 'title') { drawTitle(); if (loginCard) drawLoginCard(); }
     else if (state === 'shop') drawShop();
     else if (state === 'trophies') drawTrophies();
+    else if (state === 'guide') drawGuide();
     else if (state === 'end') { drawWorld(); drawEnd(); }
     else if (state === 'editor') { if (window.__editor) window.__editor.draw(ED); }
     else if (state === 'continue') { drawWorld(); drawContinue(); }
@@ -1508,6 +1523,68 @@
     ctx.font = `400 26px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(q.a.name.toUpperCase(), x + 70, y + 42);
     ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.7)'; ctx.fillText(q.a.desc, x + 70, y + 60);
     ctx.restore();
+  }
+  let guidePage = 0;
+  const GUIDE = [
+    ['THE STORY', [
+      'The narrator is a streamer. The game is his stream.',
+      'He built this to farm clips of you dying. You are the content.',
+      'Every level is narrated live. He lies. He lies in the title, in the',
+      'hints, in the checkpoints and in the exit signs. Especially the exit signs.',
+      '',
+      'Your traps are rolled once, for you. Your friend gets different ones.',
+      'No checkpoints: die past level 1 and the whole world restarts.',
+      'He calls that content. We call it Trust Issues.']],
+    ['CONTROLS', [
+      'Phone: left pad = run left, right pad = run right, big pad = jump.',
+      'Hold jump for a higher jump. Tap for a short hop.',
+      'Keyboard: ← → or A D to move, SPACE / W / ↑ to jump, ESC to pause.',
+      '',
+      'Striped walls: jump into them, then jump again to climb.',
+      'Springs: hold jump on landing for max height.',
+      'Belts carry you. Glass panes hold you only while they glow.',
+      'Wings give one extra jump in the air until the attempt ends.']],
+    ['AURA', [
+      'Aura is the currency. You start with 10.',
+      '−1 every death in the campaign or the Daily. Creator tests and friend codes are free.',
+      '+3 the first time you clear a sublevel. Never again for that level.',
+      '+40 the first time you clear a world, +10 every time after, +10 extra in Chaos.',
+      '+100 once for finishing all five worlds. Achievements pay 2 to 100 each.',
+      'Daily Trap +10 once per day. Login ladder: 5, 10, 15, 20, 25, 30, 40, then repeats.',
+      'Aura can go negative. Debt locks the shop until you climb out.',
+      'Every skin is reachable without paying. The shop says how.']],
+    ['SKINS & PERKS', [
+      'Classic, NPC and Ohio are looks only.',
+      'Sigma 100: red rings on danger near you, grazes miss. Tiny help.',
+      'Delulu 200: one death per world sends you ONE level back. Small help.',
+      'Rizz 500: lasers, acid and cannons start a bit later. Medium help.',
+      'GOAT 750: one extra life per world run with a short shield. Big help.',
+      'Menace 1000: everything deadly near you runs 10% slower. Biggest help.',
+      'With Menace on, the narrator stops insulting and warns you about real traps.',
+      'No perk is ever more than a 10% edge. The game stays hard.']],
+    ['MODES', [
+      'Campaign: 5 worlds, 68 sublevels, each world bigger and meaner.',
+      'Daily Trap: one hand-built level a day, same for everyone, share your death count.',
+      'Chaos Run: replay a cleared world with new traps on every attempt, +10 aura.',
+      'Creator: 38 props. Beat your own level once to unlock its share code.',
+      "Friend's code: paste a code from a friend. Deaths there are free.",
+      'Trophies: 23 achievements, each pays aura once.',
+      '',
+      'Tip: every attempt can throw one random curveball. Some attempts are free. Panic anyway.']],
+  ];
+  function drawGuide() {
+    const [title, lines] = GUIDE[guidePage];
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    ctx.save(); ctx.font = `400 64px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('HOW IT WORKS', 70, 60); ctx.restore();
+    ctx.textAlign = 'right'; ctx.font = `800 18px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(`${guidePage + 1} / ${GUIDE.length}`, W - 70, 60);
+    rr(ctx, 70, 100, W - 140, 500, 16); ctx.fillStyle = 'rgba(16,18,24,0.82)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.textAlign = 'left'; ctx.font = `400 40px ${DISPLAY}`; ctx.fillStyle = '#f2c400'; ctx.fillText(title, 100, 140);
+    ctx.font = `600 21px ${FONT}`; ctx.fillStyle = '#f4f1ea';
+    lines.forEach((l, i) => ctx.fillText(l, 100, 190 + i * 34));
+    drawNarrCam(W - 200, 112, 86);
+    if (guidePage > 0) button(70, 620, 150, 48, '◀ BACK', () => { guidePage--; sfx.tick(); }, false);
+    if (guidePage < GUIDE.length - 1) button(W - 220, 620, 150, 48, 'NEXT ▶', () => { guidePage++; sfx.tick(); }, true);
+    button(W / 2 - 90, 620, 180, 48, 'TITLE', () => { state = 'title'; stateT = 0; }, guidePage === GUIDE.length - 1);
   }
   function drawTrophies() {
     const got = store.get('ach', []);
@@ -2195,7 +2272,15 @@
     if (!hudHidden) {
       const sh = auraShake > 0 ? (Math.random() - 0.5) * 8 * auraShake : 0;
       ctx.save(); ctx.translate(W - 56 + sh, 48 + sh * 0.5); ctx.scale(1 + auraPulse * 0.25, 1 + auraPulse * 0.25);
-      ctx.textAlign = 'right'; ctx.fillStyle = auraShake > 0.3 ? '#ff5a4a' : aura < 0 ? '#e0312f' : '#f2c400'; ctx.fillText(`AURA ${Math.round(auraShown)}`, 0, 0); ctx.restore();
+      // colour: gold at rest, red in debt, flashes toward green on a gain and red on a loss
+      const base = aura < 0 ? '#e0312f' : '#f2c400', col = auraFlash > 0.05 ? '#9dff6a' : auraFlash < -0.05 ? '#ff5a4a' : base;
+      ctx.textAlign = 'right'; ctx.fillStyle = col; ctx.fillText(`AURA ${Math.round(auraShown)}`, 0, 0);
+      if (Math.abs(auraFlash) > 0.05) { ctx.globalAlpha = Math.abs(auraFlash) * 0.5; ctx.fillText(`AURA ${Math.round(auraShown)}`, 0, 0); ctx.globalAlpha = 1; }
+      ctx.restore();
+      if (auraDeltaT > 0 && auraDelta) { // the running delta rides beside the counter and fades
+        const a = Math.min(1, auraDeltaT / 0.4), txt = (auraDelta > 0 ? '+' : '−') + Math.abs(auraDelta);
+        ctx.save(); ctx.globalAlpha = a; ctx.font = `800 16px ${FONT}`; ctx.textAlign = 'right'; ctx.fillStyle = auraDelta > 0 ? '#9dff6a' : '#ff5a4a'; ctx.fillText(txt, W - 56, 72 - (1 - a) * 8); ctx.restore();
+      }
     }
   }
 
@@ -2265,10 +2350,11 @@
       const open = i < unlocked, x = x0 + i * (cw + gap);
       button(x, 596, cw, 40, open ? `${i + 1} · ${w.name}` : `${i + 1} · 🔒`, () => { if (open) { selWorld = i; saveMeta(); } else toast(`Locked. Clear world ${i} first.`); }, open && i === selWorld);
     });
-    button(W / 2 - 400, 648, 180, 40, 'SHOP', () => { state = 'shop'; stateT = 0; unlockAudio(); }, false);
-    button(W / 2 - 208, 648, 200, 40, 'CREATE A LEVEL', () => { if (window.__editor) { state = 'editor'; stateT = 0; unlockAudio(); window.__editor.open(ED); } }, false);
-    button(W / 2 + 4, 648, 190, 40, "FRIEND'S CODE", () => { if (window.__editor) window.__editor.askCode(ED); }, false);
-    button(W / 2 + 206, 648, 194, 40, `🏆 TROPHIES ${store.get('ach', []).length}/${ACH.length}`, () => { state = 'trophies'; stateT = 0; unlockAudio(); }, false);
+    button(W / 2 - 460, 648, 110, 40, 'GUIDE', () => { state = 'guide'; stateT = 0; guidePage = 0; unlockAudio(); }, false);
+    button(W / 2 - 340, 648, 180, 40, 'SHOP', () => { state = 'shop'; stateT = 0; unlockAudio(); }, false);
+    button(W / 2 - 148, 648, 200, 40, 'CREATE A LEVEL', () => { if (window.__editor) { state = 'editor'; stateT = 0; unlockAudio(); window.__editor.open(ED); } }, false);
+    button(W / 2 + 64, 648, 190, 40, "FRIEND'S CODE", () => { if (window.__editor) window.__editor.askCode(ED); }, false);
+    button(W / 2 + 266, 648, 194, 40, `🏆 TROPHIES ${store.get('ach', []).length}/${ACH.length}`, () => { state = 'trophies'; stateT = 0; unlockAudio(); }, false);
     ctx.font = `600 17px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.6)'; ctx.textAlign = 'center';
     ctx.fillText(`AURA ${aura}  ·  streak ${streak}/7  ·  best W${worldOf(Math.max(0, best - 1)) + 1}-${subOf(Math.max(0, best - 1)) + 1}  ·  ☠ ${deaths}`, W / 2, 705);
     if (!touchMode) { ctx.textAlign = 'right'; ctx.font = `600 14px ${FONT}`; ctx.fillText('← → move · SPACE jump (hold = higher) · striped walls = wall jump', W - 30, 20); }
@@ -2343,7 +2429,7 @@
     const h = hits.find(r => wx >= r.x && wx <= r.x + r.w && wy >= r.y && wy <= r.y + r.h);
     if (h) { pressFx = { x: h.x, y: h.y, t: clock }; sfx.tick(); h.fn(); return 'btn'; }
     if (state === 'editor') { if (window.__editor) window.__editor.pointer('down', wx, wy); return 'btn'; }
-    if (state === 'title' || state === 'shop' || state === 'trophies' || state === 'continue' || state === 'load' || state === 'pause') return true;
+    if (state === 'title' || state === 'shop' || state === 'trophies' || state === 'guide' || state === 'continue' || state === 'load' || state === 'pause') return true;
     return anyPress();
   }
   const toWorld = (clientX, clientY) => [(clientX * dpr - ox) / k, (clientY * dpr - oy) / k];
@@ -2362,7 +2448,7 @@
     const a = KEYS[e.code];
     if (a) e.preventDefault();
     if (e.repeat) return;
-    if (state === 'shop' || state === 'trophies') { if (e.code === 'Escape') { state = 'title'; stateT = 0; } return; }
+    if (state === 'shop' || state === 'trophies' || state === 'guide') { if (e.code === 'Escape') { state = 'title'; stateT = 0; } return; }
     if (state === 'editor') { if (window.__editor) window.__editor.key(e.code); return; }
     if (a && a !== 'j') { lastDir = a === 'r' ? 1 : -1; input[a] = true; } // held directions survive load wipes and the continue screen
     if (state === 'load') return;
@@ -2425,9 +2511,12 @@
   resize();
   addEventListener('resize', resize);
   claimDaily();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') claimDaily(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { claimDaily(); if (hidden) { hidden = false; last = performance.now(); acc = 0; requestAnimationFrame(frame); } } else { hidden = true; if (state === 'play') pause(); ambient(false); } });
   let last = performance.now(), acc = 0, renderAlpha = 1;
+  let hidden = false, frameSkip = 0;
   function frame(now) {
+    if (hidden) return; // resumed by visibilitychange
+    if ((state === 'title' || state === 'shop' || state === 'trophies' || state === 'end') && !loginCard && (frameSkip = (frameSkip + 1) & 1)) { requestAnimationFrame(frame); return; } // menus at half rate: fewer wake-ups on the GPU
     let dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (state === 'dead' && stateT < 0.3) dt *= 0.35; // slow-motion death: the clip moment
