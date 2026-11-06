@@ -277,7 +277,7 @@
   const causeCount = {}; let lastCause = 'skill';
   const CAUSE_NAME = { bubble: 'words', boss: 'him. personally.', pit: 'fell in a hole', lava: 'lava', spikes: 'spikes', saw: 'the saw', ball: 'wrecking ball', cannon: 'cannonball', laser: 'the laser', riser: 'acid', cam: 'security camera', drop: 'icicle', crusher: 'crusher', block: 'a popup', fake: 'a fake exit', skill: 'skill issue' };
   const TAUNTS = [
-    'that was an unc moment. respectfully.', 'caught in 4k. chat clipped it already.', "it's giving L.", 'cooked. medium rare.', 'bro thought he was him.',
+    'that was an unc moment. respectfully.', 'caught in 4k. chat clipped it already.', "it's giving lag. it was not lag.", 'cooked. medium rare.', 'bro thought he was him.',
     'the level said "bet".', 'npc behaviour, respectfully.', 'lowkey tragic. highkey funny.', 'delulu was the solulu. until it wasn\'t.', 'main character? nah. side quest.',
     'you chose that. with your whole chest.', 'the level took your aura. no refunds.', 'lock in, unc. or don\'t. my mom is watching either way.', 'mid jump. mid life.', "unc jumped like it's 2009. it is not 2009.",
     'you fumbled a straight line.', 'rizzless. aura-less. lifeless.', 'crying is free. aura is not.', 'clip it. post it. get ratioed.',
@@ -938,7 +938,7 @@
     const what = sk.perk ? ' ' + sk.perk.split('|').slice(0, 2).join(' ') : '';
     if (owned.includes(id)) { skin = id; saveMeta(); toast(`${sk.name} equipped.${what}`); sfx.win(); return; }
     if (aura < 0) { toast(`You're ${-aura} aura in debt. The shop doesn't take IOUs. Do the Daily.`); sfx.die(); return; }
-    if (aura < sk.price) { toast(`Need ${sk.price - aura} more aura. Skill issue.`); sfx.die(); return; }
+    if (aura < sk.price) { toast(`Need ${sk.price - aura} more aura. Grind, unc.`); sfx.die(); return; }
     aura -= sk.price; owned.push(id); skin = id; saveMeta(); noteAura(-sk.price); unlock('skin1'); if (Object.keys(SKINS).every(k => owned.includes(k))) unlock('all_skins'); const pk = sk.perks || {}; // charged perks come ready on purchase: you see them work on your next run, no grind first
     if (pk.manifest) store.set('rwReady', 1);
     toast(`${sk.name} bought. Aura -${sk.price}.${pk.manifest ? ' MANIFEST charged and ready.' : ''}${what}`); sfx.win();

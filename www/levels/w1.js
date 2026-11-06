@@ -17,10 +17,10 @@
     },
     {
       title: 'Skill issue speedrun',
-      say: 'Your version of this level is not your friend\'s version. Skill issue incoming.',
+      say: 'Your traps are not your friend\'s traps. Yours are worse. Personally picked.',
       map: build(m => { m.ceiling(); m.pit(6, 7); m.fill(12, 13, 12, 12, '^'); m.pit(19, 21); m.put(2, 12, 'P'); m.put(28, 12, 'O'); }),
       variants: [
-        { tick(s, p, G) { if (!s.a && p.tx >= 24) { s.a = 1; G.collapse(25, 26, 13, 17); G.say('Floor gone. Skill issue.'); } } },
+        { tick(s, p, G) { if (!s.a && p.tx >= 24) { s.a = 1; G.collapse(25, 26, 13, 17); G.say('Floor gone. The floor was cap too.'); } } },
         { say: 'Clean jump over the hole. Nothing on the other side. Swear.', tick(s, p, G) { if (!s.a && !p.onGround && p.tx >= 19 && p.tx <= 21) { s.a = 1; G.spikes(22, 22, 12); } } },
         {
           say: 'Spikes are old. Gravity is in.',
