@@ -37,7 +37,7 @@
       { who: 'mc', t: 'where am i?? why is the floor judging me?' },
       { who: 'narr', t: 'my game. five worlds. no checkpoints. i give tips. you trust me. no cap.' },
       { who: 'mc', t: 'what does "no cap" mean. what does ANY of this mean.' },
-      { who: 'narr', t: 'it means lock in, unc. clear all five and i end the stream. you go home.' },
+      { who: 'narr', t: 'it means i am not lying, unc. clear all five and i end the stream. you go home.' },
       { who: 'mc', t: 'fine. how hard can a platformer be. i beat every flash game in 2009.' },
       { who: 'narr', t: 'oh this is gonna be SO good for the clips.' },
     ],
@@ -54,7 +54,7 @@
       { who: 'narr', t: 'did you miss me?', fx: 'enter' },
       { who: 'mc', t: 'you ran away.' },
       { who: 'narr', t: 'i REGROUPED, unc. totally different thing.' },
-      { who: 'narr', t: 'nobody was supposed to get this far. not one viewer. not one player.' },
+      { who: 'narr', t: 'nobody was supposed to get this far. not one player. not even my mom.' },
       { who: 'mc', t: 'then stop talking and move.' },
       { who: 'narr', t: 'no more words, then. i am the level now.', fx: 'grow' },
     ],
@@ -141,7 +141,7 @@
     rr(ctx, fx - fw / 2, fy - fh / 2, fw, fh, 16); ctx.fillStyle = 'rgba(14,12,22,0.94)'; ctx.fill(); ctx.strokeStyle = '#e0312f'; ctx.lineWidth = 3; ctx.stroke();
     ctx.save(); rr(ctx, fx - fw / 2, fy - fh / 2, fw, fh, 16); ctx.clip();
     { // chat reacting to the stream (right side of the window)
-      const CHAT = ['W', 'he tapped the ad lmao', 'unc fell off', 'clip it', 'bro thinks its 2009', '💀💀💀', 'we are SO back', 'lock in unc', 'ratio', 'no cap he cooked'];
+      const CHAT = ['W', 'he tapped the ad lmao', 'unc fell off', 'clip it', 'bro thinks its 2009', '💀💀💀', 'we are SO back', 'lock in unc', 'ratio', "no cap he's cooked"];
       const n = Math.max(0, Math.floor((clock - (sc.live || clock)) / 0.8)), cx0 = fx + fw / 2 - 150;
       ctx.font = `700 10px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       for (let k = 0; k < 5; k++) { const m = n - k; if (m < 0) break; const y = fy + fh / 2 - 18 - k * 18; ctx.globalAlpha = Math.max(0, 1 - k * 0.2) * Math.min(1, pop);
@@ -243,10 +243,10 @@
   // Read the level and tell the truth about 1–2 things: fake floor tiles, a camera, an icicle, a cannon rhythm, a belt into something, lava, spikes, a fake exit.
   function menaceWarnings() {
     const out = [];
-    for (let y = 0; y < ROWS && out.length < 4; y++) for (let x = 0; x < COLS && out.length < 4; x++) { const c = grid[y][x]; if ((c === 'F' || c === 'C') && !out.some(o => o.k === 'floor')) out.push({ k: 'floor', t: `Real talk: the floor around x${x} is fake. It breaks. Jump it.` }); if (c === '~' && !out.some(o => o.k === 'lava')) out.push({ k: 'lava', t: 'Lava down there. It is real. I checked. (Actually checked.)' }); if (c === 'w' && !out.some(o => o.k === 'win')) out.push({ k: 'win', t: 'The glass panes only hold you while they glow. Count the blink.' }); }
+    for (let y = 0; y < ROWS && out.length < 4; y++) for (let x = 0; x < COLS && out.length < 4; x++) { const c = grid[y][x]; if ((c === 'F' || c === 'C') && !out.some(o => o.k === 'floor')) out.push({ k: 'floor', t: 'Real talk: some floor ahead is fake. It breaks. Jump it.' }); if (c === '~' && !out.some(o => o.k === 'lava')) out.push({ k: 'lava', t: 'Lava down there. It is real. I checked. (Actually checked.)' }); if (c === 'w' && !out.some(o => o.k === 'win')) out.push({ k: 'win', t: 'The glass panes only hold you while they glow. Count the blink.' }); }
     for (const h of hazards) {
       if (h.type === 'cam' && !out.some(o => o.k === 'cam')) out.push({ k: 'cam', t: 'Camera ahead. The beam stops at blocks. Hide under one, then go.' });
-      if (h.type === 'drop' && !out.some(o => o.k === 'drop')) out.push({ k: 'drop', t: `Icicle near x${Math.round(h.x)}. Do NOT stop under it. Run, it misses.` });
+      if (h.type === 'drop' && !out.some(o => o.k === 'drop')) out.push({ k: 'drop', t: 'Icicle ahead. Do NOT stop under it. Run, it misses.' });
       if (h.type === 'cannon' && !out.some(o => o.k === 'cannon')) out.push({ k: 'cannon', t: `Cannon fires every ${(h.every || 1.5).toFixed(1)}s at head height. Stay low, jump between shots.` });
       if (h.type === 'ball' && !out.some(o => o.k === 'ball')) out.push({ k: 'ball', t: 'Ball is on a metronome. Wait for the far swing, then commit.' });
       if (h.type === 'flag' && !out.some(o => o.k === 'flag')) out.push({ k: 'flag', t: 'That checkpoint flag is a liar. Walk past it. Never stop on it.' });
@@ -262,26 +262,26 @@
     bubble: ['words hurt. literally.', 'you got talked down to. physically.', 'that was a strongly worded message.'],
     pit: ['gravity remains undefeated.', 'the hole was right there. in the open. labelled.', 'you walked off like it was a choice. it was.'],
     lava: ['lava is not a vibe. it is a temperature.', 'crispy. extra crispy.', 'you tested the lava. the lava passed.'],
-    spikes: ['the spikes were not hiding. you were.', 'pointy things point. that is the whole bit.', 'spikes: stationary. you: not.'],
+    spikes: ['the spikes were not hiding. you were just not looking.', 'pointy things point. that is the whole bit.', 'spikes: stationary. you: not.'],
     saw: ['the saw has a schedule. you did not read it.', 'circular. predictable. still got you.', 'saw said hi. you said bye.'],
     ball: ['the ball swings on a clock. you swung on vibes.', 'wrecking ball did what it says on the tin.', 'it was literally going back and forth.'],
-    cannon: ['the ball flies at head height. you jumped INTO it.', 'cannon fodder. it is literally in the name.', 'you dodged nothing. impressive.'],
+    cannon: ['the cannon has a rhythm. you had a guess.', 'cannon fodder. it is literally in the name.', 'you dodged nothing. impressive.'],
     laser: ['the wall of red was not a suggestion.', 'outrun by a laser. it was not even sprinting.', 'should have moved on the first flicker.'],
     riser: ['the acid was patient. you were not fast.', 'drowned in a liquid that was clearly rising.', 'the floor is lava, remix: the floor is acid.'],
     cam: ['caught on camera. literally.', 'the beam stops at blocks. you stopped in the beam.', 'smile for the camera. no. not like that.'],
     drop: ['you stopped under an icicle. a dripping icicle.', 'the ice drips before it drops. that was the tell.', 'icicle: 1. standing still: 0.'],
-    crusher: ['it said heads up. it meant your head.', 'crushed. flat. like your KD.', 'you heard the slam coming. you stayed.'],
+    crusher: ['it said heads up. it meant your head.', 'crushed. flatter than your 401k.', 'you heard the slam coming. you stayed.'],
     block: ['the ad blocked you. that is its whole job.', 'you got crushed by a popup. frame it.', 'skip ad in 5. you lasted 2.'],
     fake: ['that door was so fake it had a LinkedIn.', 'the real one is further. it always is.', 'fake exit. real death. classic.'],
   };
   const causeCount = {}; let lastCause = 'skill';
-  const CAUSE_NAME = { pit: 'fell in a hole', lava: 'lava', spikes: 'spikes', saw: 'the saw', ball: 'wrecking ball', cannon: 'cannonball', laser: 'the laser', riser: 'acid', cam: 'security camera', drop: 'icicle', crusher: 'crusher', block: 'a popup', fake: 'a fake exit', skill: 'skill issue' };
+  const CAUSE_NAME = { bubble: 'words', boss: 'him. personally.', pit: 'fell in a hole', lava: 'lava', spikes: 'spikes', saw: 'the saw', ball: 'wrecking ball', cannon: 'cannonball', laser: 'the laser', riser: 'acid', cam: 'security camera', drop: 'icicle', crusher: 'crusher', block: 'a popup', fake: 'a fake exit', skill: 'skill issue' };
   const TAUNTS = [
     'skill issue. certified.', 'caught in 4k. by a floor.', "it's giving L.", 'cooked. medium rare.', 'bro thought he was him.',
     'the floor said "bet".', 'npc behaviour, respectfully.', 'lowkey tragic. highkey funny.', 'delulu was the solulu. until the spikes.', 'main character? nah. side quest.',
-    'you chose that. with your whole chest.', 'the floor took your aura. no refunds.', 'lock in. or don\'t. i get paid either way.', 'mid jump. mid life.', 'no shot. and yet.',
+    'you chose that. with your whole chest.', 'the floor took your aura. no refunds.', 'lock in, unc. or don\'t. mom is watching either way.', 'mid jump. mid life.', "unc jumped like it's 2009. it is not 2009.",
     'you fumbled a straight line.', 'rizzless. frictionless. lifeless.', 'crying is free. aura is not.', 'clip it. post it. get ratioed.',
-    'the floor has a higher IQ. it stayed still.', 'your thumbs filed a complaint.', 'even the NPC is embarrassed for you.', 'that jump was a cry for help.', 'gravity: 1. you: still 0.', 'the spikes are getting bored of you.', 'skill issue is now a medical term.', 'your ancestors watched that. they logged off.', 'bro got cooked by a tutorial.', 'death% any%. new PB. nobody clapped.',
+    'that jump had a millennial pause in it.', 'your thumbs filed a complaint.', 'even the NPC is embarrassed for you.', 'that jump was a cry for help.', 'gravity: 1. you: still 0.', 'the traps are getting bored of you.', 'skill issue is now a medical term.', 'your ancestors watched that. they logged off.', 'bro got cooked by a free flash game.', 'your back made the noise again. chat heard it.',
   ];
   // In-game props only: styled as game cards, never as OS/system dialogs (store policy).
   const POPUPS = {
@@ -307,10 +307,10 @@
     ohio: { name: 'Ohio', price: 50, tier: 'MID', tierCol: '#8cf542', ink: '#0f2a0a', head: '#d4ff7a', face: '#0f2a0a', hoodie: '#39b54a', glitch: true, fx: 'ohio',
       blurb: 'Only in Ohio. Glitches on purpose.|Physics is a suggestion there.|Lime hoodie. Cursed energy.', effect: 'glitch jitter + static trail' },
     sigma: { name: 'Sigma', price: 100, tier: 'LOCKS IN', tierCol: '#c9ced6', ink: '#0b0b0f', head: '#e8d8c3', face: '#0b0b0f', acc: 'shades', suit: '#1a1a24', fx: 'sigma', perks: { lockIn: 1 }, rank: 1,
-      blurb: 'Shades on. Grindset activated. Sigma reads|the room before it reads him: danger gets|a red ring a moment before it lands.', effect: 'dark smoke trail while you move',
+      blurb: 'Shades on. Grindset on. Five deaths in,|he locks in: grazes start missing and|danger gets a red ring before it lands.', effect: 'dark smoke trail while you move',
       perk: 'LOCK IN: die 5 times on a level and grazes start missing.|Red rings flash on anything deadly near you.' },
     delulu: { name: 'Delulu', price: 200, tier: 'MANIFESTS', tierCol: '#ffa6e8', ink: '#5a2a66', head: '#fff0f7', face: '#5a2a66', hoodie: '#ff8fd8', acc: 'star', glow: 'pink', fx: 'delulu', perks: { manifest: 1 }, rank: 2,
-      blurb: 'Pink hoodie. Star clip. Zero evidence.|Believes so hard the game bends once:|one death a world costs one level, not all.', effect: 'pink glow · pastel stars on every jump',
+      blurb: 'Pink hoodie. Star clip. Zero evidence.|Every 10 deaths the game believes you:|one death costs one level, not the world.', effect: 'pink glow · pastel stars on every jump',
       perk: 'MANIFEST: every 10 deaths, one death on level 3+ only sends you back a level.|The star on your head lights up when it is charged.' },
     rizz: { name: 'Rizz', price: 500, tier: 'CHARMS TRAPS', tierCol: '#3ee0ff', ink: '#0e2a5a', head: '#f6d8c8', face: '#0e2a5a', acc: 'crown', hoodie: '#19c8ff', fx: 'rizz', perks: { charm: 1 }, rank: 3,
       blurb: 'Electric fit. Crown. Unspoken rizz.|Even the traps hesitate a beat|before they go for him. Just a beat.', effect: 'hearts float up when you chill',
@@ -344,7 +344,7 @@
   const LOGIN = [5, 10, 15, 20, 25, 30, 40], DAILY_AURA = 10, START_AURA = 10, DEBT_FLOOR = -50, FRIEND_AURA = 5, FRIEND_CAP_PER_DAY = 3;
   const PACKS = [{ n: 100, tag: 'starter' }, { n: 300, tag: '+30 bonus' }, { n: 1000, tag: 'GOAT pack' }];
   const ACH = [
-    { id: 'first_clear', name: 'First door', desc: 'Clear a sublevel.', aura: 5 },
+    { id: 'first_clear', name: 'First door', desc: 'Clear a level.', aura: 5 },
     { id: 'first_death', name: 'First blood', desc: 'Die once. Everyone does.', aura: 2 },
     { id: 'deaths10', name: 'Ten and counting', desc: '10 deaths in the campaign or Daily.', aura: 5 },
     { id: 'deaths100', name: 'Century of L\'s', desc: '100 deaths total.', aura: 10 },
@@ -362,11 +362,11 @@
     { id: 'architect', name: 'Architect', desc: 'Beat your own level in the creator.', aura: 10 },
     { id: 'friend', name: 'Trust fall', desc: 'Clear a friend\'s level.', aura: 5 },
     { id: 'second_wind', name: 'Second wind', desc: 'Survive a hit with an extra life.', aura: 5 },
-    { id: 'speed', name: 'Speedrunner', desc: 'Clear a campaign sublevel (not the first) within 3 s of moving.', aura: 5 },
+    { id: 'speed', name: 'Speedrunner', desc: 'Clear a campaign level (not the first) within 3 s of moving.', aura: 5 },
     { id: 'needle', name: 'Thread the needle', desc: '25 near misses.', aura: 10 },
     { id: 'gullible', name: 'Gullible', desc: 'Walk into 5 fake exits.', aura: 5 },
     { id: 'afk', name: 'AFK andy', desc: 'Stand still for 30 seconds in a level.', aura: 3 },
-    { id: 'sub100', name: 'Grinder', desc: 'Clear 100 campaign sublevels (replays count).', aura: 25 },
+    { id: 'sub100', name: 'Grinder', desc: 'Clear 100 campaign levels (replays count).', aura: 25 },
   ];
   let achQueue = [];
   let achGot0 = null; const achSet = () => achGot0 || (achGot0 = new Set(store.get('ach', []))); // loaded once on first use: even if storage fails mid-session, nothing pays twice
@@ -698,7 +698,7 @@
   const gateOf = () => 0;
   // Spice: random per-attempt events on top of the fixed variant. All cosmetic or physical-but-avoidable (the easy-mode popup
   // is a block like the ad). Chosen fresh every attempt so no two tries feel identical.
-  const NPC_LINES = ['gg', 'skip this one fr', 'the exit is fake btw', 'i did this first try', 'bro is still here?', 'jump. no wait.', 'you dropped this: 👑 (jk)', 'my cousin beat this blindfolded', 'the floor is lava. jk. spikes.', 'rate the game 5 stars pls', 'not an npc. you are tho.', 'lock in.'];
+  const NPC_LINES = ['gg', 'skip this one fr', 'the exit is fake btw', 'i did this first try', 'bro is still here?', 'jump. no wait.', 'you dropped this: 👑 (jk)', 'my cousin beat this blindfolded', 'the floor is lava. jk. spikes.', 'i rated this trap 1 star. it rated me 0.', 'not an npc. you are tho.', 'lock in.'];
   let mercy = false, runDeaths = 0, perkSaves = 0, saveT = 0; // perkSaves: times the skin's perk made the difference this world run // deaths since this world run started (Flawless achievement)
   // CHAOS ∞: one endless run of single-screen rooms. Every room is a checkpoint (a death restarts the room, never the run);
   // rooms come from your unlocked worlds, later worlds mix in as you go deeper, the tempo ramps to World 5's, a fresh trap
@@ -968,7 +968,7 @@
   const TEMPO = [1, 1.08, 1.14, 1.2, 1.25];
   const tempo = () => li < 0 ? 1 : endless ? Math.max(TEMPO[worldOf(li)] || 1, ENDLESS_TEMPO(endless.depth)) : TEMPO[worldOf(li)] || 1;
   const fearOf = () => li >= 0 && worldOf(li) === WORLDS.length - 1 && subOf(li) <= 12 ? clamp((subOf(li) - 8) / 4, 0, 1) : 0; // levels 10–13 only: gone on 14, back as the boss on 15
-  const FEAR_TAILS = [[''], [' …right?', ' (i think)', ' ok?'], [' please.', ' …why are you still here.', ' stop looking at me.'], [' PLEASE.', ' i am begging.', ' you are scaring chat.'], [' i am leaving after this.', ' i mean it. i am leaving.', ' i can hear you breathing.']];
+  const FEAR_TAILS = [[''], [' …right?', ' (i think)', ' ok?'], [' please.', ' …why are you still here.', ' stop looking at me.'], [' PLEASE.', ' i am begging.', ' you are scaring chat.'], [' i am leaving after this.', ' i mean it. i am leaving.', ' my hands are shaking.']];
   const FEAR_DEATH = [
     [],
     ['ha. see? you die. like everyone. right?', 'that was the trap working. as designed. by me. on purpose.', 'ok you died but you looked very confident. stop that.'],
@@ -1354,7 +1354,7 @@
       else if (h.type === 'flag') {
         // st 0 waiting → 1 cheering (planted, text) → 2 walking off → 3 gone
         if (!h.st && Math.abs(p.x + p.w / 2 - (h.x + 0.5) * T) < 22 && Math.abs(p.y + p.h - (h.y + 1) * T) < 30) { h.st = 1; h.t = 0; sfx.pop(); texts.push({ t: 'CHECKPOINT!', x: (h.x + 0.5) * T, y: h.y * T - 30, life: 1.0, col: '#7bc043', size: 24, vy: -30 }); }
-        else if (h.st === 1 && h.t > 0.9) { h.st = 2; h.t = 0; say(h.line || 'Checkpoints aren\'t real. Never were. Bye.'); texts.push({ t: 'jk', x: (h.x + 0.5) * T, y: h.y * T - 30, life: 0.9, col: '#e0312f', size: 22, vy: -30 }); }
+        else if (h.st === 1 && h.t > 0.9) { h.st = 2; h.t = 0; say(h.line || 'Checkpoints aren\'t real. Never were. Bye.'); if (!narrGone) texts.push({ t: 'jk', x: (h.x + 0.5) * T, y: h.y * T - 30, life: 0.9, col: '#e0312f', size: 22, vy: -30 }); }
         else if (h.st === 2) { h.wx = (h.wx || 0) + 150 * dt; if (h.wx > LW) h.st = 3; }
       }
       else if (h.type === 'boss') { // W5-15: the narrator in person. Phase 1 he looms over you and throws his words; phase 2 (after the last lie) he hunts you
@@ -1518,7 +1518,7 @@
     shake = 0.7; flash = 1; flashCol = '255,46,99'; sfx.die(); buzz(45);
     if (li >= 0) { const m = deathMarks.get(li) || []; m.push({ x: clamp(p.x + p.w / 2, 12, W - 12), y: clamp(p.y + p.h / 2, 70, H - 14) }); if (m.length > 12) m.shift(); deathMarks.set(li, m); } // pit deaths mark the floor edge
     let line;
-    const RAGE = { 1: ['ok that one was free. the rest aren\'t.', 'tutorial over. welcome to trust issues.'][deaths % 2], 3: 'three. the floor has a win streak now.', 5: ['five. you\'re doing bits now.', 'five. same trap. same you. it\'s giving loop.'][deaths % 2], 7: 'seven. your thumbs are also lying to you.', 10: ['ten. double digits. what is the plan, genuinely.', '10 deaths. the spikes put you in their bio.'][deaths % 2], 12: 'fine. a hint: skill issue.', 15: 'fifteen. i flipped the screen. you earned it.', 20: 'twenty. i said i\'d make it easier. i lied. shocker.', 25: 'twenty-five. uninstalling is a strategy too. no judgement. some judgement.', 30: 'thirty. hardest game ever made says hi. it\'s me. i\'m the game.' };
+    const RAGE = { 1: ['ok that one was free. the rest aren\'t.', 'tutorial over. welcome to trust issues.'][deaths % 2], 3: 'three. the floor has a win streak now.', 5: ['five. you\'re doing bits now.', 'five. same trap. same you. it\'s giving loop.'][deaths % 2], 7: 'seven. your thumbs are also lying to you.', 10: ['ten. double digits. what is the plan, genuinely.', '10 deaths. the traps put you in their bio.'][deaths % 2], 12: 'fine. a hint: skill issue.', 15: 'fifteen. i flipped the screen. you earned it.', 20: 'twenty. i said i\'d make it easier. i lied. shocker.', 25: 'twenty-five. uninstalling is a strategy too. no judgement. some judgement.', 30: 'thirty. hardest game ever made says hi. it\'s me. i\'m the game.' };
     lastCause = reason || 'skill'; const cc = reason ? (causeCount[reason] = (causeCount[reason] || 0) + 1) : 0;
     const ft = Math.round(fearOf() * 4);
     if (ft && skin !== 'menace') line = FEAR_DEATH[ft][(deaths + levelDeaths) % 3];
@@ -3109,7 +3109,7 @@
   // shortcut: test hook for test/bot.js level-solver; harmless in release, remove if you want zero globals.
   window.__ti = {
     start: (i, v = -1) => { forcedVariant = v; loadLevel(i); }, step: n => { for (let i = 0; i < n; i++) update(STEP); },
-    load: (level, from) => loadCustom(level, from), worldClear: i => { li = i; worldClear(); }, buy: id => buySkin(id), place: (x, y) => { p.x = x; p.y = y; }, get inverted() { return inverted; }, get grav() { return grav; }, scene: id => playScene(id, toTitle), get sceneId() { return scene && scene.id; }, key: (code, down) => (down ? onKeyDown : onKeyUp)({ code, preventDefault() {} }), render: () => render(), get skins() { return SKINS; }, get texts() { return texts; }, get parts() { return parts; },
+    load: (level, from) => loadCustom(level, from), worldClear: i => { li = i; worldClear(); }, buy: id => buySkin(id), place: (x, y) => { p.x = x; p.y = y; }, get inverted() { return inverted; }, get audio() { return ac ? ac.state : 'none'; }, get grav() { return grav; }, scene: id => playScene(id, toTitle), get sceneId() { return scene && scene.id; }, key: (code, down) => (down ? onKeyDown : onKeyUp)({ code, preventDefault() {} }), render: () => render(), get skins() { return SKINS; }, get texts() { return texts; }, get parts() { return parts; },
     get stateT() { return stateT; }, get lagT() { return lagT; }, get fade() { return fade; },
     variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return sizeOf(0); }, worldOf, subOf, sizeOf, startOf,
     get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },

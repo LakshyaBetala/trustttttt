@@ -16,9 +16,9 @@
 
   // W5-13 "Glass doors" narrator cues per corridor (variants layer one more trap on top)
   const glassTick = (s, p, G) => {
-    once(s, 'e', p.tx >= 38 && p.ty >= 24, () => G.say('Elevator. Hop on when it is low. Press nothing. It goes all the way up. Mostly.'));
+    once(s, 'e', p.tx >= 38 && p.ty >= 24, () => G.say('Elevator. Hop on low. It goes all the way up. Mostly.'));
     once(s, 'b', p.ty <= 16 && p.ty >= 12 && p.tx <= 39, () => G.say('Second floor. Belt goes your way. Stand on it. Hands free. Relax.'));
-    once(s, 'c', p.ty <= 16 && p.tx <= 26, () => G.say('Camera over the bridge. The roof eats the beam. Dash when it is on the far side. The far end is solid. Pinky promise.'));
+    once(s, 'c', p.ty <= 16 && p.tx <= 26, () => G.say('Camera on the bridge. Dash when it looks away. Far end is solid. Promise.'));
     once(s, 'w', p.ty <= 5 && p.tx >= 9, () => G.say('Wings. Jump again mid-air. I am helping. Yes it is suspicious.'));
     once(s, 'x', p.ty <= 5 && p.tx >= 32, () => G.say('Exit. Right there. The close one. I would not do the two-portal bit twice.'));
   };
@@ -146,7 +146,7 @@
     },
     {
       title: 'Lights out, no cap',
-      say: 'Climb the cyan wall. Lights stay on. Nothing on the ledge.',
+      say: 'Climb the striped wall. Lights stay on. Nothing on the ledge.',
       taunt: 'Lights off. Ledge on. You off.',
       map: build(m => { m.ceiling(); m.pit(20, 30); m.fill(19, 19, 5, 12, 'H'); m.fill(20, 30, 5, 5, '#'); m.put(2, 12, 'P'); m.put(29, 4, 'O'); }),
       variants: [
@@ -163,7 +163,7 @@
           },
         },
         {
-          say: 'Climb the cyan wall. The ledge has a cannon. I am honest now.',
+          say: 'Climb the striped wall. The ledge has a cannon. I am honest now.',
           tick(s, p, G) {
             once(s, 'd', p.tx >= 12, () => { G.dark(2.5); G.say('Honest AND dark. Climb by feel.'); });
             once(s, 'top', p.onGround && p.ty <= 4, () => { G.hazard({ type: 'cannon', x: 30, y: 4, dir: -1, every: 1.2, speed: 500, phase: 0.9 }); G.laser(200, 2); G.say('Told you. Cannon. Hop the bullets.'); });
@@ -228,7 +228,7 @@
       variants: [
         { tick(s, p, G) { once(s, 'l', true, () => G.laser(380, 1.0)); } },
         {
-          say: 'Ball, crumble, cannon, wall. Nothing falls from the sky. You are not supposed to be here yet.',
+          say: 'Ball, crumble, cannon. Nothing falls from the sky. Why are you here.',
           tick(s, p, G) {
             once(s, 'l', true, () => G.laser(380, 1.0));
             once(s, 'c', p.tx >= 19, () => { G.crusher(1080); G.say('Something fell on the spikes. Jump higher. My bad.'); });
@@ -240,7 +240,7 @@
             { type: 'ball', x: 11, y: -2, len: 500, amp: 0.6, speed: 1.6 },
             { type: 'cannon', x: 30, y: 12, dir: -1, every: 2.0, speed: 480, phase: 1.0 },
           ],
-          tick(s, p, G) { once(s, 'l', true, () => { G.laser(380, 1.0); G.say('No spikes this time. The floor after the pillar is also a lie.'); }); },
+          tick(s, p, G) { once(s, 'l', true, () => G.laser(380, 1.0)); once(s, 'm', p.tx >= 15, () => G.say('No spikes this time. The floor after the pillar is also a lie.')); },
         },
       ],
     },
@@ -257,14 +257,14 @@
         { type: 'drop', x: 18, y: 0 },
       ],
       variants: [
-        { tick(s, p, G) { once(s, 'a', p.tx >= 19, () => { G.spikes(25, 26, 12); G.say('Perk two: spikes. Jump. Now.'); }); } },
+        { tick(s, p, G) { once(s, 'a', p.tx >= 19, () => { G.spikes(25, 26, 12); G.say('Gift two: spikes. Jump. Now.'); }); } },
         {
-          say: 'Checkpoint ahead. Fake. Icicle above it. Real. Why am I helping you. Why am I scared.',
-          tick(s, p, G) { once(s, 'a', p.tx >= 19, () => { G.collapse(25, 26, 13, 17); G.say('Perk two: no floor. Jump. Now.'); }); },
+          say: 'Checkpoint: fake. Icicle above it: real. Why am I helping you.',
+          tick(s, p, G) { once(s, 'a', p.tx >= 19, () => { G.collapse(25, 26, 13, 17); G.say('Gift two: no floor. Jump. Now.'); }); },
         },
         {
           say: 'Checkpoint ahead. Real. Icicles: decorative. Just stand still. For once. For me.',
-          tick(s, p, G) { once(s, 'a', p.tx >= 19, () => { G.spikes(25, 26, 12); G.dark(1.6); G.say('Perk two: spikes. Perk three: lights out.'); }); },
+          tick(s, p, G) { once(s, 'a', p.tx >= 19, () => { G.spikes(25, 26, 12); G.dark(1.6); G.say('Gift two: spikes. Gift three: lights out.'); }); },
         },
       ],
     },
@@ -274,7 +274,7 @@
       // icicle punishes stopping after the pit, and the balcony portal is the world's last lie: gravity flips and the
       // real one is back at spawn, on the ceiling, over both cameras, with something behind you.
       title: 'Final boss: CCTV',
-      say: 'I put up cameras to watch you. Now I cannot stop watching you. Hide from the beam. The balcony portal is real.',
+      say: 'Cameras up. Hide from the beam. The balcony portal is real.',
       taunt: 'The beam saw you first. Stay down. I am asking nicely.',
       troll: [0],
       map: build(m => {
@@ -307,7 +307,7 @@
       // a camera over a lava bridge (the roof block swallows the beam mid-sweep, so the bridge is one timed dash) ending
       // in crumble, a second grip shaft, wings, a lava basin only a double jump crosses, and two exits: the close one is fake.
       title: 'Glass doors, glass heart',
-      say: 'Three floors. Glass doors on a timer, the pane over the lava too. If you clear this one I am logging off. Not a threat. A plan.',
+      say: 'Three floors. Doors and lava glass blink together. Count. Go.',
       taunt: 'The timer never lied. Stay. No. Go. I do not know anymore.',
       fake: [0],
       map: build(m => {
@@ -330,7 +330,7 @@
       variants: [
         { tick(s, p, G) { glassTick(s, p, G); once(s, 'k', p.ty <= 5 && p.tx >= 28, () => { G.spikes(36, 37, 5); G.say('Spikes. Hop. Then the close exit. Trust the close exit.'); }); } },
         {
-          say: 'Three floors. The doors are for show. Everything is safe. I am not shaking. The camera is shaking.',
+          say: 'The doors are for show. I am not shaking. The camera is.',
           hazards: [
             { type: 'flag', x: 36, y: 30, line: 'Checkpoint clocked out. The icicle did not.' },
             { type: 'drop', x: 36, y: 23 },
@@ -397,7 +397,7 @@
       title: 'He is the level now',
       intro: 'enter', outro: 'end', // the boss entrance and the ending (game.js scenes)
       say: 'No more words. Just the balcony. The exit up there is real. I checked. Probably.',
-      taunt: 'I am the level. The level got you.',
+      taunt: 'Welcome back to the content, unc.',
       troll: [0],
       map: build(m => {
         m.ceiling(); m.fill(4, 6, 6, 7, '#'); m.put(5, 11, '#'); m.pit(13, 14); m.fill(16, 19, 13, 13, ']');

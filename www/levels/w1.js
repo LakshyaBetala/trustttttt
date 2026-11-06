@@ -6,7 +6,7 @@
   defineWorld('Warm-up', 'the game is lying to you', [
     {
       title: 'No cap (cap)',
-      say: 'Jump the gap. Hop the wall. No tricks, no cap.',
+      say: 'Jump the gap, unc. Hop the wall. No tricks, no cap.',
       taunt: 'Okay that was cap.',
       map: build(m => { m.pit(8, 9); m.fill(15, 16, 11, 12, 'H'); m.put(2, 12, 'P'); m.put(28, 12, 'O'); }),
       variants: [
@@ -21,7 +21,7 @@
       map: build(m => { m.ceiling(); m.pit(6, 7); m.fill(12, 13, 12, 12, '^'); m.pit(19, 21); m.put(2, 12, 'P'); m.put(28, 12, 'O'); }),
       variants: [
         { tick(s, p, G) { if (!s.a && p.tx >= 24) { s.a = 1; G.collapse(25, 26, 13, 17); G.say('Floor gone. Skill issue.'); } } },
-        { say: "Died to the floor? It's spikes now.", tick(s, p, G) { if (!s.a && !p.onGround && p.tx >= 19 && p.tx <= 21) { s.a = 1; G.spikes(22, 22, 12); } } },
+        { say: 'Clean jump over the hole. Nothing on the other side. Swear.', tick(s, p, G) { if (!s.a && !p.onGround && p.tx >= 19 && p.tx <= 21) { s.a = 1; G.spikes(22, 22, 12); } } },
         {
           say: 'Spikes are old. Gravity is in.',
           tick(s, p, G) {
@@ -118,7 +118,7 @@
     },
     {
       title: '100% honest level',
-      say: "Last one. Cyan wall: jump at it, then jump AGAIN off it. Honest tip. Fr fr.",
+      say: "Last one. Striped wall: jump at it, then jump AGAIN off it. Honest tip. Fr fr.",
       taunt: 'Honest tip. Dishonest thumbs.',
       troll: [0],
       map: build(m => {
@@ -133,7 +133,7 @@
     },
     {
       title: 'Checkpoint has left the chat',
-      say: 'Patch 1.1: checkpoints added. Touch the flag, die after it, respawn at the flag. QoL. You\'re welcome.',
+      say: "Patch 1.1: checkpoints! Touch the flag, respawn at the flag. You're welcome.",
       taunt: 'Respawned at the flag. The flag is at the start now. It walked here.',
       map: build(m => { m.ceiling(); m.pit(23, 25); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
       hazards: [
@@ -147,7 +147,7 @@
         },
         { // belt with you, then the picture freezes: whoever lets go of right stops under an icicle
           map: build(m => { m.ceiling(); m.pit(23, 25); m.fill(11, 20, 13, 13, ']'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
-          tick(s, p, G) { if (!s.a && p.tx >= 12) { s.a = 1; G.lag(0.6); G.say('Reconnecting... keep holding right. Or let go. Not my ceiling.'); } },
+          tick(s, p, G) { if (!s.a && p.tx >= 12) { s.a = 1; G.lag(0.6); G.say('Reconnecting... keep holding right. The icicles are not lagging.'); } },
         },
         { // no belt, the screen flips but the controls do not
           tick(s, p, G) { if (!s.a && p.tx >= 11) { s.a = 1; G.flipScreen(2.5); G.say('Screen flipped. Keys did not. Right is still right. Probably.'); } },
@@ -156,7 +156,7 @@
     },
     {
       title: 'Caught lacking on cam',
-      say: 'Last one, fr this time. Security cam. Red beam = caught = dead. Walk under it, the beam is slow.',
+      say: 'Last one, fr this time. Red beam = dead. Walk under the cam, the beam is slow.',
       taunt: 'Camera 1. You 0. Footage pending. Clip it.',
       troll: [0],
       map: build(m => {
@@ -167,8 +167,8 @@
       }),
       hazards: [{ type: 'cam', x: 7, y: 8, a0: -0.8, a1: 0.8, speed: 1.0 }, { type: 'drop', x: 27, y: 0 }],
       tick(s, p, G) {
-        if (!s.a && p.tx >= 11 && p.ty >= 11) { s.a = 1; G.say('See? Slow beam. Unlike the beam, I never lie.'); }
-        if (!s.w && p.wall) { s.w = 1; G.say('Cyan wall. Jump, jump again. You know this. Icicle up top, do not stop.'); }
+        if (!s.a && p.tx >= 11 && p.ty >= 11) { s.a = 1; G.say('See? Slow beam. I can be honest. Sometimes.'); }
+        if (!s.w && p.wall) { s.w = 1; G.say('Striped wall. Jump, jump again. You know this. Icicle up top, do not stop.'); }
       },
       onTroll(s, p, G) {
         s.t = 1; G.card('WORLD 2', '"gravity has been revoked"'); G.gravity(-1); G.collapse(5, 10, 1, 8); G.addPortal(2, 1);
@@ -182,7 +182,7 @@
             m.put(2, 12, 'P'); m.put(29, 6, 'O');
           }),
           tick(s, p, G) {
-            if (!s.a && p.tx >= 11 && p.ty >= 11) { s.a = 1; G.say('See? Slow beam. Unlike the beam, I never lie.'); }
+            if (!s.a && p.tx >= 11 && p.ty >= 11) { s.a = 1; G.say('See? Slow beam. I can be honest. Sometimes.'); }
             if (!s.b && p.onGround && p.tx >= 16 && p.ty >= 11) { s.b = 1; G.say('Belt goes backwards. Like your progress. Keep pushing.'); }
             if (s.t && !s.f && p.tx <= 26) { s.f = 1; G.flipScreen(4); G.say('Flipped the screen too. Now it looks normal. You are welcome.'); }
           },
@@ -195,7 +195,7 @@
           }),
           hazards: [{ type: 'cam', x: 7, y: 8, a0: -0.8, a1: 0.8, speed: 1.0 }, { type: 'drop', x: 25, y: 0 }],
           tick(s, p, G) {
-            if (!s.a && p.tx >= 11 && p.ty >= 11) { s.a = 1; G.say('See? Slow beam. Unlike the beam, I never lie.'); }
+            if (!s.a && p.tx >= 11 && p.ty >= 11) { s.a = 1; G.say('See? Slow beam. I can be honest. Sometimes.'); }
             if (!s.b && p.onGround && p.tx >= 16 && p.ty >= 11) { s.b = 1; G.say('Free speed boost. Suspicious? Correct. Still, go.'); }
             if (s.t && !s.f && p.tx <= 24) { s.f = 1; G.lag(0.5); G.say('Reconnecting... the ceiling has a weak signal.'); }
           },
@@ -203,7 +203,7 @@
         {
           hazards: [{ type: 'cam', x: 7, y: 8, a0: -0.8, a1: 0.8, speed: 1.0 }, { type: 'drop', x: 24, y: 0 }, { type: 'drop', x: 27, y: 0 }],
           tick(s, p, G) {
-            if (!s.a && p.tx >= 11 && p.ty >= 11) { s.a = 1; G.say('See? Slow beam. Unlike the beam, I never lie.'); }
+            if (!s.a && p.tx >= 11 && p.ty >= 11) { s.a = 1; G.say('See? Slow beam. I can be honest. Sometimes.'); }
             if (!s.b && p.onGround && p.ty <= 6 && p.tx >= 21) { s.b = 1; G.say('Two icicles. One rule. Do not stop.'); }
             if (s.t && !s.f && p.tx <= 26) { s.f = 1; G.size(16); G.say('Shrunk. Smaller hero, same teeth. Hop.'); }
           },

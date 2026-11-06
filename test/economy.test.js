@@ -84,8 +84,10 @@ ti.worldClear(9); assert.strictEqual(aura(), 77, 'a world re-clear pays +10');
   assert.ok(T.state === 'play' && T.li === r0 && +g.storage.get('ti_aura') === a0, 'a death restarts the same room, no aura lost');
   for (let k = 0; k < 12; k++) T.endlessNext();
   assert.ok(T.endlessRun.depth === 12 && T.endlessRun.best === 12 && +g.storage.get('ti_aura') === a0 + 24, 'each new depth pays +2');
-  assert.ok(T.worldOf(T.li) >= 1 && T.tempo > 1.1, `deeper rooms come from later worlds and run faster (W${T.worldOf(T.li) + 1}, ×${T.tempo.toFixed(2)})`);
-  T.endless(); for (let k = 0; k < 5; k++) T.endlessNext(); assert.strictEqual(+g.storage.get('ti_aura'), a0 + 24, 'a second run pays nothing until it passes the best');
+  assert.ok(T.tempo > 1.1, `deeper rooms run faster (×${T.tempo.toFixed(2)})`);
+  const ws = []; for (let k = 0; k < 8; k++) { T.endlessNext(); ws.push(T.worldOf(T.li)); } // later worlds join the mix (earlier ones still show up)
+  assert.ok(ws.some(w => w >= 2), `rooms 13-20 include later worlds (${ws.map(w => 'W' + (w + 1)).join(' ')})`);
+  const paid = +g.storage.get('ti_aura'); T.endless(); for (let k = 0; k < 5; k++) T.endlessNext(); assert.strictEqual(+g.storage.get('ti_aura'), paid, 'a second run pays nothing until it passes the best');
 }
 // replay consistency: a second run through World 1 pays only the +10 re-clear; sublevels, achievements and the all-worlds bonus never pay twice
 {

@@ -302,7 +302,7 @@
     },
     {
       title: 'Screenshotted & leaked',
-      say: 'gc: "someone is screenshotting. the roofs are cover. the gaps in the roofs are gaps. the belts do not care."',
+      say: 'gc: "someone is screenshotting. hide under the roofs. the belts do not care."',
       taunt: 'Screenshotted. Posted. Ratioed.',
       // two cameras sweep two roofed tunnels; the beam only reaches the floor through the 2-tile gap in each roof, and the
       // belt underneath means nobody waits inside. Leaving tunnel one freezes the picture (not the game) over the end trap.

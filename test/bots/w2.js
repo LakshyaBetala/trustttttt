@@ -39,7 +39,8 @@
     // 2 Leg day: wait at the pit edge until the ball just passed its lowest point, then jump the pit; hop 22-23.
     (v, i, s) => {
       clock(s);
-      if (!gate(v, i, s, '_go', 455, t => { const m = mod(t, Math.PI / 2); return m > 0.05 && m < 0.5; })) return;
+      // wait on solid ground before the falling run-up (x 330); the run to the jump spot takes ~0.42 s, so the ball window is shifted by that
+      if (!gate(v, i, s, '_go', 330, t => { const m = mod(t + 0.42 * K, Math.PI / 2); return m > 0.05 && m < 0.5; })) return;
       jumpAt(v, i, [455, 475], [840, 860]);
     },
     // 3 Spotter: onto the bench, wait for the vertical saw to rise, cross; jump off the bench end over 24-25.

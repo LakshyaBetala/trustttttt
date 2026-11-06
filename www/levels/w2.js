@@ -27,14 +27,14 @@
   // 13: lane-aware triggers for the two-screen map (the upper deck is rows <= 4, the lower lane rows >= 11)
   const deck = (x, fn) => (s, p, G) => { if (!s.a && p.ty <= 4 && p.tx >= x) { s.a = 1; fn(s, p, G); } };
   const twoADay = (s, p, G) => {
-    if (!s.b && p.ty <= 4 && p.tx >= 31) { s.b = 1; G.say('Cardio deck. Checkpoint, treadmill, exit at the end. Do NOT fall in the hole, the hole is lava.'); }
-    if (!s.c && p.ty >= 11 && p.tx >= 55) { s.c = 1; G.say('Ok the hole was the way. Wings: jump, then jump AGAIN in the air. The camera past the lava is form-check only.'); }
+    if (!s.b && p.ty <= 4 && p.tx >= 31) { s.b = 1; G.say('Cardio deck. Checkpoint, treadmill, exit. Do NOT fall in the hole. Hole is lava.'); }
+    if (!s.c && p.ty >= 11 && p.tx >= 55) { s.c = 1; G.say('Hole was the way. Wings: jump, then jump AGAIN mid-air. Next cam is form-check only.'); }
   };
 
   defineWorld('Touch grass', 'no pain, no gain. mostly pain.', [
     {
       title: 'Do you even lift',
-      say: "Welcome to the gym, twig. Warm-up set. The wrecking ball is decor. Nobody gets hit by decor.",
+      say: 'Welcome to the gym, unc. Warm-up set. The ball is decor. Nobody gets hit by decor.',
       taunt: 'Warm-up. You died in the warm-up.',
       map: build(m => { m.pit(7, 8); m.pit(13, 18); m.fill(13, 18, 13, 13, 'F'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
       hazards: [{ type: 'ball', x: 23.5, y: -2, len: 300, speed: 1.6 }],
@@ -46,9 +46,9 @@
     },
     {
       title: 'Skipped leg day',
-      say: "Leg day. The ball swings slow. Just go, don't overthink it, overthinking is for cardio people.",
+      say: 'Leg day. The ball swings slow. Just go. Overthinking is for cardio people.',
       taunt: 'Overthink it next time.',
-      map: build(m => { m.pit(12, 15); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
+      map: build(m => { m.pit(12, 15); m.fill(9, 11, 13, 13, 'F'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }), // the run-up falls away: time the ball from solid ground
       hazards: [{ type: 'ball', x: 14, y: 1, len: 350, speed: 2 }],
       variants: [
         { tick: at(18, (s, p, G) => { G.spikes(22, 23, 12); G.say('Lunges. Over the spikes. Form matters.'); }) },
@@ -82,7 +82,7 @@
     },
     {
       title: 'Bench press or ER',
-      say: 'Plates fall when you step on them. Wrecking ball swings over the rack. Wait on the solid bench, nowhere else.',
+      say: 'Plates drop when you step. Ball swings over the rack. Wait on the solid bench only.',
       taunt: 'Bench held. You did not.',
       map: build(m => {
         m.pit(7, 28); m.fill(9, 12, 12, 12, 'F'); m.fill(15, 17, 12, 12, '#'); m.fill(19, 22, 12, 12, 'F'); m.fill(25, 28, 12, 12, 'F');
@@ -108,7 +108,7 @@
       tick: cardio,
       variants: [
         { tick: seq(cardio, at(15, (s, p, G) => { G.spikes(21, 22, 12); G.say('Incline mode. Spikes are the incline.'); })) },
-        { tick: seq(cardio, at(15, (s, p, G) => { G.speed(1); G.say('Treadmill broke. You jump like a normal person now.'); })) },
+        { tick: seq(cardio, at(15, (s, p, G) => { G.speed(1); G.say('Treadmill broke. You run like a normal person now.'); })) },
         { tick: seq(cardio, at(15, (s, p, G) => { G.size(16); G.say('Cut weight. You are tiny now. Tiny jumps the same, fr.'); })) },
       ],
     },
@@ -127,7 +127,7 @@
     },
     {
       title: 'Shaker bottle trauma',
-      say: 'Ball AND launcher. Jump the wrecking ball, walk through the launcher balls. Trust the shaker.',
+      say: 'Jump the wrecking ball. Walk through the launcher balls. Trust the shaker.',
       taunt: 'Shaken, not alive.',
       map: build(m => { m.fill(20, 20, 12, 12, '#'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
       hazards: [{ type: 'ball', x: 14, y: -1, len: 460, speed: 1.7 }, { type: 'cannon', x: 30, y: 12, dir: -1, every: 1.6, speed: 420 }],
@@ -169,7 +169,7 @@
     },
     {
       title: 'Rest day is a myth',
-      say: 'Rest day, twig. Treadmills on low, ice packs on the rack, and a CHECKPOINT halfway. Coach got soft.',
+      say: 'Rest day, twig. Belts on low, ice packs racked, CHECKPOINT halfway. Coach got soft.',
       taunt: 'You died on a REST DAY. That is not even a day.',
       // treadmill 1 carries you into a 3-wide pit at 440 px/s; the ice packs hang over plain floor (a belt would carry a
       // stopped player out from under them) and drop when you get close: a steady walk clears them, stopping to look does not
@@ -189,7 +189,7 @@
     },
     {
       title: 'Form check: cooked',
-      say: 'Final set. Coach put form-check cameras under every bench. Red light = good form. Walk under them, let him see you.',
+      say: 'Final set. Cams under every bench. Red light = good form. Walk under, let Coach see.',
       taunt: 'Form check failed. The camera does not lie. Coach does.',
       // the lie: the beams under the benches kill. The route is over the benches, timed against the ball; bench 2 is a
       // reverse treadmill, so waiting for the ball walks you backwards off it onto the spikes
@@ -211,7 +211,7 @@
     },
     {
       title: 'Two-a-day, zero aura',
-      say: 'Two-a-day, twig. Two rooms. Lava pit first: the glass bridge is bulletproof, rest on it if you need. You will need.',
+      say: "Two rooms, twig. The glass bridge is bulletproof. Rest on it. You'll need to.",
       taunt: 'Two rooms. You cleared zero.',
       fake: [0],
       // 64 wide. Lower lane: glass bridge over lava (the glass switches off while you "rest"), treadmill pulling back into the

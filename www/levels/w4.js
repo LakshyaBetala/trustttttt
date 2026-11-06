@@ -74,7 +74,7 @@
       title: 'Mid heat, mid you',
       say: "Welcome to Cooked. Nothing's on fire yet. (Lie.)",
       taunt: 'Lightly toasted.',
-      map: build(m => { m.pit(9, 10); m.pit(26, 27); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
+      map: build(m => { m.pit(9, 10); m.pit(26, 27); m.fill(6, 8, 13, 13, 'F'); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }), // no hesitating at the first gap; the pop-up spikes punish a late jump
       variants: [
         { say: 'Two gaps. Zero spikes. Honest.', tick: heat(16, 17, 'Spikes are a form of fire. Legally.') },
         { say: 'The middle is safe. Walk it.', tick: heat(17, 18, 'The middle is on fire now. My bad.') },
@@ -107,7 +107,7 @@
       title: 'Left is right now',
       say: 'Left is left. Right is right. Saws are saws.',
       taunt: 'Wrong hand. Wrong saw.',
-      map: build(m => { m.pit(6, 7); m.pit(26, 27); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
+      map: build(m => { m.pit(6, 7); m.pit(26, 27); m.fill(23, 25, 13, 13, 'F'); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }), // land the saw jump on falling floor, straight into the last gap
       variants: [
         { ...sawLevel([SAW(13, 15)], (s, p, G) => { if (!s.inv && p.tx >= 4) { s.inv = true; G.invert(true); G.say('Left is right. Right is left. Saw is saw.'); } }) },
         { ...sawLevel([SAW(20, 22)], (s, p, G) => { if (!s.inv && p.tx >= 4) { s.inv = true; G.invert(true); G.say('Hands swapped. Saw moved. You noticed, right?'); } }) },
@@ -124,7 +124,7 @@
       title: 'Ball is life (yours)',
       say: 'The ball is on fire. So is the floor. So are you. Wait for it.',
       taunt: 'Bodied by a ball.',
-      map: build(m => { m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
+      map: build(m => { m.fill(21, 27, 13, 13, 'C'); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }), // past the second ball the floor crumbles: chain both timings, no recovering
       variants: [
         { ...sawLevel([BALL(10), BALL(20)]) },
         { say: 'Balls are slow. Just run under.', ...sawLevel([BALL(13), BALL(23)]) },
@@ -173,7 +173,7 @@
       map: build(m => { m.pit(15, 16); m.put(2, 12, 'P'); m.put(25, 12, 'O'); }),
       variants: [
         { hazards: [{ type: 'cannon', x: 30, y: 12, dir: -1, every: 1.4 }], tick(s, p, G) { if (!s.d && p.tx >= 6) { s.d = 1; G.dark(99); G.card('LOW POWER MODE', 'bullets still full brightness'); } } },
-        { say: 'Bullets are faster today. Jump early.', hazards: [{ type: 'cannon', x: 30, y: 12, dir: -1, every: 1.1, speed: 460 }], tick(s, p, G) { if (!s.d && p.tx >= 6) { s.d = 1; G.flipScreen(99); G.say('Low power mode flips the screen. Known issue.'); } } },
+        { say: 'Bullets are faster today. Jump early.', taunt: 'Jumped early. As instructed.', hazards: [{ type: 'cannon', x: 30, y: 12, dir: -1, every: 1.1, speed: 460 }], tick(s, p, G) { if (!s.d && p.tx >= 6) { s.d = 1; G.flipScreen(99); G.say('Low power mode flips the screen. Known issue.'); } } },
         { hazards: [{ type: 'cannon', x: 30, y: 12, dir: -1, every: 1.4, speed: 520 }], tick(s, p, G) { if (!s.d && p.tx >= 6) { s.d = 1; G.dark(99); } if (!s.l && p.tx >= 12) { s.l = 1; G.lag(0.5); G.say('Reconnecting... bullets do not wait.'); } } },
       ],
     },
@@ -220,13 +220,13 @@
       hazards: [DROP(9, 7), DROP(13, 0), DROP(19, 0), DROP(23, 0), DROP(26, 0), { type: 'flag', x: 19, y: 12, line: 'Checkpoints are not real. The belt is. Kinda.' }],
       variants: [
         { tick: ride(19, G => { G.set(16, 26, 13, '['); G.say('Belt reversed. Walk. Do not stop under the pointy bits.'); }) },
-        { say: 'Icicles only fall if you look at them. Do not look.', tick: ride(12, G => { G.set(12, 13, 13, '['); G.set(16, 26, 13, '['); G.dark(99); G.card('LOW POWER MODE', 'belt runs backwards to save power'); }) },
-        { say: 'Belt is one-way. Physics. Look it up.', tick: ride(19, G => { G.set(16, 26, 13, '['); G.flipScreen(99); G.say('Belt reversed. Screen reversed. Cancels out. (It does not.)'); }) },
+        { say: 'Icicles only fall if you look at them. Do not look.', taunt: 'You looked. I said do not look.', tick: ride(12, G => { G.set(12, 13, 13, '['); G.set(16, 26, 13, '['); G.dark(99); G.card('LOW POWER MODE', 'belt runs backwards to save power'); }) },
+        { say: 'Belt is one-way. Physics. Look it up.', taunt: 'One-way belt. Wrong way. Physics.', tick: ride(19, G => { G.set(16, 26, 13, '['); G.flipScreen(99); G.say('Belt reversed. Screen reversed. Cancels out. (It does not.)'); }) },
       ],
     },
     {
       title: 'Main character on CCTV',
-      say: 'Two cameras. The red line kills. Hide under the blocks when it swings by. Portal is real. I checked.',
+      say: 'Two cameras. Red line kills. Hide under the blocks. Portal is real. I checked.',
       taunt: 'Caught in 4K.',
       troll: [0],
       // each camera's beam is cut by the floating block beside it: the floor under that block is the only way past
@@ -239,7 +239,7 @@
         m.put(2, 12, 'P'); m.put(30, 12, 'O');
       }),
       ...camLevel([CAM(8, -0.3, 0.8, 1.2, 2), CAM(23, -0.8, 0.7, 1.0)]),
-      onTroll(s, p, G) { s.t = 1; G.card('CAUGHT', 'in 4K'); G.gravity(-1); G.invertFor(2.2); G.addPortal(2, 1); G.laser(-200, 0.6); G.say('That portal was footage. Real one is at spawn, upstairs. Hands flipped for a sec. Walk the ceiling.'); },
+      onTroll(s, p, G) { s.t = 1; G.card('CAUGHT', 'in 4K'); G.gravity(-1); G.invertFor(2.2); G.addPortal(2, 1); G.laser(-200, 0.6); G.say('Portal was footage. Real one: spawn, on the ceiling. Hands flipped for a sec.'); },
       variants: [
         {},
         { say: 'Cameras are off today. Budget cuts. Walk it.', onTroll(s, p, G) { s.t = 1; G.card('CAUGHT', 'in 4K'); G.gravity(-1); G.invertFor(2.2); G.addPortal(2, 1); G.laser(-170, 0.6); G.dark(99); G.say('Budget cuts hit the lights too. Hands flipped for a sec. Ceiling. Spawn. Go.'); } },
@@ -248,7 +248,7 @@
     },
     {
       title: 'Three screens, no plan',
-      say: 'Three screens wide. Glass door and glass bridge share a circuit: door opens, you go. Bridge is always on.',
+      say: 'Three screens. Glass door opens? Go. The glass bridge is always on.',
       taunt: 'Scrolled past the point.',
       map: mapA({ crumble: [38, 42] }),
       fake: [0],
@@ -268,7 +268,7 @@
     },
     {
       title: 'Zig, zag, cooked',
-      say: 'Right, up, left. Wings on the ledge. Lift is on time. Exit is where you started, one floor up. Basically.',
+      say: 'Right, up, left. Wings on the ledge. Exit: where you started, one floor up.',
       taunt: 'Zagged. Should have zigged.',
       map: mapB({ crumble: [40, 44] }),
       movers: [LIFT],
