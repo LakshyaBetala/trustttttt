@@ -195,11 +195,17 @@ for (const id of ['classic', 'npc', 'ohio']) {
   let n = 0; while (n++ < 1200 && ti.state === 'play') ti.step(1); globalThis.__tiBot = null;
   assert.deepStrictEqual(seen, [false, true, false], `inverted on at the first prop, off at the second (${seen})`);
 }
-// curveballs: hands flipped for 2.5 s, and hands + gravity for 2.2 s under a ceiling; both undo themselves
+// the upside-down curveball: gravity + hands for 2.2 s, then both come back; waits for you to land; at most twice per world run
 {
   const { ti } = fresh('classic'), last = ti.count - 1; // W5-15 has a ceiling over spawn
-  ti.start(last, 0); ti.step(30); ti.spice(7); assert.ok(ti.inverted, 'hands flipped'); ti.step(120 * 2.6); assert.ok(!ti.inverted && ti.state === 'play', 'and back after 2.5 s');
-  ti.spice(8); assert.ok(ti.inverted && ti.grav < 0, 'hands + gravity flipped'); ti.step(120 * 2.4); assert.ok(!ti.inverted && ti.grav > 0 && ti.state === 'play', `both back after 2.2 s, still alive (${ti.state})`);
+  ti.start(last, 0); ti.step(30);
+  ti.key('Space', true); ti.step(6); ti.key('Space', false); ti.spice(7); assert.ok(!ti.inverted && ti.grav > 0, 'mid-jump: it waits');
+  let n = 0; while (n++ < 240 && !ti.inverted) ti.step(1); assert.ok(ti.inverted && ti.grav < 0, 'after landing: gravity + hands flipped');
+  ti.step(120 * 2.4); assert.ok(!ti.inverted && ti.grav > 0 && ti.state === 'play', `both back after 2.2 s, still alive (${ti.state})`);
+  const settle = () => { let k = 0, saw = false; while (k++ < 120 * 6) { ti.step(1); if (ti.inverted) saw = true; if (k > 120 * 2.6 && !ti.inverted && ti.grav > 0) break; } return saw; };
+  ti.spice(7); assert.ok(settle(), 'the second one flips too (after landing)');
+  ti.spice(7); assert.ok(!settle(), 'a third one in the same world run is just a joke'); // (the idle test hero may meet the boss's words here: that is the level, not the curveball)
+  ti.start(0, 0); ti.step(30); ti.spice(7); assert.ok(!ti.inverted, 'never in World 1');
 }
 // Both directions held: the most recent press wins instead of a dead stop
 {

@@ -612,12 +612,8 @@
     () => { auraShown = -99; auraShake = 0.6; texts.push({ t: 'AURA −∞', x: p.x + p.w / 2, y: p.y - 24, life: 0.8, col: '#e0312f', size: 22, vy: -30 }); },
     () => { const kind = levelDeaths >= 4 ? 'easy' : 'rate'; G.popup(kind, p.x + p.w / 2 + 260, 0.8); G.later(3.3, () => { const i = blocks.findIndex(b => b.kind === kind); if (i >= 0) { burst(blocks[i].x + blocks[i].w / 2, blocks[i].y + blocks[i].h / 2, 12, ['#f4f1ff']); blocks.splice(i, 1); sfx.pop(); } }); }, // closes itself: never a permanent wall
     () => { mood('laugh', 1.2); say('lol'); },
-    () => { if (!inverted) { G.invertFor(2.5); say('Hands flipped. 2.5 seconds. Pray.'); } },
-    () => { // gravity + hands, briefly, only where a ceiling catches you (never a free fall out of the level)
-      let roof = false; for (let ty = Math.floor(p.y / T) - 1; ty >= 0; ty--) if (solid(Math.floor((p.x + p.w / 2) / T), ty)) { roof = true; break; }
-      if (!roof || grav < 0 || inverted) { G.invertFor(2.5); say('Hands flipped. 2.5 seconds. Pray.'); return; }
-      G.gravity(-1); gravT = 2.2; G.invertFor(2.2); say('Upside down AND backwards. 2 seconds. Vibe check.');
-    },
+    () => upsideDown(8),
+
   ];
   let manifest = 0, rewinding = false, rewindCard = null; // Delulu: a charged MANIFEST (one every 10 deaths), spent by a death on level 3+
   let lives = 0; // one save per world run (GOAT halo / Menace terror), armed when a world starts from level 1
@@ -904,8 +900,8 @@
     invertFor(sec) { inverted = true; invT = invMax = sec; sfx.flip(); buzz(40); }, // flips back by itself (the ⇄ tag counts down)
     crusher(cx) { const w = 90; crushers.push({ x: clamp(cx - w / 2, T, W - T - w), y: -100, w, h: 70, vy: 1200, wait: 0, landed: false }); },
     // chasers arm on the player's first input of the attempt, never while they are still reading the level
-    laser(speed, delay = 0.5) { onMove(() => { laser = { x: speed > 0 ? -40 : LW + 40, speed, delay: delay + charm() }; chaseFlip(laser.delay); }); },
-    riser(speed, delay = 0.5) { onMove(() => { riser = { y: LH + 10, speed, delay: delay + charm() }; chaseFlip(riser.delay); }); },
+    laser(speed, delay = 0.5) { onMove(() => { laser = { x: speed > 0 ? -40 : LW + 40, speed, delay: delay + charm() }; }); },
+    riser(speed, delay = 0.5) { onMove(() => { riser = { y: LH + 10, speed, delay: delay + charm() }; }); },
     riserSpeed(v) { if (riser) riser.speed = v; },
     doubleJump(on = true) { p.jumps = on ? 2 : 1; },
     set(x0, x1, y, c) { for (let x = x0; x <= x1; x++) { grid[y][x] = c; crumbles.delete(y * COLS + x); } markTiles(x0, y, x1, y); rebuildSpikes(); },
@@ -943,7 +939,7 @@
     cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
     const wasRewind = rewinding;
     const save1 = PK().lives || PK().terror; // GOAT halo / Menace terror: one save every world run
-    if (i >= 0 && subOf(i) === 0 && !rewinding) { runDeaths = 0; perkSaves = 0; lives = save1 ? 1 : 0; }
+    if (i >= 0 && subOf(i) === 0 && !rewinding) { runDeaths = 0; perkSaves = 0; upsideRuns = 0; lives = save1 ? 1 : 0; }
     if (!save1) lives = 0;
     manifest = PK().manifest ? store.get('rwReady', 0) | 0 : 0; // Delulu: a charged MANIFEST waits until used
     rewinding = false; // a world run starts: extra lives / rewinds are armed (not on a MANIFEST rewind)
@@ -1340,10 +1336,15 @@
 
   const WALL = new Set(['pit', 'laser', 'riser']); // a sweep or a fall cannot be shielded: the extra life respawns you in place instead (afterDeath)
   const dailyDeaths = () => store.get('dd' + custom.daily, 0) | 0;
-  // a chase sometimes flips your hands for a beat right after it starts (players only; World 5 does it more)
-  function chaseFlip(delay) {
-    if (window.__tiBot || li < 0 || inverted) return;
-    if (Math.random() < (worldOf(li) === WORLDS.length - 1 ? 0.5 : 0.25)) G.later(delay + 0.7, () => { if (state === 'play' && !inverted) { G.invertFor(1.8); say('Wall behind you. Hands flipped. Good luck.'); } });
+  // Curveball: gravity AND hands flip together for 2.2 s (the ⇄ tag counts down). Rare on purpose: worlds 2–5 only, at most
+  // twice per world run, never mid-jump (it waits for you to land), never during a chase, and only where a ceiling catches you.
+  let upsideRuns = 0;
+  function upsideDown(tries) {
+    if (state !== 'play' || li < 0 || worldOf(li) < 1 || upsideRuns >= 2 || grav < 0 || inverted || laser || riser) { mood('laugh', 1.2); say('lol'); return; }
+    if (!p.onGround) { if (tries > 0) G.later(0.25, () => upsideDown(tries - 1)); return; } // not at the time of a jump
+    let roof = false; for (let ty = Math.floor(p.y / T) - 1; ty >= 0; ty--) if (solid(Math.floor((p.x + p.w / 2) / T), ty)) { roof = true; break; }
+    if (!roof) { mood('laugh', 1.2); say('lol'); return; }
+    upsideRuns++; G.gravity(-1); gravT = 2.2; G.invertFor(2.2); say('Upside down AND backwards. 2 seconds. Vibe check.');
   }
   // Menace TERROR: the thing that would have killed you is scared off instead (saws and balls ghost out, bullets pop,
   // icicles shatter, chasers get knocked back), with a longer shield than GOAT's
