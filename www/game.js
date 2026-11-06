@@ -506,9 +506,22 @@
       }).catch(() => {});
     } catch (e) { /* no battery API */ }
   }
+  // Adaptive resolution: if gameplay frames run slow (weak GPU), the canvas resolution steps down until it is smooth, and
+  // steps back up when there is headroom. The choice is remembered per device.
+  let resScale = 1, resCeil = 1, perfN = 0, perfSum = 0, perfFastT = 0; // resCeil: never climb back to a scale that proved too slow
+  function perfSample(ms) {
+    if (state !== 'play' || ms > 250) return; // only gameplay frames; ignore stalls from tab switches
+    perfN++; perfSum += ms;
+    if (perfN < 90) return;
+    const avg = perfSum / perfN; perfN = 0; perfSum = 0;
+    const target = 1000 / (saverOn() ? 30 : 60);
+    if (avg > target * 1.45 && resScale > 0.45) { resCeil = Math.min(resCeil, resScale * 0.95); resScale = Math.max(0.45, resScale * 0.8); perfFastT = 0; store.set('resScale', resScale); resize(); }
+    else if (avg < target * 1.08 && resScale < resCeil) { if ((perfFastT += 1) >= 4) { perfFastT = 0; resScale = Math.min(resCeil, resScale / 0.85); store.set('resScale', resScale); resize(); } }
+    else perfFastT = 0;
+  }
   function resize() {
     sw = window.innerWidth; sh = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, saverOn() ? 1.5 : 2, Math.sqrt((saverOn() ? 1.6e6 : 2.6e6) / (sw * sh))); // ≤ ~2.6 Mpx of canvas: sharp on phones, kinder on big screens and batteries
+    dpr = Math.max(0.75, Math.min(window.devicePixelRatio || 1, saverOn() ? 1.5 : 2, Math.sqrt((saverOn() ? 1.6e6 : 2.6e6) / (sw * sh))) * resScale); // ≤ ~2.6 Mpx of canvas: sharp on phones, kinder on big screens and batteries
     cvs.width = Math.round(sw * dpr); cvs.height = Math.round(sh * dpr);
     cvs.style.width = sw + 'px'; cvs.style.height = sh + 'px';
     const s = Math.min(sw / W, sh / H);
@@ -3109,7 +3122,7 @@
   // shortcut: test hook for test/bot.js level-solver; harmless in release, remove if you want zero globals.
   window.__ti = {
     start: (i, v = -1) => { forcedVariant = v; loadLevel(i); }, step: n => { for (let i = 0; i < n; i++) update(STEP); },
-    load: (level, from) => loadCustom(level, from), worldClear: i => { li = i; worldClear(); }, buy: id => buySkin(id), place: (x, y) => { p.x = x; p.y = y; }, get inverted() { return inverted; }, get audio() { return ac ? ac.state : 'none'; }, get grav() { return grav; }, scene: id => playScene(id, toTitle), get sceneId() { return scene && scene.id; }, key: (code, down) => (down ? onKeyDown : onKeyUp)({ code, preventDefault() {} }), render: () => render(), get skins() { return SKINS; }, get texts() { return texts; }, get parts() { return parts; },
+    load: (level, from) => loadCustom(level, from), worldClear: i => { li = i; worldClear(); }, buy: id => buySkin(id), place: (x, y) => { p.x = x; p.y = y; }, get inverted() { return inverted; }, get audio() { return ac ? ac.state : 'none'; }, get res() { return { scale: resScale, dpr }; }, get grav() { return grav; }, scene: id => playScene(id, toTitle), get sceneId() { return scene && scene.id; }, key: (code, down) => (down ? onKeyDown : onKeyUp)({ code, preventDefault() {} }), render: () => render(), get skins() { return SKINS; }, get texts() { return texts; }, get parts() { return parts; },
     get stateT() { return stateT; }, get lagT() { return lagT; }, get fade() { return fade; },
     variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return sizeOf(0); }, worldOf, subOf, sizeOf, startOf,
     get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
@@ -3120,7 +3133,7 @@
   };
 
   // ---------- main loop ----------
-  saverMode = store.get('saver', 'auto'); resize(); watchBattery();
+  saverMode = store.get('saver', 'auto'); resScale = clamp(+store.get('resScale', 1) || 1, 0.45, 1); resize(); watchBattery();
   // boot cover (index.html): stays until the fonts are in (max 2.5 s) so the title never flashes in a fallback font
   (() => {
     const boot = document.getElementById && document.getElementById('boot'); if (!boot || !boot.querySelector) return; // real page only (the headless tests have a stub DOM)
@@ -3147,6 +3160,7 @@
     const menu = (state === 'title' || state === 'shop' || state === 'trophies' || state === 'end' || state === 'guide' || state === 'pause' || state === 'continue' || state === 'worldclear') && !loginCard;
     const gap = 1000 / (saverOn() ? (menu ? 20 : 30) : (menu ? 30 : 60)) - 2; // 90/120 Hz screens no longer draw every refresh
     if (now - last < gap) { requestAnimationFrame(frame); return; } // menus at half rate: fewer wake-ups on the GPU
+    perfSample(now - last);
     let dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (state === 'dead' && stateT < 0.3) dt *= 0.35; // slow-motion death: the clip moment
