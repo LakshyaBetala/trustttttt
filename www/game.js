@@ -921,7 +921,8 @@
     else if (sk.fx === 'goat') { if (moving && fxT > 0.04) { fxT = 0; parts.push({ x: cx + (Math.random() - 0.5) * 14, y: cy + (Math.random() - 0.5) * 30, vx: (Math.random() - 0.5) * 20, vy: -20, life: 0.7, max: 0.7, sz: 1.5 + Math.random() * 2.5, col: Math.random() < 0.6 ? '#ffd76a' : '#fff6d0', g: -50 }); } }
   }
   // shortcut: test-only promo codes, remove before the store release
-  const PROMO = { rizz12345: { aura: 500 }, rizzler12345: { aura: 2000 }, worldall12345: { worlds: true } };
+  const RELEASE = !!window.__TI_RELEASE; // store build: test codes and unwired store buttons are left out
+  const PROMO = RELEASE ? {} : { rizz12345: { aura: 500 }, rizzler12345: { aura: 2000 }, worldall12345: { worlds: true } };
   function redeem(code) {
     const key = String(code || '').trim().toLowerCase(), c = PROMO[key];
     if (!c) { toast('Not a code. Nice try.'); sfx.die(); return; }
@@ -2241,9 +2242,11 @@
     // one action row
     button(70, 600, 170, 54, '← TITLE', () => { state = 'title'; stateT = 0; }, false);
     button(256, 600, 230, 54, 'HOW TO EARN AURA', () => { state = 'guide'; stateT = 0; guidePage = GUIDE.findIndex(g => g[0] === 'AURA'); }, false);
+    if (!RELEASE) { // billing and ads are not wired yet: the store build hides these until they are
     button(502, 600, 200, 54, 'BUY AURA', () => { shopModal = 'packs'; sfx.pop(); }, true);
     button(718, 600, 150, 54, 'CODE', () => { if (window.__editor) window.__editor.askPromo(ED, redeem); }, false);
     button(884, 600, 200, 54, store.get('adsFree', false) ? 'ADS OFF ✓' : 'NO ADS · ₹49', () => toast(store.get('adsFree', false) ? 'You already own the ad-free version.' : 'Ads land with the store release. ₹49 removes them for good.'), false);
+    }
     if (shopModal === 'packs') { // modal: nothing under it is tappable
       hits = []; ctx.fillStyle = 'rgba(5,4,10,0.72)'; ctx.fillRect(0, 0, W, H);
       const mw = 640, mh = 330, mx = W / 2 - mw / 2, my = H / 2 - mh / 2;

@@ -7,7 +7,8 @@
     "test": "test"
   },
   "scripts": {
-    "test": "node test/levels.test.js && node test/custom.test.js && node test/economy.test.js && node test/run.js && node test/run.js --daily && node test/perks.test.js && node test/achievements.test.js && node test/flow.test.js"
+    "test": "node test/levels.test.js && node test/custom.test.js && node test/economy.test.js && node test/run.js && node test/run.js --daily && node test/perks.test.js && node test/achievements.test.js && node test/flow.test.js",
+    "release": "node scripts/release.js"
   },
   "keywords": [],
   "author": "",

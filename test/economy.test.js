@@ -89,6 +89,14 @@ ti.worldClear(9); assert.strictEqual(aura(), 77, 'a world re-clear pays +10');
   assert.ok(ws.some(w => w >= 2), `rooms 13-20 include later worlds (${ws.map(w => 'W' + (w + 1)).join(' ')})`);
   const paid = +g.storage.get('ti_aura'); T.endless(); for (let k = 0; k < 5; k++) T.endlessNext(); assert.strictEqual(+g.storage.get('ti_aura'), paid, 'a second run pays nothing until it passes the best');
 }
+// store build (npm run release): the test codes do nothing
+{
+  globalThis.__TI_RELEASE = true;
+  const g = require('./load.js')({ storage: new Map([['ti_aura', '10'], ['ti_unlocked', '1']]) });
+  g.ti.redeem('rizzler12345'); g.ti.redeem('worldall12345');
+  assert.ok(+g.storage.get('ti_aura') === 10 && +(g.storage.get('ti_unlocked') || 1) === 1, 'release build: test codes are inert');
+  globalThis.__TI_RELEASE = false;
+}
 // replay consistency: a second run through World 1 pays only the +10 re-clear; sublevels, achievements and the all-worlds bonus never pay twice
 {
   const g = require('./load.js')({ storage: new Map([['ti_aura', '0'], ['ti_unlocked', '5']]) }), T = g.ti;
