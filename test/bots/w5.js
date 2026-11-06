@@ -35,7 +35,7 @@
     // then gravity flips: walk the ceiling back to the real portal at spawn (x 100).
     (v, i, s) => {
       s.n = (s.n || 0) + 1;
-      const d = s.inv ? -1 : 1, go = dir => hold(i, dir * d);
+      const d = s.inv || v.inv ? -1 : 1, go = dir => hold(i, dir * d); // hands flipped: timed or for good
       const beam = (cx, dt) => cx + 147 * Math.tan(0.5 * Math.sin((s.n - 1) / 120 + dt)); // beam x at hero height
       const clear = (cx, x0, x1, dur) => { for (let k = 0; k <= dur; k += 0.05) { const b = beam(cx, k); if (b > x0 && b < x1) return false; } return true; };
       if (s.t) { go(v.cx > 110 ? -1 : 1); return; }

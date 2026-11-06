@@ -19,9 +19,10 @@
     #boot { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
       background: radial-gradient(ellipse at 50% 60%, #1c1036 0%, #07021a 70%); color: #f4f1ea; transition: opacity .4s ease; }
     #boot.done { opacity: 0; pointer-events: none; }
+    #boot .tag { font: 800 12px/1 "Barlow SC", sans-serif; letter-spacing: .3em; color: #e0312f; }
     #boot h1 { margin: 0; font: 400 clamp(48px, 11vw, 120px)/1 "Bebas Neue", Impact, "Arial Narrow", sans-serif; letter-spacing: .04em; }
     #boot .bar { width: min(320px, 60vw); height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
-    #boot .bar i { display: block; width: 40%; height: 100%; border-radius: 3px; background: #f2c400; animation: slide 1s ease-in-out infinite alternate; }
+    #boot .bar i { display: block; width: 40%; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #e0312f, #f2c400); box-shadow: 0 0 12px rgba(242,196,0,.6); animation: slide 1s ease-in-out infinite alternate; }
     #boot p { margin: 0; font: italic 600 15px/1.2 "Barlow SC", sans-serif; opacity: .6; }
     @keyframes slide { from { transform: translateX(-10%); } to { transform: translateX(160%); } }
     @media (prefers-reduced-motion: reduce) { #boot .bar i { animation: none; width: 100%; } }
@@ -29,7 +30,7 @@
 </head>
 <body>
   <canvas id="c" aria-label="Trust Issues: a platformer where the narrator lies"></canvas>
-  <div id="boot" role="status" aria-label="Loading"><h1>TRUST ISSUES</h1><div class="bar"><i></i></div><p id="bootline">loading lies…</p></div>
+  <div id="boot" role="status" aria-label="Loading"><div class="tag">● LIVE IN 3…</div><h1>TRUST ISSUES</h1><div class="bar"><i></i></div><p id="bootline">loading lies…</p></div>
   <script>(function () { var l = ['loading lies…', 'rigging the floor…', 'hiding the real exit…', 'charging the narrator\u2019s ego…', 'teaching saws to lie…']; document.getElementById('bootline').textContent = l[Math.floor(Math.random() * l.length)]; })();</script>
   <script src="levels/core.js"></script>
   <script src="levels/w1.js"></script>

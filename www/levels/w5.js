@@ -287,12 +287,12 @@
         { type: 'cam', x: 24, y: 8, a0: -0.5, a1: 0.5, speed: 1.0 },
         { type: 'drop', x: 19, y: 0 },
       ],
-      onTroll(s, p, G) { trollBack(s, G, -450); G.gravity(-1); G.addPortal(2, 1); G.say('Real one is at spawn. On the ceiling. Walk it. Wall behind you. Zoom.'); },
+      onTroll(s, p, G) { trollBack(s, G, -450); G.gravity(-1); G.invertFor(2.2); G.addPortal(2, 1); G.say('Real one is at spawn. On the ceiling. Hands flipped for a sec. Wall behind you. Zoom.'); },
       variants: [
         {},
         {
           say: 'Two cameras. Off. I turned them off. I do not want to see you coming anymore.',
-          onTroll(s, p, G) { s.t = 1; G.card('WORLD CLEARED', '"lol no"'); G.gravity(-1); G.addPortal(2, 1); G.riser(200, 1.0); G.say('Real one is at spawn. On the ceiling. The moat rises anyway. Physics.'); },
+          onTroll(s, p, G) { s.t = 1; G.card('WORLD CLEARED', '"lol no"'); G.gravity(-1); G.invertFor(2.2); G.addPortal(2, 1); G.riser(200, 1.0); G.say('Real one is at spawn. On the ceiling. Hands flipped for a sec. The moat rises anyway.'); },
         },
         {
           onTroll(s, p, G) { trollBack(s, G, -450); G.gravity(-1); G.addPortal(2, 1); G.invert(true); s.inv = 1; G.say('Real one is at spawn. Ceiling. Controls flipped. Wall behind you. Lock in.'); },

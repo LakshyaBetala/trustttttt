@@ -239,10 +239,10 @@
         m.put(2, 12, 'P'); m.put(30, 12, 'O');
       }),
       ...camLevel([CAM(8, -0.3, 0.8, 1.2, 2), CAM(23, -0.8, 0.7, 1.0)]),
-      onTroll(s, p, G) { s.t = 1; G.card('CAUGHT', 'in 4K'); G.gravity(-1); G.addPortal(2, 1); G.laser(-200, 0.6); G.say('That portal was footage. Real one is upstairs, at spawn. Walk the ceiling. Do not look back.'); },
+      onTroll(s, p, G) { s.t = 1; G.card('CAUGHT', 'in 4K'); G.gravity(-1); G.invertFor(2.2); G.addPortal(2, 1); G.laser(-200, 0.6); G.say('That portal was footage. Real one is at spawn, upstairs. Hands flipped for a sec. Walk the ceiling.'); },
       variants: [
         {},
-        { say: 'Cameras are off today. Budget cuts. Walk it.', onTroll(s, p, G) { s.t = 1; G.card('CAUGHT', 'in 4K'); G.gravity(-1); G.addPortal(2, 1); G.laser(-170, 0.6); G.dark(99); G.say('Budget cuts hit the lights too. Ceiling. Spawn. Go.'); } },
+        { say: 'Cameras are off today. Budget cuts. Walk it.', onTroll(s, p, G) { s.t = 1; G.card('CAUGHT', 'in 4K'); G.gravity(-1); G.invertFor(2.2); G.addPortal(2, 1); G.laser(-170, 0.6); G.dark(99); G.say('Budget cuts hit the lights too. Hands flipped for a sec. Ceiling. Spawn. Go.'); } },
         { onTroll(s, p, G) { s.t = 1; s.inv = true; G.card('CAUGHT', 'in 4K'); G.gravity(-1); G.addPortal(2, 1); G.laser(-170, 0.6); G.invert(true); G.flipScreen(99); G.say('Upstairs. Hands swapped. Screen swapped. Spawn. Hurry.'); } },
       ],
     },

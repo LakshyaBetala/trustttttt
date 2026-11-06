@@ -47,7 +47,7 @@
     (v, i) => { hold(i, 1); jumpAt(v, i, [525, 550]); },
     (v, i, s) => {
       // Phase 2 (after the troll portal): walk the ceiling back to spawn, hopping the two spike pairs.
-      if (s.t) { hold(i, s.inv ? 1 : -1); jumpAt(v, i, [740, 765], [300, 325]); return; }
+      if (s.t) { hold(i, s.inv || v.inv ? 1 : -1); jumpAt(v, i, [740, 765], [300, 325]); return; } // hands flipped: timed or for good
       // Phase 1: the floor under each shade block (cx 423..501 and 779..857) is never lit. Beam A lights 253..409 while
       // a < 0.245 and 501..641 while a > 0.611; beam B lights 639..779 while a < -0.611 and 857..1188 while a > -0.245.
       // Pocket to pocket takes ~1 s, so leave A only when both beams are at least that far from those arcs.

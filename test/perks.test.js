@@ -195,17 +195,28 @@ for (const id of ['classic', 'npc', 'ohio']) {
   let n = 0; while (n++ < 1200 && ti.state === 'play') ti.step(1); globalThis.__tiBot = null;
   assert.deepStrictEqual(seen, [false, true, false], `inverted on at the first prop, off at the second (${seen})`);
 }
-// the upside-down curveball: gravity + hands for 2.2 s, then both come back; waits for you to land; at most twice per world run
+// the upside-down curveball (Daily, and World 5 once per level): gravity + hands for 2.2 s, then both come back; waits for you to land; at most twice
+// per attempt; campaign levels never get it at random (they have it built into two fixed chase moments)
 {
-  const { ti } = fresh('classic'), last = ti.count - 1; // W5-15 has a ceiling over spawn
-  ti.start(last, 0); ti.step(30);
+  const { ti } = fresh('classic'), D = globalThis.DAILY, n = [...Array(60).keys()].find(k => D.forDay(k).pair[0] === 2); // screen one has a ceiling
+  ti.load(D.forDay(n), 'daily'); ti.step(30);
   ti.key('Space', true); ti.step(6); ti.key('Space', false); ti.spice(7); assert.ok(!ti.inverted && ti.grav > 0, 'mid-jump: it waits');
-  let n = 0; while (n++ < 240 && !ti.inverted) ti.step(1); assert.ok(ti.inverted && ti.grav < 0, 'after landing: gravity + hands flipped');
+  let k = 0; while (k++ < 240 && !ti.inverted) ti.step(1); assert.ok(ti.inverted && ti.grav < 0, 'after landing: gravity + hands flipped');
   ti.step(120 * 2.4); assert.ok(!ti.inverted && ti.grav > 0 && ti.state === 'play', `both back after 2.2 s, still alive (${ti.state})`);
-  const settle = () => { let k = 0, saw = false; while (k++ < 120 * 6) { ti.step(1); if (ti.inverted) saw = true; if (k > 120 * 2.6 && !ti.inverted && ti.grav > 0) break; } return saw; };
+  const settle = () => { let j = 0, saw = false; while (j++ < 120 * 6) { ti.step(1); if (ti.inverted) saw = true; if (j > 120 * 2.6 && !ti.inverted && ti.grav > 0) break; } return saw; };
   ti.spice(7); assert.ok(settle(), 'the second one flips too (after landing)');
-  ti.spice(7); assert.ok(!settle(), 'a third one in the same world run is just a joke'); // (the idle test hero may meet the boss's words here: that is the level, not the curveball)
-  ti.start(0, 0); ti.step(30); ti.spice(7); assert.ok(!ti.inverted, 'never in World 1');
+  ti.spice(7); assert.ok(!settle(), 'a third one in the same attempt is just a joke');
+  ti.start(ti.startOf(3), 0); ti.step(30); ti.spice(7); ti.step(60); assert.ok(!ti.inverted && ti.grav > 0, 'worlds 1–4: never at random');
+  ti.start(ti.count - 1, 0); ti.step(30); ti.spice(7); assert.ok(ti.inverted && ti.grav < 0, 'World 5: it can happen');
+  ti.step(120 * 2.6); ti.spice(7); ti.step(60); assert.ok(!ti.inverted, 'World 5: at most one per level attempt');
+}
+// the built-in chase flip: the CCTV troll flips gravity for good and the hands for 2.2 s, every play, every variant
+{
+  const { ti } = fresh('classic'), i = ti.startOf(3) + 11; // W4-12
+  globalThis.__tiBot = globalThis.BOTS[4][11]; ti.start(i, 0); let k = 0, saw = false, t0 = 0;
+  while (k++ < 120 * 30 && ti.state === 'play' && ti.li === i) { ti.step(1); if (ti.inverted && !saw) { saw = true; t0 = k; } if (saw && !t0) break; }
+  globalThis.__tiBot = null;
+  assert.ok(saw && ['win', 'worldclear'].includes(ti.state) || ti.li !== i, `W4-12: hands flipped during the chase and the bot still made it (${ti.state})`);
 }
 // Both directions held: the most recent press wins instead of a dead stop
 {

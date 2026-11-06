@@ -27,9 +27,23 @@
   // ---------- the ending arc (World 5): the narrator gets scared from level 10, is gone on 14, comes back as the boss on 15 ----------
   // Scenes are dialogue between YOU (the hero talks for the first time) and the narrator. Unskippable the first time; replays get SKIP.
   const SCENES = {
+    intro: [
+      { who: 'mc', t: '2 AM. rent is due. back pain is real. one energy drink, then bed.' },
+      { who: 'mc', t: 'oh nice, an ad. "free flash games, like 2009". bless. *tap*', fx: 'tap' },
+      { who: 'sys', t: 'LIVE · 3 VIEWERS', fx: 'live' },
+      { who: 'narr', t: 'chat we got one. a millennial. he TAPPED THE AD. respectfully, unc.' },
+      { who: 'mc', t: 'unc?? i am 31. what is happening. is this a tiktok?' },
+      { who: 'narr', t: 'it is a stream, grandpa. and you are the content now.', fx: 'capture' },
+      { who: 'mc', t: 'where am i?? why is the floor judging me?' },
+      { who: 'narr', t: 'my game. five worlds. no checkpoints. i give tips. you trust me. no cap.' },
+      { who: 'mc', t: 'what does "no cap" mean. what does ANY of this mean.' },
+      { who: 'narr', t: 'it means lock in, unc. clear all five and i end the stream. you go home.' },
+      { who: 'mc', t: 'fine. how hard can a platformer be. i beat every flash game in 2009.' },
+      { who: 'narr', t: 'oh this is gonna be SO good for the clips.' },
+    ],
     gone: [
       { who: 'mc', t: '…hello?' },
-      { who: 'mc', t: 'no "skill issue". no "trust me". no lies.' },
+      { who: 'mc', t: 'no "skill issue". no "no cap". i FINALLY learned what those mean.' },
       { who: 'mc', t: 'he was scared of me. and now he is just… gone.' },
       { who: 'mc', t: 'it is so quiet. why is quiet worse.' },
       { who: 'sys', t: 'THE NARRATOR IS NO LONGER HERE' },
@@ -39,7 +53,7 @@
       { who: 'sys', t: 'SIGNAL FOUND', fx: 'glitch' },
       { who: 'narr', t: 'did you miss me?', fx: 'enter' },
       { who: 'mc', t: 'you ran away.' },
-      { who: 'narr', t: 'i REGROUPED. totally different thing.' },
+      { who: 'narr', t: 'i REGROUPED, unc. totally different thing.' },
       { who: 'narr', t: 'nobody was supposed to get this far. not one viewer. not one player.' },
       { who: 'mc', t: 'then stop talking and move.' },
       { who: 'narr', t: 'no more words, then. i am the level now.', fx: 'grow' },
@@ -50,15 +64,15 @@
       { who: 'mc', t: 'was any of it real?' },
       { who: 'narr', t: 'the exits were. eventually.' },
       { who: 'narr', t: '3 viewers. all of them watching you. not me.' },
-      { who: 'mc', t: 'gg.' },
-      { who: 'narr', t: '…gg. ending stream.', fx: 'off' },
+      { who: 'mc', t: 'gg. that is what you kids say, right?' },
+      { who: 'narr', t: '…yeah. gg, unc. ending stream.', fx: 'off' },
       { who: 'sys', t: 'STREAM OFFLINE' },
     ],
   };
   let scene = null, narrGone = false;
   function playScene(id, after) {
     if (window.__tiBot) { after(); return; } // solver bots verify levels, not cutscenes
-    scene = { id, lines: SCENES[id], i: 0, shown: 0, t: 0, after, skip: !!store.get('seen_' + id, false), head: id === 'end' ? 3.4 : 0, headV: 0, headTo: id === 'end' ? 3.4 : 0, glitch: 0, crt: 0 };
+    scene = { id, lines: SCENES[id], i: 0, shown: 0, t: 0, t0: clock, after, skip: id === 'intro' || !!store.get('seen_' + id, false), head: id === 'end' ? 3.4 : 0, headV: 0, headTo: id === 'end' ? 3.4 : 0, glitch: 0, crt: 0 };
     state = 'scene'; stateT = 0; input.l = input.r = input.j = false; flipT = darkT = lagT = 0;
     sceneFx(scene.lines[0]);
   }
@@ -70,6 +84,9 @@
     if (l.fx === 'grow') { sc.headTo = 5.4; sfx.slam(); shake = 1; flash = 0.8; flashCol = '224,49,47'; buzz(120); }
     if (l.fx === 'shrink') { sc.headTo = 2.2; sfx.flip(); }
     if (l.fx === 'off') { sc.headTo = 0; sc.crt = 0.001; sfx.die(); }
+    if (l.fx === 'live') { sc.headTo = 2.4; sfx.pop(); }
+    if (l.fx === 'tap') { sc.tap = clock; sfx.tick(); }
+    if (l.fx === 'capture') { sc.cap = clock; sfx.whoosh(); shake = Math.max(shake, 0.5); buzz(60); flash = 0.5; flashCol = '224,49,47'; }
   }
   function endScene() { const sc = scene; store.set('seen_' + sc.id, true); scene = null; sc.after(); }
   function sceneNext() {
@@ -90,11 +107,66 @@
     sc.headV += ((sc.headTo - sc.head) * 90 - sc.headV * 11) * dt; sc.head = Math.max(0, sc.head + sc.headV * dt);
     sc.glitch = Math.max(0, sc.glitch - dt); if (sc.crt) sc.crt += dt;
   }
+  // Opening: a street at night, a LIVE stream window, the hero walking by; on 'capture' a beam pulls the hero into the stream
+  let titleIn = 0, introHero = null, introWin = null;
+  function introDone() { state = 'title'; stateT = 0; titleIn = clock; flash = 0.35; flashCol = '255,255,255'; sfx.whoosh(); }
+  function drawIntroStage(sc) {
+    const cap = sc.cap ? clamp((clock - sc.cap) / 1.4, 0, 1) : 0, e = cap * cap * (3 - 2 * cap), done = cap >= 1;
+    const fx = W * 0.7, fy = 196, fw = 340, fh = 216; introWin = { x: fx, y: fy, w: fw, h: fh };
+    { // the corner store the hero was heading to
+      const nx = W * 0.12, ny = 300, fl = Math.sin(clock * 17) > -0.85 ? 1 : 0.35;
+      rr(ctx, nx - 70, ny - 26, 140, 52, 10); ctx.fillStyle = 'rgba(12,10,20,0.85)'; ctx.fill(); ctx.strokeStyle = `rgba(62,242,255,${0.8 * fl})`; ctx.lineWidth = 3; ctx.stroke();
+      ctx.font = `400 30px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = `rgba(62,242,255,${fl})`; ctx.fillText('24/7 SNACKS', nx, ny + 2);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 * fl; ctx.drawImage(glowCyan, nx - 120, ny - 80, 240, 160); ctx.restore();
+    }
+    ctx.fillStyle = 'rgba(10,10,16,0.85)'; ctx.fillRect(0, 430, W, 40); ctx.fillStyle = 'rgba(255,215,90,0.35)'; for (let x = (-clock * 40) % 80; x < W; x += 80) ctx.fillRect(x, 448, 36, 4); // street
+    // the stream window
+    const pop = Math.max(0, sc.head / 2.4); if (pop < 0.02 && !done) { introHeroWalk(sc, cap, e, fx, fy); drawParts(); return; }
+    ctx.save(); ctx.translate(fx, fy); ctx.scale(pop, pop); ctx.translate(-fx, -fy);
+    rr(ctx, fx - fw / 2, fy - fh / 2, fw, fh, 16); ctx.fillStyle = 'rgba(14,12,22,0.94)'; ctx.fill(); ctx.strokeStyle = '#e0312f'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.save(); rr(ctx, fx - fw / 2, fy - fh / 2, fw, fh, 16); ctx.clip();
+    if (done) { // inside the stream: a tiny level, the hero on it
+      ctx.fillStyle = '#2c3038'; ctx.fillRect(fx - fw / 2, fy + 62, fw, 60); ctx.fillStyle = '#4d535e'; ctx.fillRect(fx - fw / 2, fy + 62, fw, 3);
+      if (spikeSprite) ctx.drawImage(spikeSprite, fx + 40, fy + 38, 26, 26);
+      introHero = { x: fx - 70 + Math.sin(clock * 3) * 4, y: fy + 45, s: 0.75 }; drawPlayer(introHero.x, introHero.y, 0.75, 0, SKINS[skin], 'idle');
+      drawNarrFace(fx + 90, fy - 30, sc.head * 0.55);
+    } else drawNarrFace(fx, fy + 6, Math.max(0.01, sc.head));
+    ctx.restore();
+    rr(ctx, fx - fw / 2 + 12, fy - fh / 2 + 12, 56, 22, 6); ctx.fillStyle = '#e0312f'; ctx.fill();
+    ctx.fillStyle = Math.floor(clock * 2) % 2 ? '#fff' : 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.arc(fx - fw / 2 + 24, fy - fh / 2 + 23, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('LIVE', fx - fw / 2 + 32, fy - fh / 2 + 24);
+    ctx.font = `800 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.75)'; ctx.fillText(done ? '👁 3 → 4 (you)' : '👁 3', fx - fw / 2 + 78, fy - fh / 2 + 24);
+    ctx.restore();
+    introHeroWalk(sc, cap, e, fx, fy);
+    drawParts();
+  }
+  // the hero walks in along the street (a little bob and lean), stops when the stream appears, then the beam takes them
+  function introHeroWalk(sc, cap, e, fx, fy) {
+    const done = cap >= 1;
+    if (!done) {
+      const walkT = Math.min(1, (clock - sc.t0) / 3.2), walking = walkT < 1 && sc.head < 0.3, hx0 = W * 0.08 + (W * 0.3 - W * 0.08) * (1 - Math.pow(1 - walkT, 2)), hy0 = 410 - (walking ? Math.abs(Math.sin(clock * 9)) * 6 : 0);
+      const hx = hx0 + (fx - hx0) * e, hy = hy0 + (fy + 30 - hy0) * e;
+      if (cap > 0) { // capture beam
+        const a = 0.35 + 0.25 * Math.sin(clock * 30); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = `rgba(224,49,47,${a})`; ctx.beginPath(); ctx.moveTo(fx - 26, fy + 60); ctx.lineTo(hx - 34, hy + 30); ctx.lineTo(hx + 34, hy + 30); ctx.lineTo(fx + 26, fy + 60); ctx.closePath(); ctx.fill(); ctx.restore();
+        if (Math.random() < 0.6) parts.push({ x: hx + (Math.random() - 0.5) * 40, y: hy + (Math.random() - 0.5) * 50, vx: (fx - hx) * 0.8, vy: (fy - hy) * 0.8, life: 0.4, max: 0.4, sz: 2 + Math.random() * 3, col: Math.random() < 0.5 ? '#e0312f' : '#fff', g: 0 });
+      }
+      if (!cap) { // the phone in his hand (the ad lights it up), and the signal it sends when the stream opens
+        const px = hx0 + 30, py = hy0 - 14, lit = sc.tap ? 0.6 + 0.4 * Math.sin(clock * 14) : 0.25;
+        ctx.save(); ctx.translate(px, py); ctx.rotate(-0.25); rr(ctx, -6, -10, 12, 20, 3); ctx.fillStyle = '#16161c'; ctx.fill(); ctx.fillStyle = `rgba(120,200,255,${lit})`; ctx.fillRect(-4.5, -8, 9, 15); ctx.restore();
+        if (sc.tap) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * lit; ctx.drawImage(glowCyan, px - 30, py - 30, 60, 60); ctx.restore(); }
+        if (sc.head > 0.05 && sc.head < 2.3) { ctx.strokeStyle = 'rgba(224,49,47,0.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px, py); for (let q = 1; q <= 8; q++) ctx.lineTo(px + (fx - px) * q / 8 + (q % 2 ? 8 : -8), py + (fy - py) * q / 8); ctx.stroke(); }
+      }
+      introHero = { x: hx, y: hy, s: 2.3 * (1 - 0.7 * e) }; ctx.save(); ctx.translate(hx, hy); ctx.rotate(e * Math.PI * 3 + (walking ? 0.06 : 0)); drawPlayer(0, 0, introHero.s, 0, SKINS[skin], 'idle'); ctx.restore();
+      if (cap === 0 && sc.i >= 5) { ctx.font = `900 34px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#f2c400'; ctx.fillText('?!', hx0 + 34, hy0 - 70); }
+    }
+  }
   function drawScene() {
     const sc = scene; if (!sc) return; const l = sc.lines[sc.i], t = stateT;
-    ctx.fillStyle = `rgba(4,3,10,${Math.min(0.78, t * 2)})`; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = `rgba(4,3,10,${Math.min(sc.id === 'intro' ? 0.35 : 0.78, t * 2)})`; ctx.fillRect(0, 0, W, H);
+    if (sc.id === 'intro') drawIntroStage(sc);
     // the narrator himself: grows in, laughs, shrinks, switches off like an old TV
-    if (sc.id !== 'gone' && sc.head > 0.02) {
+    if (sc.id !== 'gone' && sc.id !== 'intro' && sc.head > 0.02) {
       const hx = W / 2 + (sc.glitch > 0 ? (Math.random() - 0.5) * 30 : 0), hy = 250 + Math.sin(clock * 1.6) * 6;
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, sc.head / 3) * 0.8; ctx.drawImage(glowRed, hx - sc.head * 60, hy - sc.head * 60, sc.head * 120, sc.head * 120); ctx.restore();
       if (sc.crt) { const k2 = Math.max(0.02, 1 - sc.crt * 2.2); ctx.save(); ctx.translate(hx, hy); ctx.scale(1 + (1 - k2) * 0.6, k2); drawNarrFace(0, 0, Math.max(sc.head, 1.2)); ctx.restore(); }
@@ -604,16 +676,19 @@
   const NPC_LINES = ['gg', 'skip this one fr', 'the exit is fake btw', 'i did this first try', 'bro is still here?', 'jump. no wait.', 'you dropped this: 👑 (jk)', 'my cousin beat this blindfolded', 'the floor is lava. jk. spikes.', 'rate the game 5 stars pls', 'not an npc. you are tho.', 'lock in.'];
   let mercy = false, runDeaths = 0, perkSaves = 0, saveT = 0; // perkSaves: times the skin's perk made the difference this world run // deaths since this world run started (Flawless achievement)
   let spiceAt = 0, chaos = false, attemptStart = 0, idleT = 0, flips = [], idleSaid = false, paceSaid = false;
+  // Curveballs. Levels play the same every time (same traps, same props), so worlds 1–4 only get jokes. World 5 (one per
+  // level attempt) and the Daily also get the ones that touch the game: popup block, picture freeze, gravity + hands.
   const SPICE = [
     () => say(['Pro tip: jump now. Trust.', 'Hold still for 3 seconds. Trust me.', 'There is a secret exit behind you. (No.)', 'The next trap is a lie. This sentence too.', 'Your friend did this one first try. Allegedly.'][Math.floor(Math.random() * 5)]),
     () => G.card('LEVEL SKIPPED', 'jk. you wish.'),
     () => toast('🏆 Achievement: still here'),
-    () => { lagT = 0.3; lagShown = false; toast('Connection lost. jk, it was never connected.'); },
     () => { auraShown = -99; auraShake = 0.6; texts.push({ t: 'AURA −∞', x: p.x + p.w / 2, y: p.y - 24, life: 0.8, col: '#e0312f', size: 22, vy: -30 }); },
-    () => { const kind = levelDeaths >= 4 ? 'easy' : 'rate'; G.popup(kind, p.x + p.w / 2 + 260, 0.8); G.later(3.3, () => { const i = blocks.findIndex(b => b.kind === kind); if (i >= 0) { burst(blocks[i].x + blocks[i].w / 2, blocks[i].y + blocks[i].h / 2, 12, ['#f4f1ff']); blocks.splice(i, 1); sfx.pop(); } }); }, // closes itself: never a permanent wall
     () => { mood('laugh', 1.2); say('lol'); },
+  ];
+  const SPICE_DAILY = [
+    () => { lagT = 0.3; lagShown = false; toast('Connection lost. jk, it was never connected.'); },
+    () => { const kind = levelDeaths >= 4 ? 'easy' : 'rate'; G.popup(kind, p.x + p.w / 2 + 260, 0.8); G.later(3.3, () => { const i = blocks.findIndex(b => b.kind === kind); if (i >= 0) { burst(blocks[i].x + blocks[i].w / 2, blocks[i].y + blocks[i].h / 2, 12, ['#f4f1ff']); blocks.splice(i, 1); sfx.pop(); } }); }, // closes itself: never a permanent wall
     () => upsideDown(8),
-
   ];
   let manifest = 0, rewinding = false, rewindCard = null; // Delulu: a charged MANIFEST (one every 10 deaths), spent by a death on level 3+
   let lives = 0; // one save per world run (GOAT halo / Menace terror), armed when a world starts from level 1
@@ -831,7 +906,7 @@
   const view = () => {
     const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
     return {
-      cx, cy, tx: Math.floor(cx / T), ty: Math.floor(cy / T), onGround: p.onGround, vx: p.vx, vy: p.vy,
+      cx, cy, tx: Math.floor(cx / T), ty: Math.floor(cy / T), onGround: p.onGround, vx: p.vx, vy: p.vy, inv: inverted,
       wall: p.onGround ? 0 : wallSide(0), riding: !!p.ride, movers: movers.map(m => ({ x: m.x, y: m.y, w: m.w, dir: Math.sign(m.dx) })),
       blocks: blocks.map(b => ({ x: b.x, w: b.w, top: b.y, st: b.st })),
       hazards: hazards.map(h => ({ type: h.type, x: h.bx, y: h.by, tile: h.x !== undefined ? h.x : h.x0 })), bubbles: crushers.filter(c => c.text).map(c => ({ x: c.x, w: c.w, wait: c.wait })), bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx })),
@@ -939,7 +1014,7 @@
     cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
     const wasRewind = rewinding;
     const save1 = PK().lives || PK().terror; // GOAT halo / Menace terror: one save every world run
-    if (i >= 0 && subOf(i) === 0 && !rewinding) { runDeaths = 0; perkSaves = 0; upsideRuns = 0; lives = save1 ? 1 : 0; }
+    if (i >= 0 && subOf(i) === 0 && !rewinding) { runDeaths = 0; perkSaves = 0; lives = save1 ? 1 : 0; }
     if (!save1) lives = 0;
     manifest = PK().manifest ? store.get('rwReady', 0) | 0 : 0; // Delulu: a charged MANIFEST waits until used
     rewinding = false; // a world run starts: extra lives / rewinds are armed (not on a MANIFEST rewind)
@@ -962,10 +1037,11 @@
   function resetAttempt() {
     if (li >= 0 && levelDeaths > 0) texts.push({ t: `ATTEMPT ${levelDeaths + 1}`, x: camX + W / 2, y: camY + 150, life: 1.1, col: 'rgba(244,241,234,0.9)', size: 34, vy: -25 });
     const vs = L.variants || [];
-    const w5 = li >= 0 && worldOf(li) === WORLDS.length - 1; // World 5: a fresh variant every attempt, a curveball every attempt, no free levels
-    variantIdx = vs.length ? (forcedVariant >= 0 ? forcedVariant % vs.length : chaos || w5 ? hash(runSeed, li, levelDeaths) % vs.length : hash(playerSeed, li, 0) % vs.length) : 0; // Chaos: a fresh variant every attempt
+    const w5 = li >= 0 && worldOf(li) === WORLDS.length - 1; upsideRuns = 0;
+    // the same traps every time you play a level (rolled once per player); only Chaos Run (opt-in) re-rolls per attempt
+    variantIdx = vs.length ? (forcedVariant >= 0 ? forcedVariant % vs.length : chaos ? hash(runSeed, li, levelDeaths) % vs.length : hash(playerSeed, li, 0) % vs.length) : 0; // Chaos: a fresh variant every attempt
     attemptStart = clock; idleT = 0; flips = []; idleSaid = false; paceSaid = false;
-    mercy = li >= 0 && forcedVariant < 0 && !window.__tiBot && !chaos && !w5 && levelDeaths >= 2 && Math.random() < 0.06; // the panic level: suddenly nothing is there
+    mercy = false; // removed: a level must have the same traps every time // the panic level: suddenly nothing is there
     spiceAt = (li >= 0 || customFrom === 'daily') && forcedVariant < 0 && !window.__tiBot && (chaos || w5 || customFrom === 'daily' || Math.random() < 0.35) && !L.intro && !L.absent ? clock + 1 + Math.random() * 3 : 0; // humans only: bots verify the base level
     A = Object.assign({}, L, vs[variantIdx] || {});
     if (mercy) { A = Object.assign({}, A, { hazards: [], tick: null, onJump: null, onTroll: L.onTroll, say: ['…this one is free. no trap. i swear. (for once.)', 'nothing here. walk. yes it is suspicious.', 'free level. why are you not moving.'][deaths % 3] }); }
@@ -1117,7 +1193,7 @@
       skinFx(0.025);
     }
     if (A.ghost) { ghostCur.push(Math.round(p.x), Math.round(p.y)); ghostI++; }
-    if (spiceAt && clock >= spiceAt) { spiceAt = 0; SPICE[Math.floor(Math.random() * SPICE.length)](); }
+    if (spiceAt && clock >= spiceAt) { spiceAt = 0; const pool = (li < 0 && customFrom === 'daily') || (li >= 0 && worldOf(li) === WORLDS.length - 1) ? SPICE.concat(SPICE_DAILY) : SPICE; pool[Math.floor(Math.random() * pool.length)](); } // spiceAt fires once per attempt: World 5 gets at most one
     if (li >= 0 && !window.__tiBot) { // live commentary: standing around, pacing
       idleT = p.onGround && Math.abs(p.vx) < 5 ? idleT + dt : 0;
       if (idleT > 30 && state === 'play' && moved && li >= 0) unlock('afk');
@@ -1336,11 +1412,14 @@
 
   const WALL = new Set(['pit', 'laser', 'riser']); // a sweep or a fall cannot be shielded: the extra life respawns you in place instead (afterDeath)
   const dailyDeaths = () => store.get('dd' + custom.daily, 0) | 0;
-  // Curveball: gravity AND hands flip together for 2.2 s (the ⇄ tag counts down). Rare on purpose: worlds 2–5 only, at most
-  // twice per world run, never mid-jump (it waits for you to land), never during a chase, and only where a ceiling catches you.
+  // Daily / World 5 curveball: gravity AND hands flip together for 2.2 s (the ⇄ tag counts down). Daily: at most twice per
+  // attempt; World 5: at most once per level attempt. Chases included, never mid-jump (it waits for you to land), and only
+  // where a ceiling catches you. The campaign has it built
+  // into two fixed chase moments instead (W4-12 and W5-12), the same every play.
   let upsideRuns = 0;
   function upsideDown(tries) {
-    if (state !== 'play' || li < 0 || worldOf(li) < 1 || upsideRuns >= 2 || grav < 0 || inverted || laser || riser) { mood('laugh', 1.2); say('lol'); return; }
+    const daily = li < 0 && customFrom === 'daily', w5 = li >= 0 && worldOf(li) === WORLDS.length - 1;
+    if (state !== 'play' || !(daily || w5) || upsideRuns >= (daily ? 2 : 1) || grav < 0 || inverted) { mood('laugh', 1.2); say('lol'); return; }
     if (!p.onGround) { if (tries > 0) G.later(0.25, () => upsideDown(tries - 1)); return; } // not at the time of a jump
     let roof = false; for (let ty = Math.floor(p.y / T) - 1; ty >= 0; ty--) if (solid(Math.floor((p.x + p.w / 2) / T), ty)) { roof = true; break; }
     if (!roof) { mood('laugh', 1.2); say('lol'); return; }
@@ -1539,7 +1618,7 @@
     else if (state === 'end') { drawWorld(); drawEnd(); }
     else if (state === 'editor') { if (window.__editor) window.__editor.draw(ED); }
     else if (state === 'continue') { drawWorld(); drawContinue(); }
-    else if (state === 'scene') { drawWorld(); drawScene(); }
+    else if (state === 'scene') { if (!scene || scene.id !== 'intro') drawWorld(); drawScene(); }
     else if (state === 'worldclear') { drawWorld(); drawWorldClear(); }
     else if (state === 'load') { drawWorld(); drawLoad(); }
     else if (state === 'pause') { drawWorld(); drawPause(); }
@@ -1815,11 +1894,12 @@
   let guidePage = 0;
   const GUIDE = [
     ['THE STORY', [
-      'Meet the narrator: a streamer with 3 viewers. Two are bots. One is his mom.',
-      'He needs one viral clip, and he picked you: dying, in 4K, on loop.',
-      'So he trapped you inside his game and talks you through every level. Live.',
+      'You: a 31-year-old millennial. Back pain, rent due, flash game nostalgia.',
+      'At 2 AM you tapped an ad for "free flash games, like 2009". Big mistake.',
+      'It was a stream. The host: a gen-Z streamer with 3 viewers. Two bots, one mom.',
+      'He needs one viral clip: you, dying, in 4K, on loop. So he pulled you into his game.',
       'His tips? Cap. The floor? Cap. The exit sign? Absolutely cap.',
-      'Clear all five worlds and the stream has to end. He has never let a stream end.',
+      'Clear all five worlds and he has to end the stream. He has never ended a stream.',
       'Nobody has reached the end of World 5 and said what happens there. Yet.']],
     ['CONTROLS', [
       'Phone: the two left pads run, the big right pad jumps.',
@@ -1829,8 +1909,8 @@
       'Springs: hold jump as you land to go highest.']],
     ['THE RULES', [
       'No checkpoints: die past level 1 and the whole world restarts.',
-      'Your traps: rolled just for you. Your friend gets different ones.',
-      'Curveballs: any attempt can throw something random at you.',
+      'Same traps: a level plays the same every time. Your friend gets different ones.',
+      'Curveballs: World 5 and the Daily throw one random surprise per attempt.',
       'The narrator: lies. Mostly. Read everything anyway.']],
     ['AURA', [
       'Earn: +3 for a level\'s first clear, +40 for a world\'s first clear, +10 for replays.',
@@ -1872,6 +1952,7 @@
       it.lines.forEach((l, k) => ctx.fillText(l, x0 + it.lw, y + k * lineH));
       y += it.lines.length * lineH + gap;
     }
+    if (story) button(70, 620, 210, 48, '▶ WATCH INTRO', () => playScene('intro', introDone), false);
     if (guidePage > 0) button(70, 620, 150, 48, '◀ BACK', () => { guidePage--; sfx.tick(); }, false);
     if (guidePage < GUIDE.length - 1) button(W - 220, 620, 150, 48, 'NEXT ▶', () => { guidePage++; sfx.tick(); }, true);
     button(W / 2 - 90, 620, 180, 48, 'TITLE', () => { state = 'title'; stateT = 0; }, guidePage === GUIDE.length - 1);
@@ -2790,13 +2871,33 @@
 
   function drawTitle() {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    drawLogo(W / 2, 250, 1);
+    const tin = titleIn ? clamp((clock - titleIn) / 1.3, 0, 1) : 1, sm = u => u * u * (3 - 2 * u);
+    if (tin < 1 && introWin) { // the stream window opens up into the whole screen
+      const u = sm(clamp(tin / 0.55, 0, 1)), w = introWin;
+      ctx.save(); ctx.globalAlpha = 1 - u; ctx.strokeStyle = '#e0312f'; ctx.lineWidth = 3 + 6 * u;
+      rr(ctx, w.x - w.w / 2 + (0 - (w.x - w.w / 2)) * u, w.y - w.h / 2 + (0 - (w.y - w.h / 2)) * u, w.w + (W - w.w) * u, w.h + (H - w.h) * u, 16 * (1 - u)); ctx.stroke(); ctx.restore();
+    }
+    { // logo: drops in with a little overshoot
+      const u = clamp((tin - 0.12) / 0.55, 0, 1), back = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2), y = tin < 1 ? -160 + (250 + 160) * back : 250;
+      ctx.save(); ctx.globalAlpha = Math.min(1, u * 3); drawLogo(W / 2, y, 1); ctx.restore();
+    }
+    const uiA = clamp((tin - 0.45) / 0.45, 0, 1);
+    ctx.save(); ctx.globalAlpha = uiA;
     const pulse = 1 + Math.sin(clock * 3) * 0.025; // the dare
     ctx.save(); ctx.translate(W / 2, 422); ctx.scale(pulse, pulse); ctx.font = `400 40px ${DISPLAY}`; ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillText("BET YOU CAN'T BEAT WORLD 1.", 2, 3); ctx.fillStyle = '#f2c400'; ctx.fillText("BET YOU CAN'T BEAT WORLD 1.", 0, 0); ctx.restore();
     ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.72)';
     ctx.fillText("the narrator lies. the floor lies. you'll rage-quit, then come back in 10 seconds.", W / 2, 460);
-    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(W / 2 + 330, 512, 26, 5, 0, 0, Math.PI * 2); ctx.fill();
-    drawPlayer(W / 2 + 330, 492 + Math.sin(clock * 3) * 3, 1.7, 0, SKINS[skin], 'idle');
+    ctx.restore();
+    { // the hero: picked up from the opening, lands on their spot with a squash
+      const u = sm(clamp(tin / 0.8, 0, 1)), from = titleIn && introHero ? introHero : null, tx = W / 2 + 330, ty = 492 + Math.sin(clock * 3) * 3;
+      const hx = from && tin < 1 ? from.x + (tx - from.x) * u : tx, hy = from && tin < 1 ? from.y + (ty - from.y) * u - Math.sin(u * Math.PI) * 120 : ty, sc = from && tin < 1 ? from.s + (1.7 - from.s) * u : 1.7;
+      const land = tin > 0.8 && tin < 1 ? Math.sin((tin - 0.8) / 0.2 * Math.PI) * 0.12 : 0;
+      ctx.fillStyle = `rgba(0,0,0,${0.3 * u || 0.3})`; ctx.beginPath(); ctx.ellipse(tx, 512, 26, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.translate(hx, hy); ctx.scale(1 + land, 1 - land); drawPlayer(0, 0, sc, 0, SKINS[skin], 'idle'); ctx.restore();
+      if (tin > 0.78 && tin < 0.84 && !drawTitle.landed) { drawTitle.landed = 1; burst(tx, 512, 14, ['#f4f1ea', '#f2c400']); shake = Math.max(shake, 0.25); sfx.land && sfx.land(); }
+      if (tin < 0.5) drawTitle.landed = 0;
+    }
+    ctx.save(); ctx.globalAlpha = uiA;
     button(W / 2 - 250, 530, 290, 56, `PLAY  ·  WORLD ${selWorld + 1}`, () => anyPress(), true);
     const dayN = window.DAILY ? window.DAILY.dayNumber() : 0, dailyBest = store.get('daily' + dayN, null);
     button(W / 2 + 50, 530, 200, 56, dailyBest === null ? `DAILY #${dayN}` : `DAILY ✓ ${dailyBest}☠`, () => { if (window.DAILY) { unlockAudio(); claimDaily(); loadCustom(window.DAILY.today(), 'daily'); } }, false);
@@ -2813,6 +2914,7 @@
     ctx.font = `600 17px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.6)'; ctx.textAlign = 'center';
     textSk(`AURA ${aura}  ·  streak ${streak}/7  ·  best W${worldOf(Math.max(0, best - 1)) + 1}-${subOf(Math.max(0, best - 1)) + 1}  ·  ☠ ${deaths}`, W / 2, 705);
     if (!touchMode) { ctx.textAlign = 'right'; ctx.font = `600 14px ${FONT}`; ctx.fillText('← → move · SPACE jump (hold = higher) · striped walls = wall jump', W - 30, 20); }
+    ctx.restore();
   }
 
   let endBurst = 0;
@@ -2959,7 +3061,7 @@
     variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return sizeOf(0); }, worldOf, subOf, sizeOf, startOf,
     get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
     get shieldT() { return shieldT; }, perk: PERK, get chasing() { return !!(laser || riser); }, get lockedIn() { return lockT < 0.15; }, get lives() { return lives; }, get lockDeaths() { return lockDeaths; }, get charge() { return { rewind: rwC }; }, get lockOn() { return !!lockedIn(); }, get chaser() { return laser ? { pos: laser.x, delay: laser.delay } : riser ? { pos: riser.y, delay: riser.delay } : null; }, get halo() { return lives > 0; }, get manifest() { return manifest; }, get hazardsFear() { return bullets.some(b => b.fear && clock - b.fear < 0.05) || hazards.some(h => h.fear && clock - h.fear < 0.05); },
-    get ach() { return ACH; }, unlock, spice: i => SPICE[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; }, redeem,
+    get ach() { return ACH; }, unlock, spice: i => SPICE.concat(SPICE_DAILY)[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; }, redeem,
     endNow: () => { state = 'end'; stateT = 0; fade = 1; endBurst = 0; say('You beat it. All of it. I have nothing. Go outside.'); },
     get hero() { return { x: p.x, y: p.y, tx: Math.floor((p.x + p.w / 2) / T), ty: Math.floor((p.y + p.h / 2) / T) }; },
   };
@@ -2968,10 +3070,18 @@
   saverMode = store.get('saver', 'auto'); resize(); watchBattery();
   // boot cover (index.html): stays until the fonts are in (max 2.5 s) so the title never flashes in a fallback font
   (() => {
-    const boot = document.getElementById && document.getElementById('boot'); if (!boot) return;
-    const go = () => requestAnimationFrame(() => { boot.classList.add('done'); setTimeout(() => boot.remove(), 450); });
-    const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-    Promise.race([fonts, new Promise(res => setTimeout(res, 2500))]).then(go, go);
+    const boot = document.getElementById && document.getElementById('boot'); if (!boot || !boot.querySelector) return; // real page only (the headless tests have a stub DOM)
+    const bar = boot.querySelector('.bar i'), t0 = performance.now(), imgs = Object.values(TEX);
+    let fontsIn = false, gone = false; if (bar) { bar.style.animation = 'none'; bar.style.transform = 'none'; bar.style.transition = 'width .25s ease-out'; bar.style.width = '6%'; }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fontsIn = true; }); else fontsIn = true;
+    const go = () => { if (gone) return; gone = true; if (bar) bar.style.width = '100%'; setTimeout(() => requestAnimationFrame(() => { boot.classList.add('done'); playScene('intro', introDone); setTimeout(() => boot.remove(), 450); }), 220); }; // the opening starts as the cover fades
+    const tick = () => {
+      if (gone) return;
+      const done = imgs.filter(im => im.complete).length + (fontsIn ? 3 : 0), pct = Math.round(6 + 94 * done / (imgs.length + 3)), t = performance.now() - t0;
+      if (bar) bar.style.width = pct + '%';
+      if ((pct >= 100 && t > 900) || t > 4000) go(); else setTimeout(tick, 90);
+    };
+    tick();
   })();
   addEventListener('resize', resize);
   claimDaily();
