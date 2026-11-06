@@ -1,4 +1,4 @@
-// World 5 "Final boss": the narrator fights back. Everything combined, fastest hazards, troll portals, fake clears.
+// World 5 "Final boss": the narrator fights back, then gets scared of you (10–13), disappears (14) and comes for you in person (15).
 (function (root) {
   'use strict';
   const { build, defineWorld } = root;
@@ -34,7 +34,7 @@
 
   defineWorld('Final boss', 'the narrator fights back', [
     {
-      title: 'Boss music',
+      title: 'Boss music starts',
       say: 'Final world. Boss music on. The ball cannot reach you. Jump whenever.',
       taunt: 'It could reach you. If you jumped.',
       map: build(m => { m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
@@ -46,7 +46,7 @@
       ],
     },
     {
-      title: 'Not that one',
+      title: 'Not that door, bestie',
       say: 'Portal at the end. Touch it and the world is cleared. Pinky promise.',
       taunt: 'Pinky promises are not legally binding.',
       troll: [0],
@@ -62,21 +62,21 @@
       ],
     },
     {
-      title: 'Cannon fodder',
+      title: 'Cannon fodder: final cut',
       say: 'The cannon is decorative. Walk. Do not jump, jumping is cringe.',
       taunt: 'Decorative. Like your aura.',
       map: build(m => { m.pit(7, 9); m.put(14, 12, '#'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
       hazards: [{ type: 'cannon', x: 30, y: 12, dir: -1, every: 2.0, speed: 480, phase: 0.25 }],
       variants: [
         { tick(s, p, G) { once(s, 'a', p.tx >= 17, () => { G.spikes(20, 21, 12); G.say('Spikes AND bullets. Multitask.'); }); } },
-        { say: 'The cannon shoots blanks. Walk under them. Trust.', tick(s, p, G) { once(s, 'a', p.tx >= 17, () => { G.collapse(20, 21, 13, 17); G.say('Not blanks. Also the floor left.'); }); } },
+        { say: 'The cannon shoots blanks. Walk under them. Believe me.', tick(s, p, G) { once(s, 'a', p.tx >= 17, () => { G.collapse(20, 21, 13, 17); G.say('Not blanks. Also the floor left.'); }); } },
         { tick(s, p, G) { once(s, 'a', p.tx >= 15, () => { G.crusher(870); G.say('Incoming. From above. And the right.'); }); } },
       ],
     },
     {
       title: 'Ad break: director\'s cut',
       say: 'One ad. Then the portal. Just one. Wait for it.',
-      taunt: 'The ad was load-bearing. Again.',
+      taunt: 'The ad again. You again. Same result.',
       map: build(m => { m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
       tick(s, p, G) {
         once(s, 'a', p.tx >= 6, () => { G.popup('ad', 560, 0.6); G.say('AD: this ad is physical. Climb it.'); });
@@ -104,9 +104,9 @@
       ],
     },
     {
-      title: 'Ceiling gang',
+      title: 'Ceiling gang only',
       say: 'Gravity is optional in the final world. Jump at the spikes. Not before.',
-      taunt: 'Down bad. Up bad. Just bad.',
+      taunt: 'Up, down, dead. Pick two.',
       map: build(m => { m.ceiling(); m.put(2, 12, 'P'); m.put(28, 9, 'O'); }),
       variants: [
         { map: build(m => { m.ceiling(); m.fill(17, 18, 1, 1, 'v'); m.put(2, 12, 'P'); m.put(28, 9, 'O'); }), tick: flipTick },
@@ -118,7 +118,7 @@
       ],
     },
     {
-      title: 'Speedrun',
+      title: 'Any% (you die%)',
       say: 'Spring, then ledge. Hold JUMP on the spring. The ledge is solid. Mostly.',
       taunt: 'Mostly.',
       map: build(m => { m.put(5, 12, 'S'); m.fill(10, 18, 6, 6, 'C'); m.fill(22, 30, 6, 6, '#'); m.put(2, 12, 'P'); m.put(29, 5, 'O'); }),
@@ -145,7 +145,7 @@
       ],
     },
     {
-      title: 'Lights out',
+      title: 'Lights out, no cap',
       say: 'Climb the cyan wall. Lights stay on. Nothing on the ledge.',
       taunt: 'Lights off. Ledge on. You off.',
       map: build(m => { m.ceiling(); m.pit(20, 30); m.fill(19, 19, 5, 12, 'H'); m.fill(20, 30, 5, 5, '#'); m.put(2, 12, 'P'); m.put(29, 4, 'O'); }),
@@ -172,9 +172,9 @@
       ],
     },
     {
-      title: 'Mirror match',
+      title: 'Mirror match (it\'s you)',
       say: 'Sigma speed. Controls flipped. The ball cannot reach you. Trust nothing.',
-      taunt: 'Flipped. Ratioed. Done.',
+      taunt: 'Flipped. Fumbled. Done.',
       map: build(m => { m.pit(22, 25); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
       hazards: [{ type: 'ball', x: 12, y: -3, len: 560, amp: 0.55, speed: 1.7 }],
       variants: [
@@ -217,9 +217,9 @@
       ],
     },
     {
-      title: 'The gauntlet',
-      say: 'Last one. Ball, crumble, cannon, wall. The portal at the end is honest. Fr fr.',
-      taunt: 'It IS honest. You just died before it.',
+      title: 'The gauntlet (aura check)',
+      say: 'Ball, crumble, cannon, wall. The portal is honest. …why do you keep making it this far?',
+      taunt: 'It IS honest. You just died before it. Good. Good.',
       map: build(m => { m.pit(8, 14); m.fill(8, 14, 13, 13, 'C'); m.put(18, 12, '#'); m.spikes(25, 26); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
       hazards: [
         { type: 'ball', x: 11, y: -2, len: 500, amp: 0.45, speed: 1.6 },
@@ -228,7 +228,7 @@
       variants: [
         { tick(s, p, G) { once(s, 'l', true, () => G.laser(380, 1.0)); } },
         {
-          say: 'Last one. Ball, crumble, cannon, wall. Nothing falls from the sky. The portal is honest.',
+          say: 'Ball, crumble, cannon, wall. Nothing falls from the sky. You are not supposed to be here yet.',
           tick(s, p, G) {
             once(s, 'l', true, () => G.laser(380, 1.0));
             once(s, 'c', p.tx >= 19, () => { G.crusher(1080); G.say('Something fell on the spikes. Jump higher. My bad.'); });
@@ -247,9 +247,9 @@
     {
       // W5-11: a flat hallway with a checkpoint flag. Stopping at the flag (or anywhere under an icicle) is the death;
       // a steady runner clears everything. The belt is a treadmill: it slows you under the second icicle.
-      title: 'Checkpoint (real)',
-      say: 'Final world perk: a checkpoint. Stand on the flag, wait for the save. Then the treadmill. Then home.',
-      taunt: 'The save failed. The icicle did not.',
+      title: 'Checkpoint (real) (fake)',
+      say: 'A checkpoint. A real one. A gift. Take it and slow down. Please slow down.',
+      taunt: 'The save failed. Ha. See? You can still lose.',
       map: build(m => { m.ceiling(); m.fill(15, 20, 13, 13, '['); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
       hazards: [
         { type: 'flag', x: 11, y: 12, line: 'Checkpoints were never real. The icicle is. Was. Keep up.' },
@@ -259,11 +259,11 @@
       variants: [
         { tick(s, p, G) { once(s, 'a', p.tx >= 19, () => { G.spikes(25, 26, 12); G.say('Perk two: spikes. Jump. Now.'); }); } },
         {
-          say: 'Checkpoint ahead. Fake. Icicle above it. Real. Do not stop. I am helping. Weird, right.',
+          say: 'Checkpoint ahead. Fake. Icicle above it. Real. Why am I helping you. Why am I scared.',
           tick(s, p, G) { once(s, 'a', p.tx >= 19, () => { G.collapse(25, 26, 13, 17); G.say('Perk two: no floor. Jump. Now.'); }); },
         },
         {
-          say: 'Checkpoint ahead. Real. Icicles above. Decorative. Stand on the flag. Admire them.',
+          say: 'Checkpoint ahead. Real. Icicles: decorative. Just stand still. For once. For me.',
           tick(s, p, G) { once(s, 'a', p.tx >= 19, () => { G.spikes(25, 26, 12); G.dark(1.6); G.say('Perk two: spikes. Perk three: lights out.'); }); },
         },
       ],
@@ -273,9 +273,9 @@
       // so you dash in when the beam is on the far side, hide, dash out. The belt drags idlers into camera one, the
       // icicle punishes stopping after the pit, and the balcony portal is the world's last lie: gravity flips and the
       // real one is back at spawn, on the ceiling, over both cameras, with something behind you.
-      title: 'Final boss: the cameras',
-      say: 'Two cameras. Hide under the blocks when the beam is on your side. The balcony portal is real. Trust the balcony.',
-      taunt: 'The beam saw you first. It always does.',
+      title: 'Final boss: CCTV',
+      say: 'I put up cameras to watch you. Now I cannot stop watching you. Hide from the beam. The balcony portal is real.',
+      taunt: 'The beam saw you first. Stay down. I am asking nicely.',
       troll: [0],
       map: build(m => {
         m.ceiling(); m.fill(5, 7, 13, 13, ']'); m.fill(9, 11, 2, 8, '#'); m.put(10, 11, '#'); m.pit(16, 18);
@@ -291,7 +291,7 @@
       variants: [
         {},
         {
-          say: 'Two cameras. They are off. Budget cuts. Walk under them like you pay rent.',
+          say: 'Two cameras. Off. I turned them off. I do not want to see you coming anymore.',
           onTroll(s, p, G) { s.t = 1; G.card('WORLD CLEARED', '"lol no"'); G.gravity(-1); G.addPortal(2, 1); G.riser(200, 1.0); G.say('Real one is at spawn. On the ceiling. The moat rises anyway. Physics.'); },
         },
         {
@@ -306,9 +306,9 @@
       // Then a fake checkpoint under an icicle, a short elevator plus a two-wall grip shaft, a belt feeding a lava pool,
       // a camera over a lava bridge (the roof block swallows the beam mid-sweep, so the bridge is one timed dash) ending
       // in crumble, a second grip shaft, wings, a lava basin only a double jump crosses, and two exits: the close one is fake.
-      title: 'Glass doors',
-      say: 'Three floors. Zig, zag, zig. The glass doors open on a timer. The glass over the lava is on the same timer. Notice that once.',
-      taunt: 'The timer never lied. You never read.',
+      title: 'Glass doors, glass heart',
+      say: 'Three floors. Glass doors on a timer, the pane over the lava too. If you clear this one I am logging off. Not a threat. A plan.',
+      taunt: 'The timer never lied. Stay. No. Go. I do not know anymore.',
       fake: [0],
       map: build(m => {
         m.ceiling(); m.fill(1, 62, 6, 11, '#'); m.fill(1, 62, 17, 23, '#'); // corridors: rows 1–5, 12–16, 24–30
@@ -322,7 +322,7 @@
       }, 64, 36),
       movers: [{ x0: 40, x1: 40, y: 30, y1: 26, w: 3, speed: 320 }],
       hazards: [
-        { type: 'flag', x: 36, y: 30, line: 'Checkpoints have legs now. You have an icicle. Had.' },
+        { type: 'flag', x: 36, y: 30, line: 'Checkpoint clocked out. The icicle did not.' },
         { type: 'drop', x: 36, y: 23 },
         { type: 'cam', x: 19, y: 11, a0: -0.6, a1: 0.6, speed: 2.5 },
       ],
@@ -330,9 +330,9 @@
       variants: [
         { tick(s, p, G) { glassTick(s, p, G); once(s, 'k', p.ty <= 5 && p.tx >= 28, () => { G.spikes(36, 37, 5); G.say('Spikes. Hop. Then the close exit. Trust the close exit.'); }); } },
         {
-          say: 'Three floors. The glass doors are decorative. Walk into them. The belt upstairs is safe. Everything is safe.',
+          say: 'Three floors. The doors are for show. Everything is safe. I am not shaking. The camera is shaking.',
           hazards: [
-            { type: 'flag', x: 36, y: 30, line: 'Checkpoints have legs now. You have an icicle. Had.' },
+            { type: 'flag', x: 36, y: 30, line: 'Checkpoint clocked out. The icicle did not.' },
             { type: 'drop', x: 36, y: 23 },
             { type: 'drop', x: 34, y: 11 },
             { type: 'cam', x: 19, y: 11, a0: -0.6, a1: 0.6, speed: 2.5 },
@@ -349,9 +349,10 @@
       // Middle floor backwards: a belt that feeds lava, a camera over a lava bridge with a roof block (one timed dash) that
       // ends in crumble, a second grip shaft. Top-right: a cannon fires along the ceiling (jump high and you meet it),
       // a checkpoint flag under an icicle, spikes, and the honest exit. The lake on the right is scenery until v2.
-      title: 'The long way round',
-      say: 'Big map. Four turns. The glass doors still run the pane. The first exit is real because the map is big and I am tired.',
-      taunt: 'The map was big. The lie was bigger.',
+      title: 'Signal lost',
+      absent: true, intro: 'gone', // the narrator is gone: no hints, no roasts, a dead feed (game.js)
+      say: '',
+      taunt: '',
       fake: [0],
       map: build(m => {
         m.ceiling(); m.fill(1, 94, 6, 11, '#'); m.fill(1, 94, 17, 23, '#'); // corridors: rows 1–5, 12–16, 24–30
@@ -368,18 +369,18 @@
       hazards: [
         { type: 'cam', x: 52, y: 11, a0: -0.6, a1: 0.6, speed: 2.5 },
         { type: 'cannon', x: 49, y: 2, dir: 1, every: 1.5, speed: 460 },
-        { type: 'flag', x: 51, y: 5, line: 'Checkpoints have legs now. The cannon does not. Stay low.' },
+        { type: 'flag', x: 51, y: 5, line: 'The checkpoint clocked out. The cannon did not. Stay low.' },
         { type: 'drop', x: 51, y: 0 },
       ],
       tick: longTick,
       variants: [
         { tick(s, p, G) { longTick(s, p, G); once(s, 'k', p.ty <= 5 && p.tx >= 50, () => { G.spikes(56, 56, 5); G.say('Spike. One. Hop small. The cannon is still up there.'); }); } },
         {
-          say: 'Big map. Four turns. The glass doors are decorative. The belt downstairs is safe. The basement floor is floor. Relax.',
+          say: 'Big map. Four turns. The glass doors are background art. The belt downstairs is safe. The basement floor is floor. Relax.',
           hazards: [
             { type: 'cam', x: 52, y: 11, a0: -0.6, a1: 0.6, speed: 2.5 },
             { type: 'cannon', x: 49, y: 2, dir: 1, every: 1.5, speed: 460 },
-            { type: 'flag', x: 51, y: 5, line: 'Checkpoints have legs now. The cannon does not. Stay low.' },
+            { type: 'flag', x: 51, y: 5, line: 'The checkpoint clocked out. The cannon did not. Stay low.' },
             { type: 'drop', x: 51, y: 0 },
             { type: 'drop', x: 65, y: 11 },
           ],
@@ -393,9 +394,10 @@
       // jump, a belt with a fake checkpoint feeding a saw, an icicle corridor that kills anyone who stops, a grip-wall
       // climb with a cannon across it, and the balcony portal: the last lie. Gravity flips, acid rises, and the real
       // portal is at spawn on the ceiling, over the whole course, past two "decorative" spike strips.
-      title: 'The last lie',
-      say: 'Last level. Confession: I lied. Every single level. Not this one. The exit on the balcony is real. I checked.',
-      taunt: 'I checked. I never said what I found.',
+      title: 'He is the level now',
+      intro: 'enter', outro: 'end', // the boss entrance and the ending (game.js scenes)
+      say: 'No more words. Just the balcony. The exit up there is real. I checked. Probably.',
+      taunt: 'I am the level. The level got you.',
       troll: [0],
       map: build(m => {
         m.ceiling(); m.fill(4, 6, 6, 7, '#'); m.put(5, 11, '#'); m.pit(13, 14); m.fill(16, 19, 13, 13, ']');
@@ -409,17 +411,18 @@
         { type: 'saw', x0: 21, y0: 12.45, x1: 22.5, y1: 12.45, speed: 4 },
         { type: 'drop', x: 23, y: 0 }, { type: 'drop', x: 24, y: 0 }, { type: 'drop', x: 25, y: 0 },
         { type: 'cannon', x: 26, y: 7, dir: 1, every: 1.2, speed: 240 },
+        { type: 'boss' }, // the narrator: words fall on you, then he hunts you (game.js)
       ],
-      onTroll(s, p, G) { s.t = 1; G.card('YOU WIN', '"i checked. i lied."'); G.gravity(-1); G.addPortal(2, 1); G.riser(160, 1.0); G.say('Ok. THAT was the last lie. Real one is at spawn. On the ceiling. The acid is real too. Zoom.'); },
+      onTroll(s, p, G) { s.t = 1; G.card('YOU WIN', '"i checked. i lied."'); G.gravity(-1); G.addPortal(2, 1); G.riser(160, 1.0); G.say('THAT was the last lie. Real exit: spawn, on the ceiling. And now I come for you myself. RUN.'); },
       variants: [
         {},
         {
-          say: 'Last level. I lied. A lot. This one is honest. The balcony exit is real. I checked. Lights stay on.',
-          onTroll(s, p, G) { s.t = 1; G.card('YOU WIN', '"i checked. i lied."'); G.gravity(-1); G.addPortal(2, 1); G.riser(160, 1.0); G.dark(6); G.say('Last lie, promise. Spawn. Ceiling. Lights off. Acid on. By feel.'); },
+          say: 'No more words. The balcony exit is real. Lights stay on. I promise. I always promise.',
+          onTroll(s, p, G) { s.t = 1; G.card('YOU WIN', '"i checked. i lied."'); G.gravity(-1); G.addPortal(2, 1); G.riser(160, 1.0); G.dark(6); G.say('Last lie. Spawn. Ceiling. Lights off. Acid on. Me behind you. RUN.'); },
         },
         {
-          say: 'Last level. I lied. All of it. Clean slate. The balcony exit is real. I checked. Controls stay normal.',
-          onTroll(s, p, G) { s.t = 1; G.card('YOU WIN', '"i checked. i lied."'); G.gravity(-1); G.addPortal(2, 1); G.riser(160, 1.0); G.invert(true); s.inv = 1; G.say('Last lie. Spawn. Ceiling. Left is right. Acid is acid. Lock in.'); },
+          say: 'No more words. The balcony exit is real. Controls stay normal. Clean slate. For both of us.',
+          onTroll(s, p, G) { s.t = 1; G.card('YOU WIN', '"i checked. i lied."'); G.gravity(-1); G.addPortal(2, 1); G.riser(160, 1.0); G.invert(true); s.inv = 1; G.say('Last lie. Spawn. Ceiling. Left is right. And I am right behind you.'); },
         },
       ],
     },

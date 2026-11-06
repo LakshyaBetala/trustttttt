@@ -6,21 +6,31 @@
   <meta name="theme-color" content="#07021a">
   <title>Trust Issues</title>
   <link rel="icon" href="data:,">
+  <link rel="preload" href="fonts/BebasNeue-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/BarlowSemiCondensed-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
   <style>
     @font-face { font-family: "Bebas Neue"; src: url("fonts/BebasNeue-Regular.ttf") format("truetype"); font-display: swap; }
-    @font-face { font-family: "Barlow SC"; src: url("fonts/BarlowSemiCondensed-SemiBold.ttf") format("truetype"); font-weight: 600 900; font-display: swap; }
-    @font-face { font-family: "Barlow SC"; src: url("fonts/BarlowSemiCondensed-SemiBoldItalic.ttf") format("truetype"); font-weight: 600 900; font-style: italic; font-display: swap; }
-    @font-face { font-family: "Barlow SC"; src: url("fonts/BarlowSemiCondensed-SemiBold.ttf") format("truetype"); font-weight: 600 900; font-display: swap; }
-    @font-face { font-family: "Barlow SC"; src: url("fonts/BarlowSemiCondensed-SemiBoldItalic.ttf") format("truetype"); font-weight: 600 900; font-style: italic; font-display: swap; }
     @font-face { font-family: "Barlow SC"; src: url("fonts/BarlowSemiCondensed-SemiBold.ttf") format("truetype"); font-weight: 600 900; font-display: swap; }
     @font-face { font-family: "Barlow SC"; src: url("fonts/BarlowSemiCondensed-SemiBoldItalic.ttf") format("truetype"); font-weight: 600 900; font-style: italic; font-display: swap; }
     html, body { margin: 0; height: 100%; background: #07021a; overflow: hidden; touch-action: none; overscroll-behavior: none;
       -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
     canvas { display: block; position: fixed; inset: 0; }
+    /* boot cover: first paint is instant and on-brand; game.js removes it once fonts are in */
+    #boot { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      background: radial-gradient(ellipse at 50% 60%, #1c1036 0%, #07021a 70%); color: #f4f1ea; transition: opacity .4s ease; }
+    #boot.done { opacity: 0; pointer-events: none; }
+    #boot h1 { margin: 0; font: 400 clamp(48px, 11vw, 120px)/1 "Bebas Neue", Impact, "Arial Narrow", sans-serif; letter-spacing: .04em; }
+    #boot .bar { width: min(320px, 60vw); height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
+    #boot .bar i { display: block; width: 40%; height: 100%; border-radius: 3px; background: #f2c400; animation: slide 1s ease-in-out infinite alternate; }
+    #boot p { margin: 0; font: italic 600 15px/1.2 "Barlow SC", sans-serif; opacity: .6; }
+    @keyframes slide { from { transform: translateX(-10%); } to { transform: translateX(160%); } }
+    @media (prefers-reduced-motion: reduce) { #boot .bar i { animation: none; width: 100%; } }
   </style>
 </head>
 <body>
   <canvas id="c" aria-label="Trust Issues: a platformer where the narrator lies"></canvas>
+  <div id="boot" role="status" aria-label="Loading"><h1>TRUST ISSUES</h1><div class="bar"><i></i></div><p id="bootline">loading lies…</p></div>
+  <script>(function () { var l = ['loading lies…', 'rigging the floor…', 'hiding the real exit…', 'charging the narrator\u2019s ego…', 'teaching saws to lie…']; document.getElementById('bootline').textContent = l[Math.floor(Math.random() * l.length)]; })();</script>
   <script src="levels/core.js"></script>
   <script src="levels/w1.js"></script>
   <script src="levels/w2.js"></script>

@@ -7,7 +7,7 @@
 
   defineWorld('Group chat', '47 unread. all of them lies.', [
     {
-      title: 'Seen',
+      title: 'Seen 2:47 AM',
       say: 'gc: "u awake?" Just walk right. Nobody is dropping anything on you.',
       taunt: 'Left on read.',
       map: build(m => { m.pit(5, 6); m.pit(17, 19); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
@@ -36,7 +36,7 @@
       ],
     },
     {
-      title: 'Pinged',
+      title: '@everyone',
       say: 'gc: "@you @you @you". The step is cover. The portal is where it looks.',
       taunt: 'Pinged to death.',
       map: build(m => { m.fill(14, 15, 12, 12, '#'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
@@ -59,14 +59,14 @@
           say: 'gc: "hide behind the step, it is load-bearing"',
           tick(s, p, G) {
             if (!s.a && p.tx >= 5) { s.a = 1; G.laser(220, 0.6); G.say('gc: "laser incoming lol"'); }
-            if (!s.c && p.tx >= 11) { s.c = 1; G.collapse(14, 15, 12, 12); G.say('gc: "step was not load-bearing"'); }
+            if (!s.c && p.tx >= 11) { s.c = 1; G.collapse(14, 15, 12, 12); G.say('gc: "step was decor. sorry not sorry"'); }
             if (!s.b && p.tx >= 17) { s.b = 1; G.popup('ad', 1000, 0.6); G.movePortal(0, 27, 9); G.say('gc: "portal moved. up."'); }
           },
         },
       ],
     },
     {
-      title: 'Left on read',
+      title: 'Left on read (again)',
       say: 'gc: "both balls are decorative. the floor is not."',
       taunt: 'Read at 3:47 AM. Crushed at 3:48.',
       map: build(m => { m.pit(7, 25); m.fill(7, 25, 13, 13, 'C'); m.fill(15, 17, 13, 13, '#'); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
@@ -86,7 +86,7 @@
       ],
     },
     {
-      title: 'Muted',
+      title: 'Muted the gc',
       say: 'gc muted. Spring up, run the saw lane, hop the wall. Lights stay on.',
       taunt: 'Muted. Permanently.',
       map: build(m => { m.put(6, 12, 'S'); m.fill(9, 10, 8, 12, '#'); m.fill(22, 23, 11, 12, '#'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
@@ -110,7 +110,7 @@
       ],
     },
     {
-      title: 'Spam',
+      title: 'Spam? In this economy',
       say: 'gc: "ride the platforms. the cannon only shoots the top one."',
       taunt: 'Spammed off the platform.',
       map: build(m => { m.pit(8, 24); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
@@ -135,7 +135,7 @@
       ],
     },
     {
-      title: 'Read receipts',
+      title: 'Read receipts ON',
       say: 'gc: "real portal is top-left. the bottom one is a prank."',
       taunt: 'Receipts say: dead.',
       fake: [0], troll: [1],
@@ -154,7 +154,7 @@
       ],
     },
     {
-      title: 'Group call',
+      title: 'Accidental group call',
       say: 'gc: "group call. everyone is upside down. the ceiling is safe."',
       taunt: 'Call ended.',
       map: build(m => { m.ceiling(); m.pit(8, 19); m.fill(14, 15, 1, 1, 'v'); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
@@ -187,7 +187,7 @@
       ],
     },
     {
-      title: 'Typing...',
+      title: 'Typing… for 9 minutes',
       say: 'gc: "typing..." Keep walking. The bubble is a bridge. Probably.',
       taunt: 'Message deleted. So were you.',
       map: build(m => { m.pit(12, 19); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
@@ -219,7 +219,7 @@
       ],
     },
     {
-      title: 'Unsend',
+      title: 'Unsend that rn',
       say: 'gc: "climb. the platforms are permanent. your controls are too."',
       taunt: 'Unsent.',
       fake: [1],
@@ -251,7 +251,7 @@
       ],
     },
     {
-      title: 'Admin',
+      title: 'Admin removed you',
       say: 'gc admin: "middle portal is real. end one is fake. stand still after."',
       taunt: 'Removed by admin.',
       troll: [0], fake: [1],
@@ -279,7 +279,7 @@
       ],
     },
     {
-      title: 'Pinned',
+      title: 'Pinned message (lie)',
       say: 'gc: "admin pinned a checkpoint. stand on it. you earned a break."',
       taunt: 'Unpinned.',
       // the checkpoint is real enough to shout; the icicle over it only kills whoever stops to enjoy it
@@ -301,7 +301,7 @@
       ],
     },
     {
-      title: 'Screenshotted',
+      title: 'Screenshotted & leaked',
       say: 'gc: "someone is screenshotting. the roofs are cover. the gaps in the roofs are gaps. the belts do not care."',
       taunt: 'Screenshotted. Posted. Ratioed.',
       // two cameras sweep two roofed tunnels; the beam only reaches the floor through the 2-tile gap in each roof, and the
@@ -334,7 +334,7 @@
       // 13 Doomscroll (64x18, scrolls right): a glass step you can probe, a lava pit with a window mid-way, "regular floor" that
       // crumbles into lava, a camera over a gapped lava bridge (the roof is the only shadow), a fake exit on a pedestal, a belt
       // that feeds a lava pit, and a basin where the wings are the only way across.
-      title: 'Doomscroll',
+      title: '3 AM doomscroll',
       say: 'gc: "scroll right. the glass holds, the floor is floor, the camera is off."',
       taunt: 'Doomscrolled.',
       fake: [0],
@@ -371,7 +371,7 @@
       // 14 Thread (48x36, scrolls both ways): a bottom corridor of islands over lava (checkpoint that leaves, belt that pulls you
       // back into the lava, fake exit at foot height), an elevator up a shaft, a grip wall to the top floor, then back left
       // across falling platforms and a saw lane to the real exit.
-      title: 'Thread',
+      title: '1/47 🧵',
       say: 'gc: "long thread. checkpoint on the second island. elevator at the end. exit is up top."',
       taunt: 'Thread locked.',
       fake: [1],

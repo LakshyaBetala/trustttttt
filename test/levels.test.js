@@ -23,14 +23,14 @@ WORLDS.forEach((w, wi) => {
   w.levels.forEach((L, i) => {
     const n = `W${wi + 1}-${i + 1}`;
     const nO = checkMap(L.map, n);
-    assert.ok(typeof L.say === 'string' && L.say.length > 0, `${n}: needs a narrator line`);
+    assert.ok(typeof L.say === 'string' && (L.say.length > 0 || L.absent), `${n}: needs a narrator line (unless the narrator is gone: W5-14)`);
     const variants = L.variants || [];
     [L, ...variants].forEach((V, vi) => {
       const m = V.map ? checkMap(V.map, `${n} v${vi}`) : nO;
       (V.fake || []).forEach(f => assert.ok(f < m, `${n} v${vi}: fake portal index out of range`));
       (V.troll || []).forEach(f => assert.ok(f < m, `${n} v${vi}: troll portal index out of range`));
       assert.ok((V.fake || []).length + (V.troll || []).length < m || (V.onTroll || L.onTroll), `${n} v${vi}: needs a real portal or an onTroll that adds one`);
-      for (const h of V.hazards || []) assert.ok(['ball', 'saw', 'cannon', 'flag', 'drop', 'cam', 'npc'].includes(h.type), `${n} v${vi}: unknown hazard ${h.type}`);
+      for (const h of V.hazards || []) assert.ok(['ball', 'saw', 'cannon', 'flag', 'drop', 'cam', 'npc', 'boss'].includes(h.type), `${n} v${vi}: unknown hazard ${h.type}`);
     });
     total++;
   });

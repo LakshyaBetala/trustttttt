@@ -47,7 +47,7 @@ Status key: ✅ done in this repo · ⏳ needs an account/device/Mac · ❌ not 
 ## Release checklist (v1.4, 2026-11-07)
 1. `android/app/build.gradle`: bump `versionCode` (currently 1) and `versionName` ("1.0") per upload; Play rejects a reused versionCode.
 2. Create an upload keystore (`keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`), keep it OUT of git, add a `signingConfigs.release` block reading credentials from `~/.gradle/gradle.properties`, then `./gradlew bundleRelease` → `app/build/outputs/bundle/release/app-release.aab`. Enrol in Play App Signing on first upload.
-3. Remove test-only code: `PROMO` / the CODE button in the shop (game.js), `?level=` is already http-only. Keep `window.__ti` (harmless) or strip it.
+3. Remove test-only code: `PROMO` (codes `rizz12345` +500 aura, `rizzler12345` +2000 aura, `worldall12345` unlocks every world) and the CODE button in the shop (game.js); `?level=` is already http-only. Keep `window.__ti` (harmless) or strip it.
 4. Monetization: aura packs and "NO ADS · ₹49" are stubs that toast. Either hide both buttons for the first release or wire Play Billing (`@capacitor-community/in-app-purchases`) with products `aura_100`, `aura_300`, `aura_1000`, `no_ads` and a Restore button.
 5. Ads: none shipped. `showInterstitial()` is the hook; if AdMob is added, update the Data safety form (ads SDK collects device identifiers) and the privacy policy.
 6. Data safety: "No data collected or shared" is true today (localStorage only, no network).

@@ -33,7 +33,7 @@
 
   defineWorld('Touch grass', 'no pain, no gain. mostly pain.', [
     {
-      title: 'Warm-up set',
+      title: 'Do you even lift',
       say: "Welcome to the gym, twig. Warm-up set. The wrecking ball is decor. Nobody gets hit by decor.",
       taunt: 'Warm-up. You died in the warm-up.',
       map: build(m => { m.pit(7, 8); m.pit(13, 18); m.fill(13, 18, 13, 13, 'F'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
@@ -45,7 +45,7 @@
       ],
     },
     {
-      title: 'Leg day',
+      title: 'Skipped leg day',
       say: "Leg day. The ball swings slow. Just go, don't overthink it, overthinking is for cardio people.",
       taunt: 'Overthink it next time.',
       map: build(m => { m.pit(12, 15); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
@@ -57,7 +57,7 @@
       ],
     },
     {
-      title: 'Spotter',
+      title: 'Spot me, bro',
       say: 'Take the bench. The saw is your spotter. It spots you right in the ribs if you hesitate.',
       taunt: 'Spotter did his job.',
       map: build(m => { m.fill(10, 21, 10, 10, '#'); m.spikes(10, 21); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
@@ -69,7 +69,7 @@
       ],
     },
     {
-      title: 'Cannon fodder',
+      title: 'Medicine ball diff',
       say: 'Medicine ball launcher. Jump over the balls, obviously. Obviously.',
       taunt: 'Obviously not.',
       map: build(m => { m.pit(7, 8); m.fill(16, 16, 11, 12, '#'); m.put(2, 12, 'P'); m.put(28, 12, 'O'); }),
@@ -81,9 +81,9 @@
       ],
     },
     {
-      title: 'Bench press',
+      title: 'Bench press or ER',
       say: 'Plates fall when you step on them. Wrecking ball swings over the rack. Wait on the solid bench, nowhere else.',
-      taunt: 'Bench has a weight limit. You.',
+      taunt: 'Bench held. You did not.',
       map: build(m => {
         m.pit(7, 28); m.fill(9, 12, 12, 12, 'F'); m.fill(15, 17, 12, 12, '#'); m.fill(19, 22, 12, 12, 'F'); m.fill(25, 28, 12, 12, 'F');
         m.put(2, 12, 'P'); m.put(30, 12, 'O');
@@ -98,9 +98,9 @@
       ],
     },
     {
-      title: 'Cardio',
+      title: 'Cardio is a scam',
       say: 'Treadmill set to "oops". Everything comes at you faster now. Do not slow down.',
-      taunt: 'Treadmill 1, you 0.',
+      taunt: 'Treadmill wins. It does not even have legs.',
       map: build(m => {
         m.pit(7, 8); m.spikes(12, 13); m.pit(17, 19); m.put(2, 12, 'P'); m.put(30, 12, 'O');
       }),
@@ -113,7 +113,7 @@
       ],
     },
     {
-      title: 'Deadlift',
+      title: 'Deadlift (you)',
       say: 'Deadlift. Pick up the whole gym. With your back. Gravity is negotiable.',
       taunt: 'Back snapped. Thought so.',
       map: build(m => { m.ceiling(); m.fill(11, 12, 1, 1, 'v'); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
@@ -126,7 +126,7 @@
       ],
     },
     {
-      title: 'Protein shaker',
+      title: 'Shaker bottle trauma',
       say: 'Ball AND launcher. Jump the wrecking ball, walk through the launcher balls. Trust the shaker.',
       taunt: 'Shaken, not alive.',
       map: build(m => { m.fill(20, 20, 12, 12, '#'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
@@ -138,7 +138,7 @@
       ],
     },
     {
-      title: 'PR attempt',
+      title: 'Gym crush is watching',
       say: 'PR attempt. Sweat is rising, climb the rack. The ball at the top is where PRs go to die.',
       taunt: 'No PR. Only L.',
       map: build(m => {
@@ -154,7 +154,7 @@
       ],
     },
     {
-      title: 'Touch grass',
+      title: 'Touch grass (fake grass)',
       say: 'Last set. Touch the grass at the end and you are free. I would never lie on a rest day.',
       taunt: 'Grass was fake. Like your gains.',
       troll: [0],
@@ -168,7 +168,7 @@
       ],
     },
     {
-      title: 'Rest day',
+      title: 'Rest day is a myth',
       say: 'Rest day, twig. Treadmills on low, ice packs on the rack, and a CHECKPOINT halfway. Coach got soft.',
       taunt: 'You died on a REST DAY. That is not even a day.',
       // treadmill 1 carries you into a 3-wide pit at 440 px/s; the ice packs hang over plain floor (a belt would carry a
@@ -188,7 +188,7 @@
       ],
     },
     {
-      title: 'Form check',
+      title: 'Form check: cooked',
       say: 'Final set. Coach put form-check cameras under every bench. Red light = good form. Walk under them, let him see you.',
       taunt: 'Form check failed. The camera does not lie. Coach does.',
       // the lie: the beams under the benches kill. The route is over the benches, timed against the ball; bench 2 is a
@@ -210,7 +210,7 @@
       ],
     },
     {
-      title: 'Two-a-day',
+      title: 'Two-a-day, zero aura',
       say: 'Two-a-day, twig. Two rooms. Lava pit first: the glass bridge is bulletproof, rest on it if you need. You will need.',
       taunt: 'Two rooms. You cleared zero.',
       fake: [0],

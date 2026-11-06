@@ -35,7 +35,7 @@
     { k: 'A', name: 'Acid', kind: 'zone', hint: 'Step here: acid starts rising.' },
     { k: 'K', name: 'Crusher', kind: 'zone', hint: 'Step here: a crusher drops where you are.' },
     { k: 'G', name: 'Gravity', kind: 'zone', hint: 'Step here: gravity flips.' },
-    { k: 'I', name: 'Inverted', kind: 'zone', hint: 'Step here: left is right.' },
+    { k: 'I', name: 'Inverted', kind: 'zone', hint: 'Step here: left is right. Step on another: back to normal.' },
     { k: 'Z', name: 'Sigma speed', kind: 'zone', hint: 'Step here: 1.8x speed. Good luck stopping.' },
     { k: 'D', name: 'Blackout', kind: 'zone', hint: 'Step here: low power mode.' },
     { k: 'Q', name: 'Lag', kind: 'zone', hint: 'Step here: the picture freezes for 0.5s. The game does not.' },
@@ -51,7 +51,7 @@
     A: G => { G.riser(120, 0.6); G.say('Acid. Up you go.'); },
     K: (G, x, y, p) => { G.crusher(p.cx); G.say('Heads up.'); },
     G: G => { G.gravity(G.grav > 0 ? -1 : 1); G.say(G.grav < 0 ? 'Gravity is a social construct.' : 'Jk. Gravity is real.'); },
-    I: G => { G.invert(true); G.say('Hands reversed. Cope.'); },
+    I: G => { G.invert(!G.inv); G.say(G.inv ? 'Hands reversed. Cope.' : 'Hands back. Do not get used to it.'); }, // toggles, like gravity
     Z: G => { G.speed(1.8); G.say("Sigma mode. You're him."); },
     D: G => { G.dark(99); G.card('LOW POWER MODE', '1% aura.'); },
     Q: G => { G.lag(0.5); G.say('Reconnecting...'); },
@@ -59,6 +59,7 @@
     s: G => { G.size(16); G.say('Ratioed.'); },
     a: (G, x, y, p) => { G.popup('ad', p.cx + 200, 0.8); G.say('AD: hot singles in your level.'); },
     n: G => { G.dropBubble(0.6); G.say("I'm not part of the level. Don't look at me."); },
+    X: G => G.calm(), // internal (two-screen dailies): the seam undoes screen one's gravity / controls / screen tricks
     h: G => { G.dropHud(0.5); G.say('Your aura is getting heavy.'); },
   };
 
@@ -78,11 +79,11 @@
 
   // Compile to an engine level: tiles stay tiles, things become hazards/movers/portals, zones become tick triggers.
   function compile(custom) {
-    const rows = custom.rows, map = [], hazards = [], movers = [], zones = [], pops = [], traps = [], fake = [], troll = [];
+    const rows = custom.rows, cols = rows[0].length, map = [], hazards = [], movers = [], zones = [], pops = [], traps = [], fake = [], troll = [];
     let marker = null, portalN = 0;
     for (let y = 0; y < ROWS; y++) {
       let out = '';
-      for (let x = 0; x < COLS; x++) {
+      for (let x = 0; x < cols; x++) {
         const c = rows[y][x];
         let m = c;
         if (c === 'T') { m = '#'; traps.push([x, y]); }
@@ -91,14 +92,14 @@
         else if (c === 'r') { m = 'O'; troll.push(portalN++); }
         else if (c === 'O') portalN++;
         else if (c === 'R') { m = '.'; marker = [x, y]; }
-        else if (c === 'M') { m = '.'; movers.push({ x0: x, x1: Math.min(COLS - 4, x + 5), y, w: 3, speed: 140 }); }
+        else if (c === 'M') { m = '.'; movers.push({ x0: x, x1: Math.min(cols - 4, x + 5), y, w: 3, speed: 140 }); }
         else if (c === 'B') { m = '.'; hazards.push({ type: 'ball', x: x + 0.5, y: y + 0.5, len: 160, speed: 2.2, amp: 1.1 }); }
         else if (c === 'f') { m = '.'; hazards.push({ type: 'flag', x, y }); }
         else if (c === 'i') { m = '.'; hazards.push({ type: 'drop', x, y }); }
         else if (c === 'N') { m = '.'; hazards.push({ type: 'npc', x, y }); }
         else if (c === 'c') { m = '.'; hazards.push({ type: 'cam', x, y, a0: -0.8, a1: 0.8, speed: 1.2 }); }
-        else if (c === 'W') { m = '.'; hazards.push({ type: 'saw', x0: x + 0.5, y0: y + 0.5, x1: Math.min(COLS - 1.5, x + 4.5), y1: y + 0.5, speed: 3 }); }
-        else if (c === '>' || c === '<') { m = '.'; hazards.push({ type: 'cannon', x, y, dir: c === '>' ? 1 : -1, every: 1.5, speed: 420 }); }
+        else if (c === 'W') { m = '.'; hazards.push({ type: 'saw', x0: x + 0.5, y0: y + 0.5, x1: Math.min(cols - 1.5, x + 4.5), y1: y + 0.5, speed: 3 }); }
+        else if (c === '>' || c === '<') { m = '.'; hazards.push({ type: 'cannon', x, y, dir: c === '>' ? 1 : -1, every: 1.5, speed: 420, range: 1200 }); }
         else if (ZONES[c]) { m = '.'; zones.push([x, y, c]); }
         out += m;
       }
@@ -109,9 +110,9 @@
       map, hazards, movers, fake, troll,
       tick(s, p, G) {
         s.z = s.z || {};
-        for (const [x, y, c] of zones) { const k = y * COLS + x; if (!s.z[k] && p.tx === x && p.ty === y) { s.z[k] = 1; ZONES[c](G, x, y, p); } }
-        for (const [x, y] of pops) { const k = 'p' + (y * COLS + x); if (!s.z[k] && Math.abs(p.tx - x) <= 1 && (p.ty === y || p.ty === y - 1)) { s.z[k] = 1; G.spikes(x, x, y); } }
-        for (const [x, y] of traps) { const k = 't' + (y * COLS + x); if (!s.z[k] && p.onGround && p.tx === x && p.ty === y - 1) { s.z[k] = 1; G.collapse(x, x, y, y); G.say('Trapdoor. Classic.'); } }
+        for (const [x, y, c] of zones) { const k = y * cols + x; if (!s.z[k] && p.tx === x && p.ty === y) { s.z[k] = 1; ZONES[c](G, x, y, p); } }
+        for (const [x, y] of pops) { const k = 'p' + (y * cols + x); if (!s.z[k] && Math.abs(p.tx - x) <= 1 && (p.ty === y || p.ty === y - 1)) { s.z[k] = 1; G.spikes(x, x, y); } }
+        for (const [x, y] of traps) { const k = 't' + (y * cols + x); if (!s.z[k] && p.onGround && p.tx === x && p.ty === y - 1) { s.z[k] = 1; G.collapse(x, x, y, y); G.say('Trapdoor. Classic.'); } }
       },
       onTroll(s, p, G) { if (marker) { G.card('CLEARED', '"lol no"'); G.addPortal(marker[0], marker[1]); G.say('The real one just spawned. Somewhere.'); } },
     };

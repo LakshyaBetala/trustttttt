@@ -71,18 +71,18 @@
 
   defineWorld('Cooked', 'the floor is lava. so is everything else.', [
     {
-      title: 'Mid heat',
+      title: 'Mid heat, mid you',
       say: "Welcome to Cooked. Nothing's on fire yet. (Lie.)",
       taunt: 'Lightly toasted.',
       map: build(m => { m.pit(9, 10); m.pit(26, 27); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
       variants: [
-        { say: 'Two gaps. Zero spikes. Fr.', tick: heat(16, 17, 'Spikes are a form of fire. Legally.') },
+        { say: 'Two gaps. Zero spikes. Honest.', tick: heat(16, 17, 'Spikes are a form of fire. Legally.') },
         { say: 'The middle is safe. Walk it.', tick: heat(17, 18, 'The middle is on fire now. My bad.') },
         { say: 'Skip the jump. Save your energy.', tick: heat(16, 18, 'Floor behind you is gone too. Whatever.', G => G.collapse(5, 7, 13, 17)) },
       ],
     },
     {
-      title: 'Which way is up',
+      title: 'Which way is up, bro',
       say: "Gravity's fine. Up is up. Don't overthink it.",
       taunt: 'Up was down. Classic.',
       map: build(m => { m.ceiling(); m.spikes(24, 26); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
@@ -93,7 +93,7 @@
       ],
     },
     {
-      title: 'Hot floor',
+      title: 'The floor is lava (real)',
       say: 'Platforms fall when you step. Acid rises. Hold nothing back.',
       taunt: 'Floor said bye.',
       map: build(m => { m.pit(5, 26); m.fill(9, 11, 13, 13, 'F'); m.fill(15, 17, 13, 13, 'F'); m.fill(21, 23, 13, 13, 'F'); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
@@ -104,7 +104,7 @@
       ],
     },
     {
-      title: 'Hands reversed',
+      title: 'Left is right now',
       say: 'Left is left. Right is right. Saws are saws.',
       taunt: 'Wrong hand. Wrong saw.',
       map: build(m => { m.pit(6, 7); m.pit(26, 27); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
@@ -121,7 +121,7 @@
       ],
     },
     {
-      title: 'Ball is life',
+      title: 'Ball is life (yours)',
       say: 'The ball is on fire. So is the floor. So are you. Wait for it.',
       taunt: 'Bodied by a ball.',
       map: build(m => { m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
@@ -129,14 +129,14 @@
         { ...sawLevel([BALL(10), BALL(20)]) },
         { say: 'Balls are slow. Just run under.', ...sawLevel([BALL(13), BALL(23)]) },
         {
-          say: 'One ball. Nothing else. Trust.',
+          say: 'One ball. Nothing else. Swear.',
           ...sawLevel([BALL(16, { amp: 1.3 })], (s, p, G) => { if (!s.k && p.tx >= 19) { s.k = 1; G.crusher(1080); G.say('Nothing else except the ceiling. Hop it.'); } }),
         },
       ],
     },
     {
-      title: 'Hold it (again)',
-      say: 'Release on the first spring, hold on the second. Trust.',
+      title: 'Hold it (again) (bestie)',
+      say: 'Release on the first spring, hold on the second. On my life.',
       taunt: 'You trusted. Again.',
       map: build(m => {
         m.put(6, 12, 'S'); m.fill(11, 11, 7, 12, '#'); m.fill(16, 29, 4, 4, 'v'); m.put(20, 12, 'S'); m.spikes(21, 22);
@@ -155,7 +155,7 @@
       ],
     },
     {
-      title: 'Crumble era',
+      title: 'In my crumble era',
       say: "Bridge crumbles. Saws are fast. Don't stop. Don't think.",
       taunt: 'You stopped. Or thought.',
       map: build(m => { m.pit(5, 26); m.fill(5, 26, 13, 13, 'C'); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
@@ -166,7 +166,7 @@
       ],
     },
     {
-      title: 'Low power',
+      title: '1% battery energy',
       say: 'Cannon on the right. Bullets are slow. Jump late.',
       taunt: 'Jumped late. As instructed.',
       // portal 7 tiles short of the cannon: a bullet spawning next to the portal would give no tell
@@ -178,7 +178,7 @@
       ],
     },
     {
-      title: 'Upside down and cooked',
+      title: 'Upside down & cooked',
       say: 'Ceiling run. Saws up there. Jump means down. Or up. Figure it out.',
       taunt: 'Down is up. Dead is dead.',
       map: build(m => { m.ceiling(); m.spikes(24, 26); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
@@ -198,7 +198,7 @@
       ],
     },
     {
-      title: 'World 5 (jk)',
+      title: 'World 5 (jk) (jk)',
       say: 'Last one. Portal on the right. No tricks. I grew as a person.',
       taunt: 'Growth was cap.',
       troll: [0],
@@ -212,7 +212,7 @@
       ],
     },
     {
-      title: 'Free ride',
+      title: 'Free ride (not free)',
       say: 'Conveyor to the portal. Stand still. Let the belt do the work.',
       taunt: 'Stood still. As instructed.',
       // icicles: the high ones miss a steady walker even on a reversed belt (220 px/s); the low one only misses a runner
@@ -225,7 +225,7 @@
       ],
     },
     {
-      title: 'On camera',
+      title: 'Main character on CCTV',
       say: 'Two cameras. The red line kills. Hide under the blocks when it swings by. Portal is real. I checked.',
       taunt: 'Caught in 4K.',
       troll: [0],
@@ -248,7 +248,7 @@
     },
     {
       title: 'Three screens, no plan',
-      say: 'Three screens wide. Glass door and glass bridge share a circuit: door opens, you go. Bridge is always on. Fr.',
+      say: 'Three screens wide. Glass door and glass bridge share a circuit: door opens, you go. Bridge is always on.',
       taunt: 'Scrolled past the point.',
       map: mapA({ crumble: [38, 42] }),
       fake: [0],
@@ -261,7 +261,7 @@
           onTroll(s, p, G) { s.t = 1; G.card('EXIT', 'screen one edition'); G.laser(180, 1); G.say('That was a screenshot of an exit. Real one is two screens right. Laser is slow. Be faster.'); },
         },
         {
-          say: 'Camera is off. Budget cuts. Walk the lava bridge like you own it.',
+          say: 'Camera is off. Someone needed the outlet. Walk the lava bridge like you own it.',
           ...camLevel(hzA(4.5), (s, p, G) => { if (!s.f && p.tx >= 30) { s.f = 1; G.flipScreen(99); G.say('Camera is on. Screen is upside down. Lava is still down. Probably.'); } }),
         },
       ],

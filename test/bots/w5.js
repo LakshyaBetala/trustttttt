@@ -159,6 +159,8 @@
       const beam = dt => 220 + 187 * Math.tan(0.35 * Math.sin((s.n - 1) / 120 + dt)); // cam beam x at hero height
       const clear = (x0, x1, dur) => { for (let k = 0; k <= dur; k += 0.05) { const b = beam(k); if (b > x0 && b < x1) return false; } return true; };
       if (s.t) { go(v.cx > 112 ? -1 : 1); jumpAt(v, i, [945, 975], [465, 490]); return; }
+      const bub = (v.bubbles || []).find(q => v.cx > q.x - 18 && v.cx < q.x + q.w + 18); // the narrator's words: never stand under one
+      if (bub && v.onGround && v.cy > 300) { go(v.cx < 120 ? 1 : -1); i.j = false; s.go = 0; return; } // step back the way you came
       if (v.cy < 125 && v.cx > 1100) { go(-1); return; }
       if (v.cx > 1150) { go(1); jumpAt(v, i, [1150, 1195]); wallClimb(v, i, 1); return; }
       const ball = v.hazards.find(h => h.type === 'ball'), bx = ball.x, pb = s.pb === undefined ? bx : s.pb; s.pb = bx;

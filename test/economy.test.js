@@ -52,10 +52,10 @@ ti.worldClear(9); assert.strictEqual(aura(), 77, 'a world re-clear pays +10');
   assert.deepStrictEqual(ids.map(k => SK[k].price), [0, 20, 50, 100, 200, 500, 750, 1000], 'skin prices');
   for (const k of ids) { const s = SK[k]; assert.ok(s.tier && s.tierCol && s.effect && s.blurb.split('|').length === 3, `skin ${k} card data`); assert.ok(s.blurb.split('|').every(l => l.length <= 44), `skin ${k} blurb lines fit the card`); }
   assert.strictEqual(new Set(ids.map(k => SK[k].fx)).size, ids.length, 'every skin has its own single effect');
-  for (const k of ['sigma', 'delulu', 'rizz', 'goat', 'menace']) { const l = SK[k].perk.split('|'); assert.ok(l.length === 3, `${k} perk is three lines`); }
+  for (const k of ['sigma', 'delulu', 'rizz', 'goat', 'menace']) { const l = SK[k].perk.split('|'); assert.ok(l.length === 2 && l[0].length <= 80, `${k} perk: one short sentence (shown on the level card) + one detail`); }
   for (const k of ['classic', 'npc', 'ohio']) assert.ok(!SK[k].perk && !SK[k].perks, `${k} has no perk`);
   const ranks = ['sigma', 'delulu', 'rizz', 'goat', 'menace'].map(k => SK[k].rank); assert.deepStrictEqual(ranks, [1, 2, 3, 4, 5], 'perks are ranked by price: each pricier skin helps more');
-  assert.deepStrictEqual(['sigma', 'delulu', 'rizz', 'goat', 'menace'].map(k => Object.keys(SK[k].perks).join()), ['lockIn', 'manifest', 'charm', 'lives', 'fear'], 'five different perks, one each');
+  assert.deepStrictEqual(['sigma', 'delulu', 'rizz', 'goat', 'menace'].map(k => Object.keys(SK[k].perks).join()), ['lockIn', 'manifest', 'charm', 'lives', 'fear,terror'], 'five different perks; Menace, the priciest, stacks two');
 }
 // all-worlds bonus fires once; chaos pays +10 on top; promo codes are one-time
 {
@@ -66,6 +66,13 @@ ti.worldClear(9); assert.strictEqual(aura(), 77, 'a world re-clear pays +10');
   T.chaos = true; T.worldClear(T.startOf(1)); assert.strictEqual(+g.storage.get('ti_aura'), 310 + 20, 'chaos re-clear pays +20'); assert.ok(!T.chaos, 'chaos ends with the clear');
   T.redeem('rizz12345'); const a1 = +g.storage.get('ti_aura'); T.redeem('rizz12345'); assert.strictEqual(+g.storage.get('ti_aura'), a1, 'a promo code pays once');
   assert.strictEqual(a1, 330 + 500, 'the test code pays 500');
+  T.redeem(' RIZZ12345 '); assert.strictEqual(+g.storage.get('ti_aura'), a1, 'case and spaces do not make a code reusable');
+  T.redeem('rizzler12345'); assert.strictEqual(+g.storage.get('ti_aura'), a1 + 2000, 'rizzler12345 pays 2000');
+  T.redeem('rizzler12345'); assert.strictEqual(+g.storage.get('ti_aura'), a1 + 2000, 'once');
+}
+{
+  const g = require('./load.js')({ storage: new Map([['ti_unlocked', '1']]) });
+  g.ti.redeem('worldall12345'); assert.strictEqual(+g.storage.get('ti_unlocked'), 5, 'worldall12345 unlocks every world');
 }
 // replay consistency: a second run through World 1 pays only the +10 re-clear; sublevels, achievements and the all-worlds bonus never pay twice
 {

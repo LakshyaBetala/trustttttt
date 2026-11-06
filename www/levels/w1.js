@@ -5,7 +5,7 @@
 
   defineWorld('Warm-up', 'the game is lying to you', [
     {
-      title: 'No cap',
+      title: 'No cap (cap)',
       say: 'Jump the gap. Hop the wall. No tricks, no cap.',
       taunt: 'Okay that was cap.',
       map: build(m => { m.pit(8, 9); m.fill(15, 16, 11, 12, 'H'); m.put(2, 12, 'P'); m.put(28, 12, 'O'); }),
@@ -16,7 +16,7 @@
       ],
     },
     {
-      title: 'Skill issue',
+      title: 'Skill issue speedrun',
       say: 'Your version of this level is not your friend\'s version. Skill issue incoming.',
       map: build(m => { m.ceiling(); m.pit(6, 7); m.fill(12, 13, 12, 12, '^'); m.pit(19, 21); m.put(2, 12, 'P'); m.put(28, 12, 'O'); }),
       variants: [
@@ -32,7 +32,7 @@
       ],
     },
     {
-      title: 'Ad break',
+      title: 'Sponsored by your L',
       say: "Ads keep this game free. Please don't skip.",
       taunt: 'That ad was load-bearing.',
       map: build(m => { m.fill(21, 30, 9, 12, '#'); m.put(2, 12, 'P'); m.put(28, 8, 'O'); }),
@@ -42,7 +42,7 @@
       },
     },
     {
-      title: 'Hold it',
+      title: 'Hold it, bestie',
       say: 'Hold JUMP on springs for max height. Trust.',
       taunt: 'You held. Cute.',
       map: build(m => {
@@ -53,7 +53,7 @@
       tick(s, p, G) { if (!s.a && p.tx >= 14) { s.a = 1; G.say('Okay THIS time actually hold. Pinky promise.'); } },
     },
     {
-      title: 'Sigma speed',
+      title: 'Sigma grindset (literal)',
       say: "Sigma mode engaged. Speed x2. You're him.",
       taunt: 'Speed x2. Reaction x0.5. Math.',
       map: build(m => { m.pit(9, 11); m.fill(15, 16, 12, 12, '^'); m.pit(21, 23); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
@@ -64,7 +64,7 @@
       },
     },
     {
-      title: 'Reconnecting',
+      title: 'Wi-Fi said no',
       say: '99% of players quit here. Climb. Acid is coming.',
       taunt: 'Lag? Never heard of her.',
       troll: [0],
@@ -83,7 +83,7 @@
       },
     },
     {
-      title: 'The hardest level',
+      title: 'Hardest level ever made',
       say: 'This is the hardest level in the game. Nobody has beaten it. Good luck.',
       taunt: 'How. HOW.',
       map: build(m => { m.put(2, 12, 'P'); m.put(28, 12, 'O'); }),
@@ -95,7 +95,7 @@
       ],
     },
     {
-      title: 'Nothing',
+      title: 'Literally nothing',
       say: 'Okay THAT was the easy one. This is the real hardest level.',
       taunt: 'Hm?',
       map: build(m => { m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
@@ -106,7 +106,7 @@
       ],
     },
     {
-      title: 'No rush',
+      title: 'No rush (rush)',
       say: 'No rush. Take your time. Chill. Relax. Breathe.',
       taunt: 'Okay, maybe a LITTLE rush.',
       map: build(m => { m.pit(8, 23); m.fill(24, 26, 13, 13, 'C'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
@@ -117,7 +117,7 @@
       },
     },
     {
-      title: 'Honest',
+      title: '100% honest level',
       say: "Last one. Cyan wall: jump at it, then jump AGAIN off it. Honest tip. Fr fr.",
       taunt: 'Honest tip. Dishonest thumbs.',
       troll: [0],
@@ -132,12 +132,12 @@
       },
     },
     {
-      title: 'Checkpoint',
+      title: 'Checkpoint has left the chat',
       say: 'Patch 1.1: checkpoints added. Touch the flag, die after it, respawn at the flag. QoL. You\'re welcome.',
       taunt: 'Respawned at the flag. The flag is at the start now. It walked here.',
       map: build(m => { m.ceiling(); m.pit(23, 25); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
       hazards: [
-        { type: 'flag', x: 8, y: 12, line: 'Checkpoint saved. Jk. It walked. Flags have places to be.' },
+        { type: 'flag', x: 8, y: 12, line: 'Checkpoint saved. Jk. Saved to the void.' },
         { type: 'drop', x: 13, y: 0 }, { type: 'drop', x: 16, y: 0 }, { type: 'drop', x: 20, y: 0 },
       ],
       variants: [
@@ -155,7 +155,7 @@
       ],
     },
     {
-      title: 'Camera 1. You 0. Footage pending',
+      title: 'Caught lacking on cam',
       say: 'Last one, fr this time. Security cam. Red beam = caught = dead. Walk under it, the beam is slow.',
       taunt: 'Camera 1. You 0. Footage pending. Clip it.',
       troll: [0],
@@ -205,7 +205,7 @@
           tick(s, p, G) {
             if (!s.a && p.tx >= 11 && p.ty >= 11) { s.a = 1; G.say('See? Slow beam. Unlike the beam, I never lie.'); }
             if (!s.b && p.onGround && p.ty <= 6 && p.tx >= 21) { s.b = 1; G.say('Two icicles. One rule. Do not stop.'); }
-            if (s.t && !s.f && p.tx <= 26) { s.f = 1; G.size(16); G.say('Ratioed. Smaller hero, same teeth. Hop.'); }
+            if (s.t && !s.f && p.tx <= 26) { s.f = 1; G.size(16); G.say('Shrunk. Smaller hero, same teeth. Hop.'); }
           },
         },
       ],

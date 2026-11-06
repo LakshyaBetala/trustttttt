@@ -6,12 +6,13 @@
   // Daily templates: compiled custom levels, one bot each.
   root.runDaily = function (opts = {}) {
     const ti = root.__ti, results = [];
-    (root.DAILY ? root.DAILY.TEMPLATES : []).forEach((t, n) => {
-      const bot = (root.BOTS.daily || [])[n], d0 = ti.deaths, trace = [];
+    // every two-screen pairing the Daily can roll (one cycle of days covers them all), each with the two template bots chained
+    (root.DAILY ? root.DAILY.PAIRS : []).forEach((_, n) => {
+      const level = root.DAILY.forDay(n), t = { title: level.title }, bot = root.BOTS.dailyPair && root.BOTS.dailyPair(level.pair), d0 = ti.deaths, trace = [];
       if (!bot) { results.push({ level: `daily-${n}`, ok: false, last: 'no bot' }); return; }
       root.__tiBot = (view, input, s) => { bot(view, input, s); trace.push(`${Math.round(view.cx)},${Math.round(view.cy)}${view.onGround ? 'g' : ''}${input.jPressed ? 'J' : ''}`); };
-      ti.load(root.DAILY.forDay(n), 'title');
-      let steps = 0; const max = opts.maxSteps || 120 * 25;
+      ti.load(level, 'title');
+      let steps = 0; const max = opts.maxSteps || 120 * 50;
       while (steps < max && ti.state === 'play') { ti.step(1); steps++; }
       const ok = ti.deaths === d0 && ti.state === 'win';
       results.push({ level: `daily-${n} ${t.title}`, variant: 0, ok, simSeconds: +(steps / 120).toFixed(2), ...(ok ? {} : { last: trace.filter((_, k) => k % 6 === 0).slice(-(opts.verbose ? 60 : 12)).join(' ') }) });

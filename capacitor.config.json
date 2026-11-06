@@ -1,5 +1,6 @@
 {
   "appId": "com.trustissues.app",
   "appName": "Trust Issues",
-  "webDir": "www"
+  "webDir": "www",
+  "backgroundColor": "#07021a"
 }

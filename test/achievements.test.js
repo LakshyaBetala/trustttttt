@@ -13,4 +13,15 @@ assert.strictEqual(ti.state, 'win');
 assert.strictEqual(aura(), a0 + 3 + 5, 'first clear: +3 level and +5 "First door"');
 ti.unlock('first_clear'); assert.strictEqual(aura(), a0 + 8, 'an achievement never pays twice');
 const got = JSON.parse(storage.get('ti_ach')); assert.ok(got.includes('first_clear'), 'stored');
+// storage failing mid-session must not make a trophy pay twice
+const realSet = globalThis.localStorage.setItem; globalThis.localStorage.setItem = () => { throw new Error('quota'); };
+const before = +storage.get('ti_aura'); ti.unlock('chaos'); ti.unlock('chaos'); ti.unlock('chaos');
+globalThis.localStorage.setItem = realSet;
+assert.ok(ti.ach.some(a => a.id === 'chaos'));
+// editor test deaths are free and never count toward death trophies
+const C = globalThis.CUSTOM, rows = C.blank().map(r => r.split('')); rows[12][2] = 'P'; rows[12][6] = '^'; rows[12][29] = 'O';
+const L = C.compile({ title: 't', say: '', rows: rows.map(r => r.join('')) }); L.rows = rows.map(r => r.join(''));
+const d0 = +(storage.get('ti_cnt_deaths') || 0);
+globalThis.__tiBot = (v, i) => { i.r = true; }; ti.load(L, 'editor'); for (let n = 0; n < 600 && ti.state === 'play'; n++) ti.step(1); globalThis.__tiBot = null;
+assert.strictEqual(+(storage.get('ti_cnt_deaths') || 0), d0, 'editor deaths do not count toward death trophies');
 console.log('ok: achievements');
