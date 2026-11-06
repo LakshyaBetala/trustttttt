@@ -136,7 +136,7 @@ const lagged = (ti, i, lag) => {
 // Menace FEAR: every bullet on the level moves 20% slower (near or far); Classic bullets never slow down
 {
   const ratios = id => { const { ti } = fresh(id), out = []; let last = null;
-    const route = globalThis.BOTS[2][3]; globalThis.__tiBot = (v, i, st) => { route(v, i, st); if (last && last.length === v.bullets.length) v.bullets.forEach((b, k) => { if (b.vx && Math.sign(b.vx) === Math.sign(last[k].vx) && Math.abs(b.x - last[k].x) < 40) out.push(Math.abs(b.x - last[k].x) / Math.abs(b.vx / 120)); }); last = v.bullets; };
+    const route = globalThis.BOTS[2][3]; globalThis.__tiBot = (v, i, st) => { route(v, i, st); if (last && last.length === v.bullets.length) v.bullets.forEach((b, k) => { if (b.vx && Math.sign(b.vx) === Math.sign(last[k].vx) && Math.abs(b.x - last[k].x) < 40) out.push(Math.abs(b.x - last[k].x) / Math.abs(b.vx / 120) / (v.tempo || 1)); }); last = v.bullets; }; // relative to the world's tempo
     ti.start(ti.startOf(1) + 3, 0); let n = 0; while (n++ < 120 * 12 && ti.state === 'play') ti.step(1); globalThis.__tiBot = null; return out; }; // the real route: bullets pass within arm's reach
   const m = ratios('menace'), c = ratios('classic');
   assert.ok(m.length > 5 && c.length > 5, `bullets passed near the hero (${m.length}, ${c.length})`);

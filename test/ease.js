@@ -11,7 +11,7 @@
 //   MENACE: FEAR (everything PERK.fearSlow) plus TERROR, the same one save per run as the halo.
 // ease = 1 − attempts(with perk) / attempts(no perk) over all five worlds.
 'use strict';
-const args = process.argv.slice(2), LAG = +(args[args.indexOf('--lag') + 1] || 8), sweep = args.includes('--sweep'), RUNS = +(args.includes('--runs') ? args[args.indexOf('--runs') + 1] : 3000);
+const args = process.argv.slice(2), LAG = args.includes('--lag') ? +args[args.indexOf('--lag') + 1] : 8, sweep = args.includes('--sweep'), RUNS = +(args.includes('--runs') ? args[args.indexOf('--runs') + 1] : 3000);
 globalThis.__tiPerks = true;
 
 function play(skinId, perkOverride = {}) {
@@ -65,6 +65,10 @@ const total = (m, qs, opt) => m.sizes.reduce((sum, n, w) => sum + worldCost(qs.s
 
 const t0 = Date.now();
 const base = play('classic'), qBase = base.ok.map(qOf), c0 = total(base, qBase, {});
+if (args.includes('--worlds')) { // difficulty curve: expected sublevel attempts per world for the imprecise player, no perk
+  base.sizes.forEach((n, w) => { const qs = qBase.slice(base.starts[w], base.starts[w] + n), c = worldCost(qs, {}); console.log(`W${w + 1}  ${String(n).padStart(2)} levels  avg clear chance ${(qs.reduce((a, b) => a + b, 0) / n).toFixed(2)}  hardest ${Math.min(...qs).toFixed(2)}  ~${Math.round(c)} attempts`); });
+  process.exit(0);
+}
 const ease = c => +(100 * (1 - c / c0)).toFixed(1);
 const out = [];
 const fine = args.includes('--fine');

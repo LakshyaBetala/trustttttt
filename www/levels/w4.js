@@ -22,7 +22,7 @@
 
   const BALL = (x, extra) => ({ type: 'ball', x, y: 1, len: 440, speed: 2.0, ...extra });
   const SAW = (x0, x1, y = 12.45, speed = 7) => ({ type: 'saw', x0, y0: y, x1, y1: y, speed });
-  const sawLevel = (hz, more) => ({ hazards: hz, tick(s, p, G, dt) { if (!s.hzSpec) hz.forEach(h => track(s, h)); expose(s, dt); if (more) more(s, p, G, dt); } });
+  const sawLevel = (hz, more) => ({ hazards: hz, tick(s, p, G, dt) { if (!s.hzSpec) hz.forEach(h => track(s, h)); expose(s, dt * (p.tempo || 1)); if (more) more(s, p, G, dt); } }); // mirrors run on hazard time (world tempo)
   // Variant ticks replace the sublevel tick on merge, so shared per-sublevel logic lives in these factories.
   const heat = (x0, x1, line, extra) => (s, p, G) => {
     if (!s.c && p.tx >= 4) { s.c = 1; G.card('COOKED', 'everything is fine'); }
@@ -37,9 +37,9 @@
   const CAM = (x, a0, a1, speed, phase = 0) => ({ type: 'cam', x, y: 5, a0, a1, speed, phase });
   // Cameras: mirror of the engine's sweep so bots can wait for the shade. s.cam[i] = { a: beam angle from straight down, da: its change }.
   const camLevel = (hz, more) => ({ hazards: hz, tick(s, p, G, dt) {
-    s.ht = (s.ht || 0) + dt;
+    const hdt = dt * (p.tempo || 1); s.ht = (s.ht || 0) + hdt; // hazard time (world tempo)
     const ang = (h, t) => h.a0 + (h.a1 - h.a0) * (0.5 + 0.5 * Math.sin(t * h.speed));
-    s.cam = hz.filter(h => h.type === 'cam').map(h => { const t = s.ht + (h.phase || 0), a = ang(h, t - dt); return { a, da: a - ang(h, t - 2 * dt) }; });
+    s.cam = hz.filter(h => h.type === 'cam').map(h => { const t = s.ht + (h.phase || 0), a = ang(h, t - hdt); return { a, da: a - ang(h, t - 2 * hdt) }; });
     if (more) more(s, p, G, dt);
   } });
   const ride = (x, fn) => (s, p, G) => { if (!s.r && p.tx >= x) { s.r = 1; fn(G); } };
@@ -203,7 +203,7 @@
       taunt: 'Growth was cap.',
       troll: [0],
       map: build(m => { m.spikes(12, 13); m.put(2, 12, 'P'); m.put(28, 12, 'O'); }),
-      tick(s, p, G, dt) { expose(s, dt); },
+      tick(s, p, G, dt) { expose(s, dt * (p.tempo || 1)); },
       onTroll(s, p, G) { s.t = 1; G.card('WORLD 5', '"lol no"'); G.addPortal(2, 12); G.set(11, 17, 13, 'C'); G.laser(-120, 0.8); const b = BALL(15); G.hazard(b); track(s, b, s.ht - 1 / 120); G.say("Real one's at spawn. Bridge crumbles. Ball's on fire. Laser's slow. Go."); },
       variants: [
         {},

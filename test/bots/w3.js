@@ -6,7 +6,8 @@
   const near = (v, a, b) => v.cx >= a && v.cx <= b;
   const jumpAt = (v, i, ...wins) => { i.j = true; if (v.onGround && wins.some(([a, b]) => near(v, a, b))) i.jPressed = true; };
   const wallClimb = (v, i, side) => { if (!v.onGround && v.wall === side) i.jPressed = true; };
-  const clock = s => (s._n = (s._n || 0) + 1) / 120; // seconds since the attempt started (bot runs once per 120 Hz step)
+  let K = 1; // world tempo (view.tempo): hazards run K× real time, the hero does not
+  const clock = s => (s._n = (s._n || 0) + 1) / 120 * K; // hazard time since the attempt started (bot runs once per 120 Hz step)
   // stand clear of a dropping block: step out if under it, else freeze until it rests. Returns true while a block is dropping.
   const dropping = (v, i) => {
     const b = v.blocks.find(b => b.st !== 'rest');
@@ -22,11 +23,11 @@
     return false;
   });
   const ballLow = (t, b, dur, thr) => { // true if the ball's centre dips below y=thr during the next `dur` seconds
-    for (let u = 0; u <= dur; u += 1 / 60) { const a = 1.1 * Math.sin((t + u + (b.phase || 0)) * b.speed); if (b.y * 40 + Math.cos(a) * b.len > thr) return true; }
+    for (let u = 0; u <= dur; u += 1 / 60) { const a = 1.1 * Math.sin((t + u * K + (b.phase || 0)) * b.speed); if (b.y * 40 + Math.cos(a) * b.len > thr) return true; }
     return false;
   };
   const sawX = (t, h) => h.x0 * 40 + (h.x1 - h.x0) * 40 * (1 - Math.cos(t * h.speed)) / 2;
-  const sawHit = (t, h, v) => { for (let u = 0; u <= 0.3; u += 1 / 60) if (Math.abs(sawX(t + u, h) - (v.cx + v.vx * u)) < 48) return true; return false; };
+  const sawHit = (t, h, v) => { for (let u = 0; u <= 0.3; u += 1 / 60) if (Math.abs(sawX(t + u * K, h) - (v.cx + v.vx * u)) < 48) return true; return false; };
 
   const C2 = [{ x: 30, y: 12, dir: -1, every: 1.5, speed: 380 }];
   const C7 = [{ x: 30, y: 1, dir: -1, every: 1.6, speed: 380, phase: 0.2 }];
@@ -46,21 +47,21 @@
     (v, i, s) => {
       const t = clock(s), b = v.blocks[0];
       i.j = true;
-      if (s._hop && !v.onGround && t - s._hop < 0.7) { hold(i, 0); return; }
+      if (s._hop && !v.onGround && t - s._hop < 0.7 * K) { hold(i, 0); return; } // 0.7 s of real time
       if (!dropping(v, i)) { hold(i, 1); jumpAt(v, i, [500, 540], hug(b)); }
       // past the step, hop in place: a running hop would carry the player under the dropping popup
-      if (v.onGround && !i.jPressed && bulletNear(t, C2, v.cx + 60, v.cx + 150)) { i.jPressed = true; if (v.cx > 650) { s._hop = t; hold(i, 0); } }
+      if (v.onGround && v.cy > 450 && !i.jPressed && bulletNear(t, C2, v.cx + 60, v.cx + 150)) { i.jPressed = true; if (v.cx > 650) { s._hop = t; hold(i, 0); } } // floor shots only: on top of the ad they pass underneath
     },
     // 3 Left on read: wait on solid ground for each ball to swing clear, sprint the crumble gates, finish past the end trap.
     (v, i, s) => {
       const t = clock(s), b = v.blocks[0];
       i.j = true;
       if (v.cx < 240) { hold(i, 1); return; }
-      if (v.cx < 262) { hold(i, ballLow(t, BA, 1.3, 440) ? 0 : 1); return; }
+      if (v.cx < 262) { hold(i, ballLow(t, BA, 1.15, 440) ? 0 : 1); return; } // the dash to the island takes ~1.15 s
       // island stop at cx~640: the only spot both balls clear by 15px standing still (each ball reaches the rest of the island).
       // Wait there for the right ball and for the v1 popup to land (the left ball only gets further away from here), then commit.
       if (!s._go && v.onGround && near(v, 628, 652)) {
-        if (ballLow(t, BB, 1.3, 440) || v.blocks.some(k => k.st !== 'rest')) { hold(i, 0); return; }
+        if (ballLow(t, BB, 1.0, 440) || v.blocks.some(k => k.st !== 'rest')) { hold(i, 0); return; } // ~1 s to the end
         s._go = 1;
       }
       hold(i, 1); jumpAt(v, i, [945, 965], hug(b));
@@ -76,15 +77,17 @@
     },
     // 5 Spam: board the low mover as it leaves its left end (between bullets), hop to the high mover, drop onto the ledge.
     (v, i, s) => {
-      const [m1, m2] = v.movers, b = v.blocks[0];
+      const t = clock(s), [m1, m2] = v.movers, b = v.blocks[0];
       i.j = true;
       if (v.riding && v.cy > 400) { hold(i, 0); if (m1.x >= 520) { hold(i, 1); i.jPressed = true; } return; }
-      if (v.riding) { hold(i, m2.x >= 820 ? 1 : 0); return; }
+      const shot = v.bullets.some(q => q.vx < 0 && q.x > v.cx - 30 && q.x - v.cx < 360); // a shot coming down the landing lane
+      if (v.riding) { hold(i, m2.x >= 820 && !shot ? 1 : 0); return; }
       if (v.onGround && v.cx > 950) s._f = 1; // landed past the pit: the mover-flight rule below no longer applies
       if (!s._f && v.ty <= 11 && !v.onGround) { hold(i, v.cy < 400 && v.cx > 900 ? 0 : 1); return; }
       if (v.cx < 320) { hold(i, v.cx < 290 ? 1 : 0); if (v.onGround && v.cx >= 280 && m1.x <= 335 && m1.dir > 0) { hold(i, 1); i.jPressed = true; } return; }
       if (dropping(v, i)) return;
       hold(i, 1); if (v.ty === 12) jumpAt(v, i, [955, 1075], hug(b));
+      if (v.onGround && v.bullets.some(q => q.vx < 0 && q.x > v.cx && q.x - v.cx < 110 && Math.abs(q.y - v.cy) < 40)) i.jPressed = true; // hop a shot at head height
     },
     // 6 Read receipts: take the troll portal, then wall-climb the right wall to the real one.
     (v, i, s) => {
@@ -212,5 +215,5 @@
       jumpAt(v, i, [1110, 1150], [870, 975]);
       if (v.onGround && near(v, 340, 800) && sawHit(t, SAW14, v)) i.jPressed = true;
     },
-  ];
+  ].map(f => (v, i, s) => { K = v.tempo || 1; return f(v, i, s); });
 })(typeof window !== 'undefined' ? window : globalThis);

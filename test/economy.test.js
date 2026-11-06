@@ -74,6 +74,19 @@ ti.worldClear(9); assert.strictEqual(aura(), 77, 'a world re-clear pays +10');
   const g = require('./load.js')({ storage: new Map([['ti_unlocked', '1']]) });
   g.ti.redeem('worldall12345'); assert.strictEqual(+g.storage.get('ti_unlocked'), 5, 'worldall12345 unlocks every world');
 }
+// CHAOS ∞: rooms from unlocked worlds, a death restarts the room (free), new depth pays +2 once, the tempo ramps
+{
+  const g = require('./load.js')({ storage: new Map([['ti_aura', '50'], ['ti_unlocked', '5']]) }), T = g.ti;
+  T.endless(); const r0 = T.li, a0 = +g.storage.get('ti_aura');
+  assert.ok(T.endlessRun.depth === 0 && T.worldOf(r0) === 0, 'room 1 comes from World 1');
+  T.step(10); T.place(100, 3000); let n = 0; while (n++ < 30 && T.state === 'play') T.step(1); // dropped out of the room: a sure death
+  assert.strictEqual(T.state, 'dead', 'died'); n = 0; while (n++ < 200 && T.state === 'dead') T.step(1);
+  assert.ok(T.state === 'play' && T.li === r0 && +g.storage.get('ti_aura') === a0, 'a death restarts the same room, no aura lost');
+  for (let k = 0; k < 12; k++) T.endlessNext();
+  assert.ok(T.endlessRun.depth === 12 && T.endlessRun.best === 12 && +g.storage.get('ti_aura') === a0 + 24, 'each new depth pays +2');
+  assert.ok(T.worldOf(T.li) >= 1 && T.tempo > 1.1, `deeper rooms come from later worlds and run faster (W${T.worldOf(T.li) + 1}, ×${T.tempo.toFixed(2)})`);
+  T.endless(); for (let k = 0; k < 5; k++) T.endlessNext(); assert.strictEqual(+g.storage.get('ti_aura'), a0 + 24, 'a second run pays nothing until it passes the best');
+}
 // replay consistency: a second run through World 1 pays only the +10 re-clear; sublevels, achievements and the all-worlds bonus never pay twice
 {
   const g = require('./load.js')({ storage: new Map([['ti_aura', '0'], ['ti_unlocked', '5']]) }), T = g.ti;

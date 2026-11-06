@@ -11,7 +11,19 @@
   (root.BOTS = root.BOTS || {})[5] = [
     (v, i) => { toEnd(v, i); jumpAt(v, i, [955, 975]); },
     (v, i, s) => { if (s.t) { hold(i, -1); jumpAt(v, i, [870, 890], [565, 590]); return; } hold(i, 1); jumpAt(v, i, [405, 425]); },
-    (v, i) => { toEnd(v, i); jumpAt(v, i, [255, 275], [495, 525], [765, 785]); },
+    // 3 Cannon fodder: floor shots. Hop a close one in place; take each fixed jump only when its arc meets no shot.
+    (v, i, s) => {
+      const K = v.tempo || 1; i.j = true;
+      if (!v.onGround) { hold(i, s._hop ? 0 : 1); return; }
+      s._hop = 0;
+      const arcHit = () => v.bullets.some(b => { for (let u = 0; u <= 0.75; u += 1 / 60) { const bx = b.x + b.vx * K * u, hx = v.cx + 330 * u, hy = 507 - (u < 0.69 ? Math.max(0, 820 * u - 1200 * u * u) : 0); if (Math.abs(bx - hx) < 28 && Math.abs(b.y - hy) < 28) return true; } return false; });
+      const close = v.bullets.some(b => b.vx < 0 && b.x > v.cx && b.x - v.cx < 40 + 160 * K);
+      const win = [[255, 275], [495, 525], [765, 785]].some(([a, c]) => near(v, a, c));
+      if (win && !arcHit()) { toEnd(v, i); i.jPressed = true; return; }
+      if (close) { s._hop = 1; hold(i, 0); i.jPressed = true; return; }
+      if (win) { hold(i, 0); return; }
+      toEnd(v, i);
+    },
     (v, i, s) => {
       const b = v.blocks[0];
       if (s.b) { toEnd(v, i); const bu = v.bullets.find(b => b.vx < 0 && b.x - v.cx > 30 && b.x - v.cx < 110); i.j = !!bu; if (bu && v.onGround) i.jPressed = true; return; }
@@ -36,7 +48,7 @@
     (v, i, s) => {
       s.n = (s.n || 0) + 1;
       const d = s.inv || v.inv ? -1 : 1, go = dir => hold(i, dir * d); // hands flipped: timed or for good
-      const beam = (cx, dt) => cx + 147 * Math.tan(0.5 * Math.sin((s.n - 1) / 120 + dt)); // beam x at hero height
+      const K = v.tempo || 1, beam = (cx, dt) => cx + 147 * Math.tan(0.5 * Math.sin(((s.n - 1) / 120 + dt) * K)); // beam x at hero height (hazard time)
       const clear = (cx, x0, x1, dur) => { for (let k = 0; k <= dur; k += 0.05) { const b = beam(cx, k); if (b > x0 && b < x1) return false; } return true; };
       if (s.t) { go(v.cx > 110 ? -1 : 1); return; }
       if (v.cy < 125 && v.cx > 1100) { go(-1); return; }
@@ -57,7 +69,7 @@
       const m = v.movers[0], mUp = s.my !== undefined && m.y < s.my; s.my = m.y;
       const dashSafe = () => { // a run left from here (accelerating from rest) past x 640 never comes within 48 px of the beam
         for (let k = 0; k <= 1.1; k += 1 / 120) {
-          const hx = v.cx - (k < 0.0786 ? 2100 * k * k : 330 * k - 13), ang = 0.6 * Math.sin(((s.n - 1) / 120 + k) * 2.5);
+          const hx = v.cx - (k < 0.0786 ? 2100 * k * k : 330 * k - 13), ang = 0.6 * Math.sin(((s.n - 1) / 120 + k) * 2.5 * (v.tempo || 1));
           if (hx < 640) return true;
           if (Math.abs(ang) > 0.46 && Math.abs(780 + 180 * Math.tan(ang) - hx) < 48) return false;
         }
@@ -106,7 +118,7 @@
       const m = v.movers[0], mUp = s.my !== undefined && m.y < s.my; s.my = m.y;
       const dashSafe = () => { // a run left from here (accelerating from rest) past x 1960 never comes within 48 px of the beam
         for (let k = 0; k <= 1.1; k += 1 / 120) {
-          const hx = v.cx - (k < 0.0786 ? 2100 * k * k : 330 * k - 13), ang = 0.6 * Math.sin(((s.n - 1) / 120 + k) * 2.5);
+          const hx = v.cx - (k < 0.0786 ? 2100 * k * k : 330 * k - 13), ang = 0.6 * Math.sin(((s.n - 1) / 120 + k) * 2.5 * (v.tempo || 1));
           if (hx < 1960) return true;
           if (Math.abs(ang) > 0.46 && Math.abs(2100 + 180 * Math.tan(ang) - hx) < 48) return false;
         }
@@ -156,7 +168,7 @@
     (v, i, s) => {
       s.n = (s.n || 0) + 1;
       const d = s.inv ? -1 : 1, go = dir => hold(i, dir * d);
-      const beam = dt => 220 + 187 * Math.tan(0.35 * Math.sin((s.n - 1) / 120 + dt)); // cam beam x at hero height
+      const beam = dt => 220 + 187 * Math.tan(0.35 * Math.sin(((s.n - 1) / 120 + dt) * (v.tempo || 1))); // cam beam x at hero height (hazard time)
       const clear = (x0, x1, dur) => { for (let k = 0; k <= dur; k += 0.05) { const b = beam(k); if (b > x0 && b < x1) return false; } return true; };
       if (s.t) { go(v.cx > 112 ? -1 : 1); jumpAt(v, i, [945, 975], [465, 490]); return; }
       const bub = (v.bubbles || []).find(q => v.cx > q.x - 18 && v.cx < q.x + q.w + 18); // the narrator's words: never stand under one
@@ -168,7 +180,7 @@
       if (near(v, 205, 230) && !clear(200, 320, 0.4)) { go(0); return; }        // under the hide block
       if (near(v, 470, 500) && v.onGround && !(bx < 400 && bx >= pb)) { go(0); return; } // ball still swinging over the pit
       // stop fully before the wall (the climb timing must not depend on arrival speed), go as a shot reaches the wall
-      if (near(v, 1100, 1135) && v.onGround && !s.go) { if (Math.abs(v.vx) < 5 && v.bullets.some(b => b.x > 1156 && b.x < 1186)) s.go = 1; else { go(0); return; } }
+      if (near(v, 1100, 1135) && v.onGround && !s.go) { if (Math.abs(v.vx) < 5 && v.bullets.some(b => b.x > 1060 && b.x < 1100)) s.go = 1; else { go(0); return; } } // a fresh shot just left the cannon: it passes before we reach its height
       go(1); jumpAt(v, i, [470, 500], [776, 795]);
     },
   ];

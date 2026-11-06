@@ -3,10 +3,11 @@
 (function (root) {
   'use strict';
   const STEP = 1 / 120;
+  let K = 1; // world tempo (view.tempo): hazard time runs K× real time; the hero's own motion does not
   const hold = (i, dir) => { i.l = dir < 0; i.r = dir > 0; };
   const near = (v, a, b) => v.cx >= a && v.cx <= b;
   const jumpAt = (v, i, ...wins) => { i.j = true; if (v.onGround && wins.some(([a, b]) => near(v, a, b))) i.jPressed = true; };
-  const clock = s => (s._t = s._t === undefined ? 0 : s._t + STEP);
+  const clock = s => (s._t = s._t === undefined ? 0 : s._t + STEP * K); // hazard time
   // stand still just before x0 until open(t); once open, commit (s[key]) and run right.
   // d = -1 mirrors it for a leftward run.
   const gate = (v, i, s, key, x0, open, d = 1) => {
@@ -28,7 +29,7 @@
 
   // would a full jump from cx (run speed `run`) cross any bullet (y = by) at hit distance? bullets move -420 px/s
   const jumpHits = (bs, cx, by, run = 330) => bs.some(x => {
-    for (let t = 0; t <= 0.7; t += 0.01) { const h = 820 * t - 1200 * t * t; if (Math.abs(x - 420 * t - (cx + run * t)) < 24 && Math.abs(507 - Math.max(0, h) - by) < 21) return true; }
+    for (let t = 0; t <= 0.7; t += 0.01) { const h = 820 * t - 1200 * t * t; if (Math.abs(x - 420 * K * t - (cx + run * t)) < 24 && Math.abs(507 - Math.max(0, h) - by) < 21) return true; }
     return false;
   });
 
@@ -52,7 +53,8 @@
     (v, i, s) => {
       const t = clock(s), bs = bullets(t, 1.3, 1196, 680);
       i.j = true;
-      if (v.cx < 700) { hold(i, 1); jumpAt(v, i, [245, 265], [560, 590]); return; }
+      if (!v.onGround && v.vy > 0 && near(v, 640, 735)) { hold(i, 0); return; } // land ON the block, never past it into the fire
+      if (v.cx < 700) { hold(i, 1); if (near(v, 556, 590) && v.onGround && jumpHits(bs, v.cx, 460)) { hold(i, 0); i.j = false; return; } jumpAt(v, i, [245, 265], [556, 590]); return; } // the block jump waits for a gap in the fire
       // on the block top (y 427): step off only when the drop (box crosses the bullet band) meets no bullet
       if (v.cx < 760 && v.onGround && v.ty <= 10) { hold(i, bs.every(x => x < v.cx || x - v.cx > 300) ? 1 : 0); return; }
       hold(i, 1);
@@ -175,5 +177,5 @@
       if (!gate(v, i, s, '_cam', 1840, t => { const m = mod(t, 2 * Math.PI / 1.2); return m > 1.4 && m < 1.55; }, -1)) return;
       hold(i, -1);
     },
-  ];
+  ].map(f => (v, i, s) => { K = v.tempo || 1; return f(v, i, s); });
 })(typeof window !== 'undefined' ? window : globalThis);

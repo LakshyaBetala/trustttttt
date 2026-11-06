@@ -41,7 +41,22 @@
     (v, i, s) => { hold(i, s.inv ? -1 : 1); jumpAt(v, i, [410, 425], [660, 675]); },
     (v, i, s) => {
       if (!s.t) { hold(i, 1); jumpAt(v, i, [430, 445]); return; }
-      if (ballWait(v, i, s, -1)) return;
+      // escape left under the ball: stand 150 px before its pivot (solid ground in every variant) until the whole run +
+      // spike jump (from ~595) misses the predicted swing
+      if (!s.go2) {
+        const bl = (s.hz || []).find(h => h.spec.type === 'ball'), K = v.tempo || 1, wx = bl ? bl.spec.x * 40 + 150 : 740;
+        if (v.cx > wx + 10) { hold(i, -1); return; }
+        const clearPath = () => {
+          if (!bl) return true; const h = bl.spec, t0 = (h.phase || 0) + s.ht - h.t0, uj = (v.cx - 595) / 330;
+          for (let u = 0; u <= 1.7; u += 1 / 60) {
+            const x = v.cx - 330 * u, w = u - uj, y = 507 - (w > 0 && w < 0.69 ? Math.max(0, 820 * w - 1200 * w * w) : 0);
+            const an = (h.amp || 1.1) * Math.sin((t0 + u * K) * h.speed), bx = h.x * 40 + Math.sin(an) * h.len, by = h.y * 40 + Math.cos(an) * h.len;
+            if (Math.hypot(bx - x, by - y) < 64) return false; // box vs ball + a standing start
+          }
+          return true;
+        };
+        if (v.onGround && Math.abs(v.vx) < 30 && clearPath()) s.go2 = 1; else { hold(i, v.cx < wx - 20 ? 1 : 0); return; }
+      }
       hold(i, -1); jumpAt(v, i, [585, 600]);
     },
     (v, i) => { hold(i, 1); jumpAt(v, i, [525, 550]); },

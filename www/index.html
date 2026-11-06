@@ -20,17 +20,22 @@
       background: radial-gradient(ellipse at 50% 60%, #1c1036 0%, #07021a 70%); color: #f4f1ea; transition: opacity .4s ease; }
     #boot.done { opacity: 0; pointer-events: none; }
     #boot .tag { font: 800 12px/1 "Barlow SC", sans-serif; letter-spacing: .3em; color: #e0312f; }
+    #boot::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); }
+    #boot svg { width: 72px; height: 72px; animation: bob 1.6s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(224,49,47,.55)); }
+    #boot .eye { animation: blink 3.2s infinite; transform-origin: center; transform-box: fill-box; }
+    @keyframes bob { 50% { transform: translateY(-6px) rotate(-4deg); } }
+    @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
     #boot h1 { margin: 0; font: 400 clamp(48px, 11vw, 120px)/1 "Bebas Neue", Impact, "Arial Narrow", sans-serif; letter-spacing: .04em; }
     #boot .bar { width: min(320px, 60vw); height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
     #boot .bar i { display: block; width: 40%; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #e0312f, #f2c400); box-shadow: 0 0 12px rgba(242,196,0,.6); animation: slide 1s ease-in-out infinite alternate; }
     #boot p { margin: 0; font: italic 600 15px/1.2 "Barlow SC", sans-serif; opacity: .6; }
     @keyframes slide { from { transform: translateX(-10%); } to { transform: translateX(160%); } }
-    @media (prefers-reduced-motion: reduce) { #boot .bar i { animation: none; width: 100%; } }
+    @media (prefers-reduced-motion: reduce) { #boot .bar i { animation: none; width: 100%; } #boot svg, #boot .eye { animation: none; } }
   </style>
 </head>
 <body>
   <canvas id="c" aria-label="Trust Issues: a platformer where the narrator lies"></canvas>
-  <div id="boot" role="status" aria-label="Loading"><div class="tag">● LIVE IN 3…</div><h1>TRUST ISSUES</h1><div class="bar"><i></i></div><p id="bootline">loading lies…</p></div>
+  <div id="boot" role="status" aria-label="Loading"><svg viewBox="-30 -34 60 60" aria-hidden="true"><path d="M-11-8 Q-21-13-17-24 Q-12-16-6-13Z M11-8 Q21-13 17-24 Q12-16 6-13Z" fill="#e8a37c"/><circle r="16" fill="#d8402f"/><path d="M-16-9 A16 16 0 0 1 16-9 Z" fill="#17181d"/><ellipse class="eye" cx="-6" cy="-2" rx="4" ry="3.6" fill="#fff6e8"/><ellipse class="eye" cx="6" cy="-2" rx="4" ry="3.6" fill="#fff6e8"/><circle cx="-5.4" cy="-1.8" r="1.6" fill="#120505"/><circle cx="6.6" cy="-1.8" r="1.6" fill="#120505"/><path d="M-7 7 Q0 12 7 6" stroke="#2a0a06" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-10 12 Q0 20 10 12" stroke="#f2c400" stroke-width="1.6" fill="none"/></svg><div class="tag" id="boottag">● LIVE IN 3…</div><h1>TRUST ISSUES</h1><div class="bar"><i></i></div><p id="bootline">loading lies…</p></div>
   <script>(function () { var l = ['loading lies…', 'rigging the floor…', 'hiding the real exit…', 'charging the narrator\u2019s ego…', 'teaching saws to lie…']; document.getElementById('bootline').textContent = l[Math.floor(Math.random() * l.length)]; })();</script>
   <script src="levels/core.js"></script>
   <script src="levels/w1.js"></script>
