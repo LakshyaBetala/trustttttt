@@ -412,12 +412,21 @@
     if (label === 'FEAR' && clock - yelpT > 12) { yelpT = clock; say(MENACE_YELP[perkSaves % MENACE_YELP.length]); mood('shock', 1); narr.restoreAt = clock + 2.2; } // the narrator flinches with the trap
   }
   const ambient = on => { if (ambG && ac) ambG.gain.setTargetAtTime(on ? 0.022 : 0, ac.currentTime, 0.6); };
+  function bus() { // per audio context, built once
+    if (ac.__bus) return ac.__bus;
+    const g = ac.createGain(), c = ac.createDynamicsCompressor(), l = ac.createDynamicsCompressor();
+    g.gain.value = 2.6;
+    c.threshold.value = -18; c.knee.value = 10; c.ratio.value = 5; c.attack.value = 0.003; c.release.value = 0.16;
+    l.threshold.value = -2; l.knee.value = 0; l.ratio.value = 20; l.attack.value = 0.001; l.release.value = 0.08;
+    g.connect(c); c.connect(l); l.connect(ac.destination);
+    return (ac.__bus = g);
+  }
   function tone(f0, f1, dur, type, vol, when = 0) {
     if (!ac) return;
     const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+    o.connect(g); g.connect(bus()); o.start(t); o.stop(t + dur + 0.05);
   }
   // noise(dur, vol, freq, type='lowpass', when=0): filtered noise burst. All sounds are synthesized; gains stay ≤ 0.2.
   function noise(dur, vol, freq, type = 'lowpass', when = 0) {
@@ -430,12 +439,12 @@
     const t = ac.currentTime + when, src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
     src.buffer = noiseBuf; f.type = type; f.frequency.value = freq; if (type === 'bandpass') f.Q.value = 2.5;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(f); f.connect(g); g.connect(ac.destination); src.start(t); src.stop(t + dur + 0.05);
+    src.connect(f); f.connect(g); g.connect(bus()); src.start(t); src.stop(t + dur + 0.05);
   }
   const sfx = {
     // movement: a breathy whoosh under a soft tone, a thud with a little dust on landing
     jump: () => { const v = SKINS[skin].voice || {}; noise(0.09, 0.05, v.air || 1800, 'highpass'); tone((v.pitch || 1) * 280, (v.pitch || 1) * 520, 0.1, v.wave || 'sine', 0.05); if (v.extra) v.extra(); },
-    wall: () => { noise(0.08, 0.06, 1200, 'bandpass'); tone(240, 600, 0.11, 'triangle', 0.05); },
+    wall: () => { noise(0.08, 0.09, 1200, 'bandpass'); tone(240, 600, 0.11, 'triangle', 0.07); },
     land: () => { tone(140, 55, 0.08, 'sine', 0.1); noise(0.05, 0.05, 500); },
     // death: a wet crunch, a body thud, then a low boom that hangs
     die: () => { const v = SKINS[skin].voice || {}; noise(0.08, 0.18, 2400, 'bandpass'); noise(0.3, 0.16, 700); tone((v.pitch || 1) * 300, 45, 0.45, 'sawtooth', 0.045); tone(70, 30, 0.6, 'sine', 0.12, 0.03); if (v.die) v.die(); },
@@ -447,11 +456,11 @@
     flip: () => tone(180, 900, 0.3, 'triangle', 0.06),
     spring: () => { tone(200, 1100, 0.2, 'sine', 0.1); noise(0.06, 0.04, 2000, 'bandpass'); },
     slam: () => { noise(0.3, 0.3, 250); tone(90, 40, 0.25, 'sine', 0.15); noise(0.5, 0.05, 120); },
-    whoosh: () => noise(0.3, 0.08, 2000, 'bandpass'),
+    whoosh: () => { noise(0.3, 0.16, 2000, 'bandpass'); noise(0.22, 0.05, 600, 'lowpass', 0.02); },
     tick: () => tone(1400, 1400, 0.012, 'square', 0.008),
     boom: () => { noise(0.08, 0.2, 900, 'bandpass'); noise(0.35, 0.16, 300); tone(110, 35, 0.3, 'sine', 0.14); },
-    sizzle: () => { noise(0.5, 0.14, 2600, 'bandpass'); noise(0.4, 0.06, 400); },
-    laser: () => { tone(1800, 900, 0.25, 'sawtooth', 0.025); noise(0.25, 0.04, 4000, 'highpass'); },
+    sizzle: () => { noise(0.5, 0.2, 2600, 'bandpass'); noise(0.4, 0.08, 400); },
+    laser: () => { tone(1800, 900, 0.25, 'sawtooth', 0.04); noise(0.25, 0.06, 4000, 'highpass'); },
     achievement: () => { [660, 880, 1320].forEach((f, i) => tone(f, f, 0.2, 'triangle', 0.06, i * 0.09)); noise(0.3, 0.03, 7000, 'highpass', 0.2); },
   };
   const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* no haptics */ } };
@@ -3123,7 +3132,20 @@
   // shortcut: test hook for test/bot.js level-solver; harmless in release, remove if you want zero globals.
   window.__ti = {
     start: (i, v = -1) => { forcedVariant = v; loadLevel(i); }, step: n => { for (let i = 0; i < n; i++) update(STEP); },
-    load: (level, from) => loadCustom(level, from), worldClear: i => { li = i; worldClear(); }, buy: id => buySkin(id), place: (x, y) => { p.x = x; p.y = y; }, get inverted() { return inverted; }, get audio() { return ac ? ac.state : 'none'; }, get res() { return { scale: resScale, dpr }; }, get grav() { return grav; }, scene: id => playScene(id, toTitle), get sceneId() { return scene && scene.id; }, key: (code, down) => (down ? onKeyDown : onKeyUp)({ code, preventDefault() {} }), render: () => render(), get skins() { return SKINS; }, get texts() { return texts; }, get parts() { return parts; },
+    load: (level, from) => loadCustom(level, from), worldClear: i => { li = i; worldClear(); }, buy: id => buySkin(id), place: (x, y) => { p.x = x; p.y = y; }, get inverted() { return inverted; }, get audio() { return ac ? ac.state : 'none'; },
+    // offline audio check: render sound effects (one at a time, or several at once) and report peak / loudness
+    renderSfx: async (names, together = false) => {
+      const keep = ac, keepNoise = noiseBuf, out = [];
+      const one = async list => {
+        const off = new OfflineAudioContext(1, 44100 * 2.5, 44100); ac = off; noiseBuf = null; bus(); ac = keep; // the bus runs (warms up) from t = 0
+        off.suspend(0.5).then(() => { ac = off; noiseBuf = null; try { for (const n of list) sfx[n](); } finally { ac = keep; noiseBuf = keepNoise; } off.resume(); }); // sounds start at 0.5 s, like in a running game
+        const d = (await off.startRendering()).getChannelData(0); let peak = 0, sum = 0, cnt = 0;
+        for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > peak) peak = v; if (v > 1e-4) { sum += d[i] * d[i]; cnt++; } }
+        return { name: list.join('+'), peak: +peak.toFixed(3), rmsDb: cnt ? +(10 * Math.log10(sum / cnt)).toFixed(1) : -999, ms: Math.round(cnt / 44.1) };
+      };
+      if (together) out.push(await one(names)); else for (const n of names) out.push(await one([n]));
+      return out;
+    }, get sfxNames() { return Object.keys(sfx); }, get res() { return { scale: resScale, dpr }; }, get grav() { return grav; }, scene: id => playScene(id, toTitle), get sceneId() { return scene && scene.id; }, key: (code, down) => (down ? onKeyDown : onKeyUp)({ code, preventDefault() {} }), render: () => render(), get skins() { return SKINS; }, get texts() { return texts; }, get parts() { return parts; },
     get stateT() { return stateT; }, get lagT() { return lagT; }, get fade() { return fade; },
     variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return sizeOf(0); }, worldOf, subOf, sizeOf, startOf,
     get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
