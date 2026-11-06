@@ -10,7 +10,7 @@
     hang: 0.6, hangV: 90, slide: 140, wjx: 360, wjy: 780, wjLock: 0.14, wallCoyote: 0.1, spring: 1250,
     crumble: 0.32, crumbleBack: 3,
   };
-  const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  const FONT = '"Barlow SC", "Segoe UI", Roboto, sans-serif'; // body & UI (OFL font in www/fonts); DISPLAY is the condensed headline face
   const DISPLAY = '"Bebas Neue", Impact, "Arial Narrow", sans-serif'; // headings & logo (OFL font in www/fonts)
   const WORLDS = window.WORLDS; // worlds may have different sizes: everything below indexes through startOf/sizeOf
   const LEVELS = WORLDS.flatMap(w => w.levels);
@@ -55,7 +55,8 @@
     block: ['the ad was load-bearing. you were not.', 'you got crushed by a popup. frame it.', 'skip ad in 5. you lasted 2.'],
     fake: ['that door was so fake it had a LinkedIn.', 'the real one is further. it always is.', 'fake exit. real death. classic.'],
   };
-  const causeCount = {};
+  const causeCount = {}; let lastCause = 'skill';
+  const CAUSE_NAME = { pit: 'fell in a hole', lava: 'lava', spikes: 'spikes', saw: 'the saw', ball: 'wrecking ball', cannon: 'cannonball', laser: 'the laser', riser: 'acid', cam: 'security camera', drop: 'icicle', crusher: 'crusher', block: 'a popup', fake: 'a fake exit', skill: 'skill issue' };
   const TAUNTS = [
     'skill issue. certified.', 'caught in 4k. by a floor.', "it's giving L.", 'cooked. medium rare.', 'bro thought he was him.',
     'the floor said "bet".', 'npc behaviour, respectfully.', 'lowkey tragic. highkey funny.', 'delulu is not the solulu.', 'main character? nah. side quest.',
@@ -259,22 +260,33 @@
   }
 
   // Dusk sky, distant city, fog: grounded and quiet so the props read as real objects.
+  // Each world has its own look: sky gradient, sun colour, skyline inks, window lights, fog, a tint over the tiles and an ember colour.
+  const THEMES = [
+    { sky: ['#0e131c', '#2a3447', '#6a5a66', '#c4885c', '#2b2a33'], sun: ['#fff2d0', '#ffb366', '255,190,120'], far: '#1c2230', near: '#121722', win: 'rgba(255,220,150,0.7)', fog: '40,36,48', tint: 'rgba(0,0,0,0)', ember: '220,210,200' },
+    { sky: ['#07110c', '#0f2a1b', '#1c4a2c', '#6fbf4a', '#0d1a10'], sun: ['#eafff0', '#7fff8a', '120,255,140'], far: '#0e1f14', near: '#0a150d', win: 'rgba(190,255,180,0.6)', fog: '20,40,24', tint: 'rgba(60,200,90,0.07)', ember: '160,255,170' },
+    { sky: ['#06060e', '#120f2a', '#2a1f55', '#5a3fb0', '#0b0818'], sun: ['#eef0ff', '#8f7bff', '150,120,255'], far: '#161230', near: '#0d0b1d', win: 'rgba(170,190,255,0.75)', fog: '24,18,46', tint: 'rgba(120,90,255,0.08)', ember: '180,170,255' },
+    { sky: ['#120602', '#3a1206', '#7a2a0a', '#e2641c', '#1a0804'], sun: ['#fff0c8', '#ff8a2a', '255,120,40'], far: '#2a0f08', near: '#180805', win: 'rgba(255,170,90,0.75)', fog: '46,18,8', tint: 'rgba(255,90,30,0.09)', ember: '255,150,70' },
+    { sky: ['#050507', '#15070b', '#3a0b14', '#9a1020', '#0a0407'], sun: ['#ffe0e0', '#ff2e3a', '255,50,60'], far: '#1a0a0e', near: '#0e0508', win: 'rgba(255,90,100,0.7)', fog: '30,8,12', tint: 'rgba(255,40,50,0.08)', ember: '255,80,90' },
+  ];
+  let themeIdx = 0;
+  const theme = () => THEMES[themeIdx] || THEMES[0];
   function renderBg() {
     const c = mk(W * kb, H * kb), x = c.getContext('2d'); x.scale(kb, kb);
+    const th = theme();
     let seed = 1234567;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const sky = x.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#0e131c'); sky.addColorStop(0.45, '#2a3447'); sky.addColorStop(0.72, '#6a5a66'); sky.addColorStop(0.86, '#c4885c'); sky.addColorStop(1, '#2b2a33');
+    [0, 0.45, 0.72, 0.86, 1].forEach((o, i) => sky.addColorStop(o, th.sky[i]));
     x.fillStyle = sky; x.fillRect(0, 0, W, H);
     for (let i = 0; i < 70; i++) { x.globalAlpha = 0.15 + rnd() * 0.5; x.fillStyle = '#ffffff'; const s = rnd() * 1.4 + 0.4; x.fillRect(rnd() * W, rnd() * H * 0.45, s, s); }
     x.globalAlpha = 1;
     // sun low on the horizon
     const sx = W * 0.7, sy = H * 0.8, r = 90;
     const glow = x.createRadialGradient(sx, sy, r * 0.4, sx, sy, r * 4);
-    glow.addColorStop(0, 'rgba(255,190,120,0.45)'); glow.addColorStop(1, 'rgba(255,190,120,0)');
+    glow.addColorStop(0, `rgba(${th.sun[2]},0.45)`); glow.addColorStop(1, `rgba(${th.sun[2]},0)`);
     x.fillStyle = glow; x.fillRect(0, 0, W, H);
     const sg = x.createRadialGradient(sx - 20, sy - 20, 5, sx, sy, r);
-    sg.addColorStop(0, '#fff2d0'); sg.addColorStop(1, '#ffb366');
+    sg.addColorStop(0, th.sun[0]); sg.addColorStop(1, th.sun[1]);
     x.fillStyle = sg; x.beginPath(); x.arc(sx, sy, r, 0, Math.PI * 2); x.fill();
     // city silhouettes (two depths)
     const city = (baseY, col, minH, maxH, winCol) => {
@@ -287,12 +299,12 @@
         xx += w + 2 + rnd() * 10;
       }
     };
-    city(H * 0.86, '#1c2230', 40, 220, null);
+    city(H * 0.86, th.far, 40, 220, null);
     x.fillStyle = 'rgba(80,70,80,0.35)'; x.fillRect(0, H * 0.62, W, H * 0.3);
-    city(H * 0.9, '#121722', 20, 150, 'rgba(255,220,150,0.7)');
+    city(H * 0.9, th.near, 20, 150, th.win);
     // ground fog
     const fog = x.createLinearGradient(0, H * 0.72, 0, H);
-    fog.addColorStop(0, 'rgba(60,55,70,0)'); fog.addColorStop(1, 'rgba(40,36,48,0.9)');
+    fog.addColorStop(0, `rgba(${th.fog},0)`); fog.addColorStop(1, `rgba(${th.fog},0.9)`);
     x.fillStyle = fog; x.fillRect(0, H * 0.72, W, H * 0.28);
     const v = x.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95);
     v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.45)');
@@ -367,6 +379,7 @@
       if (ty < ROWS - 1 && !isS(tx, ty + 1)) { x.fillStyle = 'rgba(0,0,0,0.3)'; x.fillRect(X, Y + T - 4, T, 4); }
     }
     if (rect) x.restore();
+    if (theme().tint !== 'rgba(0,0,0,0)') { x.save(); if (rect) { x.beginPath(); x.rect(ax * T, ay * T, (bx - ax + 1) * T, (by - ay + 1) * T); x.clip(); } x.globalCompositeOperation = 'source-atop'; x.fillStyle = theme().tint; x.fillRect(0, 0, LW, LH); x.restore(); }
     return c;
   }
 
@@ -449,7 +462,7 @@
   }
   function restartRun() { sfx.whoosh(); if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }
   // Pause menu: resume, restart (sublevel 1 / gate / custom retry) or back to the title.
-  function pause() { if (state === 'play') { state = 'pause'; stateT = 0; input.l = input.r = input.j = false; sfx.pop(); } }
+  function pause() { if (state === 'play') { state = 'pause'; stateT = 0; cardT = 9; input.l = input.r = input.j = false; sfx.pop(); } }
   function resume() { state = 'play'; stateT = 0; }
   function toTitle() { flipT = darkT = lagT = 0; chaos = false; state = 'title'; stateT = 0; hudHidden = false; if (li < 0 && customFrom === 'editor' && window.__editor) state = 'editor'; }
   // 7-day calendar: claimed days lit, today pulsing, tomorrow's reward shown. Tap CLAIM to dismiss.
@@ -650,9 +663,9 @@
   function narrBox() {
     let size = 24;
     ctx.font = `700 ${size}px ${FONT}`;
-    while (ctx.measureText(narr.text).width > 720 && size > 13) { size--; ctx.font = `700 ${size}px ${FONT}`; }
-    const bw = Math.min(840, Math.max(360, ctx.measureText(narr.text).width + 104));
-    return { x: W / 2 - (bw + 14) / 2, y: 14, w: bw + 14, h: 70 }; // 840+14 wide max: clear of the level label (ends ~230) and the aura counter (starts ~1090)
+    while (ctx.measureText(narr.text).width > 720 && size > 17) { size--; ctx.font = `700 ${size}px ${FONT}`; }
+    const two = ctx.measureText(narr.text).width > 720, bw = two ? 840 : Math.min(840, Math.max(360, ctx.measureText(narr.text).width + 104));
+    return { x: W / 2 - (bw + 14) / 2, y: 14, w: bw + 14, h: two ? 86 : 70, two, size }; // 840+14 wide max: clear of the level label (ends ~230) and the aura counter (starts ~1090)
   }
 
   // API the level scripts use to troll the player.
@@ -749,6 +762,7 @@
     A = Object.assign({}, L, vs[variantIdx] || {});
     if (mercy) { A = Object.assign({}, A, { hazards: [], tick: null, onJump: null, onTroll: L.onTroll, say: ['…this one is free. no trap. i swear. (for once.)', 'nothing here. walk. yes it is suspicious.', 'free level. why are you not moving.'][deaths % 3] }); }
     grid = (A.map || L.map).map(r => r.split(''));
+    const ti2 = li < 0 ? 0 : worldOf(li); if (ti2 !== themeIdx) { themeIdx = ti2; bgLayer = renderBg(); for (const e of embers) e.c = theme().ember; }
     ROWS = grid.length; COLS = grid[0].length; LW = COLS * T; LH = ROWS * T; camX = camY = 0; tk = Math.min(k, Math.sqrt(14e6 / (LW * LH)));
     portals = [];
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
@@ -1119,7 +1133,7 @@
     if (li >= 0) { const m = deathMarks.get(li) || []; m.push({ x: clamp(p.x + p.w / 2, 12, W - 12), y: clamp(p.y + p.h / 2, 70, H - 14) }); if (m.length > 12) m.shift(); deathMarks.set(li, m); } // pit deaths mark the floor edge
     let line;
     const RAGE = { 1: ['ok that one was free. the rest aren\'t.', 'tutorial over. welcome to trust issues.'][deaths % 2], 3: 'three. the floor has a win streak now.', 5: ['five. you\'re doing bits now.', 'five. same trap. same you. it\'s giving loop.'][deaths % 2], 7: 'seven. your thumbs are also lying to you.', 10: ['ten. double digits. respectfully, what\'s the plan.', '10 deaths. the spikes put you in their bio.'][deaths % 2], 12: 'fine. a hint: skill issue.', 15: 'fifteen. i flipped the screen. you earned it.', 20: 'twenty. i said i\'d make it easier. i lied. shocker.', 25: 'twenty-five. uninstalling is a strategy too. no judgement. some judgement.', 30: 'thirty. hardest game ever made says hi. it\'s me. i\'m the game.' };
-    const cc = reason ? (causeCount[reason] = (causeCount[reason] || 0) + 1) : 0;
+    lastCause = reason || 'skill'; const cc = reason ? (causeCount[reason] = (causeCount[reason] || 0) + 1) : 0;
     if (RAGE[levelDeaths] && skin !== 'menace' && (levelDeaths > 1 || deaths === 1)) line = RAGE[levelDeaths]; // the 'first death' line only once per game: cause lines own the first death elsewhere
     else if (reason && CAUSE[reason] && skin !== 'menace' && (cc === 1 || cc % 3 === 0)) line = CAUSE[reason][(cc + deaths) % 3];
     else if (aura < 0 && levelDeaths % 3 === 0) line = `Aura debt: ${aura}. The shop doesn't take IOUs.`;
@@ -1352,7 +1366,7 @@
         }
       }
     }
-    if (!narr.hidden) { const b = narrBox(); drawBubble(b.x, b.y, b.w, b.h); }
+    if (!narr.hidden && state !== 'load') { const b = narrBox(); drawBubble(b.x, b.y, b.w, b.h); }
     drawHud(); drawCard();
   }
 
@@ -1530,11 +1544,19 @@
       button(W / 2 + 10, 390, 320, 64, customFrom === 'editor' ? 'BACK TO EDITOR' : 'QUIT', leaveCustom, false);
       return;
     }
-    ctx.save(); ctx.font = `900 76px ${FONT}`; ctx.shadowColor = '#ff2e63'; ctx.shadowBlur = 26; ctx.fillStyle = '#ffe9fb'; ctx.fillText('SKILL ISSUE', W / 2, 250); ctx.restore();
-    ctx.font = `600 24px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.8)';
-    ctx.fillText(`World ${worldOf(li) + 1} · you reached ${subOf(li) + 1}/${sizeAt(li)} · ☠ ${deaths} · AURA ${aura}`, W / 2, 318);
-    ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = '#ff6b9d'; ctx.fillText(gateOf(li) ? 'Back to the gate. Same traps. Same you. Cry.' : 'No checkpoints. Same traps. Same you. Learn them. Cry.', W / 2, 356);
-    button(W / 2 - 170, 400, 340, 64, gateOf(li) ? `RESTART FROM ${gateOf(li) + 1}/${sizeAt(li)}` : 'RESTART WORLD', restartRun, true);
+    const st = clamp(stateT / 0.25, 0, 1), sc = 1.5 - 0.5 * ease(st);
+    ctx.save(); ctx.translate(W / 2, 232); ctx.scale(sc, sc); ctx.globalAlpha = st; ctx.font = `400 110px ${DISPLAY}`; ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillText('SKILL ISSUE', 4, 6); ctx.fillStyle = '#ffe9ee'; ctx.fillText('SKILL ISSUE', 0, 0); ctx.restore();
+    // cause-of-death stamp: red ink, slightly tilted, lands after the title
+    if (stateT > 0.3) {
+      const k = clamp((stateT - 0.3) / 0.18, 0, 1), ss = 1.8 - 0.8 * ease(k), tag = `CAUSE OF DEATH: ${(CAUSE_NAME[lastCause] || lastCause).toUpperCase()}`;
+      ctx.save(); ctx.translate(W / 2, 312); ctx.rotate(-0.04); ctx.scale(ss, ss); ctx.globalAlpha = k;
+      ctx.font = `400 30px ${DISPLAY}`; const tw = ctx.measureText(tag).width + 36; rr(ctx, -tw / 2, -22, tw, 44, 6); ctx.strokeStyle = '#ff3b4a'; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = 'rgba(255,59,74,0.12)'; ctx.fill();
+      ctx.fillStyle = '#ff3b4a'; ctx.fillText(tag, 0, 1); ctx.restore();
+      if (k >= 1 && stateT < 0.52) shake = Math.max(shake, 0.25);
+    }
+    ctx.font = `600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.75)';
+    ctx.fillText(`World ${worldOf(li) + 1} · reached ${subOf(li) + 1}/${sizeAt(li)} · ☠ ${deaths} · AURA ${aura}`, W / 2, 356);
+    if (stateT > 0.8) { const pu = 1 + Math.sin(clock * 5) * 0.012; ctx.save(); ctx.translate(W / 2, 432); ctx.scale(pu, pu); ctx.translate(-W / 2, -432); button(W / 2 - 170, 400, 340, 64, gateOf(li) ? `RESTART FROM ${gateOf(li) + 1}/${sizeAt(li)}` : 'RESTART WORLD', restartRun, true); ctx.restore(); }
     if (!touchMode) { ctx.font = `600 16px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.5)'; ctx.fillText('ENTER / SPACE', W / 2, 490); }
   }
 
@@ -2017,15 +2039,19 @@
   // The narrator's speech bubble; also drawn as a physical block when it falls.
   function drawBubble(bx, by, bw, bh) {
     if (!narr.text) return;
-    let size = 24;
+    const box = narrBox(), size = box.size || 24, two = bh > 80 && box.two;
     ctx.font = `700 ${size}px ${FONT}`;
-    while (ctx.measureText(narr.text).width > bw - 104 && size > 12) { size--; ctx.font = `700 ${size}px ${FONT}`; }
-    const ey = by + bh / 2, cs = bh - 14;
+    const ey = by + bh / 2, cs = Math.min(56, bh - 14);
     rr(ctx, bx, by, bw, bh, 14); ctx.fillStyle = 'rgba(18,20,26,0.9)'; ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.5; ctx.stroke();
     drawNarrCam(bx + 7, by + 7, cs);
     ctx.font = `700 ${size}px ${FONT}`; ctx.fillStyle = '#f2f3f5'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(narr.text.slice(0, Math.floor(narr.shown)), bx + cs + 20, ey + 1);
+    const shown = narr.text.slice(0, Math.floor(narr.shown));
+    if (two) { // wrap at the last space that fits 700 px, draw two lines
+      const words = narr.text.split(' '); let l1 = '', l2 = ''; for (const w of words) { const t = l1 ? l1 + ' ' + w : w; if (!l2 && ctx.measureText(t).width <= bw - cs - 36) l1 = t; else l2 = l2 ? l2 + ' ' + w : w; }
+      const n1 = Math.min(shown.length, l1.length), n2 = Math.max(0, shown.length - l1.length - 1);
+      ctx.fillText(l1.slice(0, n1), bx + cs + 20, ey - size * 0.55); ctx.fillText(l2.slice(0, n2), bx + cs + 20, ey + size * 0.6);
+    } else ctx.fillText(shown, bx + cs + 20, ey + 1);
   }
 
   // The narrator: a shaded horned face with moods. smug by default, 'sus' when it starts talking mid-level (the tell),
@@ -2143,9 +2169,16 @@
       ctx.fillStyle = 'rgba(244,241,234,0.85)'; ctx.fillRect(57, 39, 5, 18); ctx.fillRect(66, 39, 5, 18);
       hits.push({ x: 36, y: 22, w: 56, h: 52, fn: pause });
     }
-    ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(244,241,234,0.85)'; ctx.fillText(li < 0 ? (customFrom === 'daily' ? `DAILY #${custom.daily}` : 'CUSTOM') : `W${worldOf(li) + 1} · ${subOf(li) + 1}/${sizeAt(li)}`, 100, 48);
-    if (chaos && li >= 0) { ctx.font = `900 13px ${FONT}`; ctx.fillStyle = '#ff4a3c'; ctx.fillText('CHAOS', 215 + (levelDeaths >= 3 ? 0 : 0), 48 + Math.sin(clock * 12) * 1.5); ctx.font = `800 22px ${FONT}`; }
-    if (levelDeaths >= 3) { ctx.fillStyle = levelDeaths >= 10 ? '#e0312f' : '#ff8a5b'; ctx.font = `800 ${18 + Math.min(10, levelDeaths)}px ${FONT}`; ctx.fillText(`☠ ×${levelDeaths}`, 100, 80 + (levelDeaths >= 10 ? Math.sin(clock * 30) * 1.5 : 0)); ctx.font = `800 22px ${FONT}`; }
+    // one HUD strip: level label, chaos tag and the death streak share a panel
+    const label = li < 0 ? (customFrom === 'daily' ? `DAILY #${custom.daily}` : 'CUSTOM') : `W${worldOf(li) + 1} · ${subOf(li) + 1}/${sizeAt(li)}`;
+    ctx.font = `400 26px ${DISPLAY}`; let hw = ctx.measureText(label).width + 24; const parts2 = [];
+    if (chaos && li >= 0) { parts2.push(['CHAOS', '#ff4a3c']); }
+    if (levelDeaths >= 3) parts2.push([`☠ ${levelDeaths}`, levelDeaths >= 10 ? '#e0312f' : '#ff8a5b']);
+    ctx.font = `800 13px ${FONT}`; for (const [t] of parts2) hw += ctx.measureText(t).width + 18;
+    rr(ctx, 96, 30, hw, 36, 8); ctx.fillStyle = 'rgba(20,22,28,0.6)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.textAlign = 'left'; ctx.font = `400 26px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(label, 108, 49); let px = 108 + ctx.measureText(label).width + 14;
+    ctx.font = `800 13px ${FONT}`; for (const [t, col] of parts2) { ctx.fillStyle = col; ctx.fillText(t, px, 49 + (t === 'CHAOS' ? Math.sin(clock * 12) * 1.5 : 0)); px += ctx.measureText(t).width + 18; }
+    ctx.font = `800 22px ${FONT}`;
     // perk chip under the level label: what your skin is doing for you right now
     if (state === 'play' && li >= 0 && SKINS[skin].perk) {
       const k = skin, pk = PK(), bits = [];
@@ -2153,7 +2186,7 @@
       if (pk.charm) bits.push('♥ CHARM'); if (pk.lockIn) bits.push(lockT < 0.15 ? '◎ LOCKED IN' : '◎ LOCK IN'); if (pk.fear) bits.push('😨 FEAR'); if (pk.manifest) bits.push(manifest ? '✨ MANIFEST ready' : '✨ MANIFEST used');
       const txt = bits.join(' · '), on = pk.lives ? lives > 0 || shieldT > 0 : pk.manifest ? manifest > 0 : true;
       if (!txt) { /* no perk active */ } else {
-      ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'left'; const tw = ctx.measureText(txt).width + 18, cy = levelDeaths >= 3 ? 108 : 80;
+      ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'left'; const tw = ctx.measureText(txt).width + 18, cy = 82;
       const br = shieldT > 0 ? 0.35 + Math.abs(Math.sin(clock * 16)) * 0.5 : on ? 0.08 + Math.abs(Math.sin(clock * 2.2)) * 0.12 : 0;
       rr(ctx, 100, cy - 11, tw, 22, 11); ctx.fillStyle = 'rgba(20,22,28,0.6)'; ctx.fill(); if (br) { ctx.fillStyle = SKINS[k].tierCol + Math.round(br * 255).toString(16).padStart(2, '0'); ctx.fill(); } ctx.strokeStyle = on ? SKINS[k].tierCol : 'rgba(255,255,255,0.18)'; ctx.lineWidth = on ? 1.5 : 1; ctx.stroke();
       ctx.fillStyle = on ? SKINS[k].tierCol : 'rgba(244,241,234,0.4)'; ctx.fillText(txt, 109, cy + 1); ctx.font = `800 22px ${FONT}`;
@@ -2179,7 +2212,7 @@
   // Level / perk card: a cinematic band sweeps in from both sides, the title lands with a small overshoot,
   // the subtitle rises into place; everything slides up and out at the end. Cheap: flat fills, one text shadow.
   function drawCard() {
-    if (cardT > 1.9) return;
+    if (cardT > 1.9 || state === 'pause' || state === 'continue' || state === 'worldclear') return;
     const tIn = clamp(cardT / 0.28, 0, 1), tOut = clamp((cardT - 1.45) / 0.45, 0, 1), e = ease(tIn), a = (1 - tOut) * clamp(cardT / 0.12, 0, 1);
     const big = cardText ? cardText.big : li < 0 ? L.title : `${subOf(li) + 1} / ${sizeAt(li)}`, small = cardText ? cardText.small : `“${L.title}”`;
     const bandH = 170, by = 236 - tOut * 40, bw = W * e;
@@ -2274,11 +2307,11 @@
   // Touch controls: a left/right pad bottom-left, a big jump pad bottom-right. Zones are much larger than the drawn pads.
   function drawTouch() {
     if (!touchMode || !['play', 'dead', 'win', 'load', 'pause'].includes(state)) return;
-    const s = Math.min(sw, sh) * dpr, size = s * 0.2, y = cvs.height - size * 0.62 - s * 0.03, pad = s * 0.06;
+    const s = Math.min(sw, sh) * dpr, size = s * 0.23, y = cvs.height - size * 0.62 - s * 0.03, pad = s * 0.05;
     const btn = (x, w, on, kind) => {
       // frosted glass pad: soft fill, hairline edge, top highlight
       rr(ctx, x - w / 2, y - size / 2, w, size, size * 0.22);
-      ctx.fillStyle = on ? 'rgba(242,196,0,0.22)' : 'rgba(20,22,28,0.28)'; ctx.fill();
+      ctx.fillStyle = on ? 'rgba(242,196,0,0.34)' : 'rgba(20,22,28,0.2)'; ctx.fill();
       ctx.lineWidth = 1 * dpr; ctx.strokeStyle = on ? 'rgba(242,196,0,0.8)' : 'rgba(255,255,255,0.16)'; ctx.stroke();
       const hl = ctx.createLinearGradient(0, y - size / 2, 0, y); hl.addColorStop(0, 'rgba(255,255,255,0.10)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = hl; rr(ctx, x - w / 2, y - size / 2, w, size / 2, size * 0.22); ctx.fill();

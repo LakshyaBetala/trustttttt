@@ -48,3 +48,9 @@ License: https://pixabay.com/service/license-summary/ — free for commercial us
 ## Not obtained
 - Kenney "Platformer Pack Industrial" / "Physics Assets" / "Pirate Pack" (CC0, cartoon): kenney.nl serves zips only through a browser session; download manually from https://kenney.nl/assets/platformer-pack-industrial if the cartoon saw/spring/spikes/door/crate are wanted.
 - No free photoreal wrecking ball, coil spring, standalone cannonball, or hazard-stripe cutout was found under CC0/Pixabay terms. Stripes and a cannonball are trivial to draw procedurally; the chain can be cropped from chain-hoist-2479467.png.
+
+## fonts/ — Barlow Semi Condensed (SIL Open Font License 1.1)
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| BarlowSemiCondensed-SemiBold.ttf, BarlowSemiCondensed-SemiBoldItalic.ttf | https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed | Jeremy Tribby | OFL 1.1 — see fonts/OFL-Barlow.txt. Free for commercial use and embedding; no attribution required in the game. |
