@@ -86,7 +86,7 @@
         {
           tick(s, p, G) {
             once(s, 'a', p.tx >= 6, () => { G.popup('ad', 560, 0.6); G.popup('rate', 900, 0.1); G.say('AD: two ads. Both physical. Climb both.'); });
-            once(s, 'b', s.a && p.onGround && p.ty <= 9 && p.tx >= 9 && p.tx <= 18, () => { G.laser(460, 0.5); G.say('Rate 5 stars. Then run. The wall is coming.'); });
+            once(s, 'b', s.a && p.onGround && p.ty <= 9 && p.tx >= 9 && p.tx <= 18, () => { G.laser(460, 0.5); G.say('Rate the trap later. Run now. The wall is coming.'); });
           },
         },
         {
@@ -218,7 +218,7 @@
     },
     {
       title: 'The gauntlet (aura check)',
-      say: 'Ball, crumble, cannon, wall. The portal is honest. …why do you keep making it this far?',
+      say: 'Ball, crumble, cannon, wall. The portal is honest. You keep making it this far. Stop that.',
       taunt: 'It IS honest. You just died before it. Good. Good.',
       map: build(m => { m.pit(8, 14); m.fill(8, 14, 13, 13, 'C'); m.put(18, 12, '#'); m.spikes(25, 26); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
       hazards: [
@@ -396,7 +396,7 @@
       // portal is at spawn on the ceiling, over the whole course, past two "decorative" spike strips.
       title: 'He is the level now',
       intro: 'enter', outro: 'end', // the boss entrance and the ending (game.js scenes)
-      say: 'No more words. Just the balcony. The exit up there is real. I checked. Probably.',
+      say: 'Say less. Just the balcony. The exit up there is real. I checked. Probably.',
       taunt: 'Welcome back to the content, unc.',
       troll: [0],
       map: build(m => {
@@ -417,11 +417,11 @@
       variants: [
         {},
         {
-          say: 'No more words. The balcony exit is real. Lights stay on. I promise. I always promise.',
+          say: 'Say less. The balcony exit is real. Lights stay on. I promise. I always promise.',
           onTroll(s, p, G) { s.t = 1; G.card('YOU WIN', '"i checked. i lied."'); G.gravity(-1); G.addPortal(2, 1); G.riser(160, 1.0); G.dark(6); G.say('Last lie. Spawn. Ceiling. Lights off. Acid on. Me behind you. RUN.'); },
         },
         {
-          say: 'No more words. The balcony exit is real. Controls stay normal. Clean slate. For both of us.',
+          say: 'Say less. The balcony exit is real. Controls stay normal. Clean slate. For both of us.',
           onTroll(s, p, G) { s.t = 1; G.card('YOU WIN', '"i checked. i lied."'); G.gravity(-1); G.addPortal(2, 1); G.riser(160, 1.0); G.invert(true); s.inv = 1; G.say('Last lie. Spawn. Ceiling. Left is right. And I am right behind you.'); },
         },
       ],

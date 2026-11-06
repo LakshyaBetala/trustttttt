@@ -56,7 +56,7 @@
     D: G => { G.dark(99); G.card('LOW POWER MODE', '1% aura.'); },
     Q: G => { G.lag(0.5); G.say('Reconnecting...'); },
     U: G => { G.flipScreen(99); G.say('Up is down. Screen too.'); },
-    s: G => { G.size(16); G.say('Ratioed.'); },
+    s: G => { G.size(16); G.say('Fun size now. Same spikes.'); },
     a: (G, x, y, p) => { G.popup('ad', p.cx + 200, 0.8); G.say('AD: hot traps in your area. Tap now.'); },
     n: G => { G.dropBubble(0.6); G.say("I'm not part of the level. Don't look at me."); },
     X: G => G.calm(), // internal (two-screen dailies): the seam undoes screen one's gravity / controls / screen tricks

@@ -149,7 +149,7 @@
           say: 'Hold both springs. The ceiling spikes are decorative.',
           tick(s, p, G) {
             if (!s.a && !p.onGround && p.tx >= 19) { s.a = 1; G.lag(0.6); G.say('Reconnecting...'); }
-            if (!s.b && p.tx >= 26) { s.b = 1; G.popup('rate', 950, 0.5); G.say('Rate the level before you leave. Quickly.'); }
+            if (!s.b && p.tx >= 26) { s.b = 1; G.popup('rate', 950, 0.5); G.say('Rate this trap before you leave. Quickly.'); }
           },
         },
       ],

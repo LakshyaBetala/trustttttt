@@ -56,7 +56,7 @@
       { who: 'narr', t: 'i REGROUPED, unc. totally different thing.' },
       { who: 'narr', t: 'nobody was supposed to get this far. not one player. not even my mom.' },
       { who: 'mc', t: 'then stop talking and move.' },
-      { who: 'narr', t: 'no more words, then. i am the level now.', fx: 'grow' },
+      { who: 'narr', t: 'say less. i am the level now.', fx: 'grow' },
     ],
     end: [
       { who: 'narr', t: 'wait. wait wait wait.', fx: 'shrink' },
@@ -64,7 +64,7 @@
       { who: 'mc', t: 'was any of it real?' },
       { who: 'narr', t: 'the exits were. eventually.' },
       { who: 'narr', t: '3 viewers. all of them watching you. not me.' },
-      { who: 'mc', t: 'gg. that is what you kids say, right?' },
+      { who: 'mc', t: 'gg. no cap. …did i use that right?' },
       { who: 'narr', t: '…yeah. gg, unc. ending stream.', fx: 'off' },
       { who: 'sys', t: 'STREAM OFFLINE' },
     ],
@@ -145,7 +145,7 @@
       const n = Math.max(0, Math.floor((clock - (sc.live || clock)) / 0.8)), cx0 = fx + fw / 2 - 150;
       ctx.font = `700 10px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       for (let k = 0; k < 5; k++) { const m = n - k; if (m < 0) break; const y = fy + fh / 2 - 18 - k * 18; ctx.globalAlpha = Math.max(0, 1 - k * 0.2) * Math.min(1, pop);
-        ctx.fillStyle = ['#ff5fa2', '#3ef2ff', '#f2c400', '#7bc043'][m % 4]; ctx.fillText('@' + ['viewer1', 'bot2', 'mom'][m % 3], cx0, y); ctx.fillStyle = '#e8e8ee'; ctx.fillText(CHAT[m % CHAT.length], cx0 + 46, y, 98); }
+        ctx.fillStyle = ['#ff5fa2', '#3ef2ff', '#f2c400', '#7bc043'][m % 4]; ctx.fillText('@' + ['bot1', 'bot2', 'mom'][m % 3], cx0, y); ctx.fillStyle = '#e8e8ee'; ctx.fillText(CHAT[m % CHAT.length], cx0 + 46, y, 98); }
       ctx.globalAlpha = 1;
     }
     if (done) { // inside the stream: a tiny level, the hero on it
@@ -234,10 +234,10 @@
   const MENACE_HI = [
     "oh no. it's you. ok. ok. i'll be nice. customer service voice on.", "menace detected. the traps asked for a day off. i said no. i'm scared.",
     "hi bestie!! love the fit!! please don't look at the camera.", "chat keeps typing: he is cooked. chat means me.",
-    "new rule: i tell the truth now. not because i'm nice. because you're scary.",
+    "new rule: one true tip per level. not because i'm nice. because you're scary.",
   ];
   const BOSS_WORDS = ['skill issue', 'trust me', 'cope', 'ratio', 'sit down', 'no cap', 'cooked', 'mid', 'L', 'bye'];
-  const MENACE_YELP = ["AH. it flinched. it's scared of you too.", "the saw blinked first. respect.", "they slow down for you. honestly same.", "that trap just saw your face and panicked."];
+  const MENACE_YELP = ["AH. it flinched. it's scared of you too.", "the trap blinked first. respect.", "they slow down for you. honestly same.", "that trap just saw your face and panicked."];
   const MENACE_WIN = ["W. absolute menace. i'm not crying, you are.", "that door opened out of respect.", "clean. i'll tell the traps you were nice to them.", "certified menace behaviour. please leave."];
   let yelpT = -99;
   // Read the level and tell the truth about 1–2 things: fake floor tiles, a camera, an icicle, a cannon rhythm, a belt into something, lava, spikes, a fake exit.
@@ -270,17 +270,17 @@
     riser: ['the acid was patient. you were not fast.', 'drowned in a liquid that was clearly rising.', 'the floor is lava, remix: the floor is acid.'],
     cam: ['caught on camera. literally.', 'the beam stops at blocks. you stopped in the beam.', 'smile for the camera. no. not like that.'],
     drop: ['you stopped under an icicle. a dripping icicle.', 'the ice drips before it drops. that was the tell.', 'icicle: 1. standing still: 0.'],
-    crusher: ['it said heads up. it meant your head.', 'crushed. flatter than your 401k.', 'you heard the slam coming. you stayed.'],
+    crusher: ['the ceiling came down. you stayed. bold.', 'crushed. flatter than your 401k.', 'you heard the slam coming. you stayed.'],
     block: ['the ad blocked you. that is its whole job.', 'you got crushed by a popup. frame it.', 'skip ad in 5. you lasted 2.'],
     fake: ['that door was so fake it had a LinkedIn.', 'the real one is further. it always is.', 'fake exit. real death. classic.'],
   };
   const causeCount = {}; let lastCause = 'skill';
   const CAUSE_NAME = { bubble: 'words', boss: 'him. personally.', pit: 'fell in a hole', lava: 'lava', spikes: 'spikes', saw: 'the saw', ball: 'wrecking ball', cannon: 'cannonball', laser: 'the laser', riser: 'acid', cam: 'security camera', drop: 'icicle', crusher: 'crusher', block: 'a popup', fake: 'a fake exit', skill: 'skill issue' };
   const TAUNTS = [
-    'skill issue. certified.', 'caught in 4k. by a floor.', "it's giving L.", 'cooked. medium rare.', 'bro thought he was him.',
-    'the floor said "bet".', 'npc behaviour, respectfully.', 'lowkey tragic. highkey funny.', 'delulu was the solulu. until the spikes.', 'main character? nah. side quest.',
-    'you chose that. with your whole chest.', 'the floor took your aura. no refunds.', 'lock in, unc. or don\'t. mom is watching either way.', 'mid jump. mid life.', "unc jumped like it's 2009. it is not 2009.",
-    'you fumbled a straight line.', 'rizzless. frictionless. lifeless.', 'crying is free. aura is not.', 'clip it. post it. get ratioed.',
+    'that was an unc moment. respectfully.', 'caught in 4k. chat clipped it already.', "it's giving L.", 'cooked. medium rare.', 'bro thought he was him.',
+    'the level said "bet".', 'npc behaviour, respectfully.', 'lowkey tragic. highkey funny.', 'delulu was the solulu. until it wasn\'t.', 'main character? nah. side quest.',
+    'you chose that. with your whole chest.', 'the level took your aura. no refunds.', 'lock in, unc. or don\'t. my mom is watching either way.', 'mid jump. mid life.', "unc jumped like it's 2009. it is not 2009.",
+    'you fumbled a straight line.', 'rizzless. aura-less. lifeless.', 'crying is free. aura is not.', 'clip it. post it. get ratioed.',
     'that jump had a millennial pause in it.', 'your thumbs filed a complaint.', 'even the NPC is embarrassed for you.', 'that jump was a cry for help.', 'gravity: 1. you: still 0.', 'the traps are getting bored of you.', 'skill issue is now a medical term.', 'your ancestors watched that. they logged off.', 'bro got cooked by a free flash game.', 'your back made the noise again. chat heard it.',
   ];
   // In-game props only: styled as game cards, never as OS/system dialogs (store policy).
@@ -850,7 +850,7 @@
   const TIPS = [
     "Loading… the game doesn't actually load. This is for vibes.", 'Tip: the floor has a break animation. Watch it once.', 'Calibrating lies…',
     'Downloading skill… 404.', 'Your aura is being judged.', 'Hydrate. Then suffer.', 'Tip: jump. Or don\'t. Both are wrong.',
-    '99% of players quit here. You\'re the 1%. The bottom 1%.', 'Reticulating traps…', 'The narrator is stretching.', 'Tip: trust nothing. Especially tips.',
+    '99% of players quit here. You\'re the 1%. The bottom 1%.', 'Reticulating traps…', 'The narrator is… somewhere.', 'Tip: trust nothing. Especially tips.',
     'Hardest game ever made. Source: me.', '0.3% of players finish world 3. Allegedly.', 'Aura debt is a lifestyle.',
   ];
   let loadNext = -1, loadT = 0, loadTip = '', loadLabel = '';
@@ -1259,7 +1259,7 @@
     if (li >= 0 && !window.__tiBot) { // live commentary: standing around, pacing
       idleT = p.onGround && Math.abs(p.vx) < 5 ? idleT + dt : 0;
       if (idleT > 30 && state === 'play' && moved && li >= 0) unlock('afk');
-      if (idleT > 5 && !idleSaid) { idleSaid = true; say(['you good?', "the level won't solve itself. (it might.)", "afk? the saw isn't.", 'take your time. the acid is patient. (no.)'][deaths % 4]); narr.restoreAt = clock + 3; }
+      if (idleT > 5 && !idleSaid) { idleSaid = true; say(['you good?', "the level won't solve itself. (it might.)", "afk? the traps aren't.", 'take your time. the traps are patient. (they are not.)'][deaths % 4]); narr.restoreAt = clock + 3; }
       if (p.onGround && Math.abs(p.vx) > 60 && (!flips.length || Math.sign(p.vx) !== flips[flips.length - 1].d)) { flips.push({ d: Math.sign(p.vx), t: clock }); if (flips.length > 8) flips.shift(); }
       if (!paceSaid && flips.length >= 6 && clock - flips[0].t < 5) { paceSaid = true; say(["pacing won't help. it's the other way. (it isn't.)", 'left, right, left. the door is still there.'][deaths % 2]); narr.restoreAt = clock + 3; }
     }
@@ -1501,7 +1501,7 @@
     shieldT = 1.6; flashCol = '255,59,31'; shake = Math.max(shake, 0.6); sfx.slam(); buzz(60);
     for (let k = 0; k < 3; k++) G.later(k * 0.12, () => burst(p.x + p.w / 2, p.y + p.h / 2, 22, ['#ff3b1f', '#ff8c28', '#1a0a0a']));
     texts.push({ t: 'TERROR · it died of fright', x: cx, y: p.y - 30, life: 1.6, col: '#ff3b1f', size: 26, vy: -30 });
-    say(['IT RAN. it saw you and it RAN. new rule: nobody touches menace.', 'that trap just quit. on the spot. i am also considering quitting.', 'did that saw just faint??'][deaths % 3]); mood('shock', 2); narr.restoreAt = clock + 2.6;
+    say(['IT RAN. it saw you and it RAN. new rule: nobody touches menace.', 'that trap just quit. on the spot. i am also considering quitting.', 'did that trap just faint??'][deaths % 3]); mood('shock', 2); narr.restoreAt = clock + 2.6;
   }
   function die(reason) {
     if (shieldT > 0 && !WALL.has(reason) && state === 'play') return; // shield: nothing lethal lands, whoever asks
@@ -1531,14 +1531,14 @@
     shake = 0.7; flash = 1; flashCol = '255,46,99'; sfx.die(); buzz(45);
     if (li >= 0) { const m = deathMarks.get(li) || []; m.push({ x: clamp(p.x + p.w / 2, 12, W - 12), y: clamp(p.y + p.h / 2, 70, H - 14) }); if (m.length > 12) m.shift(); deathMarks.set(li, m); } // pit deaths mark the floor edge
     let line;
-    const RAGE = { 1: ['ok that one was free. the rest aren\'t.', 'tutorial over. welcome to trust issues.'][deaths % 2], 3: 'three. the floor has a win streak now.', 5: ['five. you\'re doing bits now.', 'five. same trap. same you. it\'s giving loop.'][deaths % 2], 7: 'seven. your thumbs are also lying to you.', 10: ['ten. double digits. what is the plan, genuinely.', '10 deaths. the traps put you in their bio.'][deaths % 2], 12: 'fine. a hint: skill issue.', 15: 'fifteen. i flipped the screen. you earned it.', 20: 'twenty. i said i\'d make it easier. i lied. shocker.', 25: 'twenty-five. uninstalling is a strategy too. no judgement. some judgement.', 30: 'thirty. hardest game ever made says hi. it\'s me. i\'m the game.' };
+    const RAGE = { 1: ['ok that one was free. the rest aren\'t.', 'tutorial over. welcome to trust issues.'][deaths % 2], 3: 'three. the level has a win streak now.', 5: ['five. you\'re doing bits now.', 'five. same trap. same you. it\'s giving loop.'][deaths % 2], 7: 'seven. your thumbs are also lying to you.', 10: ['ten. double digits. what is the plan, genuinely.', '10 deaths. the traps put you in their bio.'][deaths % 2], 12: 'fine. a hint: skill issue.', 15: 'fifteen. i flipped the screen. you earned it.', 20: 'twenty. i said i\'d make it easier. i lied. shocker.', 25: 'twenty-five. uninstalling is a strategy too. no judgement. some judgement.', 30: 'thirty. hardest game ever made says hi. it\'s me. i\'m the game.' };
     lastCause = reason || 'skill'; const cc = reason ? (causeCount[reason] = (causeCount[reason] || 0) + 1) : 0;
     const ft = Math.round(fearOf() * 4);
     if (ft && skin !== 'menace') line = FEAR_DEATH[ft][(deaths + levelDeaths) % 3];
     else if (RAGE[levelDeaths] && skin !== 'menace' && (levelDeaths > 1 || deaths === 1)) line = RAGE[levelDeaths]; // the 'first death' line only once per game: cause lines own the first death elsewhere
     else if (reason && CAUSE[reason] && skin !== 'menace' && (cc === 1 || cc % 3 === 0)) line = CAUSE[reason][(cc + deaths) % 3];
     else if (aura < 0 && levelDeaths % 3 === 0) line = `Aura debt: ${aura}. The shop doesn't take IOUs.`;
-    else if (levelDeaths === 1 && A.taunt && deaths % 3) line = A.taunt;
+    else if (levelDeaths === 1 && A.taunt && deaths % 3 && skin !== 'menace') line = A.taunt;
     else if (deaths % 7 === 0) line = `Death #${deaths}. Still trusting me?`;
     else if (skin === 'menace') line = TAUNTS_MENACE[(deaths + levelDeaths) % TAUNTS_MENACE.length];
     else { let i; do i = Math.floor(Math.random() * TAUNTS.length); while (i === lastTaunt); lastTaunt = i; line = TAUNTS[i]; }
@@ -3086,6 +3086,7 @@
   };
   const onKeyUp = e => { if (typing(e)) return; const a = KEYS[e.code]; if (a) input[a] = false; };
   addEventListener('keydown', onKeyDown); addEventListener('keyup', onKeyUp);
+  for (const ev of ['pointerdown', 'touchstart']) addEventListener(ev, () => unlockAudio(), { passive: true }); // the first touch anywhere (even on the loading cover) starts the sound
 
   const touches = new Map();
   // Zones follow the drawn pads (left pad 0.06–0.26 s, right pad 0.28–0.48 s, jump pad on the right; s = short screen side):

@@ -37,7 +37,7 @@
       taunt: 'That ad was load-bearing.',
       map: build(m => { m.fill(21, 30, 9, 12, '#'); m.put(2, 12, 'P'); m.put(28, 8, 'O'); }),
       tick(s, p, G) {
-        if (!s.a && p.tx >= 12) { s.a = 1; G.popup('ad', 600, 0.9); G.say('AD: hot singles in your level.'); }
+        if (!s.a && p.tx >= 12) { s.a = 1; G.popup('ad', 600, 0.9); G.say('AD: hot traps in your area. Tap now.'); }
         if (s.a && !s.b && p.onGround && p.ty <= 8 && p.tx >= 21) { s.b = 1; G.movePortal(0, 3, 12); G.laser(-340, 0.3); G.say('Portal moved to spawn. Run. Bye.'); }
       },
     },
@@ -91,7 +91,7 @@
       variants: [
         { tick(s, p, G) { if (!s.a && p.tx >= 20) { s.a = 1; G.say("...that's it. That's the level. Walk."); } } },
         { tick(s, p, G) { if (!s.a && p.tx >= 26) { s.a = 1; s.back = 1; G.movePortal(0, 22, 12); G.say('The door is shy. Go back. Yes, back.'); } } },
-        { tick(s, p, G) { if (!s.a && p.tx >= 12) { s.a = 1; G.popup('rate', p.cx - 260, 0.6); G.say('Rate the hardest level. Five stars. Behind you.'); } } },
+        { tick(s, p, G) { if (!s.a && p.tx >= 12) { s.a = 1; G.popup('rate', p.cx - 260, 0.6); G.say('Rate this trap. Five stars. Behind you.'); } } },
       ],
     },
     {

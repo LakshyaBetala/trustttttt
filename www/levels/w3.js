@@ -49,7 +49,7 @@
           },
         },
         {
-          say: 'gc: "rate us 5 stars and the cannon stops". (it does not)',
+          say: 'gc: "say sorry to the cannon and it stops". (it does not)',
           tick(s, p, G) {
             if (!s.a && p.tx >= 5) { s.a = 1; G.laser(240, 0.6); G.say('gc: "RUN RUN RUN"'); }
             if (!s.b && p.tx >= 17) { s.b = 1; G.popup('rate', 1100, 0.6); G.movePortal(0, 28, 10); G.say('gc: "portal is on the stars now"'); }
