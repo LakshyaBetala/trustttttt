@@ -421,7 +421,7 @@
   function test() {
     const v = C.validate(rows);
     if (!v.ok) { api.toast(v.errors[0]); api.sfx.die(); return; }
-    tourEnd('tutorial done. now beat your own trap. no pressure. (pressure.)');
+    tourEnd('tutorial done. now beat your own trap. no pressure. 😐');
     save(); const level = C.compile({ title, say: `${title}. Made by you. Trust yourself? Lol.`, rows }); level.rows = rows.slice();
     api.play(level);
   }
@@ -436,7 +436,7 @@
       : d >= 5 ? "evil. i'm proud."
       : d > 0 ? `${d} death${d > 1 ? 's' : ''}. solid. one more lie and it's art.`
       : k >= 3 ? 'a buffet of lies. i respect the hustle.' : 'it works. barely legal. ship it.';
-    const tip = !traps ? '' : !/[CFT!]/.test(flat) ? 'tip: a fake floor hits different.' : !/[or]/.test(flat) ? "tip: add a fake exit. trust me. (don't.)" : '';
+    const tip = !traps ? '' : !/[CFT!]/.test(flat) ? 'tip: a fake floor hits different.' : !/[or]/.test(flat) ? "tip: add a fake exit. trust me." : '';
     return { n, line, tip, head: ['mid.', "it's giving effort.", 'lowkey evil.', 'diabolical.', 'this level ate. no crumbs.'][n - 1], rating: `TRUST ISSUES: ${n}/5`, t0: -1, fx: 0 };
   }
   function verified(level, deaths) { if (level && level.rows) { verifiedHash = C.hashRows(level.rows); save(); api.toast('Verified. SHARE unlocked.'); review = rate(level.rows, deaths); } }

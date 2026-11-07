@@ -166,7 +166,7 @@
       ],
     },
     {
-      title: 'Deadlift (you)',
+      title: 'Deadlift',
       say: 'Deadlift. Pick up the whole gym. With your back. Gravity is negotiable.',
       taunt: 'Back snapped. Thought so.',
       map: build(m => { m.ceiling(); m.fill(11, 12, 1, 1, 'v'); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
@@ -207,7 +207,7 @@
       ],
     },
     {
-      title: 'Touch grass (fake grass)',
+      title: 'Touch grass',
       say: 'Last set. Touch the grass at the end and you are free. I would never lie on a rest day.',
       taunt: 'Grass was fake. Like your gains.',
       troll: [0],

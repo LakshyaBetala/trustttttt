@@ -4,7 +4,7 @@
 
   const T = 40, W = 1280, H = 720, STEP = 1 / 120, GHOST_DELAY = 60;
   // level size in tiles (set per level; single-screen levels are 32×18 and the camera never moves) and the camera
-  let COLS = 32, ROWS = 18, LW = W, LH = H, camX = 0, camY = 0, tk = 1;
+  let COLS = 32, ROWS = 18, LW = W, LH = H, camX = 0, camY = 0, camPX = 0, camPY = 0, tk = 1; // camP*: camera at the previous sim step (frames interpolate)
   const PH = {
     g: 2400, jv: 820, run: 330, accG: 4200, accA: 2600, maxFall: 1100, coyote: 0.09, buffer: 0.12, cut: 2.2,
     hang: 0.6, hangV: 90, slide: 140, wjx: 360, wjy: 780, wjLock: 0.14, wallCoyote: 0.1, spring: 1250,
@@ -41,7 +41,10 @@
       { who: 'narr', t: 'welcome to my game. five worlds. no checkpoints. i give tips. you trust me.' },
       { who: 'mc', t: 'last time someone said "trust me" i bought crypto.' },
       { who: 'narr', t: 'clear all five and i end the stream. you go home. no cap.' },
-      { who: 'mc', t: 'no cap. …is that good? fine. i beat every flash game in 2009.' },
+      { who: 'mc', t: 'no cap? what is no cap. is that good? is it a hat thing?' },
+      { who: 'narr', t: 'OMG this UNCCCCC!!! 😭😭', fx: 'omg', m: 'shock' },
+      { who: 'narr', t: 'no cap = no lie. NO. LIE. it is not a hat. bro. BRO. it is 2026.', m: 'sus' },
+      { who: 'mc', t: 'ok. no cap. fine. i was him in 2009. i beat every flash game.' },
       { who: 'narr', t: "he said 2009. chat, clip that. it's giving final words." },
     ],
     gone: [
@@ -106,6 +109,7 @@
     if (l.fx === 'swap') { sc.swap = clock; sfx.zap(); if (!REDUCE) shake = Math.max(shake, 0.5); buzz(80); flash = 0.5; flashCol = '224,49,47'; }
     if (l.fx === 'fake') sc.fake = clock;
     if (l.fx === 'mom') { sc.mom = clock; sfx.live(); }
+    if (l.fx === 'omg') { if (!REDUCE) shake = Math.max(shake, 0.45); buzz(40); sfx.pop(); sc.headTo = 2.8; }
     if (l.fx === 'capture') { sc.cap = clock; sfx.zap(); if (!REDUCE) shake = Math.max(shake, 0.5); buzz(60); flash = 0.5; flashCol = '224,49,47'; }
   }
   function endScene() { const sc = scene; store.set('seen_' + sc.id, true); stopRain(sc); scene = null; sc.after(); }
@@ -159,9 +163,12 @@
     9: [['bot2', 'the floor said bet'], ['bot1', 'stick figure era']],
     10: [['bot1', 'no checkpoints is evil'], ['mom', 'trust your mother, not him']],
     11: [['bot2', 'CRYPTO 💀💀'], ['bot1', 'unc has lore']],
-    12: [['bot1', 'he is lying btw'], ['bot2', 'no cap (cap)']],
-    13: [['bot2', 'famous last words'], ['bot1', '2009 💀'], ['mom', 'you can do it!!']],
-    14: [['bot1', 'CLIPPED'], ['bot2', 'W'], ['mom', 'W (what does W mean)']],
+    12: [['bot1', 'he is lying btw'], ['bot2', 'no cap 🧢']],
+    13: [['bot1', 'is it a hat thing 💀💀'], ['bot2', 'UNC NOOOO'], ['mom', 'what is no cap sweetie']],
+    14: [['bot2', 'OMG THIS UNC'], ['bot1', 'he is so cooked'], ['bot2', 'unc is the main character fr']],
+    15: [['bot1', 'google it unc'], ['mom', 'no lie! i learned something today']],
+    16: [['bot2', 'famous last words'], ['bot1', '2009 💀'], ['mom', 'you can do it!!']],
+    17: [['bot1', 'CLIPPED'], ['bot2', 'W'], ['mom', 'W!! what does W mean']],
   };
   const MAIN_W = 940; // the stream's video area; the chat panel takes the rest
   function drawIntroStage(sc) {
@@ -217,12 +224,12 @@
     8: [['bot2', 'uh oh'], ['no_thoughts', 'he has the phone'], ['bot1', 'UNO REVERSE INCOMING']],
     9: [['bot1', 'NO WAY'], ['bot2', 'HE PUT HIM IN THE GAME'], ['xX_unc_Xx', 'JUSTICE'], ['mom', 'is that allowed'], ['clip_goblin', 'CLIP CLIP CLIP']],
     10: [['bot1', 'he said the line 😭'], ['mid_enjoyer', 'stick figure era'], ['ratio_king', 'the floor IS tiles']],
-    11: [['bot2', 'unc is a natural'], ['touchgrass99', 'trust me (do not)'], ['npc_7', 'new streamer just dropped']],
+    11: [['bot2', 'unc is a natural'], ['touchgrass99', 'trust me bro 🤞'], ['npc_7', 'new streamer just dropped']],
     12: [['bot1', 'FAKE EXIT LMAOOO'], ['skibidi_dev', 'bro trusted the door'], ['bot2', 'karma']],
     13: [['mom', 'subscribed ❤️'], ['mom', 'sorry sweetie'], ['bot1', 'MOM SWITCHED SIDES']],
     14: [['ratio_king', 'PERFECT USAGE'], ['bot2', 'unc learned slang'], ['clip_goblin', 'frame it']],
-    15: [['bot1', 'let him out (dont)'], ['no_thoughts', 'five more worlds']],
-    16: [['bot1', 'GG'], ['bot2', 'GG'], ['mom', 'GG (good game)'], ['xX_unc_Xx', 'legend']],
+    15: [['bot1', 'let him out. jk keep him'], ['no_thoughts', 'five more worlds']],
+    16: [['bot1', 'GG'], ['bot2', 'GG'], ['mom', 'gg sweetie!! is that right'], ['xX_unc_Xx', 'legend']],
   };
   // the narrator, stuck in his own game: a red stick body under his head
   function drawNarrMini(x, y, walk) {
@@ -348,7 +355,7 @@
       ctx.save(); ctx.translate(px, py); ctx.rotate(-0.25); rr(ctx, -6, -10, 12, 20, 3); ctx.fillStyle = '#16161c'; ctx.fill(); ctx.fillStyle = `rgba(120,200,255,${lit})`; ctx.fillRect(-4.5, -8, 9, 15); ctx.restore();
       if (sc.tap && sc.i <= 2) { const u = enter(sc.tap, 0.35); ctx.save(); ctx.globalAlpha = u; ctx.translate(px + 18, py - 66 - u * 8); ctx.scale(0.95 + 0.05 * u, 0.95 + 0.05 * u);
         rr(ctx, -6, -24, 184, 50, 8); ctx.fillStyle = '#fff6c8'; ctx.fill(); ctx.strokeStyle = '#e0312f'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.font = `900 15px ${FONT}`; ctx.fillStyle = '#e0312f'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('FREE FLASH GAMES', 6, -8); ctx.font = `800 11px ${FONT}`; ctx.fillStyle = '#333'; ctx.fillText('like 2009 · no ads (lie) · TAP ▶', 6, 11); ctx.restore(); }
+        ctx.font = `900 15px ${FONT}`; ctx.fillStyle = '#e0312f'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('FREE FLASH GAMES', 6, -8); ctx.font = `800 11px ${FONT}`; ctx.fillStyle = '#333'; ctx.fillText('like 2009 · no ads · TAP ▶', 6, 11); ctx.restore(); }
     }
     if (sc.cap) return;
     introHero = { x: hx0, y: hy0, s: 2.3 }; drawPlayer(hx0, hy0, 2.3, 0, SKINS[skin], walking ? 'walk' : 'idle');
@@ -520,7 +527,7 @@
   ];
   // In-game props only: styled as game cards, never as OS/system dialogs (store policy).
   const POPUPS = {
-    ad: { w: 360, h: 120, title: 'Sponsored (not really)', body: 'New traps near you. Tap to die.', foot: 'SKIP AD IN 5 · fake ad, real block' },
+    ad: { w: 360, h: 120, title: 'Sponsored', body: 'New traps near you. Tap to die.', foot: 'SKIP AD IN 5 · fake ad, real block' },
     rate: { w: 300, h: 90, title: 'Rate this trap?', body: '★★★★★', foot: 'the stars are also a trap' },
     battery: { w: 260, h: 70, title: '⚡ 1% aura', body: 'Low Aura Mode on', foot: '' },
     easy: { w: 330, h: 104, title: 'EASY MODE unlocked', body: 'TAP TO ENABLE', foot: 'tapping does nothing. enabling does nothing.' },
@@ -616,7 +623,7 @@
   const WORLD_AURA = 40, RECLEAR_AURA = 10, ALL_WORLDS_AURA = 100, SUB_AURA = 3; // +3 first clear of a sublevel, −1 per death, +40 first world clear, +10 re-clear, +100 once for all five worlds
 
   const cvs = document.getElementById('c');
-  const ctx = cvs.getContext('2d');
+  const ctx = cvs.getContext('2d', { alpha: false }); // opaque: every frame paints the full background; cheaper to composite on phones
 
   // ---------- storage (best effort: may be blocked) ----------
   const store = {
@@ -661,11 +668,11 @@
     if (!ac || vScale < 0.03) return; vol *= vScale;
     const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const att = Math.min(0.006, dur * 0.2); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); // soft attack: no click
     o.connect(g); g.connect(bus()); o.start(t); o.stop(t + dur + 0.05);
   }
   // noise(dur, vol, freq, type='lowpass', when=0): filtered noise burst. All sounds are synthesized; gains stay ≤ 0.2.
-  function noise(dur, vol, freq, type = 'lowpass', when = 0) {
+  function noise(dur, vol, freq, type = 'lowpass', when = 0, f1 = 0) { // f1: sweep the filter to f1 over the sound (whooshes)
     if (!ac || vScale < 0.03) return; vol *= vScale;
     if (!noiseBuf) {
       noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
@@ -673,8 +680,8 @@
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
     const t = ac.currentTime + when, src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-    src.buffer = noiseBuf; f.type = type; f.frequency.value = freq; if (type === 'bandpass') f.Q.value = 2.5;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.buffer = noiseBuf; f.type = type; f.frequency.setValueAtTime(freq, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur); if (type === 'bandpass') f.Q.value = 2.5;
+    const att = Math.min(0.008, dur * 0.2); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(f); f.connect(g); g.connect(bus()); src.start(t); src.stop(t + dur + 0.05);
   }
   const sfx = {
@@ -685,8 +692,8 @@
     // death: a wet crunch, a body thud, then a low boom that hangs
     die: () => { const v = SKINS[skin].voice || {}; noise(0.08, 0.18, 2400, 'bandpass'); noise(0.3, 0.16, 700); tone((v.pitch || 1) * 300, 45, 0.45, 'sawtooth', 0.045); tone(70, 30, 0.6, 'sine', 0.12, 0.03); if (v.die) v.die(); },
     win: () => { [523, 659, 784, 1047].forEach((f, i) => { tone(f, f, 0.16, 'triangle', 0.06, i * 0.07); tone(f * 2, f * 2, 0.12, 'sine', 0.02, i * 0.07); }); noise(0.25, 0.03, 6000, 'highpass', 0.28); },
-    collapse: () => { noise(0.55, 0.18, 380); tone(60, 30, 0.5, 'sine', 0.1); noise(0.3, 0.06, 1500, 'bandpass', 0.1); },
-    crack: () => { noise(0.12, 0.14, 2200, 'bandpass'); noise(0.08, 0.08, 3800, 'highpass', 0.06); },
+    collapse: () => { noise(0.5, 0.11, 380, 'lowpass', 0, 160); tone(58, 32, 0.5, 'sine', 0.07); noise(0.25, 0.035, 1500, 'bandpass', 0.08); }, // stone giving way: rumble + debris
+    crack: () => { noise(0.09, 0.08, 2000, 'bandpass'); noise(0.06, 0.04, 3600, 'highpass', 0.04); },
     shatter: () => { for (let i = 0; i < 4; i++) tone(2400 + i * 700, 1800 + i * 500, 0.12, 'triangle', 0.025, i * 0.03); noise(0.2, 0.08, 5000, 'highpass'); },
     pop: () => { tone(1000, 180, 0.09, 'square', 0.04); noise(0.03, 0.04, 3000, 'highpass'); },
     flip: () => tone(180, 900, 0.3, 'triangle', 0.06),
@@ -696,24 +703,24 @@
     tick: () => tone(1400, 1400, 0.012, 'square', 0.008),
     boom: () => { noise(0.08, 0.2, 900, 'bandpass'); noise(0.35, 0.16, 300); tone(110, 35, 0.3, 'sine', 0.14); },
     sizzle: () => { noise(0.5, 0.2, 2600, 'bandpass'); noise(0.4, 0.08, 400); },
-    laser: () => { tone(1800, 900, 0.25, 'sawtooth', 0.04); noise(0.25, 0.06, 4000, 'highpass'); },
+    laser: () => { tone(110, 112, 0.5, 'sawtooth', 0.02); tone(220, 224, 0.5, 'sine', 0.025); noise(0.3, 0.02, 3000, 'highpass'); }, // laser powering up: an electric hum
     achievement: () => { [660, 880, 1320].forEach((f, i) => tone(f, f, 0.2, 'triangle', 0.06, i * 0.09)); noise(0.3, 0.03, 7000, 'highpass', 0.2); },
     // the opening: a phone ding, the stream going live, the capture zap, feed static, chat pops
     notify: () => { tone(1320, 1320, 0.09, 'sine', 0.05); tone(1760, 1760, 0.14, 'sine', 0.05, 0.1); },
     live: () => { [392, 523, 659, 784].forEach((f, i) => tone(f, f * 1.01, 0.12, 'square', 0.028, i * 0.06)); noise(0.5, 0.04, 3000, 'highpass', 0.05); },
     zap: () => { tone(1600, 80, 0.7, 'sawtooth', 0.05); noise(0.6, 0.12, 1200, 'bandpass'); tone(60, 30, 0.8, 'sine', 0.12, 0.1); },
     static: () => noise(0.28, 0.1, 5000, 'highpass'),
-    chat: () => tone(1900 + Math.random() * 300, 2100, 0.03, 'sine', 0.012),
+    chat: () => tone(1900 + Math.random() * 300, 2100, 0.03, 'sine', 0.008),
     // props: every trap has its own voice; the positional ones go through at() so off-screen traps stay quiet
-    thump: () => { tone(150, 46, 0.18, 'sine', 0.13); noise(0.1, 0.12, 900); noise(0.05, 0.05, 2600, 'bandpass'); }, // cannon
-    shink: () => { tone(2600, 1700, 0.09, 'triangle', 0.05); noise(0.07, 0.09, 6500, 'highpass'); }, // spikes pop out
-    nope: () => { tone(160, 150, 0.15, 'square', 0.05); tone(118, 110, 0.26, 'square', 0.05, 0.15); }, // a fake exit
-    swoosh: () => { noise(0.34, 0.11, 650, 'bandpass'); tone(85, 55, 0.3, 'sine', 0.035); }, // wrecking ball at the bottom of its swing
-    creak: () => { tone(100, 72, 0.3, 'sawtooth', 0.03); noise(0.14, 0.07, 1800, 'bandpass', 0.04); }, // the floor is about to go
-    bip: () => tone(1250, 1250, 0.05, 'square', 0.025), // a camera beam sweeping close
-    trombone: () => [392, 370, 349, 294].forEach((f, i) => tone(f, i === 3 ? f * 0.94 : f, i === 3 ? 0.55 : 0.22, 'sawtooth', 0.026, i * 0.24)), // the checkpoint walks off
-    blop: () => tone(130 + Math.random() * 90, 48, 0.14, 'sine', 0.06), // lava bubble
-    rise: () => { tone(55, 130, 0.9, 'sine', 0.09); noise(0.9, 0.06, 500); }, // acid starts rising
+    thump: () => { tone(95, 38, 0.26, 'sine', 0.065); noise(0.16, 0.06, 420); noise(0.035, 0.03, 1400, 'bandpass'); }, // cannon: low boom, a puff of air, a short crack
+    shink: () => { tone(3150, 2900, 0.12, 'triangle', 0.016); tone(4270, 4050, 0.09, 'triangle', 0.011, 0.005); noise(0.05, 0.03, 7000, 'highpass'); }, // spikes: two ringing metal partials and a scrape
+    nope: () => { tone(220, 210, 0.13, 'triangle', 0.035); tone(165, 158, 0.2, 'triangle', 0.035, 0.12); }, // a fake exit: soft two-note "nuh-uh"
+    swoosh: () => noise(0.42, 0.09, 260, 'bandpass', 0, 900), // wrecking ball: air rushing past, filter sweeps up as it passes
+    creak: () => { noise(0.22, 0.035, 320, 'bandpass', 0, 220); tone(118, 86, 0.24, 'triangle', 0.016); noise(0.05, 0.025, 2400, 'bandpass', 0.12); }, // floor about to go: a grinding groan and one small crack
+    bip: () => tone(1800, 1800, 0.035, 'sine', 0.01), // camera: a quiet servo chirp
+    trombone: () => [392, 370, 349, 294].forEach((f, i) => tone(f, i === 3 ? f * 0.94 : f, i === 3 ? 0.5 : 0.2, 'triangle', 0.022, i * 0.22)), // the checkpoint walks off
+    blop: () => { const f = 160 + Math.random() * 120; tone(f, f * 2.6, 0.06, 'sine', 0.03); }, // lava bubble: a pop rises in pitch
+    rise: () => { tone(55, 95, 1.0, 'sine', 0.035); noise(1.0, 0.03, 380, 'lowpass', 0, 700); }, // acid starts rising: a deep gurgle
     stamp: () => { tone(90, 50, 0.22, 'square', 0.08); noise(0.15, 0.2, 1500, 'bandpass'); }, // a grade slams down
     viral: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.18, 'square', 0.03, i * 0.05)); noise(0.6, 0.05, 6000, 'highpass', 0.25); },
   };
@@ -723,14 +730,14 @@
   // Nodes exist only while a prop is in earshot, so a quiet room costs nothing.
   const loopNoise = () => { const n = ac.createBufferSource(); n.buffer = noiseBuf; n.loop = true; return n; };
   const LOOPS = {
-    saw: () => { const a = ac.createOscillator(), b = ac.createOscillator(), f = ac.createBiquadFilter(); a.type = b.type = 'sawtooth'; a.frequency.value = 230; b.frequency.value = 237; f.type = 'bandpass'; f.frequency.value = 1700; f.Q.value = 1.5; a.connect(f); b.connect(f); return { srcs: [a, b], out: f, vol: 0.05 }; },
-    belt: () => { const n = loopNoise(), f = ac.createBiquadFilter(), o = ac.createOscillator(), g = ac.createGain(); f.type = 'lowpass'; f.frequency.value = 320; o.type = 'square'; o.frequency.value = 55; g.gain.value = 0.25; n.connect(f); o.connect(g); g.connect(f); return { srcs: [n, o], out: f, vol: 0.09 }; },
-    lava: () => { const n = loopNoise(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 160; n.connect(f); return { srcs: [n], out: f, vol: 0.16 }; },
-    acid: () => { const n = loopNoise(), f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2400; n.connect(f); return { srcs: [n], out: f, vol: 0.05 }; },
-    laser: () => { const a = ac.createOscillator(), b = ac.createOscillator(), f = ac.createBiquadFilter(); a.type = 'sawtooth'; b.type = 'square'; a.frequency.value = 92; b.frequency.value = 184.6; f.type = 'lowpass'; f.frequency.value = 1100; a.connect(f); b.connect(f); return { srcs: [a, b], out: f, vol: 0.045 }; },
-    motor: () => { const o = ac.createOscillator(), n = loopNoise(), f = ac.createBiquadFilter(); o.type = 'triangle'; o.frequency.value = 68; f.type = 'lowpass'; f.frequency.value = 600; n.connect(f); o.connect(f); return { srcs: [o, n], out: f, vol: 0.06 }; },
+    saw: () => { const a = ac.createOscillator(), b = ac.createOscillator(), f = ac.createBiquadFilter(); a.type = b.type = 'sawtooth'; a.frequency.value = 230; b.frequency.value = 237; f.type = 'bandpass'; f.frequency.value = 1700; f.Q.value = 1.5; a.connect(f); b.connect(f); return { srcs: [a, b], out: f, vol: 0.028 }; },
+    belt: () => { const n = loopNoise(), f = ac.createBiquadFilter(), o = ac.createOscillator(), g = ac.createGain(); f.type = 'lowpass'; f.frequency.value = 320; o.type = 'square'; o.frequency.value = 55; g.gain.value = 0.25; n.connect(f); o.connect(g); g.connect(f); return { srcs: [n, o], out: f, vol: 0.05 }; },
+    lava: () => { const n = loopNoise(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 160; n.connect(f); return { srcs: [n], out: f, vol: 0.08 }; },
+    acid: () => { const n = loopNoise(), f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2400; n.connect(f); return { srcs: [n], out: f, vol: 0.03 }; },
+    laser: () => { const a = ac.createOscillator(), b = ac.createOscillator(), f = ac.createBiquadFilter(); a.type = 'sawtooth'; b.type = 'square'; a.frequency.value = 92; b.frequency.value = 184.6; f.type = 'lowpass'; f.frequency.value = 1100; a.connect(f); b.connect(f); return { srcs: [a, b], out: f, vol: 0.028 }; },
+    motor: () => { const o = ac.createOscillator(), n = loopNoise(), f = ac.createBiquadFilter(); o.type = 'triangle'; o.frequency.value = 68; f.type = 'lowpass'; f.frequency.value = 600; n.connect(f); o.connect(f); return { srcs: [o, n], out: f, vol: 0.035 }; },
   };
-  const loops = {}; let loopT = 0, blopT = 0;
+  const loops = {}; let loopT = 0, blopT = 0, creakT = -9;
   function ambience(dt) { // every step; re-picks the two loudest sources ten times a second
     if (!ac || !noiseBuf || (loopT -= dt) > 0) return; loopT = 0.1;
     const want = {};
@@ -751,7 +758,7 @@
       L.g.gain.setTargetAtTime(v * L.vol, ac.currentTime, 0.12);
       if (v > 0) L.off = 0; else if (!L.off) L.off = clock; else if (clock - L.off > 0.7) { L.srcs.forEach(q => { try { q.stop(); } catch (e) { /* already stopped */ } }); L.g.disconnect(); delete loops[k]; }
     }
-    if (top.includes('lava') && (blopT -= 0.1) <= 0) { blopT = 0.25 + Math.random() * 0.6; vScale = 0.3 + 0.7 * want.lava; sfx.blop(); vScale = 1; }
+    if (top.includes('lava') && (blopT -= 0.1) <= 0) { blopT = 0.7 + Math.random() * 1.2; vScale = 0.2 + 0.4 * want.lava; sfx.blop(); vScale = 1; }
   }
 
   // W5's last level: dying within a few tiles of the real exit gets the slow-mo, the zoom, the stamp and a crying narrator
@@ -768,31 +775,32 @@
   // quiet while you concentrate. Viewers grow with your progress. Text only: cheap on battery.
   const CHATTERS = [['bot1', '#3ef2ff'], ['bot2', '#9be36b'], ['mom', '#ff7ab8'], ['xX_unc_Xx', '#f2c400'], ['skibidi_dev', '#ff8a3d'], ['mid_enjoyer', '#b28cff'], ['touchgrass99', '#7bc043'], ['ratio_king', '#ff5fa2'], ['npc_7', '#9aa0aa'], ['lowkey_lurker', '#5bc0eb'], ['clip_goblin', '#ffd76a'], ['no_thoughts', '#c9ced6']];
   const CHAT_LINES = {
-    start: ['new level who dis', 'lock in unc', 'here we go again', 'this one looks normal (it is not)', 'he is SO back', 'chat be nice', 'i have a bad feeling about this'],
-    retry: ['attempt {n} 💀', 'again 😭', 'he keeps coming back', 'run it back', 'ok THIS is the one', 'unc is not giving up'],
+    start: ['new level who dis', 'lock in unc', 'here we go again 😭', 'this one looks normal 🤨', 'he is SO back', 'chat is this real', 'unc check the back brace first', 'erm what the sigma', 'i have a bad feeling about this', 'aura farming arc starts NOW'],
+    retry: ['attempt {n} 💀', 'again 😭', 'bro is NOT giving up', 'run it back unc', 'ok THIS is the one. copium', 'unc is crashing out', 'pookie try again', 'the definition of insanity is this guy'],
     death: {
-      spikes: ['the spikes were RIGHT there', 'spikes 1, unc 0', 'pointy floor got him'], fake: ['bro trusted the door 😭', 'FAKE EXIT LMAOOO', 'it said exit tho'],
-      lava: ['he is cooked. literally', 'lava said hi', 'that is a hot tub now'], pit: ['into the void', 'the floor was optional', 'gravity diff'],
-      saw: ['the saw was spinning for a reason', 'sliced 💀', 'saw diff'], ball: ['wrecking ball moment', 'BONK', 'he came in like a—'],
-      cannon: ['headshot', 'cannon had aim', 'should have ducked'], laser: ['the red wall was not a vibe', 'outrun by a laser 😭'],
-      riser: ['the acid was RIGHT there', 'swimming lessons needed'], drop: ['icicle ratio', 'dont stand under stuff unc'],
-      cam: ['caught in 4k', 'the camera saw EVERYTHING'], boss: ['HE GOT HIM', 'narr8r is cracked', 'boss diff'], bubble: ['words hurt fr', 'killed by a speech bubble 😭'],
-      any: ['L', 'unlucky', 'clip it', 'nah that was crazy', 'skill issue (affectionate)', 'F', 'my heart', '💀💀💀'],
+      spikes: ['the spikes were RIGHT there', 'spikes 1, unc 0', 'pointy floor diff', 'he walked into it like an NPC'], fake: ['bro trusted the door 😭', 'FAKE EXIT LMAOOO', 'it said exit tho', 'trust issues is the name of the game unc'],
+      lava: ['he is cooked. literally', 'lava said hi', 'unc got air fried', 'only in ohio'], pit: ['into the void', 'the floor was optional', 'gravity diff', 'he fell off. literally'],
+      saw: ['sliced 💀', 'the saw was spinning for a reason', 'saw diff', 'fanum taxed by a saw'], ball: ['BONK', 'wrecking ball moment', 'he came in like a—', 'unc got bonked'],
+      cannon: ['headshot', 'cannon had aim', 'should have ducked unc', 'cannon is him fr'], laser: ['the red wall was not a vibe', 'outrun by a laser 😭', 'laser diff'],
+      riser: ['the acid was RIGHT there', 'swimming lessons needed', 'unc cannot swim confirmed'], drop: ['icicle ratio', 'dont stand under stuff unc', 'brain freeze'],
+      cam: ['caught in 4k', 'the camera saw EVERYTHING', 'security footage goes crazy'], boss: ['HE GOT HIM', 'narr8r is cracked', 'boss diff', 'final boss said sit down'], bubble: ['words hurt fr', 'killed by a speech bubble 😭', 'got yapped to death'],
+      any: ['L', 'L + ratio', 'clip it', '-1000 aura', 'skill issue fr', 'F in chat', 'unc fell off', 'he is cooked', '💀💀💀', 'NPC behaviour', 'bro thinks he is him', 'my disappointment is immeasurable'],
     },
-    same: ['same trap {k} times 💀', 'he keeps doing that', 'pattern recognition: 0', 'learning arc loading…'],
-    close: ['OOOH', 'that was CLOSE', 'by a pixel', 'my heart cant take this', 'clean dodge'],
-    flag: ['the checkpoint LEFT 💀', 'checkpoint said bye', 'trust issues fr', 'it had legs??'],
-    flip: ['UPSIDE DOWN??', 'gravity said nah', 'ceiling is the floor now'], dark: ['who turned off the lights', 'blackout arc', 'i cant see either'],
-    invert: ['controls flipped lmaooo', 'left is right now', 'his thumbs are confused'], moved: ['IT MOVED 💀', 'the exit ran away', 'scripted'],
-    streak: ['he is LOCKED in', 'clean so far…', 'W run??', 'dont choke dont choke', 'ok he is kinda good', 'cooking'],
-    idle: ['is he afk', 'unc fell asleep', 'hello??', 'thinking arc', 'he is scared lol'],
-    win: ['W', 'GG', 'clean', 'EZ (it was not)', 'LETS GOOO', 'W unc'], first: ['FIRST TRY??', 'sus. first try', 'no way that was first try'],
+    same: ['same trap {k} times 💀', 'he keeps doing that', 'pattern recognition: 0', 'learning arc loading…', 'unc has a type and it is that trap', 'groundhog day ahh run'],
+    close: ['OOOH', 'that was CLOSE', 'by a pixel', 'my heart cant take this', 'clean dodge', 'aura +100', 'sheeesh'],
+    flag: ['the checkpoint LEFT 💀', 'checkpoint said bye', 'trust issues fr', 'it had legs??', 'even the checkpoint ghosted him'],
+    flip: ['UPSIDE DOWN??', 'gravity said nah', 'ceiling is the floor now', 'australia mode'], dark: ['who turned off the lights', 'blackout arc', 'i cant see either', 'unc forgot to pay the electric bill'],
+    invert: ['controls flipped lmaooo', 'left is right now', 'his thumbs are confused', 'unc brain buffering'], moved: ['IT MOVED 💀', 'the exit ran away', 'scripted', 'exit said not today'],
+    streak: ['he is LOCKED in', 'unc is cooking', 'W run??', 'dont choke dont choke', 'ok he is kinda him', 'aura farming rn', 'lowkey cracked', 'mewing on the traps', 'unc got that dawg in him'],
+    idle: ['is he afk', 'unc fell asleep', 'hello??', 'thinking arc', 'he is scared lol', 'unc reading the terms and conditions', 'bro is buffering'],
+    win: ['W', 'W unc', 'GG', 'ate that', 'no crumbs', 'LETS GOOO', 'unc is goated', 'him fr', 'aura +1000', 'sheeeesh', 'EZ 🗿', 'that was clean ngl'],
+    first: ['FIRST TRY??', 'sus. first try', 'no way that was first try', 'unc is HIM', 'speedrunner arc'],
     soclose: ['NOOOOOO', 'final level diff 💀', 'clip it clip it', 'the narrator is cooking him', 'cry and retry unc', 'run it back'],
-    boss: ['RUN UNC RUN', 'HE IS THE LEVEL NOW', 'this is the final boss??'], flee: ['THE NARRATOR IS RUNNING 💀', 'uno reverse', 'chase him unc'],
-    sweat: ['the narrator is SWEATING 💀', 'narr8r hiding from unc lmao', 'he is scared of the fit'],
+    boss: ['RUN UNC RUN', 'HE IS THE LEVEL NOW', 'final boss music in my head', 'this is the final boss??'], flee: ['THE NARRATOR IS RUNNING 💀', 'uno reverse', 'chase him unc', 'narr8r scared of the fit'],
+    sweat: ['the narrator is SWEATING 💀', 'narr8r hiding from unc lmao', 'he is scared of the fit', 'narr8r -1000 aura'],
   };
   const CHAT_TRUTH = { floor: 'psst some floor ahead breaks. jump it', lava: 'the lava is real btw', win: 'glass only holds while it glows', cam: 'hide under a block from the camera', drop: 'dont stop under the icicle', cannon: 'the cannon is on a beat. go between shots', ball: 'wait for the far swing then go', flag: 'the checkpoint is fake. dont stop on it', fake: 'one door is fake. the real one is further', troll: 'the exit moves when you touch it. be ready' };
-  let chatOn = null, chatQ = [], chatMsgs = [], chatGap = 0, streakT = 0, streakX = 0, chatIdle = 0, chatBoost = 1, chatBase = 4, chatA = 1;
+  let chatPing = -9, chatOn = null, chatQ = [], chatMsgs = [], chatGap = 0, streakT = 0, streakX = 0, chatIdle = 0, chatBoost = 1, chatBase = 4, chatA = 1;
   const chatCd = {}, pickChat = a => a[Math.floor(Math.random() * a.length)];
   const chatEnabled = () => (chatOn === null ? (chatOn = store.get('chatOn', true)) : chatOn) && !window.__tiBot && (li >= 0 || customFrom === 'daily');
   const fmtView = n => (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n));
@@ -826,27 +834,32 @@
       if (chatIdle > 5) { chatIdle = -20; chatSay(CHAT_LINES.idle); }
     }
     chatGap -= dt;
-    if (chatQ.length && chatGap <= 0 && clock >= chatQ[0].at) { const c = chatQ.shift(); c.t0 = clock; chatMsgs.push(c); if (chatMsgs.length > 4) chatMsgs.shift(); chatGap = 0.32; if (state !== 'play' || Math.random() < 0.5) sfx.chat(); }
+    if (chatQ.length && chatGap <= 0 && clock >= chatQ[0].at) { const c = chatQ.shift(); c.t0 = clock; chatMsgs.push(c); if (chatMsgs.length > 4) chatMsgs.shift(); chatGap = 0.32; if (state !== 'play' && clock - chatPing > 1.2) { chatPing = clock; sfx.chat(); } } // pings only off-play, rate-limited
     while (chatMsgs.length && clock - chatMsgs[0].t0 > 6) chatMsgs.shift();
   }
-  function drawChat() { // top-left under the level label; fades when the hero runs behind it
+  function drawChat() { // top-left under the level label: a slim glass card; fades when the hero runs behind it
     if (!chatEnabled()) return;
-    const x = 24, y0 = 112, hx = p.x + p.w / 2 - camX, hy = p.y + p.h / 2 - camY, inside = state === 'play' && hx < 400 && hy > y0 - 40 && hy < y0 + 150;
-    chatA += ((inside ? 0.2 : 1) - chatA) * 0.15;
-    ctx.save(); ctx.globalAlpha = chatA; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = Math.floor(clock * 2) % 2 ? '#e0312f' : '#8a1d1c'; ctx.beginPath(); ctx.arc(x + 5, y0, 4, 0, Math.PI * 2); ctx.fill();
-    ctx.font = `800 13px ${FONT}`; ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillText(`LIVE · 👁 ${fmtView(Math.round(chatBase * chatBoost))}`, x + 15, y0 + 2); ctx.fillStyle = 'rgba(244,241,234,0.8)'; ctx.fillText(`LIVE · 👁 ${fmtView(Math.round(chatBase * chatBoost))}`, x + 14, y0 + 1);
-    let y = y0 + 26;
+    const x = 20, y0 = 104, w = 312, n = chatMsgs.length, h = 34 + n * 25, hx = p.x + p.w / 2 - camX, hy = p.y + p.h / 2 - camY, inside = state === 'play' && hx < x + w + 30 && hy > y0 - 30 && hy < y0 + h + 30;
+    chatA += ((inside ? 0.18 : 1) - chatA) * 0.15;
+    ctx.save(); ctx.globalAlpha = chatA; ctx.textBaseline = 'middle';
+    rr(ctx, x, y0, w, h, 12); ctx.fillStyle = 'rgba(12,11,20,0.46)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = 'rgba(145,70,255,0.85)'; ctx.fillRect(x, y0 + 10, 3, h - 20);
+    rr(ctx, x + 12, y0 + 8, 46, 18, 5); ctx.fillStyle = '#e0312f'; ctx.fill(); // LIVE pill
+    ctx.fillStyle = Math.floor(clock * 2) % 2 ? '#fff' : 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.arc(x + 20, y0 + 17, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.font = `800 11px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText('LIVE', x + 26, y0 + 17.5);
+    ctx.font = `700 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.7)'; ctx.fillText(`👁 ${fmtView(Math.round(chatBase * chatBoost))}  ·  stream chat`, x + 66, y0 + 17.5);
+    let y = y0 + 42;
     for (const c of chatMsgs) {
-      const age = clock - c.t0, a = Math.min(1, age / 0.2) * Math.min(1, (6 - age) / 0.6), dy = (1 - Math.min(1, age / 0.2)) * 8;
+      const age = clock - c.t0, a = Math.min(1, age / 0.18) * Math.min(1, (6 - age) / 0.6), dx = (1 - EASE_OUT(Math.min(1, age / 0.25))) * -14;
       ctx.globalAlpha = chatA * Math.max(0, a);
-      ctx.font = `800 15px ${FONT}`; const nm = c.u + ':', nw = ctx.measureText(nm + ' ').width;
-      ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillText(nm, x + 1, y + dy + 1.5); ctx.fillStyle = c.col; ctx.fillText(nm, x, y + dy);
-      ctx.font = `600 15px ${FONT}`; ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillText(c.m, x + nw + 1, y + dy + 1.5); ctx.fillStyle = '#f4f1ea'; ctx.fillText(c.m, x + nw, y + dy);
-      y += 24;
+      rr(ctx, x + 12 + dx, y - 7, 14, 14, 4); ctx.fillStyle = c.col; ctx.fill(); ctx.font = `900 9px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#111'; ctx.fillText(c.u === 'mom' ? '♥' : c.u.replace(/[^a-z]/gi, '')[0].toUpperCase(), x + 19 + dx, y + 0.5);
+      ctx.textAlign = 'left'; ctx.font = `800 14px ${FONT}`; const nm = c.u + ':', nw = ctx.measureText(nm + ' ').width; ctx.fillStyle = c.col; ctx.fillText(nm, x + 32 + dx, y);
+      ctx.font = `600 14px ${FONT}`; ctx.fillStyle = '#f2f0f8'; ctx.fillText(c.m, x + 32 + nw + dx, y, w - 44 - nw);
+      y += 25;
     }
     ctx.restore();
   }
+
 
   const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* no haptics */ } };
 
@@ -902,7 +915,7 @@
   }
   // Adaptive resolution: if gameplay frames run slow (weak GPU), the canvas resolution steps down until it is smooth, and
   // steps back up when there is headroom. The choice is remembered per device.
-  let resScale = 1, resCeil = 1, perfN = 0, perfSum = 0, perfFastT = 0; // resCeil: never climb back to a scale that proved too slow
+  let resUp = false, resScale = 1, resCeil = 1, perfN = 0, perfSum = 0, perfFastT = 0; // resCeil: never climb back to a scale that proved too slow
   function perfSample(ms) {
     if (state !== 'play' || ms > 250) return; // only gameplay frames; ignore stalls from tab switches
     perfN++; perfSum += ms;
@@ -910,7 +923,7 @@
     const avg = perfSum / perfN; perfN = 0; perfSum = 0;
     const target = 1000 / (saverOn() ? 30 : 60);
     if (avg > target * 1.45 && resScale > 0.45) { resCeil = Math.min(resCeil, resScale * 0.95); resScale = Math.max(0.45, resScale * 0.8); perfFastT = 0; store.set('resScale', resScale); resize(); }
-    else if (avg < target * 1.08 && resScale < resCeil) { if ((perfFastT += 1) >= 4) { perfFastT = 0; resScale = Math.min(resCeil, resScale / 0.85); store.set('resScale', resScale); resize(); } }
+    else if (avg < target * 1.08 && resScale < resCeil) { if ((perfFastT += 1) >= 4) { perfFastT = 0; resUp = true; } } // applied on the next level load
     else perfFastT = 0;
   }
   function resize() {
@@ -1105,7 +1118,7 @@
   const gateOf = () => 0;
   // Spice: random per-attempt events on top of the fixed variant. All cosmetic or physical-but-avoidable (the easy-mode popup
   // is a block like the ad). Chosen fresh every attempt so no two tries feel identical.
-  const NPC_LINES = ['gg', 'skip this one fr', 'the exit is fake btw', 'i did this first try', 'bro is still here?', 'jump. no wait.', 'you dropped this: 👑 (jk)', 'my cousin beat this blindfolded', 'the floor is lava. jk. spikes.', 'i rated this trap 1 star. it rated me 0.', 'not an npc. you are tho.', 'lock in.'];
+  const NPC_LINES = ['gg', 'skip this one fr', 'the exit is fake btw', 'i did this first try', 'bro is still here?', 'jump. no wait.', 'you dropped this: 👑', 'my cousin beat this blindfolded', 'the floor is lava. jk. spikes.', 'i rated this trap 1 star. it rated me 0.', 'not an npc. you are tho.', 'lock in.'];
   let mercy = false, runDeaths = 0, perkSaves = 0, saveT = 0; // perkSaves: times the skin's perk made the difference this world run // deaths since this world run started (Flawless achievement)
   // CHAOS ∞: one endless run of single-screen rooms, a checkpoint every 5 (a death sends you back to it); from room 6 the
   // game-changing curveballs join, and room 10, 15, 20… are blackouts;
@@ -1126,7 +1139,7 @@
   const blackout = () => !!endless && endless.depth >= 9 && endless.depth % 5 === 4;
   const CHAOS_HYPE = { 5: 'checkpoint. chat is awake now. the curveballs are real from here.', 9: 'room 10. lights out. every fifth room is a blackout now. vibes only.',
     15: 'room 16?? my mom just followed. do not embarrass me.', 20: 'tempo is maxed. you are faster than my wi-fi. respectfully, how.',
-    30: "ok you're him. (i am still not ending the stream.)", 50: 'fifty rooms. this is my whole channel now.' };
+    30: "ok you're him. stream is NOT ending tho.", 50: 'fifty rooms. this is my whole channel now.' };
   function endlessNext() {
     endless.depth++;
     if (endless.depth > endless.best) { endless.best = endless.depth; store.set('endlessBest', endless.best); aura += 2; auraPulse = 1; saveMeta(); floatText('+2 AURA · new depth', '#f2c400'); if (endless.depth >= 10) unlock('chaos'); }
@@ -1138,7 +1151,7 @@
   // Curveballs. Levels play the same every time (same traps, same props), so worlds 1–4 only get jokes. World 5 (one per
   // level attempt) and the Daily also get the ones that touch the game: popup block, picture freeze, gravity + hands.
   const SPICE = [
-    () => say(['Pro tip: jump now. Trust.', 'Hold still for 3 seconds. Trust me.', 'There is a secret exit behind you. (No.)', 'The next trap is a lie. This sentence too.', 'Your friend did this one first try. Allegedly.'][Math.floor(Math.random() * 5)]),
+    () => say(['Pro tip: jump now. Trust.', 'Hold still for 3 seconds. Trust me.', 'There is a secret exit behind you. trust.', 'The next trap is a lie. This sentence too.', 'Your friend did this one first try. Allegedly.'][Math.floor(Math.random() * 5)]),
     () => G.card('LEVEL SKIPPED', 'jk. you wish.'),
     () => toast('🏆 Achievement: still here'),
     () => { auraShown = -99; auraShake = 0.6; texts.push({ t: 'AURA −∞', x: p.x + p.w / 2, y: p.y - 24, life: 0.8, col: '#e0312f', size: 22, vy: -30 }); },
@@ -1441,7 +1454,7 @@
   const TEMPO = [1, 1.08, 1.14, 1.2, 1.25];
   const tempo = () => li < 0 ? 1 : endless ? Math.max(TEMPO[worldOf(li)] || 1, ENDLESS_TEMPO(endless.depth)) : TEMPO[worldOf(li)] || 1;
   const fearOf = () => li >= 0 && worldOf(li) === WORLDS.length - 1 && subOf(li) <= 12 ? clamp((subOf(li) - 8) / 4, 0, 1) : 0; // levels 10–13 only: gone on 14, back as the boss on 15
-  const FEAR_TAILS = [[''], [' …right?', ' (i think)', ' ok?'], [' please.', ' …why are you still here.', ' stop looking at me.'], [' PLEASE.', ' i am begging.', ' you are scaring chat.'], [' i am leaving after this.', ' i mean it. i am leaving.', ' my hands are shaking.']];
+  const FEAR_TAILS = [[''], [' …right?', ' i think', ' ok?'], [' please.', ' …why are you still here.', ' stop looking at me.'], [' PLEASE.', ' i am begging.', ' you are scaring chat.'], [' i am leaving after this.', ' i mean it. i am leaving.', ' my hands are shaking.']];
   const FEAR_DEATH = [
     [],
     ['ha. see? you die. like everyone. right?', 'that was the trap working. as designed. by me. on purpose.', 'ok you died but you looked very confident. stop that.'],
@@ -1533,6 +1546,7 @@
   let custom = null, customFrom = 'title';
   function loadLevel(i) {
     li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0; chatEvent('start');
+    if (resUp) { resUp = false; resScale = Math.min(resCeil, resScale / 0.85); store.set('resScale', resScale); resize(); }
     cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
     const wasRewind = rewinding;
     const save1 = PK().lives || PK().terror; // GOAT halo / Menace terror: one save every world run
@@ -1567,10 +1581,10 @@
     mercy = false; // removed: a level must have the same traps every time // the panic level: suddenly nothing is there
     spiceAt = (li >= 0 || customFrom === 'daily') && forcedVariant < 0 && !window.__tiBot && (chaos || w5 || customFrom === 'daily' || Math.random() < 0.35) && !L.intro && !L.absent ? clock + 1 + Math.random() * 3 : 0; // humans only: bots verify the base level
     A = Object.assign({}, L, vs[variantIdx] || {});
-    if (mercy) { A = Object.assign({}, A, { hazards: [], tick: null, onJump: null, onTroll: L.onTroll, say: ['…this one is free. no trap. i swear. (for once.)', 'nothing here. walk. yes it is suspicious.', 'free level. why are you not moving.'][deaths % 3] }); }
+    if (mercy) { A = Object.assign({}, A, { hazards: [], tick: null, onJump: null, onTroll: L.onTroll, say: ['…this one is free. no trap. i swear.', 'nothing here. walk. yes it is suspicious.', 'free level. why are you not moving.'][deaths % 3] }); }
     grid = (A.map || L.map).map(r => r.split(''));
     const ti2 = li < 0 ? 0 : worldOf(li); if (ti2 !== themeIdx) { themeIdx = ti2; bgLayer = renderBg(); for (const e of embers) e.c = theme().ember; }
-    ROWS = grid.length; COLS = grid[0].length; LW = COLS * T; LH = ROWS * T; camX = camY = 0; tk = Math.min(k, Math.sqrt(14e6 / (LW * LH)));
+    ROWS = grid.length; COLS = grid[0].length; LW = COLS * T; LH = ROWS * T; camX = camY = camPX = camPY = 0; tk = Math.min(k, Math.sqrt(14e6 / (LW * LH)));
     portals = [];
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
       const c = grid[y][x];
@@ -1594,7 +1608,7 @@
     spikeAnim.clear(); crumbles.clear(); springAnim.clear(); rebuildSpikes(); tilesDirty = true;
     state = 'play'; stateT = 0;
     // rage escalation: the game gets pettier the longer you are stuck on one sublevel
-    if (levelDeaths === 10) G.later(0.3, () => G.card('HINT', 'go left. (there is nothing left.)'));
+    if (levelDeaths === 10) G.later(0.3, () => G.card('HINT', 'go left. trust me.'));
     if (levelDeaths >= 15 && levelDeaths % 5 === 0) flipT = 2;
     if (levelDeaths === 20) G.later(0.3, () => G.card('SKILL ISSUE DETECTED', 'easier mode: no.'));
   }
@@ -1700,7 +1714,7 @@
       const fy = grav > 0 ? Math.floor((p.y + p.h + 1) / T) : Math.floor((p.y - 1) / T);
       for (let tx = Math.floor(p.x / T); tx <= Math.floor((p.x + p.w - 0.01) / T); tx++) {
         const key = fy * COLS + tx, c = tileAt(tx, fy);
-        if ((c === 'C' || c === 'F') && !crumbles.has(key)) { crumbles.set(key, { t: 0, gone: false, noReturn: c === 'F', img: tileImg(tx, fy), seed: hash(tx, fy, 3) }); markTiles(tx, fy, tx, fy); sfx.crack(); sfx.creak(); }
+        if ((c === 'C' || c === 'F') && !crumbles.has(key)) { crumbles.set(key, { t: 0, gone: false, noReturn: c === 'F', img: tileImg(tx, fy), seed: hash(tx, fy, 3) }); markTiles(tx, fy, tx, fy); if (clock - creakT > 0.35) { creakT = clock; sfx.crack(); sfx.creak(); } } // one creak per step, not per tile
       }
     }
     if (p.onGround && !p.ride) {
@@ -1721,9 +1735,9 @@
     if (li >= 0 && !window.__tiBot) { // live commentary: standing around, pacing
       idleT = p.onGround && Math.abs(p.vx) < 5 ? idleT + dt : 0;
       if (idleT > 30 && state === 'play' && moved && li >= 0) unlock('afk');
-      if (idleT > 5 && !idleSaid) { idleSaid = true; say(['you good?', "the level won't solve itself. (it might.)", "afk? the traps aren't.", 'take your time. the traps are patient. (they are not.)'][deaths % 4]); narr.restoreAt = clock + 3; }
+      if (idleT > 5 && !idleSaid) { idleSaid = true; say(['you good?', "the level won't solve itself. move.", "afk? the traps aren't.", 'take your time. the traps are patient.'][deaths % 4]); narr.restoreAt = clock + 3; }
       if (p.onGround && Math.abs(p.vx) > 60 && (!flips.length || Math.sign(p.vx) !== flips[flips.length - 1].d)) { flips.push({ d: Math.sign(p.vx), t: clock }); if (flips.length > 8) flips.shift(); }
-      if (!paceSaid && flips.length >= 6 && clock - flips[0].t < 5) { paceSaid = true; say(["pacing won't help. it's the other way. (it isn't.)", 'left, right, left. the door is still there.'][deaths % 2]); narr.restoreAt = clock + 3; }
+      if (!paceSaid && flips.length >= 6 && clock - flips[0].t < 5) { paceSaid = true; say(["pacing won't help. it's the other way.", 'left, right, left. the door is still there.'][deaths % 2]); narr.restoreAt = clock + 3; }
     }
     if (A.tick) A.tick(s, view(), G, dt);
     checkHazards();
@@ -1803,7 +1817,7 @@
           if (h.bx > -900) { h.fv += 1500 * dt * fs; h.by += h.fv * dt * fs; if (h.by > LH + 100 || solid(Math.floor(h.bx / T), Math.floor((h.by + h.r) / T))) { burst(h.bx, h.by + h.r, 18, ['#5b6069', '#8e949d', '#6a4a36']); shake = Math.max(shake, 0.35); sfx.boom(); buzz(30); h.bx = h.by = -999; } }
         } else {
           const a = (h.amp || 1.1) * Math.sin(h.t * h.speed); h.bx = h.x * T + Math.sin(a) * h.len; h.by = h.y * T + Math.cos(a) * h.len;
-          const sg = a > 0; if (h.sg !== undefined && sg !== h.sg) at(h.bx, h.by, sfx.swoosh); h.sg = sg; // whoosh through the bottom of each swing
+          const sg = a > 0; if (h.sg !== undefined && sg !== h.sg) at(h.bx, h.by, sfx.swoosh, 380); h.sg = sg; // whoosh through the bottom of each swing
           // snap: past column h.snap, the moment the ball is right over your head, the chain gives (fixed rule, timing is yours)
           if (h.snap !== undefined && (p.x + p.w / 2) / T >= h.snap && Math.abs(h.bx - (p.x + p.w / 2)) < 36 && h.by < p.y - 110) { h.fv = 0; sfx.crack(); texts.push({ t: 'SNAP', x: h.bx, y: h.by - 40, life: 0.9, col: '#ff4a3c', size: 26, vy: -30 }); }
         }
@@ -1834,7 +1848,7 @@
         const cx = (h.x + 0.5) * T, cy = (h.y + 1) * T, dx = Math.sin(a), dy = Math.cos(a);
         let len = 0; while (len < 900) { const px = cx + dx * len, py = cy + dy * len; if (px < 0 || px > LW || py > LH || solid(Math.floor(px / T), Math.floor(py / T))) break; len += 10; }
         h.bx = cx; h.by = cy; h.ex = cx + dx * len; h.ey = cy + dy * len;
-        if (state === 'play' && clock - (h.bip || 0) > 0.45) { const qx = p.x + p.w / 2 - cx, qy = p.y + p.h / 2 - cy, u = clamp(qx * dx + qy * dy, 0, len); if (Math.hypot(qx - dx * u, qy - dy * u) < 90) { h.bip = clock; sfx.bip(); } } // the beam is close: beep
+        if (state === 'play' && clock - (h.bip || 0) > 1.2) { const qx = p.x + p.w / 2 - cx, qy = p.y + p.h / 2 - cy, u = clamp(qx * dx + qy * dy, 0, len); if (Math.hypot(qx - dx * u, qy - dy * u) < 90) { h.bip = clock; sfx.bip(); } } // the beam is close: beep
       }
       else if (h.type === 'flag') {
         // st 0 waiting → 1 cheering (planted, text) → 2 walking off → 3 gone
@@ -2095,6 +2109,7 @@
   // narrator box dock: 0 = top, 1 = bottom. It falls to the bottom when gravity flips or the hero climbs high, on a soft spring
   let dock = 0, dockV = 0, dockWant = 0, narrA = 1, hudA = 1;
   function update(dt) {
+    camPX = camX; camPY = camY;
     if (state === 'play') { const hy = p.y + p.h / 2 - camY; dockWant = grav < 0 || hy < (dockWant ? 250 : 160) ? 1 : 0; } else if (state === 'load' || state === 'title') dockWant = 0;
     dockV += ((dockWant - dock) * 120 - dockV * 17) * dt; dock = clamp(dock + dockV * dt, -0.03, 1.03);
     if (state === 'play') {
@@ -2298,10 +2313,9 @@
       menHide += ((near ? 1 : 0) - menHide) * 0.14; // Menace: the narrator ducks behind the screen edge when you come close
       const top = dock < 0.5, hideY = (bh + 18) * 0.8 * menHide * (top ? -1 : 1), jit = men ? Math.sin(clock * 70) * (0.8 + 2.2 * menHide) : 0;
       ctx.save(); ctx.globalAlpha = narrA; ctx.translate(W / 2 + jit, ty + hideY); ctx.rotate(clamp(dockV * 0.012, -0.07, 0.07)); ctx.scale(sc, sc); drawBubble(-b.w / 2, 0, b.w, b.h);
-      if (men) { // 💦 off the webcam, and a tiny voice from behind the edge
-        const cs = Math.min(56, b.h - 14), ph = (clock % 1.3) / 1.3; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.globalAlpha = narrA * (1 - ph); ctx.font = `${22 + 10 * menHide}px ${FONT}`; ctx.fillText('💦', -b.w / 2 + cs + 6 + ph * 10, top ? b.h + 8 + ph * 22 : -8 - ph * 22);
-        if (menHide > 0.4) { ctx.globalAlpha = clamp((menHide - 0.4) / 0.4, 0, 1); ctx.font = `italic 800 22px ${FONT}`; ctx.fillStyle = '#9fd8ff'; ctx.fillText(['eep.', 'nope.', 'pls no.', 'hi. bye.'][Math.floor(clock / 2.5) % 4], 0, top ? b.h + 22 : -22); }
+      if (men) { // a tiny voice from behind the screen edge
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                if (menHide > 0.4) { ctx.globalAlpha = clamp((menHide - 0.4) / 0.4, 0, 1); ctx.font = `italic 800 22px ${FONT}`; ctx.fillStyle = '#9fd8ff'; ctx.fillText(['eep.', 'nope.', 'pls no.', 'hi. bye.'][Math.floor(clock / 2.5) % 4], 0, top ? b.h + 22 : -22); }
       }
       ctx.restore();
     }
@@ -3527,7 +3541,7 @@
   let endBurst = 0;
   const RANKS = [[200, 'CERTIFIED MENACE', '#ff3b1f'], [600, 'UNC ENERGY', '#f2c400'], [1e9, 'PROFESSIONAL SUFFERER', '#3ef2ff']];
   const rankOf = d => RANKS.find(q => d <= q[0]);
-  const CREDITS = [['unc_irl', 'thanks for watching ❤️', '#f2c400'], ['bot1', 'a game by almmatix', '#3ef2ff'], ['bot2', 'traps: the narrator (all of them)', '#9be36b'], ['mom', 'subscribed. so proud of you unc', '#ff7ab8'], ['clip_goblin', 'every death: clipped', '#ffd76a'], ['lowkey_narr8r', 'pls let me out of level 1', '#e0312f'], ['xX_unc_Xx', 'you are the GOAT. no cap.', '#f2c400'], ['bot1', 'go outside. (after one more run)', '#3ef2ff']];
+  const CREDITS = [['unc_irl', 'thanks for watching ❤️', '#f2c400'], ['bot1', 'a game by almmatix', '#3ef2ff'], ['bot2', 'traps: the narrator. all of them.', '#9be36b'], ['mom', 'subscribed. so proud of you unc', '#ff7ab8'], ['clip_goblin', 'every death: clipped', '#ffd76a'], ['lowkey_narr8r', 'pls let me out of level 1', '#e0312f'], ['xX_unc_Xx', 'you are the GOAT. no cap.', '#f2c400'], ['bot1', 'go outside. after one more run tho', '#3ef2ff']];
   let endStamped = false;
   function drawEnd() {
     // the finale: confetti, the logo drops in, a gold banner slams, your rank stamps down, stats count up, and the credits
@@ -3662,23 +3676,26 @@
   // Zones follow the drawn pads (left pad 0.06–0.26 s, right pad 0.28–0.48 s, jump pad on the right; s = short screen side):
   // the old 18% split cut the right pad in half, so its left half registered as LEFT and the hero "refused to go back".
   const zone = x => { const sc = Math.min(sw, sh); return x < sc * 0.27 ? 'l' : x < sc * 0.5 ? 'r' : x > sw * 0.5 ? 'j' : null; };
-  function syncTouch() {
-    const z = new Set(touches.values());
-    if (z.has('j') && !input.j) input.jPressed = true;
-    input.l = z.has('l'); input.r = z.has('r'); input.j = z.has('j');
-    for (const v of touches.values()) if (v === 'l' || v === 'r') lastDir = v === 'r' ? 1 : -1; // most recent finger decides
+  let touchJ = false;
+  function syncTouch() { // derives input from the fingers that are down right now (no allocation: runs every frame)
+    let l = false, r = false, j = false;
+    for (const v of touches.values()) { if (v === 'l') { l = true; lastDir = -1; } else if (v === 'r') { r = true; lastDir = 1; } else if (v === 'j') j = true; }
+    if (j && !touchJ) input.jPressed = true; touchJ = j; // a jump press is a new jump finger, never a re-sync
+    input.l = l; input.r = r; input.j = j;
   }
+  const moveZone = x => (x < Math.min(sw, sh) * 0.27 ? 'l' : 'r'); // a move finger slides between the pads; no dead gap
   cvs.addEventListener('touchstart', e => {
     e.preventDefault(); touchMode = true;
-    const t0 = e.changedTouches[0];
-    if (t0 && tap(t0.clientX, t0.clientY) === 'btn') return; // a swallowed tap (load wipe, continue) still registers the thumb on its pad
-    for (const t of e.changedTouches) touches.set(t.identifier, zone(t.clientX));
+    for (const t of e.changedTouches) {
+      if (tap(t.clientX, t.clientY) === 'btn' && state !== 'play' && state !== 'load' && state !== 'dead' && state !== 'win') continue; // a menu button ate this finger
+      const z = zone(t.clientX); if (z) touches.set(t.identifier, z); // load wipes and HUD taps still register the thumb on its pad
+    }
     syncTouch();
   }, { passive: false });
   cvs.addEventListener('touchmove', e => {
     e.preventDefault();
     if (state === 'editor') { const t0 = e.changedTouches[0]; if (t0) pointerMove(t0.clientX, t0.clientY); return; }
-    for (const t of e.changedTouches) if (touches.has(t.identifier)) touches.set(t.identifier, zone(t.clientX));
+    for (const t of e.changedTouches) { const v = touches.get(t.identifier); if (v === 'l' || v === 'r') touches.set(t.identifier, moveZone(t.clientX)); } // jump stays jump
     syncTouch();
   }, { passive: false });
   const lift = e => { e.preventDefault(); pointerUp(); for (const t of e.changedTouches) touches.delete(t.identifier); syncTouch(); };
@@ -3688,7 +3705,7 @@
   cvs.addEventListener('mousedown', e => { mouseDown = true; tap(e.clientX, e.clientY); });
   cvs.addEventListener('mousemove', e => { if (mouseDown) pointerMove(e.clientX, e.clientY); });
   addEventListener('mouseup', () => { mouseDown = false; pointerUp(); });
-  addEventListener('blur', () => { touches.clear(); input.l = input.r = input.j = false; });
+  addEventListener('blur', () => { touches.clear(); touchJ = false; input.l = input.r = input.j = false; });
 
   // shortcut: test hook for test/bot.js level-solver; harmless in release, remove if you want zero globals.
   window.__ti = {
@@ -3739,11 +3756,12 @@
   if (MONEY()) { MONEY().onGrant = grantSku; MONEY().init({ release: RELEASE }).catch(() => {}); } // consent first, then ads and the store
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { claimDaily(); if (hidden) { hidden = false; last = performance.now(); acc = 0; requestAnimationFrame(frame); } try { if (ac && ac.state === 'suspended') ac.resume(); } catch (e) {} } else { hidden = true; if (state === 'play') pause(); ambient(false); try { if (ac) ac.suspend(); } catch (e) {} } }); // backgrounded: no frames, no audio thread
   let last = performance.now(), acc = 0, renderAlpha = 1, slowT = 0, hitStop = 0; // slowT: GOAT halo save slow-mo; hitStop: the freeze frame on a death
-  let hidden = false;
+  let hidden = false, lastRaf = performance.now(), rafEma = 16.7;
   function frame(now) {
     if (hidden) return; // resumed by visibilitychange
     const menu = (state === 'title' || state === 'shop' || state === 'trophies' || state === 'end' || state === 'guide' || state === 'pause' || state === 'continue' || state === 'worldclear') && !loginCard;
-    const gap = 1000 / (saverOn() ? (menu ? 20 : 30) : (menu ? 30 : 60)) - 2; // 90/120 Hz screens no longer draw every refresh
+    const raw = now - lastRaf; lastRaf = now; if (raw > 2 && raw < 50) rafEma += (raw - rafEma) * 0.05; // the display's real refresh interval
+    const want = saverOn() ? (menu ? 50 : 33.3) : menu ? 33.3 : 16, n = Math.max(1, Math.round(want / rafEma)), gap = (n - 0.5) * rafEma; // a whole number of refreshes per frame: even pacing, no judder
     if (now - last < gap) { requestAnimationFrame(frame); return; } // menus at half rate: fewer wake-ups on the GPU
     perfSample(now - last);
     let dt = Math.min(0.1, (now - last) / 1000);
@@ -3752,13 +3770,14 @@
     if (state === 'dead' && stateT < (soClose ? 0.55 : 0.3)) dt *= soClose ? 0.3 : 0.35; // slow-motion death: the clip moment (longer when you were this close)
     if (slowT > 0) { slowT -= dt; dt *= 0.4; } // GOAT moment after a halo save
     acc += dt;
+    if (touchMode && touches.size) syncTouch(); // a held finger survives pauses, scenes and load wipes without a re-press
     if (portrait()) acc = 0; // paused behind the "rotate your phone" overlay
     try { while (acc >= STEP) { update(STEP); acc -= STEP; } } catch (e) { acc = 0; console.error(e); } // a bad tick must never freeze the game
     renderAlpha = clamp(acc / STEP, 0, 1); // where between the last two sim steps this frame falls (smooth on 90/144 Hz screens)
     // fake lag: the sim keeps running, the picture freezes
     try {
       if (lagT > 0) { lagT -= dt; if (!lagShown) { render(); drawLag(); lagShown = true; } }
-      else render();
+      else { const cx = camX, cy = camY; camX = lerp(camPX, camX, renderAlpha); camY = lerp(camPY, camY, renderAlpha); render(); camX = cx; camY = cy; } // the camera between sim steps: smooth scrolling at any refresh rate
     } catch (e) { console.error(e); } // a bad frame must never kill the loop
     requestAnimationFrame(frame);
   }

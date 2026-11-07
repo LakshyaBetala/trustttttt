@@ -73,7 +73,7 @@
           },
         },
         {
-          say: 'gc: "say sorry to the cannon and it stops". (it does not)',
+          say: 'gc: "say sorry to the cannon and it stops".',
           tick(s, p, G) {
             if (!s.a && p.tx >= 5) { s.a = 1; G.laser(240, 0.6); G.say('gc: "RUN RUN RUN"'); }
             if (!s.b && p.tx >= 17) { s.b = 1; G.popup('rate', 1100, 0.6); G.movePortal(0, 28, 10); G.say('gc: "portal is on the stars now"'); }
@@ -90,7 +90,7 @@
       ],
     },
     {
-      title: 'Left on read (again)',
+      title: 'Left on read',
       say: 'gc: "both balls are decorative. the floor is not."',
       taunt: 'Read at 3:47 AM. Crushed at 3:48.',
       map: build(m => { m.pit(7, 25); m.fill(7, 25, 13, 13, 'C'); m.fill(15, 17, 13, 13, '#'); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
@@ -116,7 +116,7 @@
       map: build(m => { m.put(6, 12, 'S'); m.fill(9, 10, 8, 12, '#'); m.fill(22, 23, 11, 12, '#'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
       hazards: [{ type: 'saw', x0: 14, y0: 12.45, x1: 18, y1: 12.45, speed: 2.5 }],
       variants: [
-        { tick(s, p, G) { if (!s.d && !p.onGround && p.tx >= 8) { s.d = 1; G.dark(99); G.say('gc: "lights off. unmute to see." (no)'); } } },
+        { tick(s, p, G) { if (!s.d && !p.onGround && p.tx >= 8) { s.d = 1; G.dark(99); G.say('gc: "lights off. unmute to see."'); } } },
         {
           say: 'gc: "the wall at the end is solid. lean on it."',
           tick(s, p, G) {
@@ -230,7 +230,7 @@
         { // spikes pop past the checkpoint; the basement floor grows spikes under the drop
           say: 'gc: "exit is end of row one. the bottom is empty. no new msgs down there."',
           tick(s, p, G) {
-            lastMsg(G => { G.spikes(41, 42, 30); G.say('gc: "soft landing down there. (spikes)"'); })(s, p, G);
+            lastMsg(G => { G.spikes(41, 42, 30); G.say('gc: "soft landing down there."'); })(s, p, G);
             if (!s.k && fl2(p) && p.tx <= 36) { s.k = 1; G.spikes(29, 30, 17); G.say('gc: "checkpoint saves your spikes too"'); }
           },
         },
@@ -329,7 +329,7 @@
       ],
     },
     {
-      title: 'Pinned message (lie)',
+      title: 'Pinned message',
       say: 'gc: "admin pinned a checkpoint. stand on it. you earned a break."',
       taunt: 'Unpinned.',
       // the checkpoint is real enough to shout; the icicle over it only kills whoever stops to enjoy it

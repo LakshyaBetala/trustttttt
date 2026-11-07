@@ -24,7 +24,7 @@
 
   defineWorld('Warm-up', 'the game is lying to you', [
     {
-      title: 'No cap (cap)',
+      title: 'No cap',
       say: 'Jump the gap, unc. Hop the wall. No tricks, no cap.',
       taunt: 'Okay that was cap.',
       map: build(m => { m.pit(8, 9); m.fill(15, 16, 11, 12, 'H'); m.put(2, 12, 'P'); m.put(28, 12, 'O'); }),
@@ -72,7 +72,7 @@
       tick(s, p, G) { if (!s.a && p.tx >= 14) { s.a = 1; G.say('Okay THIS time actually hold. Pinky promise.'); } },
     },
     {
-      title: 'Sigma grindset (literal)',
+      title: 'Sigma grindset',
       say: "Sigma mode engaged. Speed x2. You're him.",
       taunt: 'Speed x2. Reaction x0.5. Math.',
       map: build(m => { m.pit(9, 11); m.fill(15, 16, 12, 12, '^'); m.pit(21, 23); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
@@ -151,7 +151,7 @@
       ],
     },
     {
-      title: 'No rush (rush)',
+      title: 'No rush',
       say: 'No rush. Take your time. Chill. Relax. Breathe.',
       taunt: 'Okay, maybe a LITTLE rush.',
       map: build(m => { m.pit(8, 23); m.fill(24, 26, 13, 13, 'C'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),

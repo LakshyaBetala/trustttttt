@@ -95,7 +95,7 @@
   const once = (s, k, cond, fn) => { if (!s[k] && cond) { s[k] = 1; fn(); } };
   const lavaRun = extra => (s, p, G, dt) => {
     once(s, 'b', p.tx >= 19 && p.ty >= 13, () => G.say("cannon's decorative. the bridge is load-bearing. stroll."));
-    once(s, 'e', p.tx >= 33 && p.ty >= 13, () => G.say("lift's here. it waits for you. (it does not.)"));
+    once(s, 'e', p.tx >= 33 && p.ty >= 13, () => G.say("lift's here. it waits for you."));
     once(s, 'u', p.tx >= 44 && p.ty <= 8, () => G.say('belts do the walking. stand still. let them cook.'));
     once(s, 'x', p.tx >= 73 && p.ty <= 8, () => G.say("exit's downstairs. just drop. it's giving cozy."));
     // acid at 180 px/s: a steady climber stays ~1.1 s ahead of it, a pause on every ledge does not
@@ -106,7 +106,7 @@
   defineWorld('Cooked', 'the floor is lava. so is everything else.', [
     {
       title: 'Mid heat, mid you',
-      say: "Welcome to Cooked. Nothing's on fire yet. (Lie.)",
+      say: "Welcome to Cooked. Nothing's on fire yet.",
       taunt: 'Lightly toasted.',
       map: build(m => { m.pit(9, 10); m.pit(26, 27); m.fill(6, 8, 13, 13, 'F'); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }), // no hesitating at the first gap; the pop-up spikes punish a late jump
       variants: [
@@ -127,7 +127,7 @@
       ],
     },
     {
-      title: 'The floor is lava (real)',
+      title: 'The floor is lava',
       say: 'Platforms fall when you step. Acid rises. Hold nothing back.',
       taunt: 'Floor said bye.',
       map: build(m => { m.pit(5, 26); m.fill(9, 11, 13, 13, 'F'); m.fill(15, 17, 13, 13, 'F'); m.fill(21, 23, 13, 13, 'F'); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }),
@@ -155,7 +155,7 @@
       ],
     },
     {
-      title: 'Ball is life (yours)',
+      title: 'Ball is life',
       say: 'The ball is on fire. So is the floor. So are you. Wait for it.',
       taunt: 'Bodied by a ball.',
       map: build(m => { m.fill(21, 27, 13, 13, 'C'); m.put(2, 12, 'P'); m.put(30, 12, 'O'); }), // past the second ball the floor crumbles: chain both timings, no recovering
@@ -169,7 +169,7 @@
       ],
     },
     {
-      title: 'Hold it (again) (bestie)',
+      title: 'Hold it, bestie',
       say: 'Release on the first spring, hold on the second. On my life.',
       taunt: 'You trusted. Again.',
       map: build(m => {
@@ -178,7 +178,7 @@
       }),
       variants: [
         { tick(s, p, G) { if (!s.a && p.onGround && p.tx >= 14) { s.a = 1; G.dark(99); G.card('LOW POWER MODE', 'the ceiling is still there'); } } },
-        { tick(s, p, G) { if (!s.a && p.onGround && p.tx >= 14) { s.a = 1; G.flipScreen(99); G.say('Screen flipped. Spikes are now on the floor. (They are not.)'); } } },
+        { tick(s, p, G) { if (!s.a && p.onGround && p.tx >= 14) { s.a = 1; G.flipScreen(99); G.say('Screen flipped. Spikes are now on the floor.'); } } },
         {
           say: 'Hold both springs. The ceiling spikes are decorative.',
           tick(s, p, G) {
@@ -200,7 +200,7 @@
       ],
     },
     {
-      title: "Touch grass (it's lava)",
+      title: 'Touch grass, but hot',
       say: 'lava run. bridges hold. checkpoint halfway. lava stays down. no cap.',
       taunt: 'touched lava. not grass.',
       map: mapC(),
@@ -254,7 +254,7 @@
       ],
     },
     {
-      title: 'World 5 (jk) (jk)',
+      title: 'World 5 jk jk',
       say: 'Last one. Portal on the right. No tricks. I grew as a person.',
       taunt: 'Growth was cap.',
       troll: [0],
@@ -268,7 +268,7 @@
       ],
     },
     {
-      title: 'Free ride (not free)',
+      title: 'Free ride',
       say: 'Conveyor to the portal. Stand still. Let the belt do the work.',
       taunt: 'Stood still. As instructed.',
       // icicles: the high ones miss a steady walker even on a reversed belt (220 px/s); the low one only misses a runner
@@ -277,7 +277,7 @@
       variants: [
         { tick: ride(19, G => { G.set(16, 26, 13, '['); G.say('Belt reversed. Walk. Do not stop under the pointy bits.'); }) },
         { say: 'Icicles only fall if you look at them. Do not look.', taunt: 'You looked. I said do not look.', tick: ride(12, G => { G.set(12, 13, 13, '['); G.set(16, 26, 13, '['); G.dark(99); G.card('LOW POWER MODE', 'belt runs backwards to save power'); }) },
-        { say: 'Belt is one-way. Physics. Look it up.', taunt: 'One-way belt. Wrong way. Physics.', tick: ride(19, G => { G.set(16, 26, 13, '['); G.flipScreen(99); G.say('Belt reversed. Screen reversed. Cancels out. (It does not.)'); }) },
+        { say: 'Belt is one-way. Physics. Look it up.', taunt: 'One-way belt. Wrong way. Physics.', tick: ride(19, G => { G.set(16, 26, 13, '['); G.flipScreen(99); G.say('Belt reversed. Screen reversed. Cancels out.'); }) },
       ],
     },
     {
@@ -337,7 +337,7 @@
           map: mapB({ crumble: [40, 44], pillar: true }), fake: [], troll: [1],
           onTroll(s, p, G) { s.t = 1; G.card('EXIT', 'other side edition'); G.laser(-200, 0.6); G.say('That exit faces the other way. Real one is far left. Something is behind you.'); },
         },
-        { map: mapB({ crumble: [35, 39] }), tick(s, p, G) { if (!s.f && p.ty <= 14 && p.cx < 2400) { s.f = 1; G.flipScreen(99); G.say('Top floor. Screen flipped. Left is still left. (It is.)'); } } },
+        { map: mapB({ crumble: [35, 39] }), tick(s, p, G) { if (!s.f && p.ty <= 14 && p.cx < 2400) { s.f = 1; G.flipScreen(99); G.say('Top floor. Screen flipped. Left is still left.'); } } },
       ],
     },
   ]);

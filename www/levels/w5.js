@@ -129,7 +129,7 @@
       ],
     },
     {
-      title: 'Any% (you die%)',
+      title: 'Any%',
       say: 'Spring, then ledge. Hold JUMP on the spring. The ledge is solid. Mostly.',
       taunt: 'Mostly.',
       map: build(m => { m.put(5, 12, 'S'); m.fill(10, 18, 6, 6, 'C'); m.fill(22, 30, 6, 6, '#'); m.put(2, 12, 'P'); m.put(29, 5, 'O'); }),
@@ -190,7 +190,7 @@
       // door onto scaffolding over the moat. Landing on the crumble platform drops the exit's floor and the portal floats up
       // over the last gap: one full jump from the last platform. One curveball per variant: a timed gravity + hands flip
       // (top), a blackout as the laser starts (top), a screen flip on the scaffolding.
-      title: 'Escape arc (chat votes)',
+      title: 'Escape arc',
       say: 'Escape room. Exit is on the roof. Chat votes one trap. I pick the rest.',
       taunt: 'Chat clipped that. Thanks for the content.',
       fake: [1],
@@ -272,7 +272,7 @@
       ],
     },
     {
-      title: 'The gauntlet (aura check)',
+      title: 'Aura check',
       say: 'Ball, crumble, cannon, wall. The portal is honest. You keep making it this far. Stop that.',
       taunt: 'It IS honest. You just died before it. Good. Good.',
       map: build(m => { m.pit(8, 14); m.fill(8, 14, 13, 13, 'C'); m.put(18, 12, '#'); m.spikes(25, 26); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
@@ -302,7 +302,7 @@
     {
       // W5-11: a flat hallway with a checkpoint flag. Stopping at the flag (or anywhere under an icicle) is the death;
       // a steady runner clears everything. The belt is a treadmill: it slows you under the second icicle.
-      title: 'Checkpoint (real) (fake)',
+      title: 'Real checkpoint',
       say: 'A checkpoint. A real one. A gift. Take it and slow down. Please slow down.',
       taunt: 'The save failed. Ha. See? You can still lose.',
       map: build(m => { m.ceiling(); m.fill(15, 20, 13, 13, '['); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
