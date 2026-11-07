@@ -37,7 +37,7 @@
       say: 'Welcome to the gym, unc. Warm-up set. The ball is decor. Nobody gets hit by decor.',
       taunt: 'Warm-up. You died in the warm-up.',
       map: build(m => { m.pit(7, 8); m.pit(13, 18); m.fill(13, 18, 13, 13, 'F'); m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
-      hazards: [{ type: 'ball', x: 23.5, y: -2, len: 300, speed: 1.6 }],
+      hazards: [{ type: 'ball', x: 23.5, y: -2, len: 300, speed: 1.6, snap: 19 }], // the "decor" snaps off its chain when it is over your head
       variants: [
         { tick: at(21, (s, p, G) => { G.spikes(25, 26, 12); G.say('Spikes. Part of the set. Push through.'); }) },
         { tick: at(21, (s, p, G) => { G.collapse(25, 26, 13, 17); G.say('Floor skipped leg day.'); }) },

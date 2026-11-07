@@ -81,9 +81,15 @@ ti.worldClear(9); assert.strictEqual(aura(), 77, 'a world re-clear pays +10');
   assert.ok(T.endlessRun.depth === 0 && T.worldOf(r0) === 0, 'room 1 comes from World 1');
   T.step(10); T.place(100, 3000); let n = 0; while (n++ < 30 && T.state === 'play') T.step(1); // dropped out of the room: a sure death
   assert.strictEqual(T.state, 'dead', 'died'); n = 0; while (n++ < 200 && T.state === 'dead') T.step(1);
-  assert.ok(T.state === 'play' && T.li === r0 && +g.storage.get('ti_aura') === a0, 'a death restarts the same room, no aura lost');
+  assert.ok(T.state === 'play' && T.li === r0 && +g.storage.get('ti_aura') === a0, 'a death in room 1 restarts room 1 (the first checkpoint), no aura lost');
+  for (let k = 0; k < 7; k++) T.endlessNext(); const room6 = (() => { const d = T.endlessRun.depth; return d; })();
+  T.step(10); T.place(100, 3000); n = 0; while (n++ < 30 && T.state === 'play') T.step(1); n = 0; while (n++ < 200 && T.state === 'dead') T.step(1);
+  assert.ok(room6 === 7 && T.endlessRun.depth === 5, `a death in room 8 sends you back to the checkpoint at room 6 (depth ${T.endlessRun.depth})`);
+  T.endless();
   for (let k = 0; k < 12; k++) T.endlessNext();
   assert.ok(T.endlessRun.depth === 12 && T.endlessRun.best === 12 && +g.storage.get('ti_aura') === a0 + 24, 'each new depth pays +2');
+  { T.endless(); const dk = []; for (let k = 0; k < 15; k++) { T.endlessNext(); dk.push(T.dark > 0 ? T.endlessRun.depth : -1); } T.endless(); for (let k = 0; k < 12; k++) T.endlessNext(); // blackout rooms: 10, 15 (depth 9, 14)
+    assert.deepStrictEqual(dk.filter(d => d >= 0), [9, 14], `rooms 10 and 15 are blackouts, nothing else (${dk})`); }
   assert.ok(T.tempo > 1.1, `deeper rooms run faster (×${T.tempo.toFixed(2)})`);
   const ws = []; for (let k = 0; k < 8; k++) { T.endlessNext(); ws.push(T.worldOf(T.li)); } // later worlds join the mix (earlier ones still show up)
   assert.ok(ws.some(w => w >= 2), `rooms 13-20 include later worlds (${ws.map(w => 'W' + (w + 1)).join(' ')})`);

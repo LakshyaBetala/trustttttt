@@ -38,7 +38,7 @@
       say: 'Final world. Boss music on. The ball cannot reach you. Jump whenever.',
       taunt: 'It could reach you. If you jumped.',
       map: build(m => { m.put(2, 12, 'P'); m.put(29, 12, 'O'); }),
-      hazards: [{ type: 'ball', x: 14, y: -2, len: 520, amp: 0.7, speed: 1.5 }],
+      hazards: [{ type: 'ball', x: 14, y: -2, len: 520, amp: 0.7, speed: 1.5, snap: 8 }], // "cannot reach you": it can, once the chain snaps
       variants: [
         { tick(s, p, G) { once(s, 'a', p.tx >= 22, () => { G.collapse(25, 26, 13, 17); G.say('Floor quit. NOW jump. For real.'); }); } },
         { say: 'Final world. Walk under the ball. Then jump the spikes. Easy.', tick(s, p, G) { once(s, 'a', p.tx >= 22, () => { G.spikes(25, 26, 12); G.say('See? Spikes. I said jump.'); }); } },
