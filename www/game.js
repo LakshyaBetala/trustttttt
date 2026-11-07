@@ -638,6 +638,7 @@
     try {
       if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
       if (ac.state === 'suspended') ac.resume();
+      loadSamples();
       if (!ambG) { // ambient: looping filtered noise, swelling slowly; ducked to silence outside play
         if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
         const src = ac.createBufferSource(), f = ac.createBiquadFilter(), lfo = ac.createOscillator(), lg = ac.createGain();
@@ -653,7 +654,7 @@
     tone(1200, 1600, 0.08, 'triangle', 0.04);
     if (label === 'FEAR' && clock - yelpT > 12) { yelpT = clock; say(MENACE_YELP[perkSaves % MENACE_YELP.length]); mood('shock', 1); narr.restoreAt = clock + 2.2; } // the narrator flinches with the trap
   }
-  const ambient = on => { if (ambG && ac) ambG.gain.setTargetAtTime(on ? 0.022 : 0, ac.currentTime, 0.6); };
+  const ambient = on => { if (ambG && ac) { if (on && ac.state === 'suspended') wakeAudio(); ambG.gain.setTargetAtTime(on ? 0.022 : 0, ac.currentTime, 0.6); } };
   function bus() { // per audio context, built once
     if (ac.__bus) return ac.__bus;
     const g = ac.createGain(), c = ac.createDynamicsCompressor(), l = ac.createDynamicsCompressor();
@@ -664,8 +665,23 @@
     return (ac.__bus = g);
   }
   let vScale = 1; // positional one-shots: at() scales every tone/noise it triggers by the source's distance from the hero
+  // Recorded props: Kenney "Impact Sounds" (CC0, www/sfx/LICENSE-kenney.txt), decoded once on the first touch.
+  // Each play picks a random take and nudges the pitch so repeats never sound copy-pasted.
+  const SAMPLES = { stone: [0, 1, 2, 3, 4].map(n => 'impactMining_00' + n), metal: [0, 1, 2].map(n => 'impactMetal_light_00' + n), metalH: [0, 1, 2].map(n => 'impactMetal_heavy_00' + n), glass: [0, 1, 2].map(n => 'impactGlass_light_00' + n), thud: [0, 1, 2].map(n => 'impactPunch_heavy_00' + n), plate: [0, 1, 2].map(n => 'impactPlate_heavy_00' + n), step: [0, 1, 2, 3, 4].map(n => 'footstep_concrete_00' + n), soft: [0, 1, 2].map(n => 'impactSoft_medium_00' + n) };
+  const sbuf = {}; let samplesAsked = false;
+  function loadSamples() {
+    if (samplesAsked || !ac || typeof fetch !== 'function') return; samplesAsked = true;
+    for (const k in SAMPLES) for (const n of SAMPLES[k]) fetch('sfx/' + n + '.ogg').then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(buf => { (sbuf[k] = sbuf[k] || []).push(buf); }).catch(() => { /* the synth recipe covers it */ });
+  }
+  function sample(k, vol, rate = 1, when = 0) { // false when not loaded yet: the caller falls back to its synth recipe
+    const l = sbuf[k]; if (!ac || !l || !l.length) return false; if (vScale < 0.03) return true; wakeAudio();
+    const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = l[(Math.random() * l.length) | 0]; src.playbackRate.value = rate * (0.94 + Math.random() * 0.12);
+    g.gain.value = vol * vScale; src.connect(g); g.connect(bus()); src.start(ac.currentTime + when); return true;
+  }
+  let lastSound = 0; // performance.now() of the last sound: a silent menu lets the audio stream sleep (big battery win on Android)
+  const wakeAudio = () => { lastSound = performance.now(); if (ac.state === 'suspended' && !adBusy && document.visibilityState === 'visible') ac.resume(); };
   function tone(f0, f1, dur, type, vol, when = 0) {
-    if (!ac || vScale < 0.03) return; vol *= vScale;
+    if (!ac || vScale < 0.03) return; vol *= vScale; wakeAudio();
     const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
     const att = Math.min(0.006, dur * 0.2); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); // soft attack: no click
@@ -673,7 +689,7 @@
   }
   // noise(dur, vol, freq, type='lowpass', when=0): filtered noise burst. All sounds are synthesized; gains stay ≤ 0.2.
   function noise(dur, vol, freq, type = 'lowpass', when = 0, f1 = 0) { // f1: sweep the filter to f1 over the sound (whooshes)
-    if (!ac || vScale < 0.03) return; vol *= vScale;
+    if (!ac || vScale < 0.03) return; vol *= vScale; wakeAudio();
     if (!noiseBuf) {
       noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
       const d = noiseBuf.getChannelData(0);
@@ -687,21 +703,21 @@
   const sfx = {
     // movement: a breathy whoosh under a soft tone, a thud with a little dust on landing
     jump: () => { const v = SKINS[skin].voice || {}; noise(0.09, 0.05, v.air || 1800, 'highpass'); tone((v.pitch || 1) * 280, (v.pitch || 1) * 520, 0.1, v.wave || 'sine', 0.05); if (v.extra) v.extra(); },
-    wall: () => { noise(0.08, 0.09, 1200, 'bandpass'); tone(240, 600, 0.11, 'triangle', 0.07); },
-    land: () => { tone(140, 55, 0.08, 'sine', 0.1); noise(0.05, 0.05, 500); },
+    wall: () => { if (!sample('soft', 0.04, 1.35)) { noise(0.08, 0.05, 1200, 'bandpass'); } tone(240, 600, 0.09, 'triangle', 0.015); },
+    land: () => { if (!sample('step', 0.055, 0.9)) { tone(140, 55, 0.08, 'sine', 0.1); noise(0.05, 0.05, 500); } },
     // death: a wet crunch, a body thud, then a low boom that hangs
     die: () => { const v = SKINS[skin].voice || {}; noise(0.08, 0.18, 2400, 'bandpass'); noise(0.3, 0.16, 700); tone((v.pitch || 1) * 300, 45, 0.45, 'sawtooth', 0.045); tone(70, 30, 0.6, 'sine', 0.12, 0.03); if (v.die) v.die(); },
     win: () => { [523, 659, 784, 1047].forEach((f, i) => { tone(f, f, 0.16, 'triangle', 0.06, i * 0.07); tone(f * 2, f * 2, 0.12, 'sine', 0.02, i * 0.07); }); noise(0.25, 0.03, 6000, 'highpass', 0.28); },
-    collapse: () => { noise(0.5, 0.11, 380, 'lowpass', 0, 160); tone(58, 32, 0.5, 'sine', 0.07); noise(0.25, 0.035, 1500, 'bandpass', 0.08); }, // stone giving way: rumble + debris
-    crack: () => { noise(0.09, 0.08, 2000, 'bandpass'); noise(0.06, 0.04, 3600, 'highpass', 0.04); },
-    shatter: () => { for (let i = 0; i < 4; i++) tone(2400 + i * 700, 1800 + i * 500, 0.12, 'triangle', 0.025, i * 0.03); noise(0.2, 0.08, 5000, 'highpass'); },
+    collapse: () => { if (!sample('stone', 0.18, 0.72)) noise(0.5, 0.11, 380, 'lowpass', 0, 160); tone(58, 32, 0.5, 'sine', 0.05); sample('stone', 0.08, 0.9, 0.09); }, // stone giving way: a heavy crack, a rumble, debris
+    crack: () => { if (!sample('stone', 0.1, 1.15)) { noise(0.09, 0.08, 2000, 'bandpass'); noise(0.06, 0.04, 3600, 'highpass', 0.04); } },
+    shatter: () => { if (!sample('glass', 0.15, 1.05)) { for (let i = 0; i < 4; i++) tone(2400 + i * 700, 1800 + i * 500, 0.12, 'triangle', 0.025, i * 0.03); noise(0.2, 0.08, 5000, 'highpass'); } },
     pop: () => { tone(1000, 180, 0.09, 'square', 0.04); noise(0.03, 0.04, 3000, 'highpass'); },
     flip: () => tone(180, 900, 0.3, 'triangle', 0.06),
     spring: () => { tone(200, 1100, 0.2, 'sine', 0.1); noise(0.06, 0.04, 2000, 'bandpass'); },
-    slam: () => { noise(0.3, 0.3, 250); tone(90, 40, 0.25, 'sine', 0.15); noise(0.5, 0.05, 120); },
+    slam: () => { if (!sample('plate', 0.22, 0.75)) noise(0.3, 0.3, 250); tone(80, 38, 0.3, 'sine', 0.1); },
     whoosh: () => { noise(0.3, 0.16, 2000, 'bandpass'); noise(0.22, 0.05, 600, 'lowpass', 0.02); },
     tick: () => tone(1400, 1400, 0.012, 'square', 0.008),
-    boom: () => { noise(0.08, 0.2, 900, 'bandpass'); noise(0.35, 0.16, 300); tone(110, 35, 0.3, 'sine', 0.14); },
+    boom: () => { if (!sample('metalH', 0.22, 0.7)) { noise(0.08, 0.2, 900, 'bandpass'); noise(0.35, 0.16, 300); } tone(100, 35, 0.3, 'sine', 0.1); },
     sizzle: () => { noise(0.5, 0.2, 2600, 'bandpass'); noise(0.4, 0.08, 400); },
     laser: () => { tone(110, 112, 0.5, 'sawtooth', 0.02); tone(220, 224, 0.5, 'sine', 0.025); noise(0.3, 0.02, 3000, 'highpass'); }, // laser powering up: an electric hum
     achievement: () => { [660, 880, 1320].forEach((f, i) => tone(f, f, 0.2, 'triangle', 0.06, i * 0.09)); noise(0.3, 0.03, 7000, 'highpass', 0.2); },
@@ -712,11 +728,11 @@
     static: () => noise(0.28, 0.1, 5000, 'highpass'),
     chat: () => tone(1900 + Math.random() * 300, 2100, 0.03, 'sine', 0.008),
     // props: every trap has its own voice; the positional ones go through at() so off-screen traps stay quiet
-    thump: () => { tone(95, 38, 0.26, 'sine', 0.065); noise(0.16, 0.06, 420); noise(0.035, 0.03, 1400, 'bandpass'); }, // cannon: low boom, a puff of air, a short crack
-    shink: () => { tone(3150, 2900, 0.12, 'triangle', 0.016); tone(4270, 4050, 0.09, 'triangle', 0.011, 0.005); noise(0.05, 0.03, 7000, 'highpass'); }, // spikes: two ringing metal partials and a scrape
+    thump: () => { tone(90, 38, 0.24, 'sine', 0.035); if (!sample('thud', 0.12, 0.7)) { noise(0.16, 0.06, 420); noise(0.035, 0.03, 1400, 'bandpass'); } }, // cannon: a recorded thud on a low boom
+    shink: () => { if (!sample('metal', 0.07, 1.4)) { tone(3150, 2900, 0.12, 'triangle', 0.016); tone(4270, 4050, 0.09, 'triangle', 0.011, 0.005); noise(0.05, 0.03, 7000, 'highpass'); } }, // spikes: a light metal hit
     nope: () => { tone(220, 210, 0.13, 'triangle', 0.035); tone(165, 158, 0.2, 'triangle', 0.035, 0.12); }, // a fake exit: soft two-note "nuh-uh"
     swoosh: () => noise(0.42, 0.09, 260, 'bandpass', 0, 900), // wrecking ball: air rushing past, filter sweeps up as it passes
-    creak: () => { noise(0.22, 0.035, 320, 'bandpass', 0, 220); tone(118, 86, 0.24, 'triangle', 0.016); noise(0.05, 0.025, 2400, 'bandpass', 0.12); }, // floor about to go: a grinding groan and one small crack
+    creak: () => { noise(0.2, 0.02, 320, 'bandpass', 0, 220); tone(118, 86, 0.22, 'triangle', 0.01); }, // floor about to go: a low grind under the recorded crack
     bip: () => tone(1800, 1800, 0.035, 'sine', 0.01), // camera: a quiet servo chirp
     trombone: () => [392, 370, 349, 294].forEach((f, i) => tone(f, i === 3 ? f * 0.94 : f, i === 3 ? 0.5 : 0.2, 'triangle', 0.022, i * 0.22)), // the checkpoint walks off
     blop: () => { const f = 160 + Math.random() * 120; tone(f, f * 2.6, 0.06, 'sine', 0.03); }, // lava bubble: a pop rises in pitch
@@ -737,7 +753,12 @@
     laser: () => { const a = ac.createOscillator(), b = ac.createOscillator(), f = ac.createBiquadFilter(); a.type = 'sawtooth'; b.type = 'square'; a.frequency.value = 92; b.frequency.value = 184.6; f.type = 'lowpass'; f.frequency.value = 1100; a.connect(f); b.connect(f); return { srcs: [a, b], out: f, vol: 0.028 }; },
     motor: () => { const o = ac.createOscillator(), n = loopNoise(), f = ac.createBiquadFilter(); o.type = 'triangle'; o.frequency.value = 68; f.type = 'lowpass'; f.frequency.value = 600; n.connect(f); o.connect(f); return { srcs: [o, n], out: f, vol: 0.035 }; },
   };
-  const loops = {}; let loopT = 0, blopT = 0, creakT = -9;
+  const loops = {}; let loopT = 0, blopT = 0, creakT = -9, sleepT = 0;
+  function audioSleep() { // menus that have been silent for 4 s let the audio stream sleep; the next sound wakes it
+    if (!ac || ac.state !== 'running' || adBusy || breakT || (sleepT += STEP) < 0.5) return; sleepT = 0;
+    const quiet = state !== 'play' && state !== 'dead' && state !== 'win' && state !== 'load' && state !== 'scene';
+    if (quiet && performance.now() - lastSound > 4000 && !Object.keys(loops).length) ac.suspend();
+  }
   function ambience(dt) { // every step; re-picks the two loudest sources ten times a second
     if (!ac || !noiseBuf || (loopT -= dt) > 0) return; loopT = 0.1;
     const want = {};
@@ -2126,7 +2147,7 @@
     updateNarr(dt); updateParts(dt);
     for (let i = toasts.length - 1; i >= 0; i--) if ((toasts[i].t -= dt) <= 0) toasts.splice(i, 1);
     for (const e of embers) { e.y -= e.v * dt; e.ph += dt; if (e.y < -10) { e.y = H + 10; e.x = Math.random() * W; } }
-    ambience(dt); chatTick(dt); updateBreak();
+    ambience(dt); chatTick(dt); updateBreak(); audioSleep();
     if (ambG && (clock * 10 | 0) % 5 === 0) ambient(state === 'play' || state === 'dead' || state === 'win' || state === 'load');
     if (state === 'play') { updatePlay(dt); if (state === 'play' || state === 'dead') updateFx(dt); }
     else if (state === 'load') updateLoad(dt);
@@ -2534,21 +2555,49 @@
     if (guidePage < GUIDE.length - 1) button(W - 220, 620, 150, 48, 'NEXT ▶', () => { guidePage++; sfx.tick(); }, true);
     button(W / 2 - 90, 620, 180, 48, 'TITLE', () => { state = 'title'; stateT = 0; }, guidePage === GUIDE.length - 1);
   }
+  // Trophies by difficulty: #1 is the easiest, #24 the hardest; 12 per page, tap one to read how to get it
+  const ACH_ORDER = ['first_death', 'first_clear', 'afk', 'skin1', 'deaths10', 'gullible', 'architect', 'daily1', 'friend', 'second_wind', 'world1', 'login7', 'speed', 'deaths100', 'needle', 'world3', 'daily5', 'chaos', 'deaths500', 'sub100', 'all_worlds', 'uno', 'deathless_world', 'all_skins'];
+  const TIERS = [['EASY', '#8cf542'], ['MEDIUM', '#3ef2ff'], ['HARD', '#ff8a3d'], ['INSANE', '#ff3b4a']];
+  let trophyPage = 0, trophyPick = null, trophyT0 = 0;
+  const achSorted = () => ACH_ORDER.map(id => ACH.find(a => a.id === id)).filter(Boolean).concat(ACH.filter(a => !ACH_ORDER.includes(a.id)));
   function drawTrophies() {
-    const got = [...achSet()];
+    const got = achSet(), list = achSorted(), per = 12, pages = Math.ceil(list.length / per);
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    ctx.save(); ctx.font = `400 64px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('TROPHIES', 70, 60); ctx.restore();
-    ctx.textAlign = 'right'; ctx.font = `800 22px ${FONT}`; ctx.fillStyle = '#f2c400'; ctx.fillText(`${got.length} / ${ACH.length}  ·  AURA ${Math.round(auraShown)}`, W - 70, 58);
-    const cols = 4, cw = 280, ch = 86, gap = 12, x0 = (W - (cols * cw + (cols - 1) * gap)) / 2;
-    ACH.forEach((a, n) => {
-      const x = x0 + (n % cols) * (cw + gap), y = 100 + Math.floor(n / cols) * (ch + gap), on = got.includes(a.id);
-      rr(ctx, x, y, cw, ch, 10); ctx.fillStyle = on ? 'rgba(242,196,0,0.12)' : 'rgba(22,24,30,0.8)'; ctx.fill(); ctx.strokeStyle = on ? '#f2c400' : 'rgba(255,255,255,0.12)'; ctx.lineWidth = on ? 1.5 : 1; ctx.stroke();
-      ctx.textAlign = 'center'; ctx.font = `400 26px ${DISPLAY}`; ctx.fillStyle = on ? '#f2c400' : 'rgba(244,241,234,0.3)'; ctx.fillText(on ? '🏆' : '🔒', x + 26, y + 30);
-      ctx.textAlign = 'left'; ctx.font = `400 20px ${DISPLAY}`; ctx.fillStyle = on ? '#f4f1ea' : 'rgba(244,241,234,0.55)'; ctx.fillText(a.name.toUpperCase(), x + 50, y + 26);
-      ctx.font = `600 11px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(a.desc, x + 50, y + 48);
-      ctx.font = `800 11px ${FONT}`; ctx.fillStyle = on ? '#9aa0aa' : '#f2c400'; ctx.fillText(on ? 'CLAIMED' : `+${a.aura} AURA`, x + 50, y + 68);
+    ctx.font = `400 64px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('TROPHIES', 76, 58);
+    ctx.font = `600 15px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.55)'; ctx.fillText(trophyPage ? 'page 2 · #13–24 · hard → insane' : 'page 1 · #1–12 · easy → medium', 80, 98);
+    ctx.textAlign = 'right'; ctx.font = `800 22px ${FONT}`; ctx.fillStyle = '#f2c400'; ctx.fillText(`${list.filter(a => got.has(a.id)).length} / ${list.length}  ·  AURA ${Math.round(auraShown)}`, W - 76, 58);
+    const cols = 4, cw = 270, ch = 128, gap = 16, x0 = (W - (cols * cw + (cols - 1) * gap)) / 2, y0 = 122;
+    list.slice(trophyPage * per, trophyPage * per + per).forEach((a, k) => {
+      const n = trophyPage * per + k, x = x0 + (k % cols) * (cw + gap), y = y0 + Math.floor(k / cols) * (ch + gap), on = got.has(a.id), [tn, tc] = TIERS[Math.min(3, Math.floor(n / 6))], f = ((n % 6) + 1) / 6;
+      rr(ctx, x, y, cw, ch, 14); ctx.fillStyle = on ? 'rgba(242,196,0,0.11)' : 'rgba(20,22,30,0.82)'; ctx.fill(); ctx.strokeStyle = on ? '#f2c400' : 'rgba(255,255,255,0.12)'; ctx.lineWidth = on ? 1.6 : 1; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(x + 14, y + ch - 12, cw - 28, 3); ctx.fillStyle = tc; ctx.fillRect(x + 14, y + ch - 12, (cw - 28) * f, 3); // how hard, within its tier
+      ctx.textAlign = 'left'; ctx.font = `400 22px ${DISPLAY}`; ctx.fillStyle = 'rgba(244,241,234,0.4)'; ctx.fillText(`#${n + 1}`, x + 14, y + 22);
+      rr(ctx, x + cw - 82, y + 11, 68, 20, 6); ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fill(); ctx.font = `800 11px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = tc; ctx.fillText(tn, x + cw - 48, y + 21.5);
+      ctx.font = `400 34px ${DISPLAY}`; ctx.globalAlpha = on ? 1 : 0.45; ctx.fillText(on ? '🏆' : '🔒', x + 34, y + 66); ctx.globalAlpha = 1;
+      ctx.textAlign = 'left'; ctx.font = `400 23px ${DISPLAY}`; ctx.fillStyle = on ? '#f4f1ea' : 'rgba(244,241,234,0.7)'; ctx.fillText(a.name.toUpperCase(), x + 62, y + 60, cw - 74);
+      ctx.font = `800 12px ${FONT}`; ctx.fillStyle = on ? '#9aa0aa' : '#f2c400'; ctx.fillText(on ? 'CLAIMED ✓' : `+${a.aura} AURA · tap for how`, x + 62, y + 88);
+      hits.push({ x, y, w: cw, h: ch, fn: () => { trophyPick = a.id; trophyT0 = clock; sfx.pop(); } });
     });
-    button(70, 650, 180, 50, '← BACK', () => { state = 'title'; stateT = 0; }, false);
+    const pw = pages * 18 + 100, px0 = W / 2 - pw / 2;
+    if (trophyPage > 0) button(px0, 568, 44, 40, '‹', () => { trophyPage--; sfx.tick(); }, false);
+    if (trophyPage < pages - 1) button(px0 + pw - 44, 568, 44, 40, '›', () => { trophyPage++; sfx.tick(); }, true);
+    for (let q = 0; q < pages; q++) { ctx.fillStyle = q === trophyPage ? '#f2c400' : 'rgba(244,241,234,0.3)'; ctx.beginPath(); ctx.arc(W / 2 - (pages - 1) * 9 + q * 18, 588, 5, 0, Math.PI * 2); ctx.fill(); }
+    button(76, 640, 180, 50, '← BACK', () => { state = 'title'; stateT = 0; trophyPick = null; }, false);
+    if (trophyPick) { // the card: what it is, how to get it, what it pays
+      const a = ACH.find(q => q.id === trophyPick), n = list.indexOf(a), on = got.has(a.id), [tn, tc] = TIERS[Math.min(3, Math.floor(n / 6))];
+      hits = []; ctx.fillStyle = 'rgba(5,4,10,0.75)'; ctx.fillRect(0, 0, W, H);
+      const mw = 560, mh = 330, mx = W / 2 - mw / 2, my = H / 2 - mh / 2, u = EASE_OUT(clamp((clock - trophyT0) / 0.2, 0, 1));
+      ctx.save(); ctx.globalAlpha = u; ctx.translate(W / 2, H / 2); ctx.scale(0.94 + 0.06 * u, 0.94 + 0.06 * u); ctx.translate(-W / 2, -H / 2);
+      rr(ctx, mx, my, mw, mh, 18); ctx.fillStyle = '#16171e'; ctx.fill(); ctx.strokeStyle = on ? '#f2c400' : tc; ctx.lineWidth = 2; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.font = `400 64px ${DISPLAY}`; ctx.globalAlpha = u * (on ? 1 : 0.55); ctx.fillText(on ? '🏆' : '🔒', W / 2, my + 70); ctx.globalAlpha = u;
+      ctx.font = `400 40px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(a.name.toUpperCase(), W / 2, my + 132);
+      ctx.font = `800 13px ${FONT}`; ctx.fillStyle = tc; ctx.fillText(`#${n + 1} OF ${list.length} · ${tn}`, W / 2, my + 164);
+      ctx.font = `600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.85)'; wrap(a.desc, mw - 80).slice(0, 2).forEach((ln, k) => ctx.fillText(ln, W / 2, my + 202 + k * 26));
+      ctx.font = `800 16px ${FONT}`; ctx.fillStyle = on ? '#9be36b' : '#f2c400'; ctx.fillText(on ? 'CLAIMED ✓' : `REWARD: +${a.aura} AURA`, W / 2, my + 262);
+      ctx.restore();
+      button(W / 2 - 80, my + mh - 52, 160, 40, 'CLOSE', () => { trophyPick = null; }, false);
+      hits.push({ x: 0, y: 0, w: W, h: H, fn: () => { trophyPick = null; } }); // tap anywhere to close
+    }
   }
   function drawToasts() {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `700 22px ${FONT}`;
@@ -3656,7 +3705,7 @@
     const a = KEYS[e.code];
     if (a) e.preventDefault();
     if (e.repeat) return;
-    if (state === 'shop' || state === 'trophies' || state === 'guide') { if (e.code === 'Escape') { if (shopModal) shopModal = null; else { state = 'title'; stateT = 0; } } return; }
+    if (state === 'shop' || state === 'trophies' || state === 'guide') { if (e.code === 'Escape') { if (shopModal) shopModal = null; else if (trophyPick) trophyPick = null; else { state = 'title'; stateT = 0; } } return; }
     if (state === 'editor') { if (window.__editor) window.__editor.key(e.code); return; }
     if (state === 'scene') { if (e.code === 'Escape' && scene && scene.skip) endScene(); else if (a === 'j' || e.code === 'Enter') sceneNext(); return; }
     if (a && a !== 'j') { lastDir = a === 'r' ? 1 : -1; input[a] = true; } // held directions survive load wipes and the continue screen
@@ -3761,7 +3810,7 @@
     if (hidden) return; // resumed by visibilitychange
     const menu = (state === 'title' || state === 'shop' || state === 'trophies' || state === 'end' || state === 'guide' || state === 'pause' || state === 'continue' || state === 'worldclear') && !loginCard;
     const raw = now - lastRaf; lastRaf = now; if (raw > 2 && raw < 50) rafEma += (raw - rafEma) * 0.05; // the display's real refresh interval
-    const want = saverOn() ? (menu ? 50 : 33.3) : menu ? 33.3 : 16, n = Math.max(1, Math.round(want / rafEma)), gap = (n - 0.5) * rafEma; // a whole number of refreshes per frame: even pacing, no judder
+    const still = state === 'pause' || (state === 'trophies' && !trophyPick) || (state === 'continue' && stateT > 1.5), want = still ? 66 : saverOn() ? (menu ? 50 : 33.3) : menu ? 33.3 : 16, n = Math.max(1, Math.round(want / rafEma)), gap = (n - 0.5) * rafEma; // a whole number of refreshes per frame: even pacing, no judder
     if (now - last < gap) { requestAnimationFrame(frame); return; } // menus at half rate: fewer wake-ups on the GPU
     perfSample(now - last);
     let dt = Math.min(0.1, (now - last) / 1000);
