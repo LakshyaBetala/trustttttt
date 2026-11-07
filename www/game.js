@@ -874,7 +874,7 @@
       const age = clock - c.t0, a = Math.min(1, age / 0.18) * Math.min(1, (6 - age) / 0.6), dx = (1 - EASE_OUT(Math.min(1, age / 0.25))) * -14;
       ctx.globalAlpha = chatA * Math.max(0, a);
       rr(ctx, x + 12 + dx, y - 7, 14, 14, 4); ctx.fillStyle = c.col; ctx.fill(); ctx.font = `900 9px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#111'; ctx.fillText(c.u === 'mom' ? '♥' : c.u.replace(/[^a-z]/gi, '')[0].toUpperCase(), x + 19 + dx, y + 0.5);
-      ctx.textAlign = 'left'; ctx.font = `800 14px ${FONT}`; const nm = c.u + ':', nw = ctx.measureText(nm + ' ').width; ctx.fillStyle = c.col; ctx.fillText(nm, x + 32 + dx, y);
+      ctx.textAlign = 'left'; ctx.font = `800 14px ${FONT}`; const nm = c.u + ':', nw = c.nw || (c.nw = ctx.measureText(nm + ' ').width); ctx.fillStyle = c.col; ctx.fillText(nm, x + 32 + dx, y); // name width measured once per message
       ctx.font = `600 14px ${FONT}`; ctx.fillStyle = '#f2f0f8'; ctx.fillText(c.m, x + 32 + nw + dx, y, w - 44 - nw);
       y += 25;
     }
@@ -890,6 +890,9 @@
   const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16), c = v => Math.round(clamp(f < 0 ? v * (1 + f) : v + (255 - v) * f, 0, 255)); return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`; };
   const ease = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
+  let noiseTile = null; // 128 px of sparse white specks (~1 per 80 px²), alpha 0–0.4: TV static and lens grain come from random crops of it
+  const getNoiseTile = () => noiseTile || (noiseTile = (() => { const c = mk(128, 128), x = c.getContext('2d'); for (let i = 0; i < 210; i++) { x.fillStyle = `rgba(255,255,255,${(Math.random() * 0.4).toFixed(2)})`; x.fillRect(Math.random() * 127, Math.random() * 127, 1.5, 1.5); } return c; })());
+  function drawStatic(x, y, w, h, a = 1) { const t = getNoiseTile(), sw = Math.min(128, w), sh = Math.min(128, h), a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * a; ctx.drawImage(t, Math.random() * (128 - sw), Math.random() * (128 - sh), sw, sh, x, y, w, h); ctx.globalAlpha = a0; }
   function rr(c, x, y, w, h, r) {
     r = Math.max(0, Math.min(r, w / 2, h / 2));
     c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
@@ -2224,10 +2227,13 @@
   }
 
   function drawEmbers() {
+    const a0 = ctx.globalAlpha;
     for (const e of embers) {
-      ctx.fillStyle = `rgba(${e.c},${0.06 + 0.06 * Math.sin(e.ph * 2)})`;
+      if (e.cc !== e.c) { e.cc = e.c; e.cs = `rgb(${e.c})`; }
+      ctx.globalAlpha = a0 * (0.06 + 0.06 * Math.sin(e.ph * 2)); ctx.fillStyle = e.cs;
       ctx.fillRect(e.x + Math.sin(e.ph) * 12, e.y, 2, 2);
     }
+    ctx.globalAlpha = a0;
   }
 
   function drawWorld() {
@@ -3165,16 +3171,22 @@
     ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(x, y + 14, T, 3);
   }
 
-  function drawMover(m) {
-    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(m.x + 3, m.y + m.h, m.w - 6, 4);
-    const g = ctx.createLinearGradient(0, m.y, 0, m.y + m.h);
-    g.addColorStop(0, '#8d939c'); g.addColorStop(0.5, '#5d636c'); g.addColorStop(1, '#3a3f47');
-    rr(ctx, m.x, m.y, m.w, m.h, 3); ctx.fillStyle = g; ctx.fill();
-    if (texOk(TEX.metal)) { ctx.save(); rr(ctx, m.x, m.y, m.w, m.h, 3); ctx.clip(); ctx.globalAlpha = 0.75; ctx.drawImage(TEX.metal, 0, 0, 512, Math.round(512 * m.h / m.w), m.x, m.y, m.w, m.h); ctx.globalAlpha = 1; ctx.restore(); }
-    ctx.fillStyle = '#f2c400'; ctx.fillRect(m.x + 2, m.y + 2, m.w - 4, 3);
-    ctx.fillStyle = '#1a1a1a'; for (let i = 0; i < m.w / 14; i++) ctx.fillRect(m.x + 4 + i * 14, m.y + 2, 6, 3);
-    ctx.fillStyle = '#2b2e34'; for (let i = 0; i < 3; i++) ctx.fillRect(m.x + 8 + i * (m.w - 20) / 2, m.y + m.h - 4, 4, 4);
+  function drawMover(m) { // the platform never changes: render it once per size, then it is one drawImage per frame
+    const key = m.w + ':' + m.h + ':' + k + ':' + texOk(TEX.metal);
+    if (m.sk !== key) { m.sk = key; const R = k, c = mk((m.w + 2) * R, (m.h + 6) * R), x = c.getContext('2d'); x.scale(R, R); drawMoverBody(x, { x: 0, y: 0, w: m.w, h: m.h }); m.spr = c; }
+    ctx.drawImage(m.spr, m.x, m.y, m.w + 2, m.h + 6);
   }
+  function drawMoverBody(c, m) {
+    c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(m.x + 3, m.y + m.h, m.w - 6, 4);
+    const g = c.createLinearGradient(0, m.y, 0, m.y + m.h);
+    g.addColorStop(0, '#8d939c'); g.addColorStop(0.5, '#5d636c'); g.addColorStop(1, '#3a3f47');
+    rr(c, m.x, m.y, m.w, m.h, 3); c.fillStyle = g; c.fill();
+    if (texOk(TEX.metal)) { c.save(); rr(c, m.x, m.y, m.w, m.h, 3); c.clip(); c.globalAlpha = 0.75; c.drawImage(TEX.metal, 0, 0, 512, Math.round(512 * m.h / m.w), m.x, m.y, m.w, m.h); c.globalAlpha = 1; c.restore(); }
+    c.fillStyle = '#f2c400'; c.fillRect(m.x + 2, m.y + 2, m.w - 4, 3);
+    c.fillStyle = '#1a1a1a'; for (let i = 0; i < m.w / 14; i++) c.fillRect(m.x + 4 + i * 14, m.y + 2, 6, 3);
+    c.fillStyle = '#2b2e34'; for (let i = 0; i < 3; i++) c.fillRect(m.x + 8 + i * (m.w - 20) / 2, m.y + m.h - 4, 4, 4);
+  }
+
 
   function drawDebris(d) {
     const w = d.w || T, h = d.h || T;
@@ -3317,32 +3329,43 @@
   // laughs at deaths, is annoyed by wins. Eyes track the hero.
   // The narrator streams you. A webcam tile: dim bedroom, RGB strip behind, warm key light from the monitor,
   // hoodie shoulders, headset with a boom mic, rim light on the head, camera vignette and grain, LIVE tag.
+  const camCache = { key: '' };
+  function camLayers(s) { // the webcam's static layers, drawn once per size at device resolution (pixel-identical to drawing them live)
+    const key = s + ':' + k; if (camCache.key === key) return camCache;
+    const R = Math.max(8, Math.ceil(s * k)), cx = s / 2, layer = f => { const c = mk(R, R), x = c.getContext('2d'); x.scale(R / s, R / s); f(x); return c; };
+    camCache.under = layer(x => { const bg = x.createLinearGradient(0, 0, 0, s); bg.addColorStop(0, '#1d1726'); bg.addColorStop(1, '#0b0a10'); x.fillStyle = bg; x.fillRect(0, 0, s, s); });
+    camCache.mid = layer(x => {
+      x.fillStyle = 'rgba(255,255,255,0.05)'; x.fillRect(s * 0.06, s * 0.22, s * 0.2, s * 0.28); // poster
+      const sh = x.createLinearGradient(0, s * 0.7, 0, s); sh.addColorStop(0, '#2a2d36'); sh.addColorStop(1, '#101116');
+      x.fillStyle = sh; x.beginPath(); x.ellipse(cx, s * 1.12, s * 0.56, s * 0.3, 0, Math.PI, 0); x.fill(); // shoulders in a black hoodie
+      x.fillStyle = '#1a1c23'; x.beginPath(); x.ellipse(cx, s * 0.86, s * 0.22, s * 0.07, 0, 0, Math.PI * 2); x.fill(); // hood behind the neck
+      x.strokeStyle = 'rgba(240,240,240,0.7)'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx - s * 0.06, s * 0.9); x.lineTo(cx - s * 0.07, s * 1.02); x.moveTo(cx + s * 0.06, s * 0.9); x.lineTo(cx + s * 0.08, s * 1.02); x.stroke(); // drawstrings
+    });
+    camCache.top = layer(x => {
+      const kg = x.createLinearGradient(0, 0, s, 0); kg.addColorStop(0, 'rgba(255,200,150,0.14)'); kg.addColorStop(1, 'rgba(255,200,150,0)'); x.fillStyle = kg; x.fillRect(0, 0, s, s); // warm monitor glow
+      const vg = x.createRadialGradient(cx, s / 2, s * 0.25, cx, s / 2, s * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)'); x.fillStyle = vg; x.fillRect(0, 0, s, s); // lens vignette
+    });
+    camCache.key = key; return camCache;
+  }
   function drawNarrCam(x, y, s) {
     const cx = x + s / 2;
     if (narrGone) { // dead feed: static and NO SIGNAL
       ctx.save(); rr(ctx, x, y, s, s, 9); ctx.clip(); ctx.fillStyle = '#0b0b10'; ctx.fillRect(x, y, s, s);
-      for (let i = 0; i < 40; i++) { ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.4})`; ctx.fillRect(x + Math.random() * s, y + Math.random() * s, 1.5, 1.5); }
+      drawStatic(x, y, s, s);
       ctx.restore(); rr(ctx, x, y, s, s, 9); ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1.2; ctx.stroke();
       ctx.font = `800 ${Math.max(7, s * 0.14)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(244,241,234,0.75)'; ctx.fillText('NO SIGNAL', cx, y + s / 2);
       return;
     }
     ctx.save(); rr(ctx, x, y, s, s, 9); ctx.clip();
-    const bg = ctx.createLinearGradient(0, y, 0, y + s); bg.addColorStop(0, '#1d1726'); bg.addColorStop(1, '#0b0a10'); ctx.fillStyle = bg; ctx.fillRect(x, y, s, s);
+    const L = camLayers(s); ctx.drawImage(L.under, x, y, s, s);
     const hue = (clock * 40) % 360, led = ctx.createRadialGradient(x + s * 0.78, y + s * 0.2, 1, x + s * 0.78, y + s * 0.2, s * 0.75);
     led.addColorStop(0, `hsla(${hue},85%,60%,0.55)`); led.addColorStop(1, `hsla(${hue},85%,60%,0)`); ctx.fillStyle = led; ctx.fillRect(x, y, s, s);
     ctx.fillStyle = `hsla(${hue},90%,65%,0.85)`; ctx.fillRect(x, y + s * 0.12, s, 1.5); // the strip itself, on the back wall
-    ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(x + s * 0.06, y + s * 0.22, s * 0.2, s * 0.28); // poster
-    // shoulders in a black hoodie, hood bunched behind the neck, drawstrings
-    const sh = ctx.createLinearGradient(0, y + s * 0.7, 0, y + s); sh.addColorStop(0, '#2a2d36'); sh.addColorStop(1, '#101116');
-    ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(cx, y + s * 1.12, s * 0.56, s * 0.3, 0, Math.PI, 0); ctx.fill();
-    ctx.fillStyle = '#1a1c23'; ctx.beginPath(); ctx.ellipse(cx, y + s * 0.86, s * 0.22, s * 0.07, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(240,240,240,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx - s * 0.06, y + s * 0.9); ctx.lineTo(cx - s * 0.07, y + s * 1.02); ctx.moveTo(cx + s * 0.06, y + s * 0.9); ctx.lineTo(cx + s * 0.08, y + s * 1.02); ctx.stroke();
+    ctx.drawImage(L.mid, x, y, s, s); // poster, hoodie shoulders, drawstrings
     const breath = 1 + Math.sin(clock * 1.9) * 0.012;
     drawNarrFace(cx + Math.sin(clock * 0.45) * s * 0.03, y + s * 0.52 + Math.sin(clock * 1.9) * s * 0.008, s / 52 * breath, true);
     // warm monitor glow from the front-left, then lens vignette
-    const key = ctx.createLinearGradient(x, 0, x + s, 0); key.addColorStop(0, 'rgba(255,200,150,0.14)'); key.addColorStop(1, 'rgba(255,200,150,0)'); ctx.fillStyle = key; ctx.fillRect(x, y, s, s);
-    const vg = ctx.createRadialGradient(cx, y + s / 2, s * 0.25, cx, y + s / 2, s * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)'); ctx.fillStyle = vg; ctx.fillRect(x, y, s, s);
-    ctx.fillStyle = 'rgba(255,255,255,0.06)'; for (let i = 0; i < 14; i++) ctx.fillRect(x + Math.random() * s, y + Math.random() * s, 1, 1);
+    ctx.drawImage(L.top, x, y, s, s); drawStatic(x, y, s, s, 0.3); // key light + vignette, then lens grain
     ctx.restore();
     rr(ctx, x, y, s, s, 9); ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.2; ctx.stroke();
     // LIVE tag, the dot blinks
