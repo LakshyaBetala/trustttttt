@@ -112,7 +112,74 @@
       if (dropping(v, i)) return;
       hold(i, 1); jumpAt(v, i, [955, 1075], hug(b));
     },
-    // 8 Typing: wait for the bubble, climb it, wait out the ball, jump off its far end, finish past the end trap.
+    // 8 Jump to latest: the glass clock starts at the attempt reset, before the load panel lifts, so the bot first hops under the
+    // glass step at spawn until it stands on it and notes when it drops it (the off edge); every pane is timed from that. Floor 1
+    // waits on solid ground (never on the crumble) for the long glass pane, crosses it and drops into the hole (the exit past it
+    // is fake). Floor 2: runs the quiet half without stopping (the checkpoint is the trap: crumble, icicle or
+    // spikes past it, so one jump at x 32) and stops against the cover block, where shots die. It leaves when a simulated hop over the
+    // block lands clear, hops shots on the run, hops in place near the shaft, steps off between shots and lets go (spike wall on the
+    // left). Floor 3: waits before the falling floor for the glass, crosses, jumps at x 36 over the last trap, holds right.
+    (v, i, s) => {
+      const n = (s._n = (s._n || 0) + 1), tg = n / 120;
+      i.j = true;
+      if (s._off === undefined) { // probe the glass step
+        if (v.onGround && v.cy < 400) { s._on = 1; hold(i, 0); return; }
+        if (s._on && !v.onGround) { s._off = tg; return; }
+        if (!s._hop) { s._hop = 1; i.jPressed = true; } // a running hop from spawn lands on the step while it is still lit
+        hold(i, v.cx < 190 ? 1 : 0); if (v.cx >= 190 && v.onGround) i.jPressed = true; return; // missed: hop under it until it catches us
+      }
+      // sin(t·2.2) drops through -0.2 at phase π + 0.2014: the panes are lit while sin((t − off)·2.2 + 3.343) > -0.2
+      const lit = (a, b) => { for (let u = a; u <= b; u += 0.01) if (Math.sin((tg + u - s._off) * 2.2 + 3.343) <= -0.2) return false; return true; };
+      if (v.cy < 460) { // floor 1
+        if (!s._g0) { if (v.onGround) s._down = 1; hold(i, s._down ? 1 : 0); jumpAt(v, i, [150, 232]); if (v.cx > 380) s._g0 = 1; return; } // the short gap is dark right after the probe: jump it
+        if (!s._g1) {
+          if (v.cx < 495) { hold(i, 1); return; }
+          hold(i, 0); if (v.onGround && lit(0.5, 1.55)) s._g1 = 1; else return;
+        }
+        hold(i, v.onGround || v.cx < 1560 ? 1 : 0); return;
+      }
+      if (v.cy < 740) { // floor 2
+        const sp = 380 * K, now = (n - 1) / 120; // shot speed in px per real second
+        const shotsAt = u => {
+          const xs = v.bullets.filter(b => b.vx > 0 && Math.abs(b.y - 700) < 20).map(b => b.x + sp * u);
+          for (let k = 1; k < 60; k++) { const f = 2 * k / K - now; if (f > 0 && f < u) xs.push(124 + sp * (u - f)); }
+          return xs.filter(x => x < 995);
+        };
+        const clear = (dur, jump) => { // run left from here (jumping now if asked): does a shot touch us before 0.15 s past the landing?
+          let x = v.cx, vx = v.vx, y = 0, vy = jump ? 820 : 0, end = dur;
+          for (let u = 1 / 120; u <= end; u += 1 / 120) {
+            const a = (y !== 0 ? 2600 : 4200) / 120; vx = Math.max(-330, vx - a); x += vx / 120;
+            if (vy || y !== 0 || x < 347) { vy -= 2400 / 120; y += vy / 120; if (y < 0 && x >= 347) { y = 0; vy = 0; if (jump) end = Math.min(end, u + 0.15); } }
+            if (y < 36 && y > -36 && shotsAt(u).some(b => Math.abs(b - x) < 28)) return false;
+          }
+          return true;
+        };
+        const hopIn = () => { hold(i, 0); if (v.onGround && v.bullets.some(b => b.vx > 0 && Math.abs(b.y - v.cy) < 30 && v.cx - b.x > 20 && v.cx - b.x < 110)) i.jPressed = true; };
+        const st = s._s2 || 0;
+        if (st === 0) { // landed under the hole: one jump at x 32, then stop against the cover block
+          if (!v.onGround && v.cx > 1500) { hold(i, 0); return; }
+          hold(i, -1); jumpAt(v, i, [1270, 1300]);
+          if (v.onGround && v.cx < 1100 && v.vx === 0) s._s2 = 1;
+          return;
+        }
+        if (st === 1) { hold(i, 0); if (v.onGround && clear(1.2, true)) { s._s2 = 2; hold(i, -1); i.jPressed = true; } return; }
+        if (st === 2) { // the gauntlet: hop shots on the run; close to the shaft, hop in place instead of carrying into it
+          if (v.onGround && v.cx <= 480) { s._s2 = 3; hold(i, 0); return; }
+          const shot = v.bullets.some(b => b.vx > 0 && Math.abs(b.y - v.cy) < 30 && v.cx - b.x > 25 && v.cx - b.x < (v.cx > 640 ? 200 : 260));
+          if (shot && v.cx <= 640) { hopIn(); return; }
+          hold(i, -1); if (shot && v.onGround) i.jPressed = true; return;
+        }
+        if (st === 3) { hopIn(); if (v.onGround && Math.abs(v.vx) < 5 && clear(0.9)) s._s2 = 4; else return; }
+        hold(i, v.onGround ? -1 : 0); return; // step off, then let go: the shaft's left side is spikes
+      }
+      if (!s._f3) { hold(i, 0); if (v.onGround) s._f3 = 1; else return; } // floor 3 and the basement
+      if (!s._g3) {
+        if (v.cx < 470) { hold(i, 1); return; }
+        hold(i, 0); if (v.onGround && lit(0.4, 1.45)) s._g3 = 1; else return;
+      }
+      hold(i, 1); jumpAt(v, i, [1430, 1465]);
+    },
+    // 9 Typing: wait for the bubble, climb it, wait out the ball, jump off its far end, finish past the end trap.
     (v, i, s) => {
       const t = clock(s);
       if (dropping(v, i)) return;
@@ -125,9 +192,9 @@
       if (!v.onGround) { hold(i, 1); return; }
       hold(i, 1); jumpAt(v, i, [425, 455], [955, 1075], hug(v.blocks[1]));
     },
-    // 9 Unsend: climb the falling platforms; once the level flips the controls, flip the held direction.
+    // 10 Unsend: climb the falling platforms; once the level flips the controls, flip the held direction.
     (v, i, s) => { hold(i, s.i ? -1 : 1); jumpAt(v, i, [180, 215], [370, 387], [610, 627], [850, 867]); },
-    // 10 Admin: take the middle (troll) portal, step out from under the bubble, wait for the ball, run back to spawn.
+    // 11 Admin: take the middle (troll) portal, step out from under the bubble, wait for the ball, run back to spawn.
     (v, i, s) => {
       const t = clock(s);
       i.j = false;
@@ -137,12 +204,12 @@
       if (!s._go && ballLow(tt, B10, 1.2, 440)) { hold(i, 0); return; }
       s._go = 1; hold(i, -1); // committed: never stop inside the swing
     },
-    // 11 Pinned: hop both pits, run straight through the fake checkpoint (the icicle only kills a stopper), clear the end trap.
+    // 12 Pinned: hop both pits, run straight through the fake checkpoint (the icicle only kills a stopper), clear the end trap.
     (v, i) => {
       if (dropping(v, i)) return;
       hold(i, 1); jumpAt(v, i, [290, 340], [700, 725], [1020, 1045], hug(v.blocks[0]));
     },
-    // 12 Screenshotted: both cameras share the attempt clock (a0 -0.8, a1 0.65, speed 1.2) and stab the floor through the roof gap
+    // 13 Screenshotted: both cameras share the attempt clock (a0 -0.8, a1 0.65, speed 1.2) and stab the floor through the roof gap
     // while a is in [0.22, 0.65]. Wait before each tunnel, go once the beam has left the gap, let the belt carry you through.
     (v, i, s) => {
       const t = clock(s), a = -0.075 + 0.725 * Math.sin(1.2 * t), rising = Math.cos(1.2 * t) > 0;
@@ -152,7 +219,7 @@
       hold(i, v.cx < w0 ? 1 : v.cx > w1 ? -1 : 0);
       if (near(v, w0, w1) && ((!rising && a < 0.15) || (rising && a < -0.55))) s[key] = 1;
     },
-    // 13 Doomscroll: the window clock is global (not per attempt), so the bot probes the glass step by the spawn: hop under it until
+    // 14 Doomscroll: the window clock is global (not per attempt), so the bot probes the glass step by the spawn: hop under it until
     // standing on it, note when it drops you (T_off), then hit the lava window 0.3 s into its next lit phase (off 1.25 s, on 1.61 s,
     // period 2.856 s). The camera is per attempt: run to the roof shadow while the beam is far right, leave once it has swept left.
     (v, i, s) => {
@@ -181,7 +248,7 @@
       jumpAt(v, i, [185, 230], [340, 460], [600, 640], [875, 905], [1200, 1225], [1420, 1460], [1680, 1715], [2135, 2170]);
       if (!v.onGround && v.vy > 0 && v.cx > 2180 && v.cy > 540) i.jPressed = true; // wings: second jump over the basin
     },
-    // 14 Thread: hop the islands (the belt one keeps full speed in the air), jump the foot-height fake exit, wait for the elevator at
+    // 15 Thread: hop the islands (the belt one keeps full speed in the air), jump the foot-height fake exit, wait for the elevator at
     // the bottom, ride up, wall-climb the grip wall and step off left onto the top floor once the feet clear it, then run left:
     // falling platforms are chained, the saw is hopped when it is about to hit.
     (v, i, s) => {

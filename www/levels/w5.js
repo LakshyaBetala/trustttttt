@@ -32,6 +32,17 @@
     once(s, 't', p.ty <= 5 && p.tx >= 49, () => G.say('Last floor. Cannon overhead: stay low. Checkpoint ahead. Real. Exit real. I am done.'));
   };
 
+  // W5-8 "Escape arc" shared script: the floor behind you goes two tiles at a time, the poll, the laser, the exit's floor
+  const escTick = (s, p, G, dt) => {
+    once(s, 'c', p.ty >= 26 && p.tx >= 5, () => { s.cx = 1; s.ct = 0; G.say('Floor is load-bearing. Was. Keep up.'); });
+    if (s.cx && s.cx <= 26 && (s.ct += dt) >= 0.4) { s.ct -= 0.4; G.collapse(s.cx, s.cx + 1, 31, 31); s.cx += 2; }
+    once(s, 'sp', p.ty >= 26 && p.tx >= 21, () => G.say('Spring. Hold jump. Steer left up top. The elevator was not in the budget.'));
+    once(s, 'm', p.ty >= 19 && p.ty <= 23 && p.tx <= 26, () => G.say('Poll is live: chat picks one trap for the roof. Also a ground floor exit. Skip the roof.'));
+    once(s, 'L', p.ty >= 12 && p.ty <= 16 && p.onGround, () => { G.laser(320, 0.7); G.say('Laser. Chat did not vote for that one. I did. Run.'); });
+    once(s, 'x', s.L && p.tx >= 40 && p.ty <= 16 && p.onGround, () => { G.collapse(55, 60, 17, 17); G.movePortal(0, 54, 13); G.say('Exit is real. Its floor was not. Portals float. You do not. Jump.'); });
+  };
+  const pollTick = (s, p, G, line) => once(s, 'v', p.ty >= 19 && p.ty <= 23 && p.tx <= 15, () => G.say(line));
+
   defineWorld('Final boss', 'the narrator fights back', [
     {
       title: 'Boss music starts',
@@ -167,6 +178,50 @@
           tick(s, p, G) {
             once(s, 'd', p.tx >= 12, () => { G.dark(2.5); G.say('Honest AND dark. Climb by feel.'); });
             once(s, 'top', p.onGround && p.ty <= 4, () => { G.hazard({ type: 'cannon', x: 30, y: 4, dir: -1, every: 1.2, speed: 500, phase: 0.9 }); G.laser(200, 2); G.say('Told you. Cannon. Hop the bullets.'); });
+          },
+        },
+      ],
+    },
+    {
+      // W5-8 "Escape arc" (64×36, a Z climbed bottom-up, then out onto the roof). Bottom →: the floor behind you collapses
+      // into a lava seam two tiles at a time (never stop), spikes, a floor saw, spikes, a spring up the shaft. Middle ←: the
+      // poll announces this variant's curveball, a lava pit, a fake ground-floor exit, a single grip wall up. Top →: a laser
+      // from the left edge for the rest of the level, spikes, ceiling spikes (floor spikes if you are upside down), out the
+      // door onto scaffolding over the moat. Landing on the crumble platform drops the exit's floor and the portal floats up
+      // over the last gap: one full jump from the last platform. One curveball per variant: a timed gravity + hands flip
+      // (top), a blackout as the laser starts (top), a screen flip on the scaffolding.
+      title: 'Escape arc (chat votes)',
+      say: 'Escape room. Exit is on the roof. Chat votes one trap. I pick the rest.',
+      taunt: 'Chat clipped that. Thanks for the content.',
+      fake: [1],
+      map: build(m => {
+        m.ceiling(); m.fill(1, 32, 1, 11, '#'); m.fill(1, 36, 17, 18, '#'); m.fill(1, 30, 24, 25, '#'); // floors: T 12–16, M 19–23, B 26–30
+        m.fill(31, 32, 19, 35, '#'); m.lava(33, 62, 23, 35); m.lava(1, 26, 32, 32); // building wall, the moat, the seam under B
+        m.spikes(9, 10, 30); m.spikes(24, 25, 30); m.fill(28, 30, 24, 25, '.'); m.put(29, 30, 'S'); // B: spikes, spring shaft
+        m.lava(19, 21, 24, 25); m.fill(2, 3, 17, 18, '.'); m.fill(1, 1, 12, 23, 'H'); // M: lava pit, grip shaft
+        m.spikes(11, 12, 16); m.fill(22, 23, 12, 12, 'v'); // T: spikes, ceiling spikes
+        m.fill(40, 43, 17, 17, 'C'); m.fill(48, 51, 17, 17, '#'); m.fill(55, 60, 17, 17, '#'); // scaffold: crumble, plain, exit floor
+        m.put(2, 30, 'P'); m.put(57, 16, 'O'); m.put(11, 23, 'O');
+      }, 64, 36),
+      hazards: [{ type: 'saw', x0: 16, y0: 30.45, x1: 20, y1: 30.45, speed: 2.6 }],
+      tick: escTick,
+      variants: [
+        {
+          tick(s, p, G, dt) {
+            escTick(s, p, G, dt); pollTick(s, p, G, 'Poll closed. Chat voted: gravity. Up top, two seconds, hands flipped too. Cope.');
+            once(s, 'g', s.L && p.tx >= 14 && p.ty <= 16 && p.onGround, () => { G.gravity(-1); G.invertFor(1.7); G.later(1.7, () => G.gravity(1)); G.say('As voted. Ceiling is the floor. Left is right. Spikes up there. Two seconds.'); });
+          },
+        },
+        {
+          tick(s, p, G, dt) {
+            escTick(s, p, G, dt); pollTick(s, p, G, 'Poll closed. Chat voted: lights off. Vetoed. Lights stay on. Probably.');
+            once(s, 'd', s.L, () => { G.dark(1.6); G.say('Chat overruled me. Lights off. Laser on. Spikes where you saw them. Run.'); });
+          },
+        },
+        {
+          tick(s, p, G, dt) {
+            escTick(s, p, G, dt); pollTick(s, p, G, 'Poll closed. Chat voted: Australia mode. Screen only. Out on the scaffold.');
+            once(s, 'f', s.L && p.tx >= 33, () => { G.flipScreen(1.8); G.say('Australia mode, as voted. Same buttons. Same gaps. Keep going.'); });
           },
         },
       ],

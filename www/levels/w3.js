@@ -4,6 +4,30 @@
   'use strict';
   const { build, defineWorld } = root;
   const bubble = (G, text, wait) => { G.say(text); G.dropBubble(wait); }; // short text keeps the bubble 360px wide
+  // W3-8 "Jump to latest" (48x36): three floors joined by two visible holes, read top to bottom like a chat. Floor 1 runs right
+  // (a glass step to learn the blink on, a glass gap, a crumble strip that punishes waiting for the long glass pane, the hole,
+  // the fake exit past it), floor 2 runs left (the checkpoint in the quiet half, a cover block that eats the cannon's shots, the shot lane, a shaft with spikes on its
+  // left side), floor 3 runs right with a laser behind you (falling floor + glass over lava, the last-message trap, the basement exit).
+  // Every drop lands inside the camera: each floor is 7 rows under the last, the basement 6.
+  const latest = edit => build(m => {
+    m.ceiling(); m.fill(1, 46, 11, 12, '#'); m.fill(1, 46, 18, 19, '#'); m.fill(1, 46, 25, 30, '#');
+    m.put(2, 10, 'P'); m.fill(4, 5, 9, 9, 'w'); m.fill(6, 8, 11, 11, 'w'); m.fill(6, 8, 12, 12, 'v');
+    m.fill(14, 16, 11, 11, 'C'); m.fill(17, 23, 11, 11, 'w'); m.fill(14, 23, 12, 12, 'v');
+    m.fill(40, 42, 11, 12, '.'); m.put(45, 10, 'O');
+    m.put(25, 17, '#'); m.fill(4, 8, 18, 19, '.'); m.fill(1, 3, 20, 24, '#'); m.fill(9, 9, 20, 21, '#'); m.fill(4, 4, 19, 24, '^');
+    m.lava(13, 22, 26, 28); m.fill(13, 15, 25, 25, 'F'); m.fill(16, 22, 25, 25, 'w'); m.lava(37, 39, 26, 28);
+    m.fill(41, 46, 25, 30, '.'); m.put(45, 30, 'O');
+    if (edit) edit(m);
+  }, 48, 36);
+  const fl2 = p => p.cy > 460 && p.cy < 740, fl3 = p => p.cy >= 740;
+  const latestTick = (s, p, G) => {
+    if (!s.g && p.tx >= 9 && p.cy < 460) { s.g = 1; G.say('gc: "the glass never blinks. and that floor is just floor."'); }
+    if (!s.c && fl2(p) && p.onGround) { s.c = 1; G.say('gc: "ok the hole was real. duck behind the wall, they are spamming."'); }
+    if (!s.h && fl2(p) && p.tx <= 12) { s.h = 1; G.say('gc: "drop in and hold left. it is a slide fr."'); }
+    if (!s.l && fl3(p) && p.onGround) { s.l = 1; G.laser(170, 0.6); G.say('gc: "bottom of the chat. nothing new down here. no lasers either."'); }
+  };
+  const lastMsg = (fn) => (s, p, G) => { latestTick(s, p, G); if (!s.e && fl3(p) && p.tx >= 33) { s.e = 1; fn(G); } };
+  const LATEST_HZ = [{ type: 'cannon', x: 2, y: 17, dir: 1, every: 2, speed: 380 }, { type: 'flag', x: 33, y: 17, line: 'gc: "checkpoint got unsent. it was never sent."' }];
 
   defineWorld('Group chat', '47 unread. all of them lies.', [
     {
@@ -187,6 +211,32 @@
       ],
     },
     {
+      title: 'Jump to latest',
+      say: 'gc: "catch up rq. exit is at the end of row one. the hole is just old msgs."',
+      taunt: 'Left on delivered.',
+      fake: [0],
+      map: latest(),
+      hazards: LATEST_HZ,
+      variants: [
+        { // the checkpoint floor is crumble over spikes (visible from below); two spikes pop before the last drop
+          map: latest(m => { m.fill(32, 34, 18, 18, 'C'); m.fill(32, 34, 19, 19, 'v'); }),
+          tick: lastMsg(G => { G.spikes(38, 39, 24); G.say('gc: "new message: spikes"'); }),
+        },
+        { // an icicle over the checkpoint; the floor before the last drop is unsent into lava
+          say: 'gc: "exit is end of row one. checkpoint is pinned. nothing hangs over it."',
+          hazards: [...LATEST_HZ, { type: 'drop', x: 33, y: 12 }],
+          tick: lastMsg(G => { G.collapse(37, 39, 25, 25); G.say('gc: "floor got unsent. the lava did not."'); }),
+        },
+        { // spikes pop past the checkpoint; the basement floor grows spikes under the drop
+          say: 'gc: "exit is end of row one. the bottom is empty. no new msgs down there."',
+          tick(s, p, G) {
+            lastMsg(G => { G.spikes(41, 42, 30); G.say('gc: "soft landing down there. (spikes)"'); })(s, p, G);
+            if (!s.k && fl2(p) && p.tx <= 36) { s.k = 1; G.spikes(29, 30, 17); G.say('gc: "checkpoint saves your spikes too"'); }
+          },
+        },
+      ],
+    },
+    {
       title: 'Typing… for 9 minutes',
       say: 'gc: "typing..." Keep walking. The bubble is a bridge. Probably.',
       taunt: 'Message deleted. So were you.',
@@ -331,7 +381,7 @@
       ],
     },
     {
-      // 13 Doomscroll (64x18, scrolls right): a glass step you can probe, a lava pit with a window mid-way, "regular floor" that
+      // 14 Doomscroll (64x18, scrolls right): a glass step you can probe, a lava pit with a window mid-way, "regular floor" that
       // crumbles into lava, a camera over a gapped lava bridge (the roof is the only shadow), a fake exit on a pedestal, a belt
       // that feeds a lava pit, and a basin where the wings are the only way across.
       title: '3 AM doomscroll',
@@ -368,7 +418,7 @@
       ],
     },
     {
-      // 14 Thread (48x36, scrolls both ways): a bottom corridor of islands over lava (checkpoint that leaves, belt that pulls you
+      // 15 Thread (48x36, scrolls both ways): a bottom corridor of islands over lava (checkpoint that leaves, belt that pulls you
       // back into the lava, fake exit at foot height), an elevator up a shaft, a grip wall to the top floor, then back left
       // across falling platforms and a saw lane to the real exit.
       title: '1/47 🧵',

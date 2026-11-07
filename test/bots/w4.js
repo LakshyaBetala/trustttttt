@@ -27,6 +27,45 @@
     (v, i) => { hold(i, 1); i.j = v.cx < 700; },
     (v, i) => { hold(i, 1); jumpAt(v, i, [335, 350], [575, 590], [815, 830]); },
     (v, i, s) => {
+      // 8 Touch grass (lava run). Bottom lane: hop the belt pit, run the crumble, hop onto the step and wait there (shots pass
+      // under it) until a shot smashes into the step, then go: the next shot meets you mid-bridge, one jump clears it and lands
+      // on the landing. Stop at the landing's far edge (past the checkpoint: its icicle falls behind you), walk onto the lift
+      // while it is low, ride. Top lane: never stop, jump the pit off the belt and the crumble gap, wait at the edge until no
+      // furnace shot is close, drop. Furnace: right, right, left (from a standstill, once no shot is about to cross), right.
+      i.j = true;
+      const m = v.movers[0], down = s.my !== undefined && m.y > s.my; s.my = m.y;
+      const shot = (y, x0, x1) => v.bullets.some(b => Math.abs(b.y - y) < 20 && b.x > x0 && b.x < x1);
+      if (v.riding) s.up = 1;
+      if (!s.up) {
+        if (v.cx < 850) { hold(i, 1); jumpAt(v, i, [360, 385], [700, 735]); return; }
+        if (!s.go) {
+          const b = shot(660, 1000, 1080);
+          if (s.near && !b) s.go = 1; s.near = b;
+          if (!s.go) { hold(i, v.cx < 960 ? 1 : 0); return; }
+        }
+        if (v.cx < 1380) { hold(i, 1); jumpAt(v, i, [1155, 1190]); return; }
+        if (!s.board && v.onGround && ((down && m.y >= 615) || (!down && m.y >= 685))) s.board = 1;
+        hold(i, v.cx < 1450 || s.board ? 1 : 0); return;
+      }
+      if (v.cx < 3000 || (v.cy < 400 && !s.drop)) { // the lift, the top lane, then the edge
+        hold(i, 1);
+        if (v.riding) return;
+        if (v.cx < 3000) { jumpAt(v, i, [2030, 2065], [2700, 2745]); return; }
+        hold(i, v.cx < 3040 ? 1 : 0); if (v.onGround && v.cx >= 3040 && !shot(380, 3040, 3450)) s.drop = 1; return;
+      }
+      if (v.onGround && v.cx > 3120) s.lv = v.cy > 600 ? 0 : v.cy > 500 ? 1 : v.cy > 400 ? 2 : v.cy > 280 ? 3 : 4; // furnace: floor, ledges A–D
+      const lv = s.lv || 0;
+      if (lv === 2) { // B → C: stop, then jump left from a standstill once no shot is about to cross
+        if (!v.onGround) { hold(i, -1); return; }
+        const go = v.vx <= 0 && !shot(380, v.cx - 40, v.cx + 200);
+        hold(i, go ? -1 : 0); if (go) i.jPressed = true; return;
+      }
+      hold(i, 1);
+      if (lv === 0) jumpAt(v, i, [3295, 3335]);
+      else if (lv === 1) jumpAt(v, i, [3500, 3540]);
+      else if (lv === 3 && v.onGround && v.vx >= 0) i.jPressed = true; // C → D (then walk into the exit on D)
+    },
+    (v, i, s) => {
       // Real bullets (cannon phase varies). Before the pit (x<555) and past x=800 hop bullets in place: a running
       // bullet jump there lands in the pit / past the portal (1020). Between, wait at the pit edge until the next
       // bullet is jumpable so one running jump clears both. s.bhop: the current jump is an in-place hop.

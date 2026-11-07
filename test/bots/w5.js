@@ -37,6 +37,41 @@
       if (v.onGround && v.ty <= 4) { toEnd(v, i); jumpAt(v, i, [870, 890]); return; }
       hold(i, 1); jumpAt(v, i, [700, 730]); wallClimb(v, i, 1);
     },
+    // 8 "Escape arc": bottom → never stop long (the floor behind goes), hop the spikes; at the saw lane jump only when the
+    // whole arc (and the run after it) clears the saw, else wait a beat. Spring (jump held), steer left over the middle
+    // floor; hop the lava pit and the fake exit; single grip wall up, then right onto the top floor. Top → with the laser
+    // behind: hop the spikes; upside down (hands swapped too) hop the ceiling spikes; three scaffold gaps, the last full
+    // jump goes into the floating portal.
+    (v, i, s) => {
+      s.n = (s.n || 0) + 1;
+      const K = v.tempo || 1, go = dir => hold(i, dir * (v.inv ? -1 : 1));
+      i.j = true;
+      if (!s.up) { // bottom floor
+        if (v.vy < -900) { s.up = 1; go(-1); return; } // the spring fired
+        go(1);
+        if (near(v, 520, 630) && v.onGround) { // the saw reaches 618: jump from 560–590 only if the arc clears it
+          const sawX = t => 640 + 80 * (1 - Math.cos(t * 2.6)), t0 = (s.n - 1) / 120 * K;
+          let clear = v.cx >= 560 && v.cx <= 590;
+          for (let u = 0, x = v.cx, vx = v.vx; clear && u <= 0.9; u += 1 / 120) { // the jump from here, and the run after landing
+            vx = Math.min(330, vx + 2600 / 120); x += vx / 120;
+            if (Math.abs(sawX(t0 + u * K) - x) < 44 && Math.max(0, 820 * u - 1200 * u * u) < 50) clear = false;
+          }
+          if (clear) i.jPressed = true; else if (v.cx >= 560) go(v.cx > 580 ? -1 : 0);
+          return;
+        }
+        jumpAt(v, i, [300, 330], [870, 900]); return;
+      }
+      if (v.onGround && v.cy < 700) s.top = 1;
+      if (!s.top) { // middle floor (leftwards), then up the grip wall and right onto the top floor
+        if (v.cy < 660) { go(1); return; }
+        go(-1);
+        if (v.cx < 200) { jumpAt(v, i, [0, 160]); wallClimb(v, i, -1); return; }
+        jumpAt(v, i, [900, 945], [555, 600]); return;
+      }
+      go(1); // top floor and the scaffold
+      if (v.inv) { jumpAt(v, i, [760, 840]); return; } // upside down: hop the ceiling spikes
+      jumpAt(v, i, [360, 400], [1435, 1470], [1715, 1755], [2035, 2070]);
+    },
     (v, i, s) => { const d = s.inv ? -1 : 1; hold(i, (v.cx > 1195 ? -1 : 1) * d); jumpAt(v, i, [840, 870]); },
     (v, i, s) => { if (s.t) { hold(i, -1); jumpAt(v, i, [575, 600], [340, 380]); return; } hold(i, 1); i.j = true; },
     (v, i) => { toEnd(v, i); jumpAt(v, i, [655, 675], [965, 985]); },

@@ -40,4 +40,25 @@ assert.strictEqual(L.map[13][14], '#', 'trapdoor is solid floor');
   }
   assert.ok(D.PAIRS.every(([a, b]) => a !== b && a !== 6 && b !== 1), 'troll template only as screen two, cannon template only as screen one');
 }
+
+// the creator: every palette prop has an explainer, combos use codec props only, stamps clip at the edges, keep the border and one START
+{
+  require('../www/editor.js');
+  const E = globalThis.__editor._test;
+  for (const [, keys] of E.GROUPS) for (const k of keys) assert.ok(E.TIP[k], `explainer line for ${k}`);
+  const base = C.blank(); base[12] = base[12].slice(0, 5) + 'P' + base[12].slice(6);
+  for (const cb of E.COMBOS) {
+    for (const c of cb.keys) assert.ok(c === '_' || c === '.' || C.BY_KEY[c], `${cb.name}: ${c} is a codec prop`);
+    for (const [gx, gy] of [[0, 0], [1, 12], [5, 12], [16, 12], [30, 17], [31, 3], [-4, 20]]) {
+      const r = E.stampRows(base.slice(), cb, gx, gy), at = `${cb.name} @ ${gx},${gy}`;
+      assert.ok(r.length === 18 && r.every(s => s.length === 32), `${at}: grid shape`);
+      assert.ok(r.every(s => s[0] === '#' && s[31] === '#') && r[17] === base[17], `${at}: border untouched`);
+      assert.strictEqual(r.join('').split('P').length - 1, 1, `${at}: exactly one START`);
+    }
+  }
+  const lvl = E.stampRows(base.slice(), E.COMBOS[4], 16, 12); lvl[12] = lvl[12].slice(0, 28) + 'O' + lvl[12].slice(29);
+  assert.ok(C.validate(lvl).ok, 'a stamped level is still a valid level');
+  for (const d of [undefined, 0, 3, 7, 40, NaN]) { const R = E.rate(lvl, d); assert.ok(R.n >= 1 && R.n <= 5 && R.line && R.rating === `TRUST ISSUES: ${R.n}/5`, `review with deaths=${d}`); }
+  assert.match(E.rate(C.blank(), 2).line, /hallway/, 'no traps reads as a hallway');
+}
 console.log('ok: custom pipeline');

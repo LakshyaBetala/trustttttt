@@ -76,6 +76,68 @@
     },
     // 6 Cardio: same jump spots at either speed; the saw at 27-28 is simply flown over.
     (v, i, s) => { clock(s); hold(i, 1); jumpAt(v, i, [230, 250], [650, 665], [1040, 1060]); },
+    // 7 Take the stairs (32x36 climb), one phase per floor: lobby (jump the crumble pit, one wall jump), floor 1 (jump onto
+    // the trampoline, let go of jump before it fires so the ceiling spikes miss, ping-pong the shaft), floor 2 (plate, plate,
+    // floor without stopping; wait for the ball to pass the bottom heading right, hold jump through the spring, steer onto
+    // the ledge), floor 3 (wait until the saw comes back, hop it, ping-pong the chimney), roof (hop cols 10-11, planter).
+    (v, i, s) => {
+      const t = clock(s); s.ph = s.ph || 'G';
+      // grip shaft at cols 1-2: ping-pong up, then drift right over col 3 once the feet clear the floor above (cy < top)
+      const shaft = top => {
+        i.j = true;
+        if (v.cy < top) { hold(i, 1); return; }
+        if (v.wall) { s.lw = v.wall; i.jPressed = true; }
+        hold(i, s.lw ? -s.lw : -1); if (v.onGround) i.jPressed = true;
+      };
+      if (s.ph === 'G') { // lobby: jump the crumble bridge, wall jump off the right wall onto floor 1
+        if (v.onGround && v.cy < 1050) { s.ph = 'T1'; return; }
+        if (!v.onGround && v.wall === 1) { i.jPressed = true; s.wj = 1; }
+        hold(i, s.wj ? -1 : 1); jumpAt(v, i, [420, 450], [1185, 1240]);
+        return;
+      }
+      if (s.ph === 'T1') { // floor 1: jump onto the trampoline, let go of jump before it fires, then up the shaft
+        if (v.onGround && v.cy < 760) { s.ph = 'T2'; return; }
+        if (v.cx < 125 && v.cy < 1000) return shaft(735);
+        hold(i, -1);
+        if (v.onGround && near(v, 600, 640) && !s.tj) { i.jPressed = true; s.tj = 1; }
+        if (s.tj && v.vy > 0 && v.cy > 950 && v.cx > 300) s.rel = 1; // release while dropping onto the trampoline
+        if (s.rel && v.onGround) s.rel = 0;
+        i.j = !s.rel;
+        if (v.onGround && v.cx < 125) i.jPressed = true;
+        return;
+      }
+      if (s.ph === 'T2') { // floor 2: plate (falls) → plate (crumbles) → floor, never stopping; then the atrium spring
+        if (v.onGround && v.cy < 520) { s.ph = 'T3'; s.lw = 0; return; }
+        i.j = true;
+        if (!s.up) {
+          // brake mid-air so each jump lands on the next plate: plate 1 x 320-400, plate 2 x 480-560
+          const brake = !v.onGround && v.vy > 0 && ((v.cx > 350 && v.cx < 420) || (v.cx > 505 && v.cx < 580));
+          hold(i, brake ? 0 : 1); jumpAt(v, i, [285, 300], [370, 400], [530, 560]);
+          if (v.onGround && v.cx > 880) {
+            // the ball (pivot x 1060) just passed the bottom heading right: walk in, hold jump through the bounce
+            if (!gate(v, i, s, '_ball', 905, t => { const m = mod(t * 1.6, 2 * Math.PI); return m > 0.05 && m < 0.5; })) return;
+            s.up = 1;
+          }
+          return;
+        }
+        if (!v.onGround && v.vy < -900) s.bnc = 1;
+        hold(i, !s.bnc ? 1 : v.cy < 500 ? -1 : 0); // into the spring, rise clear of floor 3's edge, steer left onto the ledge
+        return;
+      }
+      if (s.ph === 'T3') { // floor 3: hop the floor saw as it comes at you, run the crumble, up the chimney
+        if (v.cx < 125) s.ch = 1;
+        if (s.ch) { if (v.onGround && v.cy < 280) { s.ph = 'R'; return; } return shaft(255); }
+        i.j = true;
+        const sx = 280 + 280 * (1 - Math.cos(t * 1.4)) / 2;
+        if (!gate(v, i, s, '_saw', 660, t => Math.sin(t * 1.4) > 0.3, -1)) return;
+        hold(i, -1);
+        if (v.onGround && v.cx > 160 && v.cx - sx > 40 && v.cx - sx < 150) i.jPressed = true;
+        if (v.onGround && v.cx < 125) i.jPressed = true;
+        return;
+      }
+      // roof: hop cols 10-11 (spikes / mower / hole), jump onto the planter, walk to the grass
+      i.j = true; hold(i, v.cx > 760 ? -1 : 1); jumpAt(v, i, [300, 325], [575, 600]);
+    },
     // 7 Deadlift: on the ceiling, jump "down" over the spikes, then over the saw when it is just ahead.
     (v, i, s) => {
       const t = clock(s);

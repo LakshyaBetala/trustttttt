@@ -1,4 +1,4 @@
-// Aura rules, enforced: start at 10, first launch pays no login, death −1 (never below −50), a sublevel's first clear pays +3 (never again),
+// Aura rules, enforced: start at 20, first launch pays no login, death −1 (never below −50), a sublevel's first clear pays +3 (never again),
 // a world clear pays +40 (first time) / +10 (again), +100 once for all worlds, editor tests are free, friend levels +5 capped at 3/day.
 // Run: node test/economy.test.js
 'use strict';
@@ -10,32 +10,32 @@ const play = (i, bot, maxSteps = 120 * 20) => { globalThis.__tiBot = bot; ti.sta
 // custom levels hand out aura on the clear screen, 0.9s after the win animation starts
 const finish = () => { let n = 0; while (n < 200 && ti.state === 'win') { ti.step(1); n++; } return ti.state; };
 
-assert.strictEqual(aura(), 10, `first launch balance is exactly 10 (got ${aura()})`);
+assert.strictEqual(aura(), 20, `first launch balance is exactly 20 (got ${aura()})`);
 assert.strictEqual(play(0, bot1), 'win', 'bot clears W1-1');
-assert.strictEqual(aura(), 13, 'first clear of a sublevel pays +3');
+assert.strictEqual(aura(), 23, 'first clear of a sublevel pays +3');
 assert.strictEqual(play(0, bot1), 'win');
-assert.strictEqual(aura(), 13, 'replaying it pays nothing');
+assert.strictEqual(aura(), 23, 'replaying it pays nothing');
 const d0 = ti.deaths;
 play(0, (v, i) => { i.r = true; }); // walks into the pit
 assert.strictEqual(ti.deaths, d0 + 1, 'walking into the pit dies');
-assert.strictEqual(aura(), 12, 'a death costs 1');
+assert.strictEqual(aura(), 22, 'a death costs 1');
 
 // editor tests are free
 const C = globalThis.CUSTOM, rows = C.blank().map(r => r.split('')); rows[12][2] = 'P'; rows[12][6] = '^'; rows[12][29] = 'O';
 const lvl = C.compile({ title: 't', say: '', rows: rows.map(r => r.join('')) }); lvl.rows = rows.map(r => r.join(''));
 globalThis.__tiBot = (v, i) => { i.r = true; }; ti.load(lvl, 'editor'); for (let n = 0; n < 600 && ti.state === 'play'; n++) ti.step(1); globalThis.__tiBot = null;
-assert.strictEqual(aura(), 12, 'dying while testing your own level is free');
+assert.strictEqual(aura(), 22, 'dying while testing your own level is free');
 
 // friend levels: +5 once per level, 3 per day
 const friend = (seed) => { const r = C.blank().map(x => x.split('')); r[12][2] = 'P'; r[12][20 + seed] = 'O'; const L = C.compile({ title: 'f' + seed, say: '', rows: r.map(x => x.join('')) }); L.rows = r.map(x => x.join('')); return L; };
 for (let s = 0; s < 4; s++) { globalThis.__tiBot = (v, i) => { i.r = true; }; ti.load(friend(s), 'title'); for (let n = 0; n < 900 && ti.state === 'play'; n++) ti.step(1); globalThis.__tiBot = null; assert.strictEqual(finish(), 'worldclear', 'friend level ' + s + ' cleared'); }
-assert.strictEqual(aura(), 12 + 15, 'three friend levels pay +5 each, the fourth pays nothing');
+assert.strictEqual(aura(), 22 + 15, 'three friend levels pay +5 each, the fourth pays nothing');
 globalThis.__tiBot = (v, i) => { i.r = true; }; ti.load(friend(0), 'title'); for (let n = 0; n < 900 && ti.state === 'play'; n++) ti.step(1); globalThis.__tiBot = null; finish();
-assert.strictEqual(aura(), 27, 'the same friend level never pays twice');
+assert.strictEqual(aura(), 37, 'the same friend level never pays twice');
 
 // world clear: +20 the first time, +5 after; sublevels along the way pay nothing
-ti.worldClear(9); assert.strictEqual(aura(), 67, 'first world clear pays +40');
-ti.worldClear(9); assert.strictEqual(aura(), 77, 'a world re-clear pays +10');
+ti.worldClear(9); assert.strictEqual(aura(), 77, 'first world clear pays +40');
+ti.worldClear(9); assert.strictEqual(aura(), 87, 'a world re-clear pays +10');
 
 // debt floor: a fresh install seeded at -49 bottoms out at -50 and stays there
 {
@@ -49,7 +49,7 @@ ti.worldClear(9); assert.strictEqual(aura(), 77, 'a world re-clear pays +10');
 // skin audit: six tiers, prices climb 0 → 500, every skin has a tier, a 3-line blurb and exactly one named effect
 {
   const SK = ti.skins, ids = Object.keys(SK);
-  assert.deepStrictEqual(ids.map(k => SK[k].price), [0, 20, 50, 100, 200, 500, 750, 1000], 'skin prices');
+  assert.deepStrictEqual(ids.map(k => SK[k].price), [0, 20, 50, 100, 200, 500, 1000, 2000], 'skin prices');
   for (const k of ids) { const s = SK[k]; assert.ok(s.tier && s.tierCol && s.effect && s.blurb.split('|').length === 3, `skin ${k} card data`); assert.ok(s.blurb.split('|').every(l => l.length <= 44), `skin ${k} blurb lines fit the card`); }
   assert.strictEqual(new Set(ids.map(k => SK[k].fx)).size, ids.length, 'every skin has its own single effect');
   for (const k of ['sigma', 'delulu', 'rizz', 'goat', 'menace']) { const l = SK[k].perk.split('|'); assert.ok(l.length === 2 && l[0].length <= 80, `${k} perk: one short sentence (shown on the level card) + one detail`); }

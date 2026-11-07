@@ -3,6 +3,25 @@
   'use strict';
   const { build, defineWorld } = root;
 
+  // W1-7 "Main character walk" (76x18, scrolls right): run, gap, spring up the cliff, checkpoint, fake exit off the lip,
+  // a long thin bridge to the far door, then home along the bridge to the real door inside the cliff. Every variant
+  // lies at the gap, on the bridge and on the way home; one route (never stop, hop at the same spots) beats them all.
+  const walkMap = edit => build(m => {
+    m.pit(20, 28); m.ledge(23, 28, 13); // gap one, then a thin bridge over the drop
+    m.put(31, 12, 'S'); m.fill(35, 49, 7, 12, '#'); m.put(47, 6, 'O'); // spring up the cliff; the fake exit sits on its lip
+    m.pit(50, 74); m.ledge(50, 74, 13); m.put(73, 12, 'O'); // the long thin bridge to the far door
+    m.put(3, 12, 'P'); if (edit) edit(m);
+  }, 76, 18);
+  const walkTick = (gapLine, lowLine, trap) => (s, p, G) => {
+    if (!s.a && p.tx >= 15) { s.a = 1; G.say(gapLine); } // the camera has just started to scroll
+    if (!s.b && p.tx >= 24 && p.ty >= 11) { s.b = 1; G.say('spring. hold jump the whole time. honest tip, fr.'); }
+    if (!s.c && p.onGround && p.ty <= 6) { s.c = 1; G.say('breather. checkpoint ahead. sit. hydrate.'); }
+    if (!s.d && p.onGround && p.ty >= 11 && p.tx >= 50) { s.d = 1; G.say(lowLine); }
+    if (trap && !s.e && p.ty >= 11 && p.tx >= 57) { s.e = 1; trap(G); } // 4 tiles ahead of a runner: ~0.45 s to read it and hop
+  };
+  const walkHome = (s, G, line) => { s.t = 1; G.card('LEVEL CLEARED', '"lol no"'); G.collapse(45, 49, 11, 12); G.addPortal(46, 12); G.say(line); };
+  const WALK_FLAG = { type: 'flag', x: 39, y: 6, line: 'checkpoint saw the exit and dipped. follow it. trust.' };
+
   defineWorld('Warm-up', 'the game is lying to you', [
     {
       title: 'No cap (cap)',
@@ -81,6 +100,32 @@
         s.t = 1; G.card('WORLD CLEARED', '"lol no"'); G.riserSpeed(0); G.set(5, 23, 2, 'C'); G.addPortal(2, 1);
         G.say("Real one's over there. Bridge crumbles. Don't stop. Fr.");
       },
+    },
+    {
+      title: 'Main character walk',
+      say: 'big map. the screen follows you now. walk right, it keeps going.',
+      taunt: 'the camera followed you. right into that.',
+      map: walkMap(),
+      fake: [0], troll: [1],
+      hazards: [WALK_FLAG],
+      onTroll(s, p, G) { walkHome(s, G, "real exit was inside the cliff the whole time. bridge is crumble now. don't stop."); G.set(51, 71, 13, 'C'); },
+      variants: [
+        { // fake floor: the bridge after the gap crumbles, the flat bit collapses ahead of you, the way home crumbles
+          map: walkMap(m => m.ledge(23, 28, 13, 'C')),
+          tick: walkTick('see? it scrolls. tiny gap, solid bridge. no cap.', 'ok that door was fake. this floor is real though. flat. walk.', G => G.collapse(61, 63, 13, 13)),
+        },
+        { // the take-off edge crumbles, spikes pop on the flat bit, a laser chases you home
+          map: walkMap(m => { m.pit(17, 19); m.ledge(17, 19, 13, 'C'); }),
+          tick: walkTick('see? it scrolls. tiny gap. stop at the edge and aim. take your time.', 'ok that door was fake. real one at the end. nothing in between. fr.', G => G.spikes(61, 63, 12)),
+          onTroll(s, p, G) { walkHome(s, G, "real exit was inside the cliff. laser's coming. don't stop."); G.laser(-250, 0.8); },
+        },
+        { // an icicle over the bridge, a second fake exit on the flat bit, the way home crumbles
+          map: walkMap(m => m.put(62, 12, 'O')),
+          fake: [0, 1], troll: [2],
+          hazards: [WALK_FLAG, { type: 'drop', x: 26, y: 0 }],
+          tick: walkTick('see? it scrolls. tiny gap. the icicle is decor. vibes only.', 'ok that door was fake. this next one is real. walk right in.'),
+        },
+      ],
     },
     {
       title: 'Hardest level ever made',

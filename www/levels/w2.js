@@ -31,6 +31,23 @@
     if (!s.c && p.ty >= 11 && p.tx >= 55) { s.c = 1; G.say('Hole was the way. Wings: jump, then jump AGAIN mid-air. Next cam is form-check only.'); }
   };
 
+  // 7: one narrator cue per floor of the 32x36 climb (flags s.c0..s.c9; s.v is the variant's roof trap)
+  const cue = (s, G, k, cond, line) => { if (!s[k] && cond) { s[k] = 1; G.say(line); return true; } return false; };
+  const stairs = (s, p, G) => {
+    const f1 = p.ty <= 25 && p.ty >= 20, f2 = p.ty <= 18 && p.ty >= 14, f3 = p.ty <= 12 && p.ty >= 8;
+    cue(s, G, 'c0', p.ty >= 27 && p.tx >= 8, 'lobby floor is premium marble. stand on it. stretch.');
+    cue(s, G, 'c1', p.ty >= 27 && p.tx >= 21, 'grippy wall. jump, touch it, jump again. that is the whole workout.');
+    cue(s, G, 'c2', f1 && p.tx <= 24, 'trampoline. hold jump the WHOLE bounce or you will not clear the pit.');
+    cue(s, G, 'c3', f1 && p.tx <= 4, 'shaft. wall to wall. same move, twice.');
+    cue(s, G, 'c4', f2 && p.tx >= 4, 'checkpoint on the first plate. a real one. stop and save.');
+    cue(s, G, 'c5', f2 && p.tx >= 17, 'big spring. tap it. the ball is on a timer, it will not swing at you.');
+    cue(s, G, 'c6', f3 && p.tx <= 22, 'breather. legit. the ball cannot reach this ledge.');
+    cue(s, G, 'c7', f3 && p.tx <= 16, 'saw is out of reps. wait for it on the cracked bit. it is fine.');
+    cue(s, G, 'c8', f3 && p.tx <= 4, 'chimney. the grass is RIGHT on top. one more set.');
+    if (cue(s, G, 'c9', p.ty <= 6, 'grass saw you coming. it is on the planter now. jump.')) G.movePortal(0, 18, 3, 0.6);
+  };
+  const roof = fn => (s, p, G) => { stairs(s, p, G); if (!s.v && p.ty <= 6 && p.tx >= 6) { s.v = 1; fn(s, p, G); } };
+
   defineWorld('Touch grass', 'no pain, no gain. mostly pain.', [
     {
       title: 'Do you even lift',
@@ -110,6 +127,42 @@
         { tick: seq(cardio, at(15, (s, p, G) => { G.spikes(21, 22, 12); G.say('Incline mode. Spikes are the incline.'); })) },
         { tick: seq(cardio, at(15, (s, p, G) => { G.speed(1); G.say('Treadmill broke. You run like a normal person now.'); })) },
         { tick: seq(cardio, at(15, (s, p, G) => { G.size(16); G.say('Cut weight. You are tiny now. Tiny jumps the same, fr.'); })) },
+      ],
+    },
+    {
+      // 7: the stairs, 32x36, one continuous climb with switchbacks. Lobby (crumble bridge, one wall jump) → floor 1 left
+      // (forced trampoline over a spike pit, ceiling spikes catch a held bounce) → grip shaft → floor 2 right (fake
+      // checkpoint on a falling plate over spikes) → atrium (big spring, wrecking ball across the shaft, landing on a
+      // breather ledge) → floor 3 left (floor saw over crumble that drops onto floor 2's spikes) → grip chimney → roof:
+      // the grass runs to the planter and the variant's trap fires on the way.
+      title: 'Take the stairs, twig',
+      say: "elevator's broken, twig. stairs to the roof. real grass up there. every floor is load-bearing. probably.",
+      taunt: 'the stairs won. the stairs always win.',
+      map: build(m => {
+        // lobby (rows 27-30): crumble bridge over a pit, grip wall up the right side, hole in floor 1 at cols 29-30
+        m.pit(12, 14); m.fill(12, 14, 31, 31, 'C'); m.fill(31, 31, 21, 30, 'H'); m.fill(1, 28, 26, 26, '#');
+        // floor 1 (rows 20-25): spike pit with a trampoline, ceiling spikes over it; grip shaft at cols 1-2
+        m.fill(6, 14, 25, 25, '^'); m.fill(9, 10, 25, 25, 'S'); m.fill(6, 10, 20, 20, 'v');
+        m.fill(0, 0, 13, 25, 'H'); m.fill(3, 3, 19, 21, 'H'); m.fill(4, 30, 19, 19, '#');
+        // floor 2 (rows 14-18): checkpoint plate (falls) and a crumble plate over spikes; atrium (cols 23-30) with the spring
+        m.fill(8, 15, 18, 18, '^'); m.fill(8, 9, 17, 17, 'F'); m.fill(12, 13, 17, 17, 'C'); m.put(24, 18, 'S');
+        m.fill(1, 22, 13, 13, '#');
+        // floor 3 (rows 8-12): crumble over floor 2's spike gap; grip chimney at cols 1-2 up to the roof
+        m.fill(10, 11, 13, 13, 'C'); m.fill(0, 0, 2, 12, 'H'); m.fill(3, 3, 7, 10, 'H'); m.fill(4, 30, 7, 7, '#');
+        // roof (rows 0-6): the planter
+        m.fill(16, 19, 4, 6, '#');
+        m.put(6, 30, 'P'); m.put(7, 6, 'O');
+      }, 32, 36),
+      hazards: [
+        { type: 'flag', x: 8, y: 16, line: 'checkpoint unsubscribed. so did the plate.' },
+        { type: 'ball', x: 26.5, y: 8, len: 200, speed: 1.6, amp: 0.8 },
+        { type: 'saw', x0: 7, y0: 12.45, x1: 14, y1: 12.45, speed: 1.4 },
+      ],
+      tick: stairs,
+      variants: [
+        { tick: roof((s, p, G) => { G.spikes(10, 11, 6); G.say('landscaping. spiky landscaping.'); }) },
+        { tick: roof((s, p, G) => { G.hazard({ type: 'saw', x0: 9.6, y0: 6.45, x1: 11.4, y1: 6.45, speed: 3 }); G.say('lawnmower is on. for the grass. obviously.'); }) },
+        { tick: roof((s, p, G) => { G.collapse(10, 11, 7, 7); G.say('roof skipped leg day.'); }) },
       ],
     },
     {

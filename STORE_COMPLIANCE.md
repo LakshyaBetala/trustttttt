@@ -1,57 +1,79 @@
-# Store compliance & iOS-readiness checklist
+# Store compliance & release checklist
 
-Scope: what is already true of this build, and what is still needed before a Play Store / App Store submission.
 Status key: ✅ done in this repo · ⏳ needs an account/device/Mac · ❌ not started.
 
-## Architecture (why iOS is cheap later)
-- ✅ Plain web app (`www/`: canvas + vanilla JS, no engine, no native code) wrapped by Capacitor. `@capacitor/ios` is installed; on a Mac: `npx cap add ios && npx cap sync ios && npx cap open ios`.
-- ✅ No platform-specific APIs used. Audio is unlocked on first touch (required by iOS Safari/WKWebView). `viewport-fit=cover` + `touch-action: none` handle notches and scroll hijack.
-- ✅ Same `www/` ships to web portals (Poki/CrazyGames/itch) unchanged.
+## Architecture
+- ✅ Plain web app (`www/`: canvas + vanilla JS) wrapped by Capacitor 8. `@capacitor/ios` is installed; on a Mac: `npx cap add ios && npx cap sync ios && npx cap open ios`.
+- ✅ Monetization lives in `www/monetize.js` (`window.MONEY`). In a browser it simulates test ads and purchases; with the release flag and no native plugins it disables both. Web portals (Poki/CrazyGames/itch) get no real ads or billing.
+
+## Monetization (Android)
+| Piece | Plugin | Version | Native SDK |
+|---|---|---|---|
+| Ads + consent | `@capacitor-community/admob` | 8.3.0 | Google Mobile Ads 25.4.x, UMP 4.0.0 |
+| In-app purchases | `cordova-plugin-purchase` (CdvPurchase) | 13.20.0 | Play Billing Library **9.0.0** (Play requires 8+ for new apps and updates after 1 Nov 2026) |
+
+- **Ad formats:** rewarded (opt-in) and interstitial (skipped for `no_ads` owners). No banners.
+- **Audience:** not child-directed (`tagForChildDirectedTreatment: false`), max ad content rating **T** (Teen).
+- **Consent (UMP):** at every launch the app requests consent info and shows Google's consent form when status is REQUIRED. Ads are requested only when `canRequestAds` is true. Until consent is OBTAINED (or NOT_REQUIRED), requests carry `npa=1` (non-personalised). With consent, the Ads SDK reads the TCF string itself. When `privacyRequired()` is true, the game must show a "Privacy options" button that calls `MONEY.showPrivacyOptions()`. Create the GDPR message in AdMob > Privacy & messaging, or the form never shows.
+- **Purchases:** granted only in the PURCHASED state, then consumed (packs) or acknowledged (unlocks). UPI purchases that sit PENDING are delivered when they complete, in-session or on a later launch. Owned unlocks are restored on every launch. There is no receipt server: grants are trusted on-device, which is fine for a single-player game.
+
+### In-app products (Play Console > Monetize > In-app products, IDs must match exactly)
+| Product ID | Type | Grants | Price |
+|---|---|---|---|
+| `aura_starter` | consumable | 400 aura | ₹29 |
+| `aura_550` | consumable | 550 aura | ₹69 |
+| `aura_1100` | consumable | 1,100 aura | ₹119 |
+| `aura_2300` | consumable | 2,300 aura | ₹259 |
+| `full_value` | non-consumable | all worlds + 5,000 aura | ₹420 |
+| `no_ads` | non-consumable | no interstitials + 200 aura | ₹69 |
+
+Play has a single "in-app product" type. Consumable vs non-consumable is decided by the app (`MONEY.SKUS`), not the console.
 
 ## Google Play
 | Requirement | Status | Note |
 |---|---|---|
-| Target API level (34+ for new apps in 2026) | ✅ | Capacitor 7 Android template targets current SDK (`android/variables.gradle`). |
-| Permissions minimal | ✅ | Only `INTERNET` (Capacitor default; no network calls are made). |
-| Data safety form | ⏳ | Declare "No data collected, no data shared". True for this build (local storage only). |
-| Privacy policy URL | ⏳ | Host `PRIVACY.md` (GitHub Pages / Vercel) and link it in the listing. |
-| Deceptive behaviour / system UI mimicry | ✅ | In-level "ad", "rate us" and "battery" props are styled as game cards with explicit "not really / fake" copy, no OS look-alike, no outbound links, no real ratings prompt. |
-| Monetization: IAP must use Play Billing | ⏳ | The "+500 AURA" button is a stub that shows a toast. Wire `@capacitor-community/in-app-purchases` (or RevenueCat) before enabling; never a custom payment flow. |
-| Ads | ❌ | None included. If adding rewarded ads, use AdMob via `@capacitor-community/admob` and update Data safety. |
-| Content rating questionnaire | ⏳ | Cartoon violence: none (player "pops" into particles). No gore, no gambling (skins are fixed-price, no loot boxes). Expect "Everyone / PEGI 3". |
-| Families policy | n/a | Don't opt into "Designed for Families" (gen-Z tone); keep rating honest. |
+| Target API level | ✅ | compile/target SDK 36 (`android/variables.gradle`). |
+| Permissions | ✅ | `INTERNET`, `VIBRATE`, plus merged from the SDKs: `com.android.vending.BILLING`, `com.google.android.gms.permission.AD_ID`, `ACCESS_NETWORK_STATE`, AdServices (ad ID, attribution, topics). |
+| Contains ads | ⏳ | Declare **Yes** (App content > Ads). |
+| Target audience | ⏳ | **13+** only (13–15, 16–17, 18+). Don't select any under-13 group, or the Families policy applies. Not "Designed for Families". |
+| Data safety form | ⏳ | See below. |
+| Privacy policy URL | ⏳ | Host `PRIVACY.md` (GitHub Pages / Vercel) and link it in the listing and the AdMob privacy message. |
+| Advertising ID declaration | ⏳ | App content > Advertising ID: **Yes, used for advertising and analytics** (AdMob). |
+| Deceptive behaviour / system UI mimicry | ✅ | In-level "ad", "rate us" and "battery" props are game cards with "not really / fake" copy, no OS look-alike, no outbound links. Real ads are only ever AdMob's full-screen formats. |
+| Content rating (IARC) | ⏳ | Cartoon stick-figure "pop", no blood, no gambling (fixed-price items, no loot boxes). Answer "Yes" to ads and in-app purchases. |
 | New personal developer accounts | ⏳ | Closed test with 12 testers for 14 continuous days before production access. |
-| App signing | ⏳ | Debug APK only so far. Production needs an upload key + Play App Signing, build `bundleRelease` (AAB). |
-| Icon / splash / screenshots / feature graphic | ❌ | Capacitor defaults still in place. Use `@capacitor/assets` with a 1024×1024 icon. |
-| Landscape only | ✅ | `android:screenOrientation="sensorLandscape"` + fullscreen theme. |
+| Icon / splash / screenshots / feature graphic | ⏳ | `assets/icon.png`, `assets/splash.png`; `npx @capacitor/assets generate --android` after changes. |
+| Landscape only | ✅ | `android:screenOrientation="sensorLandscape"`. |
 
-## Apple App Store
+### Data safety answers
+- **Data collected and shared:** yes, by the Google Mobile Ads SDK (AdMob), shared with Google for **advertising, analytics and fraud prevention**:
+  - Device or other IDs: Android advertising ID, app set ID.
+  - App activity: app interactions (launches, taps, ad views).
+  - App info and performance: diagnostics (launch time, hang rate, energy use).
+  - Location: approximate, derived from the IP address.
+- **Encrypted in transit:** yes (TLS). **Deletion:** users reset or delete their ad ID in Android settings. We hold no server data.
+- **Purchases:** Google Play handles payment. The app keeps only order IDs, locally, to avoid double grants, and sends nothing to us, so there is no Financial info declaration.
+- **Game save:** local storage only, never transmitted.
+
+## Apple App Store (later)
 | Requirement | Status | Note |
 |---|---|---|
-| Xcode project | ⏳ | `npx cap add ios` on macOS (Xcode 16+). |
-| Guideline 4.2 minimum functionality (not "just a website") | ✅ | Native-feeling fullscreen game, offline, haptics via `navigator.vibrate` (Android) — add `@capacitor/haptics` for iOS. |
-| Guideline 3.1.1 IAP | ⏳ | Same as Play: route "+500 AURA" through StoreKit via the IAP plugin; no external payment links. |
-| Guideline 5.1.1 privacy / App Privacy "nutrition label" | ⏳ | "Data not collected". Privacy manifest not required (no required-reason APIs used). |
-| Guideline 2.3 accurate metadata / no fake system alerts | ✅ | Same prop styling as above. Keep screenshots honest. |
-| Guideline 1.1 objectionable content | ✅ | Taunts are mild ("skill issue", "cooked"); no slurs. Keep it that way in future copy. |
-| Age rating | ⏳ | 4+ / 9+ (mild cartoon). |
-| Orientation lock | ⏳ | In Xcode: landscape only (`UISupportedInterfaceOrientations`). |
-| Apple developer account | ⏳ | $99/yr. |
+| Xcode project | ⏳ | `npx cap add ios` on macOS. Both plugins support iOS; `monetize.js` currently targets Google Play only. |
+| 3.1.1 IAP | ⏳ | StoreKit through the same plugin; add a Restore Purchases button. |
+| App Privacy label / ATT | ⏳ | AdMob needs an ATT prompt (or a UMP IDFA message) and a "Data used to track you" label. |
+| Age rating / orientation / account | ⏳ | Answer the questionnaire with ads + IAP; landscape only; $99/yr developer account. |
 
-## Both stores: things to do before submitting
-1. Replace the IAP stub with a real billing plugin, add a restore-purchases button (Apple requires it), and a product `aura_500`.
-2. Generate icons/splash (`npx @capacitor/assets generate`).
-3. Host the privacy policy and put the URL in both listings.
-4. Keep a `CHANGELOG` of copy changes: every taunt/prop string is reviewable at store submission.
-
-## Release checklist (v1.4, 2026-11-07)
-1. `android/app/build.gradle`: bump `versionCode` (currently 1) and `versionName` ("1.0") per upload; Play rejects a reused versionCode.
-2. Create an upload keystore (`keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`), keep it OUT of git, add a `signingConfigs.release` block reading credentials from `~/.gradle/gradle.properties`, then `./gradlew bundleRelease` → `app/build/outputs/bundle/release/app-release.aab`. Enrol in Play App Signing on first upload.
-3. Test-only code is stripped automatically by `npm run release` (it sets `window.__TI_RELEASE = true` for the store bundle only: no promo codes, no CODE button, no BUY AURA / NO ADS until billing and ads are wired; debug builds keep them for testing). Previously manual: `PROMO` (codes `rizz12345` +500 aura, `rizzler12345` +2000 aura, `worldall12345` unlocks every world) and the CODE button in the shop (game.js); `?level=` is already http-only. Keep `window.__ti` (harmless) or strip it.
-4. Monetization: aura packs and "NO ADS · ₹49" are stubs that toast. Either hide both buttons for the first release or wire Play Billing (`@capacitor-community/in-app-purchases`) with products `aura_100`, `aura_300`, `aura_1000`, `no_ads` and a Restore button.
-5. Ads: none shipped. `showInterstitial()` is the hook; if AdMob is added, update the Data safety form (ads SDK collects device identifiers) and the privacy policy.
-6. Data safety: "No data collected or shared" is true today (localStorage only, no network).
-7. Assets: `assets/icon.png` (narrator) and `assets/splash.png` are generated; run `npx @capacitor/assets generate --android` after any icon change. Capture 8 landscape screenshots (title, W2 gym, W4 lava zig-zag, death stamp, shop, creator, trophies, Daily share) + a 1024×500 feature graphic.
-8. Content rating: cartoon stick-figure "pop", no blood; narrator copy audited PG (2026-11-07). Expect Everyone / PEGI 3.
-9. Closed test: 12 testers × 14 days for a new personal account, then production.
-10. Device pass on a real phone: audio (first-tap unlock), haptics, immersive bars, touch pads, a full World 1 run.
+## Release checklist
+1. **Replace the sample AdMob IDs.** `npm run release` warns loudly while they are in place:
+   - App ID: `android/app/src/main/res/values/strings.xml` > `admob_app_id` (format `ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY`).
+   - Ad unit IDs: `www/monetize.js` > `REAL_IDS = { rewarded: '…', interstitial: '…' }` (format `ca-app-pub-…/…`). These are used only in the release build.
+   - Never click your own live ads. Register test devices in AdMob instead.
+2. Create the six in-app products above (Play Console > Monetize). They activate only after an app with the BILLING permission is uploaded to a test track. Add license testers (Setup > License testing) to buy without being charged.
+3. AdMob: create the app and two ad units (Rewarded, Interstitial). Publish a GDPR message in Privacy & messaging. Link the app to the Play listing after it goes live, and add `app-ads.txt` on the developer website.
+4. Fill in Ads = Yes, Target audience 13+, Data safety, Advertising ID and Content rating as above. Update the privacy policy URL.
+5. Test-only code is stripped automatically: `npm run release` sets `window.__TI_RELEASE = true` for the store bundle only (no promo codes, no CODE button, real ad IDs via `MONEY.init({ release: true })`).
+6. `android/app/build.gradle`: bump `versionCode` / `versionName` per upload.
+7. Signing: an upload keystore kept out of git, `signingConfigs.release` reading from `~/.gradle/gradle.properties`, Play App Signing on first upload. `npm run release` builds the AAB. Sign it with the upload key.
+8. Building needs **JDK 21**. If `JAVA_HOME` points at an older JDK, use Android Studio's bundled JBR (`C:\Program Files\Android\Android Studio\jbr`).
+9. Device pass on a real phone: consent form (use a VPN to the EU or UMP debug geography), a rewarded ad to completion and one closed early, an interstitial, a license-tester purchase of a consumable and of `no_ads`, then reinstall and check that `no_ads` / `full_value` restore.
+10. Closed test: 12 testers × 14 days for a new personal account, then production.

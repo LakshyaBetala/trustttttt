@@ -18,7 +18,7 @@ const checkMap = (map, n) => {
 };
 let total = 0;
 WORLDS.forEach((w, wi) => {
-  assert.ok(w.levels.length >= 10 && w.levels.length <= 15, `world ${wi + 1} (${w.name}) must have 10–15 sublevels (has ${w.levels.length})`);
+  assert.ok(w.levels.length >= 10 && w.levels.length <= 16, `world ${wi + 1} (${w.name}) must have 10–16 sublevels (has ${w.levels.length})`);
   if (wi) assert.ok(w.levels.length >= WORLDS[wi - 1].levels.length, `world ${wi + 1} has at least as many sublevels as world ${wi}`);
   w.levels.forEach((L, i) => {
     const n = `W${wi + 1}-${i + 1}`;

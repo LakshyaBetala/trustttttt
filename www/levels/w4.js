@@ -69,6 +69,40 @@
   }, 64, 36);
   const LIFT = { x0: 53, x1: 53, y: 25, y1: 32, w: 6, speed: 120 }; // y1 = lava surface: the lift bottoms out in the lava
 
+  // W4-8 lava run (96×22): bottom lane → lift → top lane → drop → furnace climb. Each trap sets up the next: the belt
+  // throws you at a pit, the crumble bridge only ends on the step, the step is the one spot the cannon's shots pass under
+  // you, the next bridge crumbles so you cannot wait out a shot on it (and ends in a lava tile, so nobody stands in the
+  // cannon's mouth), the landing's checkpoint sits under an icicle right where you would wait for the lift, the top belts
+  // feed a pit and icicles, and the furnace cannon guards the drop and the middle of the climb while acid comes up behind you.
+  const mapC = ({ step3 = '#', floor = '#' } = {}) => build(m => {
+    m.ceiling(); m.fill(1, 36, 1, 11, '#'); m.fill(34, 36, 9, 11, '.'); // rock over the bottom lane, icicle alcove over the checkpoint
+    m.fill(4, 9, 17, 17, ']'); m.lava(10, 11); m.fill(13, 18, 17, 17, 'C'); m.lava(13, 18, 18); // belt, pit, crumble bridge
+    m.fill(19, 24, 16, 16, '#'); m.fill(25, 31, 17, 17, 'C'); m.lava(25, 31, 18); m.lava(32, 32); m.fill(33, 36, 16, 16, '#'); // step, cannon bridge, landing
+    m.fill(37, 39, 9, 18, '.'); m.lava(37, 39, 19); m.fill(40, 76, 9, 21, '#'); // lift shaft, top lane rock
+    m.fill(44, 51, 9, 9, ']'); m.lava(52, 55, 9, 11); m.fill(57, 64, 9, 9, ']'); // belt into a pit, belt under icicles
+    m.lava(65, 72, 10, 11); m.fill(65, 68, 9, 9, 'C'); m.lava(69, 70, 9, 9); m.fill(71, 72, 9, 9, 'C'); // crumble, gap, crumble
+    m.fill(77, 84, 17, 17, floor); m.lava(77, 84, 18); m.lava(85, 94); // furnace floor and pool
+    m.fill(86, 89, 14, 14, '#'); m.fill(91, 94, 11, 11, '#'); m.fill(86, 89, 8, 8, step3); m.fill(91, 94, 5, 5, '#'); // the climb
+    m.put(2, 16, 'P'); m.put(93, 4, 'O');
+  }, 96, 22);
+  const hzC = extra => [
+    { type: 'cannon', x: 33, y: 16, dir: -1 }, // set in the landing's face, firing down the cannon bridge
+    { type: 'flag', x: 35, y: 15, line: 'checkpoint saw the icicle and dipped. respect.' }, DROP(35, 8),
+    DROP(59, 0), DROP(62, 0), // stand still on the belt (as told) and these land on you
+    { type: 'cannon', x: 95, y: 9, dir: -1 }, // furnace: shots skim under the top lane's edge and between the 2nd and 3rd ledge
+    ...(extra || []),
+  ];
+  const once = (s, k, cond, fn) => { if (!s[k] && cond) { s[k] = 1; fn(); } };
+  const lavaRun = extra => (s, p, G, dt) => {
+    once(s, 'b', p.tx >= 19 && p.ty >= 13, () => G.say("cannon's decorative. the bridge is load-bearing. stroll."));
+    once(s, 'e', p.tx >= 33 && p.ty >= 13, () => G.say("lift's here. it waits for you. (it does not.)"));
+    once(s, 'u', p.tx >= 44 && p.ty <= 8, () => G.say('belts do the walking. stand still. let them cook.'));
+    once(s, 'x', p.tx >= 73 && p.ty <= 8, () => G.say("exit's downstairs. just drop. it's giving cozy."));
+    // acid at 180 px/s: a steady climber stays ~1.1 s ahead of it, a pause on every ledge does not
+    once(s, 'r', p.tx >= 77 && p.ty >= 10, () => { G.riser(180, 0.3); G.card('FLOOR IS LAVA', 'it heard you land'); G.say("ok exit's upstairs. acid's coming up too. climb."); });
+    if (extra) extra(s, p, G, dt);
+  };
+
   defineWorld('Cooked', 'the floor is lava. so is everything else.', [
     {
       title: 'Mid heat, mid you',
@@ -163,6 +197,28 @@
         { ...sawLevel([SAW(10, 13), SAW(16, 19)]) },
         { say: 'First saw is gone. Walk the start.', ...sawLevel([SAW(16, 19), SAW(22, 24)]) },
         { say: 'No saws in the middle. Also nothing behind you.', ...sawLevel([SAW(10, 13), SAW(22, 24)], (s, p, G) => { if (!s.l && p.tx >= 5) { s.l = 1; G.laser(260, 1.2); G.say('Something is behind you.'); } }) },
+      ],
+    },
+    {
+      title: "Touch grass (it's lava)",
+      say: 'lava run. bridges hold. checkpoint halfway. lava stays down. no cap.',
+      taunt: 'touched lava. not grass.',
+      map: mapC(),
+      movers: [{ x0: 37, x1: 37, y: 18, y1: 8, w: 3, speed: 280 }], // dips below the landing (hop on low), tops out above the top lane
+      hazards: hzC(),
+      tick: lavaRun(),
+      variants: [
+        {},
+        { // the lift's top is not a rest stop, and the third step of the climb is crumble
+          say: 'lava run. top of the lift is a chill zone. sit. touch grass.',
+          map: mapC({ step3: 'C' }), hazards: hzC([DROP(42, 0)]),
+          tick: lavaRun((s, p, G) => once(s, 'k', p.tx >= 40 && p.ty <= 8, () => G.say('chill zone. sit for a sec. you earned it.'))),
+        },
+        { // the first top belt flips under you and feeds the lift shaft, and the furnace floor crumbles
+          say: 'lava run. belts only go right. it is literally the law.',
+          map: mapC({ floor: 'C' }),
+          tick: lavaRun((s, p, G) => once(s, 'v', p.tx >= 44 && p.ty <= 8, () => { G.set(44, 51, 9, '['); G.say("belt's in its villain era. run it."); })),
+        },
       ],
     },
     {

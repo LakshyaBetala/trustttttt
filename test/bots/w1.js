@@ -36,6 +36,13 @@
     (v, i) => { hold(i, 1); i.j = false; if (v.onGround && (near(v, 325, 345) || near(v, 555, 575) || near(v, 810, 830))) i.jPressed = true; },
     // 6 Reconnecting
     (v, i, s) => { if (s.t) { hold(i, -1); i.j = false; return; } hold(i, 1); jumpAt(v, i, [195, 215], [390, 405], [630, 645], [870, 885]); },
+    // 7 Main character walk: never stop. Jump gap one at its edge, run into the spring holding jump, walk through the flag,
+    // hop the fake exit off the cliff lip, hop tiles 61–63 on the bridge, touch the far door; then home: hop 61–63 again,
+    // run into the cliff to the real door.
+    (v, i, s) => {
+      if (s.t) { hold(i, -1); jumpAt(v, i, [2585, 2615]); return; }
+      hold(i, 1); jumpAt(v, i, [775, 790], [1790, 1830], [2375, 2395]);
+    },
     // 7 The hardest level: walk. if the door runs away, walk back.
     (v, i, s) => { hold(i, s.back && v.cx > 920 ? -1 : 1); i.j = false; },
     // 8 Nothing: walk. don't jump.

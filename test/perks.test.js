@@ -212,11 +212,11 @@ for (const id of ['classic', 'npc', 'ohio']) {
 }
 // the built-in chase flip: the CCTV troll flips gravity for good and the hands for 2.2 s, every play, every variant
 {
-  const { ti } = fresh('classic'), i = ti.startOf(3) + 11; // W4-12
-  globalThis.__tiBot = globalThis.BOTS[4][11]; ti.start(i, 0); let k = 0, saw = false, t0 = 0;
+  const { ti } = fresh('classic'), i = ti.startOf(3) + 12; // W4-13 (the CCTV chase; was W4-12 before W4-8 was added)
+  globalThis.__tiBot = globalThis.BOTS[4][12]; ti.start(i, 0); let k = 0, saw = false, t0 = 0;
   while (k++ < 120 * 30 && ti.state === 'play' && ti.li === i) { ti.step(1); if (ti.inverted && !saw) { saw = true; t0 = k; } if (saw && !t0) break; }
   globalThis.__tiBot = null;
-  assert.ok(saw && ['win', 'worldclear'].includes(ti.state) || ti.li !== i, `W4-12: hands flipped during the chase and the bot still made it (${ti.state})`);
+  assert.ok(saw && ['win', 'worldclear'].includes(ti.state) || ti.li !== i, `W4-13: hands flipped during the chase and the bot still made it (${ti.state})`);
 }
 // Both directions held: the most recent press wins instead of a dead stop
 {
