@@ -28,9 +28,9 @@
   // Scenes are dialogue between YOU (the hero talks for the first time) and the narrator. Unskippable the first time; replays get SKIP.
   const SCENES = {
     intro: [ // runners: his back, 2009, mom, "unc". every joke grows out of the premise: a 31-year-old who looks 40, on store wi-fi at 2 AM
-      { who: 'mc', t: 'landlord changed the wi-fi password. again. apparently "rent" is not a vibe.' },
+      { who: 'mc', t: 'landlord changed the wi-fi password. again. because of "rent". allegedly.' },
       { who: 'mc', t: '2 AM. 24/7 store wi-fi. third energy drink. my back hurts and i am just STANDING.' },
-      { who: 'mc', t: 'ooh. "FREE FLASH GAMES. like 2009." peak era. *tap*', fx: 'tap' },
+      { who: 'mc', t: 'ooh. "FREE FLASH GAMES. like 2009." best year of my life. *tap*', fx: 'tap' },
       { who: 'sys', t: 'CONNECTED · lowkey_narr8r IS LIVE', fx: 'live' },
       { who: 'narr', t: 'chat. CHAT. someone actually tapped the ad. we are so back.' },
       { who: 'narr', t: 'ok let me read him. hoodie from 2014. holding his back. while STANDING.' },
@@ -48,14 +48,14 @@
       { who: 'mc', t: 'no cap? what is no cap. is it a hat thing? should i be wearing a hat?' },
       { who: 'narr', t: 'OMG this UNCCCCC!!! 😭😭', fx: 'omg', m: 'shock' },
       { who: 'narr', t: 'no cap = no lie. NO. LIE. it is not a hat. bro. BRO. it is 2026.', m: 'sus' },
-      { who: 'mc', t: 'ok. no cap. fine. i was HIM in 2009. i beat every flash game.' },
+      { who: 'mc', t: 'ok. no lie. fine. i beat every flash game in 2009. ask anyone. from 2009.' },
       { who: 'narr', t: "he said 2009. chat, clip that. it's giving final words." },
       { who: 'narr', t: "here's the deal, unc: clear all 5 worlds and i let you go. die, and that world starts over." },
       { who: 'sys', t: 'GOAL · CLEAR 5 WORLDS · ESCAPE THE STREAM', fx: 'goal' },
     ],
     gone: [
       { who: 'mc', t: '…hello?' },
-      { who: 'mc', t: 'no "skill issue". no "no cap". i FINALLY learned what those mean.' },
+      { who: 'mc', t: 'no "skill issue". no "no cap". i still don’t know what those mean.' },
       { who: 'mc', t: 'he was scared of me. and now he is just… gone.' },
       { who: 'mc', t: 'it is so quiet. why is quiet worse.' },
       { who: 'sys', t: 'THE NARRATOR IS NO LONGER HERE' },
@@ -85,9 +85,9 @@
       { who: 'mc', t: 'welcome to your game. five worlds. no checkpoints. i give tips. you trust me.' },
       { who: 'narr', t: 'ok ok. that door says EXIT. EXIT means exit. right??', fx: 'fake' },
       { who: 'sys', t: 'mom subscribed to unc_irl', fx: 'mom' },
-      { who: 'mc', t: 'skill issue. …wait. did i finally use that right?' },
-      { who: 'narr', t: 'PERFECTLY. now let me OUT.' },
-      { who: 'mc', t: 'no cap. ending stream.', fx: 'off' },
+      { who: 'mc', t: 'my nephew says a thing for this. skill… problem? skill situation?' },
+      { who: 'narr', t: 'SKILL ISSUE. it is SKILL ISSUE. five worlds and you still can’t say it. LET ME OUT.' },
+      { who: 'mc', t: 'ok. ending the stream. how do i end the stream. is it this button.', fx: 'off' },
     ],
   };
   let scene = null, narrGone = false;
@@ -247,7 +247,7 @@
     11: [['bot2', 'unc is a natural'], ['touchgrass99', 'trust me bro 🤞'], ['npc_7', 'new streamer just dropped']],
     12: [['bot1', 'FAKE EXIT LMAOOO'], ['skibidi_dev', 'bro trusted the door'], ['bot2', 'karma']],
     13: [['mom', 'subscribed ❤️'], ['mom', 'sorry sweetie'], ['bot1', 'MOM SWITCHED SIDES']],
-    14: [['ratio_king', 'PERFECT USAGE'], ['bot2', 'unc learned slang'], ['clip_goblin', 'frame it']],
+    14: [['ratio_king', 'SKILL SITUATION 💀'], ['bot2', 'unc will never learn'], ['clip_goblin', 'frame it']],
     15: [['bot1', 'let him out. jk keep him'], ['no_thoughts', 'five more worlds']],
     16: [['bot1', 'GG'], ['bot2', 'GG'], ['mom', 'gg sweetie!! is that right'], ['xX_unc_Xx', 'legend']],
   };
