@@ -27,25 +27,31 @@
   // ---------- the ending arc (World 5): the narrator gets scared from level 10, is gone on 14, comes back as the boss on 15 ----------
   // Scenes are dialogue between YOU (the hero talks for the first time) and the narrator. Unskippable the first time; replays get SKIP.
   const SCENES = {
-    intro: [
-      { who: 'mc', t: 'landlord changed the wi-fi password. again. so: the 24/7 store has free wi-fi.' },
-      { who: 'mc', t: '2 AM. one energy drink. one bar of signal. zero plans for tomorrow.' },
-      { who: 'mc', t: 'ooh. "FREE FLASH GAMES. like 2009." it has been a long decade. *tap*', fx: 'tap' },
+    intro: [ // runners: his back, 2009, mom, "unc". every joke grows out of the premise: a 31-year-old who looks 40, on store wi-fi at 2 AM
+      { who: 'mc', t: 'landlord changed the wi-fi password. again. apparently "rent" is not a vibe.' },
+      { who: 'mc', t: '2 AM. 24/7 store wi-fi. third energy drink. my back hurts and i am just STANDING.' },
+      { who: 'mc', t: 'ooh. "FREE FLASH GAMES. like 2009." peak era. *tap*', fx: 'tap' },
       { who: 'sys', t: 'CONNECTED · lowkey_narr8r IS LIVE', fx: 'live' },
       { who: 'narr', t: 'chat. CHAT. someone actually tapped the ad. we are so back.' },
-      { who: 'narr', t: 'look at him. 31. store wi-fi. back brace energy. this is content.' },
-      { who: 'mc', t: 'who said that. why is my phone talking. is this a tiktok?' },
+      { who: 'narr', t: 'ok let me read him. hoodie from 2014. holding his back. while STANDING.' },
+      { who: 'narr', t: "AGE SCAN. calling it now, chat: this man is FORTY. minimum.", fx: 'scan' },
+      { who: 'mc', t: 'FORTY?? i am 31. THIRTY. ONE. i have a skincare routine. it is water.', fx: 'age31' },
+      { who: 'narr', t: "31?? and he looks like THAT? damn. not 40, chat. worse. he's UNC.", fx: 'unc', m: 'laugh' },
+      { who: 'mc', t: 'who said that. why is my phone talking. is this a tiktok live?' },
       { who: 'narr', t: "it's a stream, unc. three viewers. two bots and my mom. say hi." },
       { who: 'narr', t: "if tonight doesn't go viral, mom takes the ring light back. so. sorry in advance.", fx: 'capture' },
       { who: 'mc', t: 'why is the floor made of TILES. why is my body a stick.' },
       { who: 'narr', t: 'welcome to my game. five worlds. no checkpoints. i give tips. you trust me.' },
-      { who: 'mc', t: 'last time someone said "trust me" i bought crypto.' },
-      { who: 'narr', t: 'clear all five and i end the stream. you go home. no cap.' },
-      { who: 'mc', t: 'no cap? what is no cap. is that good? is it a hat thing?' },
+      { who: 'mc', t: 'last time someone said "trust me" i bought crypto. at the top.' },
+      { who: 'narr', t: 'lost money AND aura in one move. iconic. unc behaviour.', m: 'laugh' },
+      { who: 'narr', t: 'but this game is fair. no cap.' },
+      { who: 'mc', t: 'no cap? what is no cap. is it a hat thing? should i be wearing a hat?' },
       { who: 'narr', t: 'OMG this UNCCCCC!!! 😭😭', fx: 'omg', m: 'shock' },
       { who: 'narr', t: 'no cap = no lie. NO. LIE. it is not a hat. bro. BRO. it is 2026.', m: 'sus' },
-      { who: 'mc', t: 'ok. no cap. fine. i was him in 2009. i beat every flash game.' },
+      { who: 'mc', t: 'ok. no cap. fine. i was HIM in 2009. i beat every flash game.' },
       { who: 'narr', t: "he said 2009. chat, clip that. it's giving final words." },
+      { who: 'narr', t: "here's the deal, unc: clear all 5 worlds and i let you go. die, and that world starts over." },
+      { who: 'sys', t: 'GOAL · CLEAR 5 WORLDS · ESCAPE THE STREAM', fx: 'goal' },
     ],
     gone: [
       { who: 'mc', t: '…hello?' },
@@ -109,6 +115,10 @@
     if (l.fx === 'swap') { sc.swap = clock; sfx.zap(); if (!REDUCE) shake = Math.max(shake, 0.5); buzz(80); flash = 0.5; flashCol = '224,49,47'; }
     if (l.fx === 'fake') sc.fake = clock;
     if (l.fx === 'mom') { sc.mom = clock; sfx.live(); }
+    if (l.fx === 'scan') { sc.scan = clock; tone(400, 1600, 1.1, 'sine', 0.025); tone(1600, 1600, 0.05, 'sine', 0.02, 1.15); }
+    if (l.fx === 'age31') { sc.age31 = clock; sfx.static(); if (!REDUCE) shake = Math.max(shake, 0.3); buzz(30); }
+    if (l.fx === 'unc') { sc.unc = clock; sfx.stamp(); if (!REDUCE) shake = Math.max(shake, 0.5); buzz(60); }
+    if (l.fx === 'goal') { sc.goal = clock; sfx.achievement(); }
     if (l.fx === 'omg') { if (!REDUCE) shake = Math.max(shake, 0.45); buzz(40); sfx.pop(); sc.headTo = 2.8; }
     if (l.fx === 'capture') { sc.cap = clock; sfx.zap(); if (!REDUCE) shake = Math.max(shake, 0.5); buzz(60); flash = 0.5; flashCol = '224,49,47'; }
   }
@@ -156,41 +166,51 @@
   const INTRO_CHAT = {
     3: [['bot1', 'first'], ['mom', 'hi sweetie ❤️ is this the game'], ['bot2', 'W stream']],
     4: [['bot2', 'clip farming arc'], ['bot1', 'he tapped the AD 💀'], ['mom', 'he looks so tired']],
-    5: [['bot1', 'back brace energy LMAO'], ['bot2', 'store wifi is crazy'], ['mom', 'he reminds me of your uncle']],
-    6: [['bot1', 'he said tiktok 😭'], ['bot2', 'unc is lost'], ['mom', 'hello young man!']],
-    7: [['bot2', 'we are the 2 bots btw'], ['bot1', 'hi unc 👋'], ['mom', 'hi!! i am the mom']],
-    8: [['bot1', 'RUN UNC'], ['bot2', 'ring light arc'], ['bot1', 'is this legal??'], ['mom', 'be nice to the man sweetie'], ['bot2', 'CLIP IT'], ['bot1', 'bro is IN the game']],
-    9: [['bot2', 'the floor said bet'], ['bot1', 'stick figure era']],
-    10: [['bot1', 'no checkpoints is evil'], ['mom', 'trust your mother, not him']],
-    11: [['bot2', 'CRYPTO 💀💀'], ['bot1', 'unc has lore']],
-    12: [['bot1', 'he is lying btw'], ['bot2', 'no cap 🧢']],
-    13: [['bot1', 'is it a hat thing 💀💀'], ['bot2', 'UNC NOOOO'], ['mom', 'what is no cap sweetie']],
-    14: [['bot2', 'OMG THIS UNC'], ['bot1', 'he is so cooked'], ['bot2', 'unc is the main character fr']],
-    15: [['bot1', 'google it unc'], ['mom', 'no lie! i learned something today']],
-    16: [['bot2', 'famous last words'], ['bot1', '2009 💀'], ['mom', 'you can do it!!']],
-    17: [['bot1', 'CLIPPED'], ['bot2', 'W'], ['mom', 'W!! what does W mean']],
+    5: [['bot1', 'back brace energy LMAO'], ['bot2', 'hoodie is vintage fr'], ['mom', 'he reminds me of your uncle']],
+    6: [['bot2', 'AGE SCAN 💀💀'], ['bot1', '40 easy'], ['bot2', '6 7']],
+    7: [['bot1', '31 AND LOOKS LIKE THAT??'], ['bot2', 'skincare: water 😭'], ['mom', '31 is young sweetie']],
+    8: [['bot1', 'UNC CONFIRMED'], ['bot2', '-1000 aura'], ['bot1', 'unc status unlocked'], ['mom', 'what is an unc']],
+    9: [['bot1', 'he said tiktok 😭'], ['bot2', 'unc is lost']],
+    10: [['bot2', 'we are the 2 bots btw'], ['bot1', 'hi unc 👋'], ['mom', 'hi!! i am the mom']],
+    11: [['bot1', 'RUN UNC'], ['bot2', 'ring light arc'], ['bot1', 'is this legal??'], ['mom', 'be nice to the man sweetie'], ['bot2', 'CLIP IT'], ['bot1', 'bro is IN the game']],
+    12: [['bot2', 'the floor said bet'], ['bot1', 'stick figure era']],
+    13: [['bot1', 'no checkpoints is evil'], ['mom', 'trust your mother, not him']],
+    14: [['bot2', 'CRYPTO 💀💀'], ['bot1', 'bought the top lmaooo']],
+    15: [['bot1', 'iconic'], ['bot2', 'unc lore is crazy']],
+    16: [['bot1', 'he is lying btw'], ['bot2', 'no cap 🧢']],
+    17: [['bot1', 'is it a hat thing 💀💀'], ['bot2', 'UNC NOOOO'], ['mom', 'what is no cap sweetie']],
+    18: [['bot2', 'OMG THIS UNC'], ['bot1', 'he is so cooked'], ['bot2', 'italian brainrot ahh moment']],
+    19: [['bot1', 'google it unc'], ['mom', 'no lie! i learned something today']],
+    20: [['bot2', 'famous last words'], ['bot1', '2009 💀'], ['mom', 'you can do it!!']],
+    21: [['bot1', 'CLIPPED'], ['bot2', 'W'], ['mom', 'W!! what does W mean']],
+    22: [['bot1', '5 WORLDS??'], ['bot2', 'he is never going home'], ['mom', 'be home by breakfast!']],
+    23: [['bot1', 'LOCK IN UNC'], ['bot2', 'aura farming time']],
   };
   const MAIN_W = 940; // the stream's video area; the chat panel takes the rest
+  const fillView = () => ctx.fillRect(VX0(), VY0(), VX1() - VX0(), VY1() - VY0()); // a full-screen fill that reaches the phone's edges, not just the 16:9 frame
+  const VX0 = () => -ox / k, VX1 = () => (cvs.width - ox) / k, VY0 = () => -oy / k, VY1 = () => (cvs.height - oy) / k; // the visible area in 1280×720 units (wider/taller than it on most phones)
   function drawIntroStage(sc) {
     const cap = sc.cap ? clamp((clock - sc.cap) / 1.4, 0, 1) : 0, e = EASE_IO(cap), done = cap >= 1;
     const live = !!sc.live, walking = sc.i < 2 && clock - sc.t0 < 4.6;
     // the hero's spot on the street: he walks up to the store's wi-fi sign and stops
     const wt = clamp((clock - sc.t0) / 4.6, 0, 1), hx0 = 120 + 190 * EASE_OUT(wt), hy0 = 410 - (walking ? Math.abs(Math.sin(clock * 9)) * 5 : 0);
     // camera: follows him, pushes in on the phone at the tap, pulls back when the stream takes over
-    const tgt = sc.i < 2 ? { x: hx0 + 40, y: 360, z: 1.12 } : sc.i === 2 ? { x: hx0 + 34, y: 380, z: 1.55 } : sc.cap && !done ? { x: hx0, y: 360, z: 1.08 } : { x: MAIN_W / 2, y: 360, z: 1 };
+    const tgt = sc.i < 2 ? { x: hx0 + 40, y: 360, z: 1.12 } : sc.i === 2 ? { x: hx0 + 34, y: 380, z: 1.55 } : sc.scan && !sc.cap ? { x: hx0 + 120, y: 340, z: 1.4 } : sc.cap && !done ? { x: hx0, y: 360, z: 1.08 } : { x: MAIN_W / 2, y: 360, z: 1 };
     const k = REDUCE ? 1 : 1 - Math.exp(-3.2 * (1 / 60)); sc.cam.x += (tgt.x - sc.cam.x) * k; sc.cam.y += (tgt.y - sc.cam.y) * k; sc.cam.z += ((REDUCE ? 1 : tgt.z) - sc.cam.z) * k;
     const feedCut = sc.cut ? clamp((clock - sc.cap - 1.4) / 0.6, 0, 1) : 0; // the feed switches from the street to gameplay
     const lu = live ? enter(sc.live, 0.45) : 0, vw = W + (MAIN_W - W) * lu; // the street owns the screen until the chat slides in
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, vw, H); ctx.clip();
+    const X0 = VX0(), XR = vw + (VX1() - W) * (1 - lu); // the street runs to the screen edges until the chat slides in
+    ctx.save(); ctx.beginPath(); ctx.rect(X0, VY0(), XR - X0, VY1() - VY0()); ctx.clip();
     if (feedCut < 1) { // night sky, a moon behind cloud, a far skyline (screen space, barely moves)
-      const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#05040c'); sky.addColorStop(0.55, '#14102a'); sky.addColorStop(1, '#251733'); ctx.fillStyle = sky; ctx.fillRect(0, 0, vw, H);
+      const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#05040c'); sky.addColorStop(0.55, '#14102a'); sky.addColorStop(1, '#251733'); ctx.fillStyle = sky; ctx.fillRect(X0, VY0(), XR - X0, VY1() - VY0());
       const mg = ctx.createRadialGradient(vw * 0.78, 128, 20, vw * 0.78, 128, 90); mg.addColorStop(0, 'rgba(200,190,255,0.16)'); mg.addColorStop(1, 'rgba(200,190,255,0)'); ctx.fillStyle = mg; ctx.fillRect(vw * 0.78 - 90, 38, 180, 180);
       ctx.fillStyle = '#ece6d4'; ctx.beginPath(); ctx.arc(vw * 0.78, 128, 22, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#14102a'; ctx.beginPath(); ctx.arc(vw * 0.78 + 9, 122, 20, 0, Math.PI * 2); ctx.fill(); // a crescent
-      ctx.fillStyle = '#0d0b1a'; for (let q = 0; q < 16; q++) { const bw2 = 60 + hash(q, 4, 1) % 60, bh2 = 120 + hash(q, 2, 9) % 170, x = q * 86 - ((clock - sc.t0) * 4) % 86 - 40; ctx.fillRect(x, 470 - bh2, bw2, bh2); }
+      ctx.fillStyle = '#0d0b1a'; for (let q = Math.floor(X0 / 86) - 1; q < 16 + Math.ceil((XR - W) / 86); q++) { const bw2 = 60 + hash(q, 4, 1) % 60, bh2 = 120 + hash(q, 2, 9) % 170, x = q * 86 - ((clock - sc.t0) * 4) % 86 - 40; ctx.fillRect(x, 470 - bh2, bw2, bh2); }
     }
     ctx.save(); ctx.translate(vw / 2, 360); ctx.scale(sc.cam.z, sc.cam.z); ctx.translate(-sc.cam.x, -sc.cam.y);
     if (feedCut < 1) drawStreet(sc, hx0, hy0, walking, cap, e, done);
     ctx.restore();
+    if (sc.scan && !sc.cap) drawAgeScan(sc, hx0, hy0, vw);
     if (sc.cap && !done) { // world → screen for the hero, then fly him into the webcam
       const s0x = vw / 2 + (hx0 - sc.cam.x) * sc.cam.z, s0y = 360 + (hy0 - 40 - sc.cam.y) * sc.cam.z, fx = MAIN_W - 160, fy = 168;
       const hx = s0x + (fx - s0x) * e, hy = s0y + (fy - s0y) * e - Math.sin(e * Math.PI) * 60, w0 = 46 * (1 - e) + 8;
@@ -240,9 +260,9 @@
     drawNarrFace(x, y - 20, 1.15);
   }
   function drawEndFeed(sc) { // the stream's gameplay: the real exit (before he escapes), or the narrator stuck on the tiles (after the swap)
-    const bg = ctx.createLinearGradient(0, 64, 0, 656); bg.addColorStop(0, '#141a2c'); bg.addColorStop(1, '#0a0b12'); ctx.fillStyle = bg; ctx.fillRect(0, 0, MAIN_W, H);
-    for (let x = 0; x < MAIN_W; x += 40) for (let y = 440; y < 680; y += 40) { ctx.fillStyle = (x / 40 + y / 40) % 2 ? '#3a3f4a' : '#343944'; ctx.fillRect(x, y, 40, 40); ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.strokeRect(x + 0.5, y + 0.5, 39, 39); }
-    ctx.fillStyle = '#5a606b'; ctx.fillRect(0, 440, MAIN_W, 3);
+    const bg = ctx.createLinearGradient(0, 64, 0, 656); bg.addColorStop(0, '#141a2c'); bg.addColorStop(1, '#0a0b12'); ctx.fillStyle = bg; ctx.fillRect(VX0(), VY0(), MAIN_W - VX0(), VY1() - VY0());
+    for (let x = Math.floor(VX0() / 40) * 40; x < MAIN_W; x += 40) for (let y = 440; y < Math.max(680, VY1()); y += 40) { ctx.fillStyle = (x / 40 + y / 40) % 2 ? '#3a3f4a' : '#343944'; ctx.fillRect(x, y, 40, 40); ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.strokeRect(x + 0.5, y + 0.5, 39, 39); }
+    ctx.fillStyle = '#5a606b'; ctx.fillRect(VX0(), 440, MAIN_W - VX0(), 3);
     if (spikeSprite) for (let q = 0; q < 2; q++) ctx.drawImage(spikeSprite, 520 + q * 40, 400, 40, 40);
     const px = 760, py = 420, hop = x => (x > 490 && x < 610 ? -Math.sin((x - 490) / 120 * Math.PI) * 70 : 0);
     if (!sc.swap) { // the real exit, glowing
@@ -270,15 +290,15 @@
     // camera: wide on the street, pushes in on the phone at "about that", holds through the swap
     const tgt = sc.turn && !(sc.swap && clock - sc.swap > 1.0) ? { x: hx0 + 34, y: 380, z: 1.55 } : { x: MAIN_W / 2, y: 360, z: 1 };
     const k = REDUCE ? 1 : 1 - Math.exp(-3.2 * (1 / 60)); sc.cam.x += (tgt.x - sc.cam.x) * k; sc.cam.y += (tgt.y - sc.cam.y) * k; sc.cam.z += ((REDUCE ? 1 : tgt.z) - sc.cam.z) * k;
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, MAIN_W, H); ctx.clip();
+    ctx.save(); ctx.beginPath(); ctx.rect(VX0(), VY0(), MAIN_W - VX0(), VY1() - VY0()); ctx.clip();
     if (onStreet) { // 5 AM: dawn over the 24/7 store, no rain
-      const sky = ctx.createLinearGradient(0, 0, 0, 470); sky.addColorStop(0, '#16112b'); sky.addColorStop(0.55, '#5a3060'); sky.addColorStop(1, '#ff9a6a'); ctx.fillStyle = sky; ctx.fillRect(0, 0, MAIN_W, H);
-      const sun = ctx.createRadialGradient(MAIN_W * 0.72, 470, 10, MAIN_W * 0.72, 470, 260); sun.addColorStop(0, 'rgba(255,214,140,0.75)'); sun.addColorStop(1, 'rgba(255,170,110,0)'); ctx.fillStyle = sun; ctx.fillRect(0, 200, MAIN_W, 300);
-      ctx.fillStyle = '#2a1a33'; for (let q = 0; q < 16; q++) { const bw2 = 60 + hash(q, 4, 1) % 60, bh2 = 120 + hash(q, 2, 9) % 170; ctx.fillRect(q * 86 - 40, 470 - bh2, bw2, bh2); }
+      const sky = ctx.createLinearGradient(0, 0, 0, 470); sky.addColorStop(0, '#16112b'); sky.addColorStop(0.55, '#5a3060'); sky.addColorStop(1, '#ff9a6a'); ctx.fillStyle = sky; ctx.fillRect(VX0(), VY0(), MAIN_W - VX0(), VY1() - VY0());
+      const sun = ctx.createRadialGradient(MAIN_W * 0.72, 470, 10, MAIN_W * 0.72, 470, 260); sun.addColorStop(0, 'rgba(255,214,140,0.75)'); sun.addColorStop(1, 'rgba(255,170,110,0)'); ctx.fillStyle = sun; ctx.fillRect(VX0(), 200, MAIN_W - VX0(), 300);
+      ctx.fillStyle = '#2a1a33'; for (let q = Math.floor(VX0() / 86) - 1; q < 16; q++) { const bw2 = 60 + hash(q, 4, 1) % 60, bh2 = 120 + hash(q, 2, 9) % 170; ctx.fillRect(q * 86 - 40, 470 - bh2, bw2, bh2); }
       ctx.save(); ctx.translate(MAIN_W / 2, 360); ctx.scale(sc.cam.z, sc.cam.z); ctx.translate(-sc.cam.x, -sc.cam.y);
       drawStreet(sc, hx0, land > 0 ? hy0 : -999, false, 0, 0, false);
       ctx.restore();
-      ctx.fillStyle = 'rgba(255,150,100,0.07)'; ctx.fillRect(0, 0, MAIN_W, H);
+      ctx.fillStyle = 'rgba(255,150,100,0.07)'; ctx.fillRect(VX0(), VY0(), MAIN_W - VX0(), VY1() - VY0());
       if (sc.swap && clock - sc.swap < 1.0) { // the reverse beam: his phone pulls the narrator out of the webcam
         const u = EASE_IO(clamp((clock - sc.swap) / 0.9, 0, 1)), fx = MAIN_W - 160, fy = 168, tx = MAIN_W / 2 + (hx0 + 30 - sc.cam.x) * sc.cam.z, ty = 360 + (410 - 14 - sc.cam.y) * sc.cam.z;
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; const a = 0.5 + 0.3 * Math.sin(clock * 40);
@@ -312,9 +332,31 @@
     if (sc.mom) { const u = enter(sc.mom, 0.35), a = clock - sc.mom < 4 ? 1 : Math.max(0, 1 - (clock - sc.mom - 4)); ctx.save(); ctx.globalAlpha = u * a; ctx.font = `800 16px ${FONT}`; const t = '❤️ mom subscribed to unc_irl', tw = ctx.measureText(t).width + 28; rr(ctx, 24 - (1 - u) * 40, 118, tw, 34, 10); ctx.fillStyle = 'rgba(145,70,255,0.92)'; ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, 38 - (1 - u) * 40, 135); ctx.restore(); }
     drawParts();
   }
+  // AGE SCAN: brackets lock on his face, a sweep, the readout climbs to 40+, glitches to 31, then UNC CONFIRMED stamps down
+  function drawAgeScan(sc, hx0, hy0, vw) {
+    const z = sc.cam.z, fx = vw / 2 + (hx0 - sc.cam.x) * z, fy = 360 + (hy0 - 64 - sc.cam.y) * z, R = 30 * z, t = clock - sc.scan, u = EASE_OUT(clamp(t / 0.35, 0, 1));
+    const col = sc.unc ? '#ff3b4a' : '#3ef2ff', b = R * (1.3 - 0.3 * u);
+    ctx.save(); ctx.globalAlpha = u; ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { ctx.beginPath(); ctx.moveTo(fx + sx * b, fy + sy * b - sy * 14); ctx.lineTo(fx + sx * b, fy + sy * b); ctx.lineTo(fx + sx * b - sx * 14, fy + sy * b); ctx.stroke(); }
+    if (t < 1.3 && !sc.age31) { ctx.fillStyle = 'rgba(62,242,255,0.55)'; ctx.fillRect(fx - b, fy - b + ((t * 1.7) % 1) * 2 * b, 2 * b, 2); } // the sweep
+    const px = fx + b + 22, py = fy - b - 6, g = sc.age31 ? clock - sc.age31 : -1, glitch = g >= 0 && g < 0.4;
+    rr(ctx, px, py, 210, 96, 10); ctx.fillStyle = 'rgba(8,10,18,0.85)'; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `800 11px ${FONT}`; ctx.fillStyle = col; ctx.fillText('AGE SCAN™ · beta · 99% accurate', px + 12, py + 15);
+    const num = glitch ? String(20 + (((clock * 60) | 0) % 30)) : g >= 0 ? '31' : t < 1.2 ? String(18 + Math.floor((t / 1.2) * 22)) : '40+';
+    const sub = glitch ? 'ERR0R · ERR0R' : g >= 0 ? 'looks 40. is 31. somehow worse.' : t < 1.2 ? 'scanning…' : 'back: cooked · hoodie: 2014';
+    ctx.font = `400 50px ${DISPLAY}`; ctx.fillStyle = g >= 0 ? '#ffd76a' : t < 1.2 ? '#f4f1ea' : '#ff3b4a'; ctx.fillText(num, px + 12 + (glitch ? (Math.random() - 0.5) * 8 : 0), py + 54);
+    ctx.font = `700 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.78)'; ctx.fillText(sub, px + 12, py + 84);
+    ctx.restore();
+    if (sc.unc) { // the stamp slams across his chest
+      const k2 = clamp((clock - sc.unc) / 0.18, 0, 1), s2 = 2.0 - 1.15 * EASE_OUT(k2);
+      ctx.save(); ctx.globalAlpha = k2; ctx.translate(px + 108, py + 50); ctx.rotate(-0.1); ctx.scale(s2, s2); // stamped onto the scan report
+      ctx.font = `400 46px ${DISPLAY}`; const tw = ctx.measureText('UNC CONFIRMED').width + 34; rr(ctx, -tw / 2, -31, tw, 62, 8); ctx.fillStyle = 'rgba(20,4,8,0.55)'; ctx.fill(); ctx.strokeStyle = '#ff3b4a'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ff3b4a'; ctx.fillText('UNC CONFIRMED', 0, 2); ctx.restore();
+    }
+  }
   function drawIntroCard(sc) {
     const tc = clock - sc.t0; if (tc < 1.9) { const a = tc < 1.3 ? 1 : 1 - (tc - 1.3) / 0.6, ta = clamp(tc / 0.35, 0, 1) * a;
-      ctx.fillStyle = `rgba(3,2,8,${a})`; ctx.fillRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = `rgba(3,2,8,${a})`; ctx.fillRect(VX0(), VY0(), VX1() - VX0(), VY1() - VY0()); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.globalAlpha = ta; ctx.font = `400 72px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('2:07 AM', W / 2, H / 2 - 18 - (1 - EASE_OUT(clamp(tc / 0.6, 0, 1))) * 12);
       ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.7)'; ctx.fillText('outside the only 24/7 store with free wi-fi', W / 2, H / 2 + 34); ctx.globalAlpha = 1; }
   }
@@ -362,9 +404,9 @@
   }
   function drawGameFeed(sc, a) { // after the capture the stream shows gameplay: the hero, inside the game
     ctx.save(); ctx.globalAlpha = a;
-    const bg = ctx.createLinearGradient(0, 64, 0, 656); bg.addColorStop(0, '#141a2c'); bg.addColorStop(1, '#0a0b12'); ctx.fillStyle = bg; ctx.fillRect(0, 0, MAIN_W, H);
-    for (let x = 0; x < MAIN_W; x += 40) for (let y = 440; y < 680; y += 40) { ctx.fillStyle = (x / 40 + y / 40) % 2 ? '#3a3f4a' : '#343944'; ctx.fillRect(x, y, 40, 40); ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.strokeRect(x + 0.5, y + 0.5, 39, 39); }
-    ctx.fillStyle = '#5a606b'; ctx.fillRect(0, 440, MAIN_W, 3);
+    const bg = ctx.createLinearGradient(0, 64, 0, 656); bg.addColorStop(0, '#141a2c'); bg.addColorStop(1, '#0a0b12'); ctx.fillStyle = bg; ctx.fillRect(VX0(), VY0(), MAIN_W - VX0(), VY1() - VY0());
+    for (let x = Math.floor(VX0() / 40) * 40; x < MAIN_W; x += 40) for (let y = 440; y < Math.max(680, VY1()); y += 40) { ctx.fillStyle = (x / 40 + y / 40) % 2 ? '#3a3f4a' : '#343944'; ctx.fillRect(x, y, 40, 40); ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.strokeRect(x + 0.5, y + 0.5, 39, 39); }
+    ctx.fillStyle = '#5a606b'; ctx.fillRect(VX0(), 440, MAIN_W - VX0(), 3);
     if (spikeSprite) for (let q = 0; q < 2; q++) ctx.drawImage(spikeSprite, 520 + q * 40, 400, 40, 40);
     const px = 760, py = 420; ctx.fillStyle = '#ffd76a'; rr(ctx, px - 15, py - 52, 30, 52, 4); ctx.fill(); ctx.font = `800 9px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd76a'; ctx.fillText('EXIT?', px, py - 60);
     const re = clamp((clock - sc.cap - 1.6) / 0.35, 0, 1), sc2 = 1.6 * EASE_OUT(re);
@@ -401,7 +443,7 @@
     ctx.restore();
   }
   function drawChatPanel(sc) { // a real stream chat down the right side: three viewers, a lot of opinions
-    const u = enter(sc.live, 0.45), x = MAIN_W + (1 - u) * 340, y = 64, w = W - MAIN_W, h = 592;
+    const u = enter(sc.live, 0.45), x = MAIN_W + (1 - u) * 340, y = 64, w = Math.max(W, VX1()) - MAIN_W, h = 592;
     ctx.save(); ctx.fillStyle = 'rgba(14,12,22,0.94)'; ctx.fillRect(x, y, w, h); ctx.fillStyle = 'rgba(145,70,255,0.9)'; ctx.fillRect(x, y, 3, h);
     ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText('STREAM CHAT', x + 18, y + 22);
     ctx.textAlign = 'right'; ctx.fillText(`👁 ${sc.viewers !== undefined ? fmtView(sc.viewers) : sc.cap && clock - sc.cap > 1 ? 4 : 3}`, x + w - 16, y + 22); ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(x + 12, y + 40, w - 24, 1);
@@ -426,7 +468,7 @@
   function drawScene() {
     const sc = scene; if (!sc) return; const l = sc.lines[sc.i], t = stateT;
     const stage = sc.id === 'intro' || sc.id === 'end';
-    ctx.fillStyle = `rgba(4,3,10,${Math.min(stage ? 0.35 : 0.78, t * 2)})`; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = `rgba(4,3,10,${Math.min(stage ? 0.35 : 0.78, t * 2)})`; ctx.fillRect(VX0(), VY0(), VX1() - VX0(), VY1() - VY0());
     if (sc.id === 'intro') drawIntroStage(sc); else if (sc.id === 'end') drawEndStage(sc);
     // the narrator himself: grows in, laughs, shrinks, switches off like an old TV
     if (!stage && sc.id !== 'gone' && sc.head > 0.02) {
@@ -444,12 +486,12 @@
       ctx.font = `800 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.4)'; ctx.fillText('0 VIEWERS · LIVE ENDED', W / 2, y + h - 18);
     }
     // cinematic bars
-    const bar = 64 * Math.min(1, t * 3); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, bar); ctx.fillRect(0, H - bar, W, bar);
+    const bar = 64 * Math.min(1, t * 3); ctx.fillStyle = '#000'; ctx.fillRect(VX0(), VY0(), VX1() - VX0(), bar - VY0()); ctx.fillRect(VX0(), H - bar, VX1() - VX0(), VY1() - H + bar); // bars reach the screen edges
     const txt = l.t.slice(0, Math.floor(sc.shown)), done = sc.shown >= l.t.length;
     if (l.who === 'sys') {
       const jx = sc.glitch > 0 ? (Math.random() - 0.5) * 10 : 0;
-      ctx.font = `400 56px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const cxs = stage ? MAIN_W / 2 : W / 2; ctx.fillStyle = 'rgba(62,242,255,0.5)'; ctx.fillText(txt, cxs + jx - 3, 560); ctx.fillStyle = 'rgba(255,40,60,0.5)'; ctx.fillText(txt, cxs + jx + 3, 560);
+      const cxs = stage ? MAIN_W / 2 : W / 2, maxW = (stage ? MAIN_W : W) - 80; let fs = 56; ctx.font = `400 ${fs}px ${DISPLAY}`; while (fs > 30 && ctx.measureText(l.t).width > maxW) { fs -= 2; ctx.font = `400 ${fs}px ${DISPLAY}`; } // long system lines shrink to fit
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(62,242,255,0.5)'; ctx.fillText(txt, cxs + jx - 3, 560); ctx.fillStyle = 'rgba(255,40,60,0.5)'; ctx.fillText(txt, cxs + jx + 3, 560);
       ctx.fillStyle = '#f4f1ea'; ctx.fillText(txt, cxs + jx, 560);
     } else { // the dialogue box: YOU on the left, the narrator on the right
       const mc = l.who === 'mc', bx = stage ? 24 : 150, by = 470, bw = stage ? MAIN_W - 48 : W - 300, bh = 130;
@@ -1220,7 +1262,7 @@
   function drawLoginCard() {
     hits = []; // modal: nothing under it is tappable
     const c = loginCard; c.t += 1 / 60;
-    ctx.fillStyle = 'rgba(5,4,10,0.72)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(5,4,10,0.72)'; fillView();
     const cw = 760, chh = 330, x = W / 2 - cw / 2, y = H / 2 - chh / 2 - 20, day = (c.streak - 1) % 7;
     ctx.fillStyle = 'rgba(0,0,0,0.5)'; rr(ctx, x + 4, y + 10, cw, chh, 18); ctx.fill();
     rr(ctx, x, y, cw, chh, 18); ctx.fillStyle = '#1a1c23'; ctx.fill(); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.stroke();
@@ -1245,7 +1287,7 @@
     button(W / 2 - 120, y + chh - 62, 240, 48, c.first ? 'LET\'S GO' : 'CLAIM', () => { loginCard = null; sfx.win(); }, true);
   }
   function drawPause() {
-    ctx.fillStyle = 'rgba(7,8,12,0.7)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(7,8,12,0.7)'; fillView();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `400 84px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('PAUSED', W / 2, 200);
     ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText('the traps are also resting. they needed it.', W / 2, 250);
@@ -1400,7 +1442,7 @@
   }
   function drawBreak() { // the stream's "brb" card: LIVE goes grey, the ad is announced, nothing under it is tappable
     hits = []; const u = clamp((clock - breakT) / 0.25, 0, 1);
-    ctx.fillStyle = `rgba(7,6,14,${0.92 * u})`; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = `rgba(7,6,14,${0.92 * u})`; fillView();
     ctx.save(); ctx.globalAlpha = u; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     rr(ctx, W / 2 - 46, H / 2 - 92, 92, 30, 7); ctx.fillStyle = '#5a5f6b'; ctx.fill(); ctx.font = `800 15px ${FONT}`; ctx.fillStyle = '#e8e8ee'; ctx.fillText('● LIVE', W / 2, H / 2 - 76);
     ctx.font = `400 72px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('brb · sponsor break', W / 2, H / 2 - 8);
@@ -2200,7 +2242,7 @@
     if (flipT > 0) { ctx.translate(W / 2, H / 2); ctx.rotate(Math.PI); ctx.translate(-W / 2, -H / 2); }
     drawEmbers();
     hits = [];
-    if (state === 'title') { drawTitle(); if (loginCard) drawLoginCard(); }
+    if (state === 'title') { drawTitle(); if (loginCard && clock - titleIn > 1.6) drawLoginCard(); } // the daily card waits until the title has landed
     else if (state === 'shop') drawShop();
     else if (state === 'trophies') drawTrophies();
     else if (state === 'guide') drawGuide();
@@ -2305,7 +2347,7 @@
     if (darkT > 0) {
       const px = p.x + p.w / 2, py = p.y + p.h / 2, g = ctx.createRadialGradient(px, py, 80, px, py, 190);
       g.addColorStop(0, 'rgba(5,2,15,0)'); g.addColorStop(1, 'rgba(5,2,15,0.985)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = g; fillView();
     }
     drawBullets();
     if (charmT > 0 && state === 'play') { // Rizz CHARM: a heart ring around the hero empties while the traps hesitate
@@ -2591,7 +2633,7 @@
     button(76, 640, 180, 50, '← BACK', () => { state = 'title'; stateT = 0; trophyPick = null; }, false);
     if (trophyPick) { // the card: what it is, how to get it, what it pays
       const a = ACH.find(q => q.id === trophyPick), n = list.indexOf(a), on = got.has(a.id), [tn, tc] = TIERS[Math.min(3, Math.floor(n / 6))];
-      hits = []; ctx.fillStyle = 'rgba(5,4,10,0.75)'; ctx.fillRect(0, 0, W, H);
+      hits = []; ctx.fillStyle = 'rgba(5,4,10,0.75)'; fillView();
       const mw = 560, mh = 330, mx = W / 2 - mw / 2, my = H / 2 - mh / 2, u = EASE_OUT(clamp((clock - trophyT0) / 0.2, 0, 1));
       ctx.save(); ctx.globalAlpha = u; ctx.translate(W / 2, H / 2); ctx.scale(0.94 + 0.06 * u, 0.94 + 0.06 * u); ctx.translate(-W / 2, -H / 2);
       rr(ctx, mx, my, mw, mh, 18); ctx.fillStyle = '#16171e'; ctx.fill(); ctx.strokeStyle = on ? '#f2c400' : tc; ctx.lineWidth = 2; ctx.stroke();
@@ -2616,7 +2658,7 @@
   }
 
   function drawContinue() {
-    ctx.fillStyle = 'rgba(7,2,26,0.72)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(7,2,26,0.72)'; fillView();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (li < 0) {
       ctx.save(); ctx.font = `900 76px ${FONT}`; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 18; ctx.fillStyle = '#f4f1ea'; ctx.fillText('SKILL ISSUE', W / 2, 250); ctx.restore();
@@ -2646,7 +2688,7 @@
   }
 
   function drawWorldClear() {
-    ctx.fillStyle = 'rgba(7,2,26,0.78)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(7,2,26,0.78)'; fillView();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (li < 0) {
       ctx.save(); ctx.font = `900 72px ${FONT}`; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 18; ctx.fillStyle = '#f4f1ea'; ctx.fillText('CLEARED', W / 2, 230); ctx.restore();
@@ -2827,7 +2869,7 @@
       if (M.rewardedReady() || left <= 0) button(bx, 600, Math.min(200, W - 24 - bx), 54, left > 0 ? `▶ AD · +15 (${left}/3)` : 'AD · back tomorrow', () => { if (left <= 0) { toast('3 a day. the sponsor has a budget.'); return; } watchAd(() => { store.set(dk, (store.get(dk, 0) | 0) + 1); aura += 15; noteAura(15); auraPulse = 1; saveMeta(); sfx.achievement(); }); }, false);
     }
     if (shopModal === 'packs' && MONEY()) { // modal: nothing under it is tappable. each pack is sized to a skin
-      hits = []; ctx.fillStyle = 'rgba(5,4,10,0.78)'; ctx.fillRect(0, 0, W, H);
+      hits = []; ctx.fillStyle = 'rgba(5,4,10,0.78)'; fillView();
       const M = MONEY(), mw = 980, mh = 520, mx = W / 2 - mw / 2, my = H / 2 - mh / 2, st = starterLeft();
       rr(ctx, mx, my, mw, mh, 18); ctx.fillStyle = '#16171e'; ctx.fill(); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.stroke();
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 46px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('BUY AURA', W / 2, my + 44);
@@ -3620,7 +3662,7 @@
     // roll down unc's stream chat
     const t = stateT, cx = W / 2 - 150, rk = rankOf(deaths);
     if (t > endBurst) { endBurst += 0.7; const x = 140 + Math.random() * 720, y = 120 + Math.random() * 300; for (let i = 0; i < 40; i++) { const a = Math.random() * Math.PI * 2, v = 150 + Math.random() * 420; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: 1.2 + Math.random() * 0.6, max: 1.6, sz: 3 + Math.random() * 5, col: ['#f2c400', '#3ef2ff', '#ff5fa2', '#8cf542', '#ffffff', '#ffa6e8'][i % 6], g: 500 }); } if (endBurst < 6) sfx.pop(); }
-    ctx.fillStyle = 'rgba(5,4,12,0.55)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(5,4,12,0.55)'; fillView();
     drawParts();
     const drop = ease(clamp(t / 0.6, 0, 1)), bounce = t > 0.6 ? Math.abs(Math.sin((t - 0.6) * 6)) * Math.max(0, 1 - (t - 0.6)) * 18 : 0;
     drawLogo(cx, -140 + drop * 302 - bounce, 0.5);
