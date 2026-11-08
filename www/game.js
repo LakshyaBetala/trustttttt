@@ -55,7 +55,7 @@
     ],
     gone: [
       { who: 'mc', t: '…hello?' },
-      { who: 'mc', t: 'no "skill issue". no "no cap". i still don’t know what those mean.' },
+      { who: 'mc', t: 'no "skill issue". no "no cap". i FINALLY learned what those mean.' },
       { who: 'mc', t: 'he was scared of me. and now he is just… gone.' },
       { who: 'mc', t: 'it is so quiet. why is quiet worse.' },
       { who: 'sys', t: 'THE NARRATOR IS NO LONGER HERE' },
@@ -85,9 +85,9 @@
       { who: 'mc', t: 'welcome to your game. five worlds. no checkpoints. i give tips. you trust me.' },
       { who: 'narr', t: 'ok ok. that door says EXIT. EXIT means exit. right??', fx: 'fake' },
       { who: 'sys', t: 'mom subscribed to unc_irl', fx: 'mom' },
-      { who: 'mc', t: 'my nephew says a thing for this. skill… problem? skill situation?' },
-      { who: 'narr', t: 'SKILL ISSUE. it is SKILL ISSUE. five worlds and you still can’t say it. LET ME OUT.' },
-      { who: 'mc', t: 'ok. ending the stream. how do i end the stream. is it this button.', fx: 'off' },
+      { who: 'mc', t: 'skill issue. …wait. did i finally use that right?' },
+      { who: 'narr', t: 'PERFECTLY. he learned. five worlds and he LEARNED. now let me OUT.' },
+      { who: 'mc', t: 'no cap. ending stream.', fx: 'off' },
     ],
   };
   let scene = null, narrGone = false;
@@ -247,7 +247,7 @@
     11: [['bot2', 'unc is a natural'], ['touchgrass99', 'trust me bro 🤞'], ['npc_7', 'new streamer just dropped']],
     12: [['bot1', 'FAKE EXIT LMAOOO'], ['skibidi_dev', 'bro trusted the door'], ['bot2', 'karma']],
     13: [['mom', 'subscribed ❤️'], ['mom', 'sorry sweetie'], ['bot1', 'MOM SWITCHED SIDES']],
-    14: [['ratio_king', 'SKILL SITUATION 💀'], ['bot2', 'unc will never learn'], ['clip_goblin', 'frame it']],
+    14: [['ratio_king', 'PERFECT USAGE'], ['bot2', 'UNC LEARNED SLANG 😭'], ['clip_goblin', 'character development']],
     15: [['bot1', 'let him out. jk keep him'], ['no_thoughts', 'five more worlds']],
     16: [['bot1', 'GG'], ['bot2', 'GG'], ['mom', 'gg sweetie!! is that right'], ['xX_unc_Xx', 'legend']],
   };
