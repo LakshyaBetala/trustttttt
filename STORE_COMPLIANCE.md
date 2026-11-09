@@ -25,8 +25,14 @@ Status key: ✅ done in this repo · ⏳ needs an account/device/Mac · ❌ not 
 | `aura_1100` | consumable | 1,100 aura | ₹119 |
 | `aura_2300` | consumable | 2,300 aura | ₹259 |
 | `full_value` | non-consumable | all worlds + 5,000 aura | ₹420 |
-| `no_ads` | non-consumable | no interstitials + 200 aura | ₹69 |
-| `supporter` (optional) | non-consumable | no interstitials + 550 aura + a narrator shout-out at each world start | ₹149 (suggested). The shop only offers it once this product exists in Play; skip it and nothing changes. |
+| `no_ads` | non-consumable | no interstitials + 200 aura | ₹99 |
+| `supporter` | non-consumable | no interstitials + 550 aura + a narrator shout-out at each world start | ₹129 (about 20% under `no_ads` + `aura_550`) |
+| `skin_rizz` | non-consumable | the Rizz skin | ₹49 |
+| `skin_goat` | non-consumable | the GOAT skin | ₹99 |
+| `skin_menace` | non-consumable | the Menace skin | ₹169 |
+| `skins_bundle` | non-consumable | Rizz + GOAT + Menace | ₹229 (about 27% under the three) |
+
+Every product shows up in the shop only once Play returns a price for it, so a product you skip just stays hidden. Prices for every other country: ../PRICING.md.
 
 Play has a single "in-app product" type. Consumable vs non-consumable is decided by the app (`MONEY.SKUS`), not the console.
 
@@ -78,3 +84,14 @@ Play has a single "in-app product" type. Consumable vs non-consumable is decided
 8. Building needs **JDK 21**. If `JAVA_HOME` points at an older JDK, use Android Studio's bundled JBR (`C:\Program Files\Android\Android Studio\jbr`).
 9. Device pass on a real phone: consent form (use a VPN to the EU or UMP debug geography), a rewarded ad to completion and one closed early, an interstitial, a license-tester purchase of a consumable and of `no_ads`, then reinstall and check that `no_ads` / `full_value` restore.
 10. Closed test: 12 testers × 14 days for a new personal account, then production.
+
+## Level links (share a friend's level as a link)
+`trustissues://play?c=TI1.…` already opens the app on Android. To make normal **https** links open the app (and play in the browser when it isn't installed):
+1. Host the web build (`npm run web`, unzip) on a site you control, e.g. Cloudflare Pages or GitHub Pages, so that `https://<host>/play/` serves `index.html`.
+2. Set the host in **two** places: `LINK_HOST` in `www/game.js` and `linkHost` in `android/app/build.gradle`.
+3. Put `https://<host>/.well-known/assetlinks.json` online, containing the **SHA-256 of your Play App Signing key** (Play Console > App integrity) for `com.trustissues.app`:
+```json
+[{ "relation": ["delegate_permission/common.handle_all_urls"],
+   "target": { "namespace": "android_app", "package_name": "com.trustissues.app", "sha256_cert_fingerprints": ["<SHA-256 from Play Console>"] } }]
+```
+Until then the share text carries the level code (FRIEND'S CODE on the title screen).

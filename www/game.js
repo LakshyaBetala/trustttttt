@@ -147,8 +147,8 @@
     }
     sc.t += dt;
     const before = Math.floor(sc.shown); sc.shown = Math.min(l.t.length, sc.shown + dt * (l.who === 'sys' ? 20 : 34));
-    if (Math.floor(sc.shown) > before && l.t[before]) { // voices: the narrator and the unc babble the line; system text stays a blip
-      if (l.who === 'sys') { if (l.t[before] !== ' ' && before % 2 === 0) tone(80, 70, 0.05, 'sawtooth', 0.02); } else speak(l.t, before, l.who);
+    if (Math.floor(sc.shown) > before && l.t[before] && l.t[before] !== ' ' && before % 2 === 0) { // typewriter blips: one voice each
+      if (l.who === 'narr') tone(170 + Math.random() * 30, 150, 0.035, 'square', 0.018); else if (l.who === 'mc') tone(560 + Math.random() * 60, 600, 0.03, 'triangle', 0.022); else tone(80, 70, 0.05, 'sawtooth', 0.02);
     }
     if (sc.shown >= l.t.length && sc.t > l.t.length / 34 + 2.8) sceneNext(); // auto-advance for readers who just watch
     sc.headV += ((sc.headTo - sc.head) * 90 - sc.headV * 11) * dt; sc.head = Math.max(0, sc.head + sc.headV * dt);
@@ -157,8 +157,7 @@
   // Opening: a street at night, a LIVE stream window, the hero walking by; on 'capture' a beam pulls the hero into the stream
   let titleIn = 0, introHero = null, introWin = null;
   function introDone() { state = 'title'; stateT = 0; titleIn = clock; flash = 0.35; flashCol = '255,255,255'; sfx.whoosh(); }
-  const OS_CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  let REDUCE = OS_CALM || (() => { try { return localStorage.getItem('ti_calm') === 'true'; } catch (e) { return false; } })(); // the phone's reduce-motion, or SCREEN SHAKE: LOW in the pause menu
+  const REDUCE = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   // exact cubic-bezier easing (the strong ease-out for entrances, ease-in-out for moves on screen)
   const bezier = (x1, y1, x2, y2) => t => { if (t <= 0) return 0; if (t >= 1) return 1; let u = t; for (let k = 0; k < 6; k++) { const x = 3 * (1 - u) * (1 - u) * u * x1 + 3 * (1 - u) * u * u * x2 + u * u * u - t, dx = 3 * (1 - u) * (1 - u) * x1 + 6 * (1 - u) * u * (x2 - x1) + 3 * u * u * (1 - x2); if (Math.abs(x) < 1e-5 || !dx) break; u = clamp(u - x / dx, 0, 1); } return 3 * (1 - u) * (1 - u) * u * y1 + 3 * (1 - u) * u * u * y2 + u * u * u; };
   const EASE_OUT = bezier(0.23, 1, 0.32, 1), EASE_IO = bezier(0.77, 0, 0.175, 1);
@@ -738,30 +737,6 @@
     const att = Math.min(0.006, dur * 0.2); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); // soft attack: no click
     o.connect(g); g.connect(bus()); o.start(t); o.stop(t + dur + 0.05);
   }
-  // Voices: one syllable per vowel group, the vowel's two formants on a sawtooth "throat" (a/e/i/o/u sound different),
-  // so a line sounds like speech in its rhythm and the narrator's mouth can follow the same letters (open, wide, round,
-  // closed on m/b/p). narr: a 150 Hz streamer; mc: a tired 112 Hz unc. CAPS are louder and higher, '?' lines rise.
-  const VOW = { a: [780, 1240, 1], e: [460, 2050, 0.6], i: [320, 2450, 0.45], o: [520, 900, 0.8], u: [360, 820, 0.55], y: [330, 2300, 0.45] };
-  const mouth = { o: 0, to: 0, round: false, until: 0, shake: 0 }; let sylAt = 0;
-  function speak(text, i, who) {
-    const ch = text[i]; if (!ch || text[0] === '[') return; const lo = ch.toLowerCase(), v = VOW[lo], me = who === 'narr';
-    if (!v) {
-      if (me) mouth.to = 'mbp'.includes(lo) || !/[a-z]/.test(lo) ? 0 : 0.25;
-      if ((lo === 's' || lo === 'z') && clock - sylAt > 0.05) noise(0.045, 0.012, 5200, 'highpass'); // a soft hiss, never a whistle
-      return;
-    }
-    if (me) { mouth.to = v[2]; mouth.round = lo === 'o' || lo === 'u'; mouth.until = clock + 0.16; }
-    if (VOW[(text[i - 1] || ' ').toLowerCase()] || clock - sylAt < 0.065) return; // one syllable per vowel group
-    sylAt = clock; if (me && ch !== lo) mouth.shake = clock + 0.12; // CAPS: louder, and his face shakes with it
-    if (!ac || vScale < 0.03) return; wakeAudio();
-    const caps = ch !== lo, q = /\?\s*$/.test(text), prog = i / text.length;
-    const f = (me ? 150 : 112) * (1 + (Math.random() - 0.5) * 0.12 + (caps ? 0.2 : 0) + (q ? prog * 0.35 : -prog * 0.12)), vol = (caps ? 0.2 : 0.14) * vScale;
-    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-    o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.92, t + 0.12);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.014); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
-    for (const [fr, Q, k] of [[v[0], 5, 2.6], [v[1], 8, 1.5]]) { const b = ac.createBiquadFilter(), bg = ac.createGain(); b.type = 'bandpass'; b.frequency.value = fr; b.Q.value = Q; bg.gain.value = k; o.connect(b); b.connect(bg); bg.connect(g); }
-    g.connect(bus()); o.start(t); o.stop(t + 0.16);
-  }
   // Music: a quiet generated loop per world (16th-note grid, 4-bar minor progression): bass, a pad on each bar, hats,
   // a kick from World 3 on. The final boss runs it faster with a kick, and his hunt (phase 2) adds an arpeggio.
   // Scheduled 150 ms ahead on the audio clock, faded out of play. Off in the pause menu (MUSIC).
@@ -831,7 +806,6 @@
     slam: () => { if (!sample('plate', 0.22, 0.75)) noise(0.3, 0.3, 250); tone(80, 38, 0.3, 'sine', 0.1); },
     whoosh: () => { noise(0.3, 0.16, 2000, 'bandpass'); noise(0.22, 0.05, 600, 'lowpass', 0.02); },
     tick: () => tone(1400, 1400, 0.012, 'square', 0.008),
-    talk: () => { sylAt = -9; speak('ta', 1, 'narr'); }, // one narrator syllable (loudness checks)
     boom: () => { if (!sample('metalH', 0.22, 0.7)) { noise(0.08, 0.2, 900, 'bandpass'); noise(0.35, 0.16, 300); } tone(100, 35, 0.3, 'sine', 0.1); },
     sizzle: () => { noise(0.5, 0.2, 2600, 'bandpass'); noise(0.4, 0.08, 400); },
     laser: () => { tone(110, 112, 0.5, 'sawtooth', 0.02); tone(220, 224, 0.5, 'sine', 0.025); noise(0.3, 0.02, 3000, 'highpass'); }, // laser powering up: an electric hum
@@ -1234,8 +1208,7 @@
   let skin = store.get('skin', 'classic'), owned = store.get('owned', ['classic']), cleared = store.get('cleared', []), best = store.get('best', 0) | 0;
   let unlocked = clamp(store.get('unlocked', 1) | 0, 1, WORLDS.length), selWorld = clamp(store.get('selWorld', 0) | 0, 0, unlocked - 1);
   if (!SKINS[skin]) skin = 'classic';
-  let streamer = store.get('streamer', false), sessT = 0; const deaths0 = store.get('deaths', 0) | 0; // Streamer Mode: deaths and time this session, big, for the VOD
-  const toasts = [], gibs = [], splats = [], rec = []; let deathFx = null, bossKO = 0, replay = null; // rec: the hero's last 1.5 s (every 25 ms) for the instant replay
+  const toasts = [], gibs = []; let deathFx = null, bossKO = 0;
   let hits = [], auraShown = aura, auraPulse = 0;
   const toast = text => { toasts.push({ text, t: 2.6 }); };
   // aura chips. Gains: a gold chip lifts, sparkles and flies into the HUD counter. Losses: a red chip cracks, shakes and
@@ -1243,10 +1216,10 @@
   let auraShake = 0, auraFlash = 0, auraDelta = 0, auraDeltaT = 0; // flash: +1 gold / −1 red fade; delta: the running change shown beside the counter
   const noteAura = n => { auraDelta = (auraDeltaT > 0 ? auraDelta : 0) + n; auraDeltaT = 1.6; auraFlash = n > 0 ? 1 : -1; };
   const floatText = (t, col, hud = true) => {
-    const loss = col === '#e0312f', x = p.x + p.w / 2, y = p.y - 18;
+    const loss = col === '#e0312f', x = p.x + p.w / 2, y = p.y - (loss ? 74 : 18); // a loss floats clear of the body, so the death itself reads
     const m = /^([+−-])(\d+) AURA/.exec(t); if (m) noteAura((m[1] === '+' ? 1 : -1) * +m[2]);
-    texts.push({ t, x, y, life: loss ? 1.2 : 1.5, col, size: 30, hud, loss, vy: loss ? 30 : -60 });
-    if (loss) { auraShake = 1; for (let i = 0; i < 8; i++) parts.push({ x, y, vx: (Math.random() - 0.5) * 240, vy: -Math.random() * 180, life: 0.7, max: 0.7, sz: 3 + Math.random() * 3, col: '#e0312f', g: 900 }); }
+    texts.push({ t, x, y, life: loss ? 1.2 : 1.5, col, size: loss ? 26 : 30, hud, loss, vy: loss ? -22 : -60 });
+    if (loss) auraShake = 1;
     else for (let i = 0; i < 10; i++) parts.push({ x: x + (Math.random() - 0.5) * 50, y: y + (Math.random() - 0.5) * 30, vx: (Math.random() - 0.5) * 60, vy: -40 - Math.random() * 80, life: 0.9, max: 0.9, sz: 2 + Math.random() * 3, col: '#ffe08a', g: -60 });
   };
   const saveMeta = () => {
@@ -1352,7 +1325,7 @@
     if (lives > 0) { lives--; perkSaves++; slowT = 0.7; resetAttempt(); const m = PK().terror; say(m ? 'the level got scared and gave you a redo. same spot. once per run.' : 'Halo spent. Same spot, no restart. New halo next run.'); floatText(m ? 'TERROR · the level flinched' : 'HALO · respawn here', m ? '#ff3b1f' : '#f2c400', false); burst(p.x + p.w / 2, p.y + p.h / 2, 30, m ? ['#ff3b1f', '#ff8c28', '#1a0a0a'] : ['#ffd76a', '#fff6d0', '#ffffff']); return; }
     state = 'continue'; stateT = 0;
   }
-  function restartRun() { sfx.whoosh(); if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }
+  function restartRun() { const go = () => { sfx.whoosh(); if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }; if (li >= 0 && levelDeaths >= 3) afterBreak(go, true); else go(); }
   // Pause menu: resume, restart (sublevel 1 / gate / custom retry) or back to the title.
   function pause() { if (state === 'play') { state = 'pause'; stateT = 0; cardT = 9; input.l = input.r = input.j = false; sfx.pop(); } }
   function resume() { state = 'play'; stateT = 0; }
@@ -1386,27 +1359,39 @@
     button(W / 2 - 120, y + chh - 62, 240, 48, c.first ? 'LET\'S GO' : 'CLAIM', () => { loginCard = null; sfx.win(); }, true);
   }
   function drawPause() {
-    ctx.fillStyle = 'rgba(7,8,12,0.7)'; fillView();
+    ctx.fillStyle = 'rgba(7,8,12,0.74)'; fillView();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = `400 84px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('PAUSED', W / 2, 200);
-    ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText('the traps are also resting. they needed it.', W / 2, 250);
-    button(W / 2 - 170, 310, 340, 60, 'RESUME', resume, true);
-    if (lastClip) button(W / 2 + 190, 310, 250, 60, 'SHARE LAST CLIP', shareClip, false);
-    button(W / 2 + 190, 385, 250, 52, REDUCE ? 'SCREEN SHAKE: LOW' : 'SCREEN SHAKE: FULL', () => { if (OS_CALM) { toast('Your phone asks for reduced motion. Kept low.'); return; } REDUCE = !REDUCE; store.set('calm', REDUCE); sfx.tick(); }, false);
-    button(W / 2 + 190, 519, 250, 44, cbOn ? 'COLOUR-BLIND: ON' : 'COLOUR-BLIND: OFF', () => { cbOn = !cbOn; store.set('cb', cbOn); sfx.tick(); }, false);
-    button(W / 2 + 190, 452, 250, 52, padK > 1 ? 'BIG BUTTONS: ON' : 'BIG BUTTONS: OFF', () => { padK = padK > 1 ? 1 : 1.25; store.set('bigPads', padK > 1); sfx.tick(); }, false);
-    button(W / 2 - 170, 385, 340, 52, li < 0 ? 'RETRY LEVEL' : `RESTART FROM ${gateOf(li) + 1}/${sizeAt(li)}`, () => { if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }, false);
-    button(W / 2 - 170, 452, 340, 52, li < 0 && customFrom === 'editor' ? 'BACK TO EDITOR' : 'MAIN MENU', toTitle, false);
-    const lbl = { auto: 'BATTERY SAVER: AUTO', on: 'BATTERY SAVER: ON', off: 'BATTERY SAVER: OFF' }[saverMode];
-    button(W / 2 - 170, 519, 340, 44, lbl, () => { saverMode = { auto: 'on', on: 'off', off: 'auto' }[saverMode]; store.set('saver', saverMode); resize(); sfx.tick(); }, false);
-    ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.5)'; ctx.textAlign = 'center';
-    ctx.fillText(saverOn() ? '30 fps, lighter graphics. Same game, longer battery.' : saverMode === 'auto' ? 'Turns on by itself at 20% battery.' : '60 fps, full graphics.', W / 2, 584);
+    ctx.font = `400 78px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('PAUSED', W / 2, 108);
+    ctx.font = `italic 600 18px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.55)'; ctx.fillText('the traps are also resting. they needed it.', W / 2, 152);
+    const cx0 = W / 2 - 400, cy0 = 182, cw = 800, chh = 400;
+    rr(ctx, cx0, cy0, cw, chh, 22); ctx.fillStyle = 'rgba(22,23,30,0.92)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(W / 2, cy0 + 28, 1, chh - 56); // divider
+    // left: what to do next
+    const lx = cx0 + 34, lw2 = 330;
+    button(lx, cy0 + 34, lw2, 72, 'RESUME', resume, true);
+    button(lx, cy0 + 126, lw2, 58, li < 0 ? 'RETRY LEVEL' : `RESTART FROM ${gateOf(li) + 1}/${sizeAt(li)}`, () => { if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }, false);
+    button(lx, cy0 + 202, lw2, 58, li < 0 && customFrom === 'editor' ? 'BACK TO EDITOR' : 'MAIN MENU', () => afterBreak(toTitle, true), false);
+    ctx.textAlign = 'left'; ctx.font = `700 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.42)';
+    ctx.fillText(li < 0 ? (customFrom === 'daily' ? `Daily #${custom.daily}` : 'custom level') : `World ${worldOf(li) + 1} · ${WORLDS[worldOf(li)].name} · level ${subOf(li) + 1}/${sizeAt(li)}`, lx + 4, cy0 + 300);
+    ctx.fillText(`☠ ${levelDeaths} on this level · ${deaths} total`, lx + 4, cy0 + 324);
+    // right: switches
     if (chatOn === null) chatOn = store.get('chatOn', true);
-    const priv = MONEY() && MONEY().privacyRequired();
-    if (priv) button(W / 2 + 5, 606, 340, 44, 'PRIVACY CHOICES (ADS)', () => MONEY().showPrivacyOptions(), false);
-    button(priv ? W / 2 - 345 : W / 2 - 170, 606, 340, 44, chatOn ? 'STREAM CHAT: ON' : 'STREAM CHAT: OFF', () => { chatOn = !chatOn; store.set('chatOn', chatOn); sfx.tick(); }, false);
-    button(W / 2 - 345, 660, 340, 44, streamer ? 'STREAMER MODE: ON' : 'STREAMER MODE: OFF', () => { streamer = !streamer; store.set('streamer', streamer); sfx.tick(); }, false);
-    button(W / 2 + 5, 660, 340, 44, musOn ? 'MUSIC: ON' : 'MUSIC: OFF', () => { musOn = !musOn; store.set('music', musOn); sfx.tick(); }, false);
+    const rx = W / 2 + 34, rw = 332;
+    ctx.font = `800 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.5)'; ctx.fillText('SETTINGS', rx + 4, cy0 + 44);
+    const row = (y, label, sub, on, fn, chip) => {
+      rr(ctx, rx, y, rw, 58, 14); ctx.fillStyle = 'rgba(255,255,255,0.04)'; ctx.fill();
+      ctx.textAlign = 'left'; ctx.font = `800 17px ${FONT}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(label, rx + 18, y + (sub ? 22 : 29));
+      if (sub) { ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.fillText(sub, rx + 18, y + 41); }
+      if (chip) { ctx.font = `800 13px ${FONT}`; const tw = ctx.measureText(chip).width + 22; rr(ctx, rx + rw - 16 - tw, y + 16, tw, 26, 13); ctx.fillStyle = on ? '#f2c400' : 'rgba(255,255,255,0.12)'; ctx.fill(); ctx.textAlign = 'center'; ctx.fillStyle = on ? '#14120a' : '#f4f1ea'; ctx.fillText(chip, rx + rw - 16 - tw / 2, y + 29.5); }
+      else { const sx = rx + rw - 70; rr(ctx, sx, y + 15, 52, 28, 14); ctx.fillStyle = on ? '#f2c400' : 'rgba(255,255,255,0.14)'; ctx.fill(); ctx.fillStyle = on ? '#14120a' : '#d8d6cf'; ctx.beginPath(); ctx.arc(sx + (on ? 38 : 14), y + 29, 10, 0, Math.PI * 2); ctx.fill(); }
+      hits.push({ x: rx, y, w: rw, h: 58, fn: () => { fn(); sfx.tick(); } });
+    };
+    row(cy0 + 62, 'MUSIC', null, musOn, () => { musOn = !musOn; store.set('music', musOn); });
+    row(cy0 + 128, 'STREAM CHAT', null, chatOn, () => { chatOn = !chatOn; store.set('chatOn', chatOn); });
+    row(cy0 + 194, 'BIG BUTTONS', 'larger touch pads', padK > 1, () => { padK = padK > 1 ? 1 : 1.25; store.set('bigPads', padK > 1); });
+    row(cy0 + 260, 'BATTERY SAVER', saverOn() ? '30 fps · longer battery' : saverMode === 'auto' ? 'turns on at 20% battery' : '60 fps · full graphics', saverMode !== 'off', () => { saverMode = { auto: 'on', on: 'off', off: 'auto' }[saverMode]; store.set('saver', saverMode); resize(); }, saverMode.toUpperCase());
+    if (MONEY() && MONEY().privacyRequired()) { ctx.textAlign = 'center'; button(rx, cy0 + 330, rw, 44, 'PRIVACY CHOICES (ADS)', () => MONEY().showPrivacyOptions(), false); }
+    ctx.textAlign = 'center';
   }
   let lastWorldGain = 0, wcSpark = true;
   let gpOn = false;
@@ -1526,7 +1511,7 @@
   // (leaving a world-clear screen): never in World 1 or after the last world, at most once per 5 minutes, never within
   // 5 minutes of a rewarded ad, never for NO ADS owners, and a 1 s "sponsor break" card always announces it.
   const MONEY = () => window.MONEY || null;
-  let adBusy = false, lastRewardAt = -1e12, lastInterAt = -1e12, breakT = 0, breakNext = null, breakShown = false, buying = false, wcDoubled = false;
+  let adBusy = false, lastRewardAt = -1e12, lastInterAt = -1e12, breakSurprise = false, breakT = 0, breakNext = null, breakShown = false, buying = false, wcDoubled = false;
   const audioHold = on => { try { if (ac) { if (on) ac.suspend(); else ac.resume(); } } catch (e) { /* audio is optional */ } };
   const skuPrice = sku => { const M = MONEY(); return (M && M.price(sku)) || (M && M.SKUS[sku] && M.SKUS[sku].fallback) || ''; };
   const canReward = () => { const M = MONEY(); return !!(M && M.rewardedReady()); };
@@ -1538,15 +1523,18 @@
     adBusy = true; audioHold(true);
     M.showRewarded().then(ok => { adBusy = false; audioHold(false); if (ok) { lastRewardAt = Date.now(); onReward(); } else toast('Ad closed early: no reward this time.'); }, () => { adBusy = false; audioHold(false); });
   }
-  function afterBreak(next) {
-    const M = MONEY(), now = Date.now(), w = li >= 0 ? worldOf(li) : -1;
-    if (!M || store.get('adsFree', false) || w <= 0 || w + 1 >= WORLDS.length || now - lastInterAt < 300e3 || now - lastRewardAt < 300e3 || !M.interstitialReady()) { next(); return; }
-    lastInterAt = now; breakT = clock; breakNext = next; breakShown = false; sfx.notify();
+  // surprise: an unannounced break at a natural pause (main menu, a restart after 3+ deaths): 35% chance, never in World 1, never
+  // on the boss level, never on install day, at most one per 4 min. The game itself is never interrupted; NO ADS removes them.
+  function afterBreak(next, surprise) {
+    const M = MONEY(), now = Date.now(), w = li >= 0 ? worldOf(li) : -1, today = localDay(new Date()), first = store.get('firstDay', null) || (store.set('firstDay', today), today);
+    const okWorld = surprise ? w > 0 && !(li >= 0 && L.outro === 'end') && first !== today && Math.random() < 0.35 : w > 0 && w + 1 < WORLDS.length;
+    if (!M || store.get('adsFree', false) || !okWorld || now - lastInterAt < (surprise ? 240e3 : 300e3) || now - lastRewardAt < 300e3 || !M.interstitialReady()) { next(); return; }
+    lastInterAt = now; breakT = clock; breakNext = next; breakShown = false; breakSurprise = !!surprise; sfx.notify();
   }
   function updateBreak() { // a second after the card goes up, the ad; then the next world
     if (!breakT || breakShown || clock - breakT < 1) return;
     breakShown = true; audioHold(true);
-    const done = () => { audioHold(false); breakT = 0; const n = breakNext; breakNext = null; if (n) n(); };
+    const done = () => { audioHold(false); breakT = 0; const n = breakNext; breakNext = null; if (n) n(); if (breakSurprise) { const pr = skuPrice('no_ads'); toast(`that ad took 30 seconds of my life.${pr ? ` NO ADS is ${pr}.` : ''} just saying.`); } };
     MONEY().showInterstitial().then(done, done);
   }
   function drawBreak() { // the stream's "brb" card: LIVE goes grey, the ad is announced, nothing under it is tappable
@@ -1555,7 +1543,7 @@
     ctx.save(); ctx.globalAlpha = u; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     rr(ctx, W / 2 - 46, H / 2 - 92, 92, 30, 7); ctx.fillStyle = '#5a5f6b'; ctx.fill(); ctx.font = `800 15px ${FONT}`; ctx.fillStyle = '#e8e8ee'; ctx.fillText('● LIVE', W / 2, H / 2 - 76);
     ctx.font = `400 72px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('brb · sponsor break', W / 2, H / 2 - 8);
-    ctx.font = `600 18px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.65)'; ctx.fillText('one short ad, then the next world. NO ADS in the shop removes these.', W / 2, H / 2 + 50);
+    ctx.font = `600 18px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.65)'; ctx.fillText(breakSurprise ? 'one short ad, then right back. NO ADS in the shop removes these.' : 'one short ad, then the next world. NO ADS in the shop removes these.', W / 2, H / 2 + 50);
     ctx.restore();
   }
   function grantSku(sku, o = {}) { // the only place a purchase pays out (monetize.js calls it once per purchase / restore)
@@ -1563,6 +1551,7 @@
     let got = 0;
     if (sku === 'no_ads' || sku === 'supporter') { const k = sku === 'no_ads' ? 'noAdsBonus' : 'supporterBonus'; store.set('adsFree', true); if (sku === 'supporter') store.set('supporter', true); if (!store.get(k, false)) { store.set(k, true); got = info.aura; } }
     else if (sku === 'full_value') { unlocked = WORLDS.length; if (!store.get('fullBonus', false)) { store.set('fullBonus', true); got = info.aura; } }
+    else if (info.skins) { const fresh = info.skins.filter(id => SKINS[id] && !owned.includes(id)); fresh.forEach(id => owned.push(id)); if (fresh.length && !o.restored) { skin = fresh[fresh.length - 1]; toast(`${fresh.map(id => SKINS[id].name).join(' + ')} unlocked. Equipped. The traps already know.`); sfx.win(); unlock('skin1'); } }
     else if (!o.restored) { got = info.aura; if (sku === 'aura_starter') store.set('starterBought', true); }
     if (got) { aura += got; noteAura(got); auraPulse = 1; sfx.achievement(); toast(`+${got} AURA. the narrator saw that. he is nervous.`); }
     saveMeta();
@@ -1720,7 +1709,7 @@
 
   let custom = null, customFrom = 'title';
   function loadLevel(i) {
-    li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0; chatEvent('start'); splats.length = 0; bossKO = 0; cbAt = -9;
+    li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0; chatEvent('start'); bossKO = 0; cbAt = -9;
     if (resUp) { resUp = false; resScale = Math.min(resCeil, resScale / 0.85); store.set('resScale', resScale); resize(); }
     cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
     const wasRewind = rewinding;
@@ -1753,7 +1742,7 @@
     const w5 = li >= 0 && worldOf(li) === WORLDS.length - 1; upsideRuns = 0;
     // the same traps every time you play a level (rolled once per player); only Chaos Run (opt-in) re-rolls per attempt
     variantIdx = vs.length ? (forcedVariant >= 0 ? forcedVariant % vs.length : endless ? hash(runSeed, li, endless.depth) % vs.length : chaos ? hash(runSeed, li, levelDeaths) % vs.length : hash(playerSeed, li, 0) % vs.length) : 0; // Chaos: a fresh variant every attempt
-    attemptStart = clock; spicePick = -1; rec.length = 0; replay = null; idleT = 0; flips = []; idleSaid = false; paceSaid = false;
+    attemptStart = clock; spicePick = -1; idleT = 0; flips = []; idleSaid = false; paceSaid = false;
     mercy = false; // removed: a level must have the same traps every time // the panic level: suddenly nothing is there
     spiceAt = (li >= 0 || customFrom === 'daily') && forcedVariant < 0 && !window.__tiBot && (chaos || (w5 && triesHere() % 2 === 0) || customFrom === 'daily' || Math.random() < 0.35) && !L.intro && !L.absent ? clock + 1 + Math.random() * 3 : 0; // humans only: bots verify the base level
     A = Object.assign({}, L, vs[variantIdx] || {});
@@ -1905,7 +1894,6 @@
       if (Math.abs(p.vx) > 40 || !p.onGround) { p.trail.push({ x: p.x + p.w / 2, y: p.y + p.h / 2 }); if (p.trail.length > 7) p.trail.shift(); }
       else if (p.trail.length) p.trail.shift();
       skinFx(0.025);
-      rec.push({ x: p.x + p.w / 2, y: p.y + p.h / 2, f: p.face, air: !p.onGround }); if (rec.length > 60) rec.shift();
     }
     if (A.ghost) { ghostCur.push(Math.round(p.x), Math.round(p.y)); ghostI++; }
     if (spiceAt && clock >= spiceAt) spiceTick(); // fires once per attempt: World 5 gets at most one
@@ -2183,14 +2171,6 @@
     ctx.textBaseline = 'middle'; ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = '#f4f1ea';
     ctx.fillText(`● LIVE · ${(12.4 * v).toFixed(1)}K viewers`, x, y + 4); ctx.textAlign = 'right'; ctx.fillStyle = '#ff8f78'; ctx.fillText(s.t ? (bh.flee ? 'PHASE 2 · HE RUNS' : 'PHASE 2 · HE HUNTS') : 'PHASE 1 · WORDS', x + w, y + 4);
   }
-  function drawStreamer() {
-    if (!streamer) return; // only called in play states
-    const sd = deaths - deaths0, m = Math.floor(sessT / 60), x = 30, y = 262;
-    ctx.fillStyle = 'rgba(12,10,18,0.72)'; rr(ctx, x, y, 250, 74, 12); ctx.fill(); ctx.strokeStyle = 'rgba(255,59,74,0.6)'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `400 40px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(`💀 ${sd}`, x + 14, y + 30);
-    ctx.font = `800 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.65)'; ctx.fillText(`this stream · ${levelDeaths} on this level`, x + 14, y + 58);
-    ctx.textAlign = 'right'; ctx.font = `400 26px ${DISPLAY}`; ctx.fillStyle = '#ff3b4a'; ctx.fillText(`${m}:${String(Math.floor(sessT % 60)).padStart(2, '0')}`, x + 236, y + 30);
-  }
   function drawStamp() { // screen space, over the death: the stamp slams in, tilted, then holds
     if (state === 'dead' && deathFx) {
       const u = clamp((clock - deathFx.t) / 0.14, 0, 1), sc = 1.7 - 0.7 * EASE_OUT(u), sx = clamp(deathFx.x - camX, 200, W - 200), sy = clamp(deathFx.y - camY - 90, 120, H - 200); // clear of the −1 AURA pop
@@ -2199,11 +2179,6 @@
       ctx.strokeStyle = '#e0312f'; ctx.lineWidth = 5; rr(ctx, -w / 2, -30, w, 60, 8); ctx.stroke(); ctx.fillStyle = 'rgba(224,49,47,0.16)'; ctx.fill();
       ctx.fillStyle = '#ff4a4a'; ctx.fillText(deathFx.word, 0, 3); ctx.restore();
     }
-    if (state === 'dead' && replay && clock - replay.t0 > 0.55) { // the replay frame: letterbox, a blinking REC, the death count
-      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(VX0(), H - 58, VX1() - VX0(), VY1() - H + 58); // one bar at the bottom: the narrator box stays readable up top
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 30px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(`INSTANT REPLAY · DEATH #${replay.n} · 0.5×`, W / 2, H - 29);
-      if ((clock * 2 | 0) % 2) { ctx.fillStyle = '#ff3b4a'; ctx.beginPath(); ctx.arc(W / 2 - ctx.measureText(`INSTANT REPLAY · DEATH #${replay.n} · 0.5×`).width / 2 - 18, H - 29, 7, 0, Math.PI * 2); ctx.fill(); }
-    }
     if (state === 'win' && bossKO && clock - bossKO > 0.55) { // the final boss: knocked off his own stream
       const u = clamp((clock - bossKO - 0.55) / 0.22, 0, 1), sc = 1.6 - 0.6 * EASE_OUT(u); // sideways: it slides in tilted from the left
       ctx.save(); ctx.translate(W / 2 - (1 - EASE_OUT(u)) * 500, H * 0.36); ctx.rotate(-0.16); ctx.scale(sc, sc); ctx.globalAlpha = u; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -2211,6 +2186,30 @@
       ctx.fillStyle = 'rgba(10,6,14,0.78)'; rr(ctx, -w / 2, -60, w, 120, 12); ctx.fill(); ctx.strokeStyle = '#e0312f'; ctx.lineWidth = 6; ctx.stroke();
       ctx.fillStyle = '#ff4a4a'; ctx.fillText('STREAM ENDED', 0, -6); ctx.font = `800 18px ${FONT}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('lowkey_narr8r · 0 viewers · W unc', 0, 40); ctx.restore();
     }
+  }
+  // Deaths fit what killed you: a saw cuts you in half, spikes pin you, a laser turns you to ash, lava melts you, an icicle
+  // shatters you, a cannon blows you back, a falling block flattens you, the boss glitches you out. Everything is a few gibs
+  // and pooled-size particle bursts (no per-frame allocation after the hit).
+  const DEATH_KIND = { saw: 'slice', ball: 'bonk', spikes: 'impale', laser: 'zap', cam: 'zap', lava: 'melt', riser: 'melt', drop: 'ice', cannon: 'blast', pit: 'fall', block: 'flat', crusher: 'flat', bubble: 'flat', boss: 'glitch', fake: 'glitch' };
+  function deathAnim(reason) {
+    const kind = DEATH_KIND[reason] || 'gib', sk = SKINS[skin], cx = p.x + p.w / 2, cy = p.y + p.h / 2, foot = p.y + p.h, cols = sk.gibCols || ['#c0392b', '#8a8f98', sk.head];
+    const gib = (x, y, vx, vy, len, o) => { const g = { x, y, vx, vy, r: Math.random() * 6, vr: (Math.random() - 0.5) * 20, len, life: 1.4 }; if (o) Object.assign(g, o); gibs.push(g); };
+    const fly = (n, sp, up, dir = 0, o) => { for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + dir + (Math.random() - 0.5) * 2.2; gib(cx, cy, Math.cos(a) * (sp * 0.4 + Math.random() * sp), Math.sin(a) * (up * 0.5 + Math.random() * up), i === 0 ? 0 : 7 + Math.random() * 6, o); } };
+    const puff = (n, cl, g, spd, life = 0.7, x = cx, y = cy, sz = 3) => { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = spd * (0.3 + Math.random() * 0.7); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life, max: life, sz: sz * (0.6 + Math.random() * 0.8), col: cl[i % cl.length], g }); } };
+    switch (kind) {
+      case 'slice': gib(cx, cy - 4, -p.face * 120 - 60, -280, 0, { kind: 'top' }); gib(cx, cy + 6, p.face * 60, -90, 0, { kind: 'bot' }); puff(16, ['#fff3b0', '#ffd76a', '#ffffff'], 420, 380, 0.45, cx, cy, 2); break;
+      case 'bonk': fly(7, 520, 560); puff(10, ['#ffd76a', '#ffffff'], 0, 260, 0.6); break;
+      case 'impale': for (const dx of [-7, 0, 7]) gib(cx + dx, foot - 6, 0, 0, dx ? 9 : 0, { pin: true, r: dx ? Math.PI / 2 + dx * 0.04 : 0 }); fly(4, 220, 300); puff(10, ['#c9ced6', '#ffffff', cols[0]], 300, 200, 0.4, cx, foot - 4, 2); break;
+      case 'zap': puff(34, [sk.head, sk.ink, '#ffffff', '#ff4a6a'], -160, 120, 1.0, cx, cy, 3); break;
+      case 'melt': puff(10, ['rgba(120,120,130,0.8)', 'rgba(90,90,100,0.7)'], -140, 60, 1.1, cx, foot - 6, 7); puff(10, reason === 'riser' ? ['#b4ff5a', '#7bd12a'] : ['#ff8a1f', '#ffd21f'], 600, 260, 0.6, cx, foot - 4, 3); break;
+      case 'ice': fly(6, 300, 380, 0, { ice: true }); puff(18, ['#dff6ff', '#9fd8ff', '#ffffff'], 600, 360, 0.6, cx, cy, 3); break;
+      case 'blast': fly(7, 650, 300, -p.face * 0.9); puff(16, ['rgba(70,70,78,0.85)', 'rgba(120,120,128,0.7)'], -40, 220, 0.8, cx, cy, 6); puff(8, ['#ffd21f', '#ff8a1f'], 0, 320, 0.3); break;
+      case 'fall': puff(8, ['rgba(200,200,210,0.7)'], 0, 90, 0.5, cx, cy, 4); break;
+      case 'flat': puff(14, ['rgba(200,200,210,0.75)', 'rgba(150,150,160,0.6)'], 200, 260, 0.5, cx, foot - 3, 4); break;
+      case 'glitch': puff(30, ['#ff3b4a', '#2a1414', '#3ef2ff', '#ffffff'], -60, 200, 0.7, cx, cy, 4); break;
+      default: burst(cx, cy, 16, cols); fly(7, 300, 300);
+    }
+    return kind;
   }
   function die(reason) {
     if (shieldT > 0 && !WALL.has(reason) && state === 'play') return; // shield: nothing lethal lands, whoever asks
@@ -2238,13 +2237,9 @@
     else if (aura <= DEBT_FLOOR) floatText(`max debt. ${DEBT_FLOOR}. impressive.`, '#9aa0aa', false);
     else { aura--; saveMeta(); floatText(aura < 0 ? `−1 AURA · debt ${aura}` : '−1 AURA', '#e0312f'); }
     if (A.ghost) ghostPrev = ghostCur;
-    burst(p.x + p.w / 2, p.y + p.h / 2, 16, SKINS[skin].gibCols || ['#c0392b', '#8a8f98', SKINS[skin].head]);
-    for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2; gibs.push({ x: p.x + p.w / 2, y: p.y + p.h / 2, vx: Math.cos(a) * (150 + Math.random() * 300), vy: Math.sin(a) * (200 + Math.random() * 300), r: Math.random() * 6, vr: (Math.random() - 0.5) * 20, len: i === 0 ? 0 : 7 + Math.random() * 6, life: 1.4 }); }
-    shake = 0.7; flash = 1; flashCol = '255,46,99'; sfx.die(); buzz(45); hitStop = 0.06;
-    deathFx = { x: p.x + p.w / 2, y: p.y + p.h / 2, t: clock, word: STAMP[reason] || 'COOKED' };
-    replay = deaths % 10 === 0 && rec.length > 12 && !window.__tiBot ? { f: rec.slice(), t0: clock, n: deaths } : null; // every 10th death: the clip moment
-    if (replay) clipStart();
-    if (replay) chatSay(['REPLAY 😭', 'watch it again lmaooo', 'frame by frame he is cooked', 'CLIP THAT', 'slow mo makes it worse'], 0.7);
+    const dk = deathAnim(reason);
+    shake = 0.7; flash = 0.6; flashCol = '255,46,99'; sfx.die(); buzz(45); hitStop = 0.06; // a lighter flash: the prop's own animation is the show
+    deathFx = { x: p.x + p.w / 2, y: p.y + p.h / 2, foot: p.y + p.h, t: clock, word: STAMP[reason] || 'COOKED', kind: dk, face: p.face };
     if (li >= 0) { const m = deathMarks.get(li) || []; m.push({ x: clamp(p.x + p.w / 2, 12, W - 12), y: clamp(p.y + p.h / 2, 70, H - 14) }); if (m.length > 12) m.shift(); deathMarks.set(li, m); } // pit deaths mark the floor edge
     let line;
     const RAGE = { 1: ['ok that one was free. the rest aren\'t.', 'tutorial over. welcome to trust issues.'][deaths % 2], 3: 'three. the level has a win streak now.', 5: ['five. you\'re doing bits now.', 'five. same trap. same you. it\'s giving loop.'][deaths % 2], 7: 'seven. your thumbs are also lying to you.', 10: ['ten. double digits. what is the plan, genuinely.', '10 deaths. the traps put you in their bio.'][deaths % 2], 12: 'fine. a hint: skill issue.', 15: 'fifteen. i flipped the screen. you earned it.', 20: 'twenty. i said i\'d make it easier. i lied. shocker.', 25: 'twenty-five. uninstalling is a strategy too. no judgement. some judgement.', 30: 'thirty. hardest game ever made says hi. it\'s me. i\'m the game.' };
@@ -2314,11 +2309,12 @@
     for (let i = gibs.length - 1; i >= 0; i--) {
       const g = gibs[i];
       if ((g.life -= dt) <= 0) { gibs.splice(i, 1); continue; }
+      if (g.pin) continue; // stuck on the spikes
       g.vy += 1600 * dt; g.x += g.vx * dt; g.y += g.vy * dt; g.r += g.vr * dt;
       const ty = Math.floor((g.y + 4) / T), tx = Math.floor(g.x / T);
       const wx = Math.floor((g.x + Math.sign(g.vx) * 4) / T), wy = Math.floor(g.y / T);
-      if (g.vx && solid(wx, wy) && !solid(Math.floor(g.x / T), wy)) { const side = g.vx > 0 ? wx * T : (wx + 1) * T; if (!g.wp && splats.length < 40) { g.wp = 1; splats.push({ x: side, y: g.y, r: 4 + Math.random() * 5, col: (SKINS[skin].gibCols || ['#c0392b'])[0], wall: true }); } g.x = side - Math.sign(g.vx) * 4; g.vx *= -0.35; }
-      if (g.vy > 0 && solid(tx, ty)) { g.y = ty * T - 4; g.vy *= -0.35; g.vx *= 0.6; g.vr *= 0.5; if (!g.sp && splats.length < 40) { g.sp = 1; splats.push({ x: g.x, y: ty * T, r: 4 + Math.random() * 5, col: (SKINS[skin].gibCols || ['#c0392b'])[0] }); } } // paint stays where it landed
+      if (g.vx && solid(wx, wy) && !solid(Math.floor(g.x / T), wy)) { const side = g.vx > 0 ? wx * T : (wx + 1) * T; g.x = side - Math.sign(g.vx) * 4; g.vx *= -0.35; }
+      if (g.vy > 0 && solid(tx, ty)) { g.y = ty * T - 4; g.vy *= -0.35; g.vx *= 0.6; g.vr *= 0.5; }
     }
     auraShown += (aura - auraShown) * Math.min(1, dt * 5); auraPulse = Math.max(0, auraPulse - dt * 2); auraShake = Math.max(0, auraShake - dt * 2.5);
     auraFlash *= Math.max(0, 1 - dt * 2.2); auraDeltaT = Math.max(0, auraDeltaT - dt);
@@ -2328,7 +2324,7 @@
     const before = Math.floor(narr.shown);
     narr.shown = Math.min(narr.text.length, narr.shown + dt * 45);
     const now = Math.floor(narr.shown);
-    if (now > before) speak(narr.text, now - 1, 'narr');
+    if (now > before && now % 2 === 0 && narr.text[now - 1] !== ' ') sfx.tick();
   }
 
   // narrator box dock: 0 = top, 1 = bottom. It falls to the bottom when gravity flips or the hero climbs high, on a soft spring
@@ -2354,11 +2350,10 @@
     ambience(dt); chatTick(dt); updateBreak(); audioSleep(); musicTick(dt);
     { const gp = state === 'play'; if (gp !== gpOn) { gpOn = gp; const M = MONEY(); if (M && M.gameplay) M.gameplay(gp); } } // web portals want gameplayStart/Stop
     if (ambG && (clock * 10 | 0) % 5 === 0) ambient(state === 'play' || state === 'dead' || state === 'win' || state === 'load');
-    if (state === 'play' || state === 'dead') sessT += dt;
     if (state === 'play') { updatePlay(dt); if (state === 'play' || state === 'dead') updateFx(dt); }
     else if (state === 'load') updateLoad(dt);
     else if (state === 'scene') updateScene(dt);
-    else if (state === 'dead') { updateFx(dt); if (stateT > (replay ? 2.7 : 0.6)) { replay = null; afterDeath(); } }
+    else if (state === 'dead') { updateFx(dt); if (stateT > 0.6) afterDeath(); }
     else if (state === 'win') {
       updateFx(dt);
       fade = clamp((stateT - (bossKO ? 2.25 : 0.55)) / 0.3, 0, 1);
@@ -2415,7 +2410,7 @@
     else if (state === 'load') { drawWorld(); drawLoad(); }
     else if (state === 'pause') { drawWorld(); drawPause(); }
     else drawWorld();
-    if (state === 'play' || state === 'dead' || state === 'win' || state === 'continue') { ctx.save(); ctx.setTransform(k, 0, 0, k, ox, oy); drawChat(); drawStreamer(); drawBossBar(); drawStamp(); ctx.restore(); }
+    if (state === 'play' || state === 'dead' || state === 'win' || state === 'continue') { ctx.save(); ctx.setTransform(k, 0, 0, k, ox, oy); drawChat(); drawBossBar(); drawStamp(); ctx.restore(); }
     if (breakT) drawBreak();
     drawToasts(); drawAchievements(1 / 60);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -2555,6 +2550,32 @@
 
   // Animated stick figure. The collision box is p.w×p.h; the figure fills it (head at the top, feet at the bottom).
   // pose: derived from the sim (running, jumping, falling, wall sliding, idle) so no animation state is stored.
+  // Menace's devil tail, subtle: a long thin whip in near-black crimson that sweeps low behind him and flicks up at the end,
+  // a wave running down it (secondary motion that lags the body), a sharp arrowhead tip with a faint ember glow while TERROR
+  // is armed. Spent: grey, hanging limp, no glow. Points live in a reused buffer (no garbage per frame).
+  const TAILN = 14, tailP = new Float32Array((TAILN + 1) * 2); let tailRun = 0, tailLift = 0;
+  function drawTail(face, hipY, sc, lw, ready, inPlay) {
+    const runT = inPlay ? clamp(Math.abs(p.vx) / 330, 0, 1) : 0, liftT = inPlay && !p.onGround ? clamp(p.vy * grav / 700, -1, 1) : 0;
+    tailRun += (runT - tailRun) * 0.1; tailLift += (liftT - tailLift) * 0.08; // it follows the body a beat late
+    const b = -face, r = tailRun, l = tailLift, ph = clock * (ready ? 2.4 : 1.2), amp = ready ? 1 : 0.35;
+    const x0 = b * 1.2 * sc, y0 = hipY + 0.8 * sc;
+    const x1 = b * (5 + r) * sc, y1 = hipY + (ready ? 6.5 - r * 2 : 9) * sc;
+    const x2 = b * (10 + r * 3) * sc, y2 = hipY + (ready ? 6 - r * 3 - l * 2 + Math.sin(ph) * 0.9 * amp : 10.5) * sc;
+    const x3 = b * (14.5 + r * 3) * sc, y3 = hipY + (ready ? 1.2 - r * 2 - l * 5 + Math.sin(ph - 1) * 2.2 * amp : 10.2) * sc; // the flick
+    for (let k = 0; k <= TAILN; k++) { const t = k / TAILN, u = 1 - t; tailP[k * 2] = u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3; tailP[k * 2 + 1] = u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3; }
+    const width = t => (0.3 - 0.24 * t) * lw, col = ready ? '#4a070c' : '#3a3537';
+    ctx.beginPath();
+    for (let k = 0; k <= TAILN; k++) { const a = Math.min(k, TAILN - 1), dx = tailP[a * 2 + 2] - tailP[a * 2], dy = tailP[a * 2 + 3] - tailP[a * 2 + 1], d = Math.hypot(dx, dy) || 1, wd = width(k / TAILN); const px = tailP[k * 2] - dy / d * wd, py = tailP[k * 2 + 1] + dx / d * wd; k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+    for (let k = TAILN; k >= 0; k--) { const a = Math.min(k, TAILN - 1), dx = tailP[a * 2 + 2] - tailP[a * 2], dy = tailP[a * 2 + 3] - tailP[a * 2 + 1], d = Math.hypot(dx, dy) || 1, wd = width(k / TAILN); ctx.lineTo(tailP[k * 2] + dy / d * wd, tailP[k * 2 + 1] - dx / d * wd); }
+    ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+    if (ready) { ctx.strokeStyle = 'rgba(255,70,60,0.32)'; ctx.lineWidth = 0.4 * sc; ctx.beginPath(); for (let k = 2; k < TAILN; k++) k > 2 ? ctx.lineTo(tailP[k * 2], tailP[k * 2 + 1] - 0.2 * sc) : ctx.moveTo(tailP[k * 2], tailP[k * 2 + 1] - 0.2 * sc); ctx.stroke(); } // a thin sheen on top
+    const ang = Math.atan2(y3 - tailP[(TAILN - 1) * 2 + 1], x3 - tailP[(TAILN - 1) * 2]), s2 = sc * 0.9;
+    if (ready) { const a0 = ctx.globalAlpha; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a0 * (0.35 + 0.15 * Math.sin(clock * 5)); ctx.drawImage(glowRed, x3 + Math.cos(ang) * 1.6 * s2 - 7 * sc, y3 + Math.sin(ang) * 1.6 * s2 - 7 * sc, 14 * sc, 14 * sc); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a0; } // a faint ember at the tip
+    ctx.save(); ctx.translate(x3, y3); ctx.rotate(ang); // the arrowhead: sharp, notched
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0.8 * s2, 0); ctx.lineTo(-0.2 * s2, -1.9 * s2); ctx.lineTo(3.6 * s2, 0); ctx.lineTo(-0.2 * s2, 1.9 * s2); ctx.closePath(); ctx.fill();
+    if (ready) { ctx.strokeStyle = 'rgba(255,80,60,0.55)'; ctx.lineWidth = 0.35 * sc; ctx.beginPath(); ctx.moveTo(-0.2 * s2, -1.9 * s2); ctx.lineTo(3.6 * s2, 0); ctx.stroke(); }
+    ctx.restore(); ctx.lineWidth = lw;
+  }
   function drawPlayer(cx, cy, sc, rot, sk = SKINS[skin], pose) {
     if (sc <= 0.02) return;
     const inPlay = pose === undefined;
@@ -2585,15 +2606,7 @@
     else { const b = Math.sin(t) * 0.04; L1 = [0.1 + b, -0.05]; L2 = [-0.1 - b, -0.05]; A1 = [0.18 + b, 0.55]; A2 = [-0.18 - b, 0.55]; }
     ctx.rotate(lean); ctx.translate(0, bob);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = sk.ink;
-    if (sk.fx === 'menace') { // behind the body, so it is drawn first
-      const ready = !inPlay || lives > 0, b = -face, sw = ready ? Math.sin(clock * 5) * 0.6 + speedK * 0.5 : Math.sin(clock * 1.4) * 0.12;
-      const x1 = b * (6 + 2 * Math.cos(sw)) * sc, y1 = hipY + (ready ? -1 - sw * 4 : 5) * sc, x2 = b * 10.5 * sc, y2 = hipY + (ready ? -7 + sw * 3 : 9.5) * sc;
-      ctx.strokeStyle = ready ? '#c0141e' : '#4d4040'; ctx.lineWidth = lw * 0.7; ctx.beginPath(); ctx.moveTo(b * sc, hipY); ctx.quadraticCurveTo(x1, y1, x2, y2); ctx.stroke();
-      ctx.save(); ctx.translate(x2, y2); ctx.rotate(Math.atan2(y2 - y1, x2 - x1)); ctx.fillStyle = ctx.strokeStyle; // spade tip
-      ctx.beginPath(); ctx.moveTo(3.4 * sc, 0); ctx.lineTo(-0.6 * sc, -2 * sc); ctx.lineTo(0.3 * sc, 0); ctx.lineTo(-0.6 * sc, 2 * sc); ctx.closePath(); ctx.fill();
-      if (ready) { const fl = 1 + Math.sin(clock * 23) * 0.25; ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,120,30,0.7)'; ctx.beginPath(); ctx.ellipse(4.2 * sc, 0, 2.4 * sc * fl, 1.4 * sc, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,230,140,0.9)'; ctx.beginPath(); ctx.ellipse(3.9 * sc, 0, 1.1 * sc * fl, 0.7 * sc, 0, 0, Math.PI * 2); ctx.fill(); }
-      ctx.restore(); ctx.lineWidth = lw; ctx.strokeStyle = sk.ink;
-    }
+    if (sk.fx === 'menace') { drawTail(face, hipY, sc, lw, !inPlay || lives > 0, inPlay); ctx.strokeStyle = sk.ink; } // behind the body, so it is drawn first
     const limb = (x0, y0, l1, l2, [a1, a2], dir) => {
       const kx = x0 + Math.sin(a1) * l1 * dir, ky = y0 + Math.cos(a1) * l1, fx = kx + Math.sin(a1 + a2) * l2 * dir, fy = ky + Math.cos(a1 + a2) * l2;
       ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
@@ -2636,12 +2649,20 @@
     if (!sk.hood) { ctx.fillStyle = sk.hoodie || sk.ink; ctx.beginPath(); ctx.arc(0, headY, headR + 0.6, Math.PI + face * 0.2, Math.PI * 2 - face * 0.6, face < 0); ctx.fill(); }
     if (!sk.blank) {
       const shut = p.blink < 0.12, look = face * 0.3 * headR;
+      if (sk.fx === 'menace') { // slit eyes angled down to the nose, a jagged grin
+        ctx.strokeStyle = sk.face; ctx.lineCap = 'round'; ctx.lineWidth = 0.17 * headR; ctx.beginPath();
+        for (const ex of [-1, 1]) { const x = ex * 0.36 * headR + look; ctx.moveTo(x - ex * 0.2 * headR, headY - (shut ? 0.12 : 0.3) * headR); ctx.lineTo(x + ex * 0.16 * headR, headY - 0.06 * headR); }
+        ctx.stroke(); ctx.lineWidth = 0.12 * headR; ctx.lineJoin = 'miter'; ctx.beginPath();
+        const my = headY + (air ? 0.36 : 0.3) * headR; for (let q = 0; q <= 6; q++) { const x = look + (q / 6 - 0.5) * 0.84 * headR, y = my + (q % 2 ? 0.1 : -0.04) * headR + Math.abs(q / 6 - 0.5) * -0.16 * headR; q ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+        ctx.stroke(); ctx.lineJoin = 'round';
+      } else {
       ctx.fillStyle = sk.face;
       for (const ex of [-0.36, 0.36]) { if (shut) ctx.fillRect(ex * headR + look - 0.2 * headR, headY - 0.1 * headR, 0.4 * headR, 0.2 * headR); else { ctx.beginPath(); ctx.arc(ex * headR + look, headY - 0.15 * headR, 0.19 * headR, 0, Math.PI * 2); ctx.fill(); } }
       ctx.strokeStyle = sk.face; ctx.lineWidth = 0.19 * headR; ctx.beginPath();
       if (air) ctx.arc(look, headY + 0.42 * headR, 0.25 * headR, 0, Math.PI * 2); else ctx.arc(look, headY + 0.23 * headR, 0.38 * headR, 0.25, Math.PI - 0.25);
       ctx.stroke();
-      if (sk.fx === 'menace' && (!inPlay || lives > 0)) { const look2 = face * 0.3 * headR, a0 = ctx.globalAlpha; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a0 * (0.45 + 0.2 * Math.sin(clock * 4)); ctx.fillStyle = '#ff2a1a'; for (const ex of [-0.36, 0.36]) { ctx.beginPath(); ctx.arc(ex * headR + look2, headY - 0.15 * headR, 0.34 * headR, 0, Math.PI * 2); ctx.fill(); } ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a0; } // TERROR armed: the eyes glow
+      }
+      if (sk.fx === 'menace' && (!inPlay || lives > 0)) { const look2 = face * 0.3 * headR, a0 = ctx.globalAlpha; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a0 * (0.5 + 0.15 * Math.sin(clock * 3)); ctx.fillStyle = '#ff2a1a'; for (const ex of [-0.36, 0.36]) { ctx.beginPath(); ctx.arc(ex * headR + look2, headY - 0.15 * headR, 0.17 * headR, 0, Math.PI * 2); ctx.fill(); } ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a0; } // TERROR armed: the eyes glow
     }
     const gold = (y0, y1) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#fff3b0'); g.addColorStop(0.45, '#f0c43a'); g.addColorStop(1, '#9a6c0c'); return g; };
     if (sk.acc === 'shades') {
@@ -2667,7 +2688,7 @@
       ctx.strokeStyle = gold(hy - 2 * sc, hy + 2 * sc); ctx.lineWidth = 1.2 * sc; ctx.beginPath(); ctx.ellipse(0, hy, 6 * sc, 1.8 * sc, 0, 0, Math.PI * 2); ctx.stroke();
     }
     if (sk.acc === 'star') { const sx = -headR * 0.75, sy = headY - headR * 0.75, chg = inPlay && li >= 0 && !manifest ? Math.min(1, rwC / PERK.rewindCharge) : 1; ctx.globalAlpha = 0.3 + 0.7 * chg; ctx.fillStyle = chg >= 1 && inPlay ? `hsl(${(clock * 120) % 360},90%,70%)` : '#ffd84d'; ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 1.1 * sc : 2.6 * sc, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; }
-    else if (sk.acc === 'horns') { ctx.fillStyle = '#5a0e0e'; for (const hs of [-1, 1]) { ctx.beginPath(); ctx.moveTo(hs * headR * 0.45, headY - headR * 0.85); ctx.quadraticCurveTo(hs * headR * 1.1, headY - headR * 1.2, hs * headR * 0.75, headY - headR * 1.75); ctx.quadraticCurveTo(hs * headR * 0.55, headY - headR * 1.2, hs * headR * 0.2, headY - headR * 0.95); ctx.closePath(); ctx.fill(); } }
+    else if (sk.acc === 'horns') { for (const hs of [-1, 1]) { ctx.fillStyle = '#3a0709'; ctx.beginPath(); ctx.moveTo(hs * headR * 0.42, headY - headR * 0.82); ctx.quadraticCurveTo(hs * headR * 1.18, headY - headR * 1.1, hs * headR * 0.98, headY - headR * 1.95); ctx.quadraticCurveTo(hs * headR * 0.66, headY - headR * 1.25, hs * headR * 0.12, headY - headR * 0.97); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(255,70,50,0.5)'; ctx.lineWidth = 0.08 * headR; ctx.beginPath(); ctx.moveTo(hs * headR * 0.5, headY - headR * 0.9); ctx.quadraticCurveTo(hs * headR * 1.08, headY - headR * 1.15, hs * headR * 0.98, headY - headR * 1.95); ctx.stroke(); } } // sharp, swept back, a thin red edge
     if (sk.chain) { ctx.strokeStyle = gold(shY, shY + 4 * sc); ctx.lineWidth = 0.7 * sc; ctx.beginPath(); ctx.arc(0, shY - 0.5 * sc, 2.6 * sc, 0.35, Math.PI - 0.35); ctx.stroke(); ctx.fillStyle = '#f0c43a'; ctx.beginPath(); ctx.arc(0, shY + 2.3 * sc, 0.9 * sc, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   }
@@ -2867,7 +2888,10 @@
       if (stateT > 0.6) {
         if (customFrom === 'daily') {
           const dd = dailyDeaths(), text = `Trust Issues Daily #${custom.daily}: cleared in ${dd} death${dd === 1 ? '' : 's'} ${'💀'.repeat(Math.min(10, dd))}${dd === 0 ? '🧢 no cap' : ''}${dailyStreak() > 1 ? `\n🔥 ${dailyStreak()}-day streak` : ''}\nYour turn.`;
-          button(W / 2 - 350, 390, 340, 64, 'SHARE RESULT', () => shareText(text, 'Result copied.'), true);
+          button(W / 2 - 170, 390, 340, 64, 'DONE', leaveCustom, true);
+        } else if (customFrom === 'code' && L.code) { // you beat a friend's level: pass it on
+          const link = levelLink(L.code), text = `I beat "${L.title}" in Trust Issues with ${levelDeaths} death${levelDeaths === 1 ? '' : 's'} 💀. Your turn: ${link || `paste this code in the game (FRIEND'S CODE): ${L.code}`}`;
+          button(W / 2 - 350, 390, 340, 64, 'SHARE THIS LEVEL', () => shareText(text, 'Level copied. Send it.'), true);
           button(W / 2 + 10, 390, 340, 64, 'DONE', leaveCustom, false);
         } else button(W / 2 - 170, 390, 340, 64, customFrom === 'editor' ? 'BACK TO EDITOR · share unlocked' : 'DONE', leaveCustom, true);
       }
@@ -3020,7 +3044,9 @@
       }
       ctx.font = `800 18px ${FONT}`; ctx.fillStyle = isOn ? '#f2c400' : has ? '#9aa0aa' : aura >= sk.price ? '#f2c400' : 'rgba(255,255,255,0.4)';
       ctx.fillText(isOn ? 'EQUIPPED' : has ? 'TAP TO EQUIP' : sk.price ? `${sk.price} AURA` : 'FREE', tx, y + ch - 20);
-      if (!has && sk.price && aura < sk.price && aura >= 0) { ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.textAlign = 'right'; ctx.fillText(`${sk.price - aura} more`, x + cw - 12, y + ch - 20); ctx.textAlign = 'left'; }
+      const dsku = 'skin_' + id, M2 = MONEY(), dp = !has && M2 && !M2.web && M2.SKUS[dsku] ? M2.price(dsku) || '' : ''; // only once Play has the product
+      if (dp) { ctx.textAlign = 'center'; button(x + cw - 12 - 108, y + ch - 40, 108, 32, `BUY ${dp}`, () => buySku(dsku), false); ctx.textAlign = 'left'; } // pushed before the card: it wins the tap
+      else if (!has && sk.price && aura < sk.price && aura >= 0) { ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.textAlign = 'right'; ctx.fillText(`${sk.price - aura} more`, x + cw - 12, y + ch - 20); ctx.textAlign = 'left'; }
       hits.push({ x, y, w: cw, h: ch, fn: () => buySkin(id) });
     });
     // pager: ‹ ● ○ › under the cards
@@ -3055,7 +3081,7 @@
     }
     if (shopModal === 'packs' && MONEY() && !MONEY().web) { // modal: nothing under it is tappable. each pack is sized to a skin
       hits = []; ctx.fillStyle = 'rgba(5,4,10,0.78)'; fillView();
-      const M = MONEY(), mw = 980, mh = 520, mx = W / 2 - mw / 2, my = H / 2 - mh / 2, st = starterLeft();
+      const M = MONEY(), mw = 980, mh = 600, mx = W / 2 - mw / 2, my = H / 2 - mh / 2, st = starterLeft();
       rr(ctx, mx, my, mw, mh, 18); ctx.fillStyle = '#16171e'; ctx.fill(); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.stroke();
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 46px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('BUY AURA', W / 2, my + 44);
       ctx.font = `600 15px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.65)'; ctx.fillText('Every skin can be earned free. Packs just skip the grind.', W / 2, my + 80);
@@ -3075,6 +3101,12 @@
       rr(ctx, fx, fy, fw, 64, 14); const fg = ctx.createLinearGradient(fx, 0, fx + fw, 0); fg.addColorStop(0, '#3a2a00'); fg.addColorStop(0.5, '#5a4300'); fg.addColorStop(1, '#3a2a00'); ctx.fillStyle = fg; ctx.fill(); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.stroke();
       ctx.textAlign = 'left'; ctx.font = `400 28px ${DISPLAY}`; ctx.fillStyle = '#ffd76a'; ctx.fillText('FULL VALUE PACK', fx + 22, fy + 22); ctx.font = `700 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.8)'; ctx.fillText('all 5 worlds unlocked + 5000 aura · one time', fx + 22, fy + 46); ctx.textAlign = 'center';
       button(fx + fw - 186, fy + 11, 170, 42, owned ? 'OWNED ✓' : skuPrice('full_value'), () => (owned ? toast('Already yours. All of it.') : buySku('full_value')), !owned);
+      if (M.SKUS.skins_bundle && M.price('skins_bundle')) { // the three perk skins together (only once Play has the product), about 27% under buying them one by one
+        const by = my + 454, mine = store.get('owned', []), all3 = ['rizz', 'goat', 'menace'].every(id => mine.includes(id)); // 'owned' is shadowed here (full value flag)
+        rr(ctx, fx, by, fw, 64, 14); ctx.fillStyle = 'rgba(255,59,31,0.1)'; ctx.fill(); ctx.strokeStyle = '#ff3b1f'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.textAlign = 'left'; ctx.font = `400 26px ${DISPLAY}`; ctx.fillStyle = '#ff8f78'; ctx.fillText('PERK SKIN BUNDLE', fx + 22, by + 22); ctx.font = `700 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.8)'; ctx.fillText('Rizz + GOAT + Menace · save about 25% vs one by one', fx + 22, by + 46);
+        ctx.textAlign = 'center'; button(fx + fw - 186, by + 11, 170, 42, all3 ? 'OWNED ✓' : skuPrice('skins_bundle'), () => (all3 ? toast('All three are yours.') : buySku('skins_bundle')), false);
+      }
       button(W / 2 - 80, my + mh - 52, 160, 40, 'CLOSE', () => { shopModal = null; }, false);
     }
   }
@@ -3467,9 +3499,7 @@
 
   // COLOUR-BLIND (pause menu): red beams turn bright yellow (red reads dark for protan eyes, and W5's sky is red) and the
   // green acid turns cyan-blue (it sits next to W2's green theme for deutan eyes)
-  let cbOn = store.get('cb', false);
-  const HZ_CB = { beam: '255,212,0', glow: '255,230,90', acid0: '90,190,255', acid1: '20,70,160', crest: '220,245,255' }, HZ_STD = { beam: '255,40,90', glow: '255,120,100', acid0: '150,220,60', acid1: '60,110,20', crest: '230,255,170' };
-  const HZ = () => (cbOn ? HZ_CB : HZ_STD); // no allocation per draw
+  const HZ_STD = { beam: '255,40,90', glow: '255,120,100', acid0: '150,220,60', acid1: '60,110,20', crest: '230,255,170' }, HZ = () => HZ_STD; // hazard colours
   function drawLaser() {
     const right = laser.speed < 0;
     if (laser.delay > 0) { if (Math.sin(clock * 30) > 0) { ctx.fillStyle = `rgba(${HZ().beam},0.5)`; ctx.fillRect(right ? LW - T - 3 : T, 0, 3, LH); } return; }
@@ -3500,19 +3530,20 @@
 
   function drawParts() {
     for (const q of parts) { ctx.globalAlpha = clamp(q.life / q.max, 0, 1); ctx.fillStyle = q.col; ctx.fillRect(q.x - q.sz / 2, q.y - q.sz / 2, q.sz, q.sz); }
-    for (const sp of splats) { ctx.globalAlpha = 0.7; ctx.fillStyle = sp.col; ctx.beginPath(); if (sp.wall) ctx.ellipse(sp.x, sp.y, sp.r * 0.42, sp.r * 1.7, 0, 0, Math.PI * 2); else ctx.ellipse(sp.x, sp.y - 1, sp.r * 1.7, sp.r * 0.42, 0, 0, Math.PI * 2); ctx.fill(); if (sp.wall) continue; ctx.fillRect(sp.x + sp.r * 1.6, sp.y - 2, 2.5, 2.5); ctx.fillRect(sp.x - sp.r * 2, sp.y - 1.5, 2, 2); }
-    if (deathFx && state === 'dead' && clock - deathFx.t < 0.07) { ctx.globalAlpha = 0.9; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(deathFx.x, deathFx.y - 4, 13, 22, 0, 0, Math.PI * 2); ctx.fill(); } // hit flash
-    if (deathFx && clock - deathFx.t < 0.45) { const u = (clock - deathFx.t) / 0.45; ctx.globalAlpha = 0.8 * (1 - u); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6 * (1 - u) + 1; ctx.beginPath(); ctx.arc(deathFx.x, deathFx.y, 14 + EASE_OUT(u) * 110, 0, Math.PI * 2); ctx.stroke(); } // impact ring
-    if (replay && state === 'dead' && clock - replay.t0 > 0.55) { // instant replay: a ghost re-runs the last 1.5 s at half speed, a red line behind it
-      const f = replay.f, u = clamp((clock - replay.t0 - 0.55) / 2.0, 0, 1), n = Math.min(f.length - 1, Math.floor(u * (f.length - 1))), q = f[n];
-      ctx.globalAlpha = 0.8; ctx.strokeStyle = '#ff3b4a'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(f[0].x, f[0].y); for (let i = 1; i <= n; i++) ctx.lineTo(f[i].x, f[i].y); ctx.stroke(); ctx.setLineDash([]);
-      ctx.globalAlpha = 0.85; ctx.save(); ctx.translate(q.x, q.y); ctx.scale(q.f < 0 ? -1 : 1, 1); drawPlayer(0, 0, 1, 0, SKINS[skin], q.air ? 'idle' : 'walk'); ctx.restore();
+    if (deathFx && state === 'dead') { // what is left at the spot, by cause
+      const t = clock - deathFx.t, k = deathFx.kind, fx = deathFx.x, fy = deathFx.foot, sk2 = SKINS[skin];
+      if (k === 'flat') { const u = EASE_OUT(clamp(t / 0.08, 0, 1)); ctx.globalAlpha = 1; ctx.fillStyle = sk2.ink; ctx.beginPath(); ctx.ellipse(fx, fy - 3 * u, 17 + 3 * u, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = sk2.head; ctx.beginPath(); ctx.ellipse(fx + deathFx.face * 11, fy - 4, 7, 3.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = sk2.face; ctx.lineWidth = 1; ctx.beginPath(); const ex = fx + deathFx.face * 11; ctx.moveTo(ex - 3, fy - 5); ctx.lineTo(ex - 1, fy - 3); ctx.moveTo(ex - 1, fy - 5); ctx.lineTo(ex - 3, fy - 3); ctx.moveTo(ex + 1, fy - 5); ctx.lineTo(ex + 3, fy - 3); ctx.moveTo(ex + 3, fy - 5); ctx.lineTo(ex + 1, fy - 3); ctx.stroke(); } // pancake
+      else if ((k === 'zap' || k === 'glitch') && t < 0.32) { const a = (1 - t / 0.32) * (Math.sin(clock * 90) > 0 ? 1 : 0.4); ctx.globalAlpha = a; ctx.save(); if (k === 'glitch') ctx.translate((Math.random() - 0.5) * 8, 0); drawPlayer(fx, deathFx.y, 1, 0, sk2, 'idle'); ctx.restore(); } // the afterimage before the ash / glitch takes it
+      else if (k === 'melt') { const u = EASE_OUT(clamp(t / 0.4, 0, 1)); ctx.globalAlpha = 0.85; ctx.fillStyle = sk2.head; ctx.beginPath(); ctx.ellipse(fx, fy - 1, 6 + 12 * u, 2 + 1.5 * u, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = sk2.ink; ctx.beginPath(); ctx.ellipse(fx, fy - 1, 4 + 8 * u, 1.2 + u, 0, 0, Math.PI * 2); ctx.fill(); if (t < 0.25) { ctx.globalAlpha = 1 - t / 0.25; ctx.save(); ctx.translate(fx, fy); ctx.scale(1 + t * 1.5, 1 - t * 3.4); drawPlayer(0, -13, 1, 0, sk2, 'idle'); ctx.restore(); } } // sinks into a puddle
+      ctx.globalAlpha = 1;
     }
     // the hero in pieces: limb segments and the head, tumbling with gravity
     const sk = SKINS[skin];
     for (const g of gibs) {
       ctx.globalAlpha = clamp(g.life, 0, 1); ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.r);
-      if (g.len) { ctx.strokeStyle = sk.ink; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-g.len / 2, 0); ctx.lineTo(g.len / 2, 0); ctx.stroke(); }
+      if (g.kind === 'top') { ctx.strokeStyle = sk.ink; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(0, 9); ctx.moveTo(0, 2); ctx.lineTo(-7, 7); ctx.moveTo(0, 2); ctx.lineTo(7, 6); ctx.stroke(); ctx.fillStyle = sk.head; ctx.beginPath(); ctx.arc(0, -9, 8, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#ffd76a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-6, 9); ctx.lineTo(6, 9); ctx.stroke(); } // upper half, a clean cut
+      else if (g.kind === 'bot') { ctx.strokeStyle = sk.ink; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(-5, 10); ctx.moveTo(0, -4); ctx.lineTo(5, 10); ctx.stroke(); ctx.strokeStyle = '#ffd76a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-5, -4); ctx.lineTo(5, -4); ctx.stroke(); } // the legs
+      else if (g.len) { ctx.strokeStyle = g.ice ? '#9fd8ff' : sk.ink; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-g.len / 2, 0); ctx.lineTo(g.len / 2, 0); ctx.stroke(); }
       else { ctx.fillStyle = sk.head; ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = sk.ink; ctx.lineWidth = 2; ctx.stroke(); ctx.strokeStyle = sk.face; ctx.lineWidth = 1.4; ctx.beginPath(); for (const ex of [-2.8, 2.8]) { ctx.moveTo(ex - 1.6, -2.6); ctx.lineTo(ex + 1.6, 0.6); ctx.moveTo(ex + 1.6, -2.6); ctx.lineTo(ex - 1.6, 0.6); } ctx.stroke(); } // X_X
       ctx.restore();
     }
@@ -3628,7 +3659,7 @@
   function drawNarrFace(cx, cy, sc, cam = false) {
     const m = narr.mood && clock < narr.moodUntil ? narr.mood : 'smug';
     const shut = narr.blink < 0.14 || m === 'laugh';
-    ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc); if (clock < mouth.shake && !REDUCE) ctx.translate((Math.random() - 0.5) * 2.4, (Math.random() - 0.5) * 2.4);
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc);
     const bob = m === 'laugh' ? Math.sin(clock * 24) * 1.5 : Math.sin(clock * 1.7) * 0.5;
     const tilt = m === 'sus' ? -0.14 : m === 'shock' ? 0.06 : Math.sin(clock * 0.9) * 0.04;
     ctx.translate(0, bob); ctx.rotate(tilt);
@@ -3666,11 +3697,11 @@
     for (const [x0, y0, x1, y1] of B) { ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); }
     ctx.stroke();
     // mouth: laughing with teeth, shocked O, talking while the line types, tight sus smirk, or the resting fanged smirk
-    const talking = m !== 'laugh' && m !== 'shock' && clock < mouth.until + 0.08; // lip-sync: the mouth follows the letters being spoken
+    const talking = (m === 'smug' || m === 'sus') && narr.shown < narr.text.length;
     ctx.fillStyle = '#2a0806';
     if (m === 'laugh') { ctx.beginPath(); ctx.ellipse(0, 6, 7, 5, 0, 0, Math.PI); ctx.fill(); ctx.fillStyle = '#fff6e8'; ctx.fillRect(-5.5, 6, 11, 2); ctx.fillStyle = '#ff7b7b'; ctx.beginPath(); ctx.ellipse(0, 9.5, 4, 1.8, 0, 0, Math.PI); ctx.fill(); }
     else if (m === 'shock') { ctx.beginPath(); ctx.ellipse(0, 7, 3, 4, 0, 0, Math.PI * 2); ctx.fill(); }
-    else if (talking) { mouth.o += ((clock < mouth.until ? mouth.to : 0) - mouth.o) * 0.35; const o = 0.7 + mouth.o * 4.2; ctx.beginPath(); ctx.ellipse(1.5, 6, mouth.round ? 3 : 4.6, o, 0, 0, Math.PI * 2); ctx.fill(); if (o > 3 && !mouth.round) { ctx.fillStyle = '#fff6e8'; ctx.fillRect(-1.5, 6 - o + 0.5, 6, 1.5); } }
+    else if (talking) { const o = 1.5 + Math.abs(Math.sin(clock * 22)) * 3; ctx.beginPath(); ctx.ellipse(1.5, 6, 4.5, o, 0, 0, Math.PI * 2); ctx.fill(); if (o > 3) { ctx.fillStyle = '#fff6e8'; ctx.fillRect(-1.5, 6 - o + 0.5, 6, 1.5); } }
     else if (m === 'sus') { ctx.strokeStyle = '#2a0806'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-5, 6); ctx.quadraticCurveTo(2, 7, 8, 3.5); ctx.stroke(); }
     else { ctx.strokeStyle = '#2a0806'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-6, 5); ctx.quadraticCurveTo(2, 10, 8, 3); ctx.stroke(); ctx.fillStyle = '#fff6e8'; ctx.beginPath(); ctx.moveTo(3.5, 4.5); ctx.lineTo(6.5, 4); ctx.lineTo(5.3, 8); ctx.fill(); }
     if (cam) {
@@ -3916,40 +3947,6 @@
   }
   // share the screen itself as an image where the platform can (browser share sheet); otherwise the text
   // text share: the native sheet in the app (WhatsApp, Insta…; Android's WebView has no navigator.share), the browser's on the web, else the clipboard
-  // Clip export: each instant replay is also recorded as a 9:16 video (a crop around the death between title bands) for
-  // Shorts / Reels. Only while a replay plays (2.6 s every 10th death); shared from the pause menu.
-  let clipRec = null, lastClip = null; const clipBad = store.get('clipBad', []); // formats that recorded nothing here (no H.264 encoder): skipped from then on
-  function clipStart() {
-    if (clipRec || typeof MediaRecorder === 'undefined' || !document.createElement('canvas').captureStream) return;
-    try {
-      const type = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm'].find(t => !clipBad.includes(t) && MediaRecorder.isTypeSupported(t)); // mp4 first: WhatsApp / Insta take it if (!type) return;
-      const c = document.createElement('canvas'); c.width = 540; c.height = 960;
-      const mr = new MediaRecorder(c.captureStream(30), { mimeType: type, videoBitsPerSecond: 2.5e6 }), chunks = [];
-      mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-      mr.onstop = () => { if (!chunks.length) { clipBad.push(type); store.set('clipBad', clipBad); return; } { lastClip = new Blob(chunks, { type: type.split(';')[0] }); toast('Clip saved. Pause → SHARE LAST CLIP.'); } };
-      clipRec = { c, x: c.getContext('2d'), mr, n: replay ? replay.n : deaths, until: performance.now() + 2600 }; mr.start();
-    } catch (e) { clipRec = null; }
-  }
-  function clipFrame() { // after each render while recording: copy the crop into the clip canvas
-    const r = clipRec, x = r.x, h0 = cvs.height, w0 = Math.min(cvs.width, h0 * 0.75), dx = deathFx ? (deathFx.x - camX) * k + ox : cvs.width / 2;
-    x.fillStyle = '#0b0910'; x.fillRect(0, 0, 540, 960); x.drawImage(cvs, clamp(dx - w0 / 2, 0, cvs.width - w0), 0, w0, h0, 0, 120, 540, 720);
-    x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `400 58px ${DISPLAY}`; x.fillStyle = '#f4f1ea'; x.fillText('TRUST ISSUES', 270, 62);
-    x.font = `800 28px ${FONT}`; x.fillStyle = '#ff4a4a'; x.fillText(`death #${r.n} · instant replay 💀`, 270, 902);
-    if (performance.now() > r.until) { clipRec = null; try { r.mr.stop(); } catch (e) { /* already stopped */ } }
-  }
-  async function shareClip() {
-    if (!lastClip) return;
-    const name = `trust-issues-clip.${lastClip.type.includes('mp4') ? 'mp4' : 'webm'}`, C = window.Capacitor, P = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins;
-    try {
-      if (P && P.Filesystem && P.Share) { // the app: write it to the cache, hand the file to the share sheet
-        const b64 = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.onerror = no; fr.readAsDataURL(lastClip); });
-        const w = await P.Filesystem.writeFile({ path: name, data: b64, directory: 'CACHE' }); await P.Share.share({ files: [w.uri], dialogTitle: 'Share clip' }); return;
-      }
-      const f = new File([lastClip], name, { type: lastClip.type });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: 'Trust Issues 💀' }); return; }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; a.click(); toast('Clip downloaded.');
-    } catch (e) { if (!/cancel|abort/i.test(String(e && (e.message || e.name)))) toast('Could not share the clip. Try again.'); }
-  }
   const dailyStreak = () => { if (!window.DAILY) return 0; let n = window.DAILY.dayNumber(), k = 0; if (store.get('daily' + n, null) === null) n--; while (n >= 0 && store.get('daily' + n, null) !== null) { k++; n--; } return k; }; // today counts once cleared; yesterday keeps it alive until then
   function shareText(text, copied = 'Copied. Go ruin a group chat.') {
     const C = window.Capacitor, S = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Share;
@@ -4012,7 +4009,7 @@
   const ED = {
     get ctx() { return ctx; }, get hits() { return hits; }, W, H, T, COLS, ROWS, FONT, DISPLAY, button, rr, toast, get clock() { return clock; },
     drawFigure: (x, y, sc) => drawPlayer(x, y, sc, 0, SKINS[skin], 'idle'), drawNarrFace, spikeSprite: () => spikeSprite,
-    play: level => loadCustom(level, 'editor'), playCode: level => loadCustom(level, 'title'),
+    play: level => loadCustom(level, 'editor'), playCode: level => loadCustom(level, 'code'), link: code => levelLink(code), share: (text, copied) => shareText(text, copied),
     exit: () => { state = 'title'; stateT = 0; }, unlockAudio, sfx,
   };
   const typing = e => e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName || '');
@@ -4096,12 +4093,28 @@
     get shieldT() { return shieldT; }, perk: PERK, get chasing() { return !!(laser || riser); }, get lockedIn() { return lockT < 0.15; }, get lives() { return lives; }, get lockDeaths() { return lockDeaths; }, get charge() { return { rewind: rwC }; }, get lockOn() { return !!lockedIn(); }, get chaser() { return laser ? { pos: laser.x, delay: laser.delay } : riser ? { pos: riser.y, delay: riser.delay } : null; }, get halo() { return lives > 0; }, get manifest() { return manifest; }, get hazardsFear() { return bullets.some(b => b.fear && clock - b.fear < 0.05) || hazards.some(h => h.fear && clock - h.fear < 0.05); },
     get ach() { return ACH; }, unlock, spice: i => SPICE.concat(SPICE_DAILY)[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; }, redeem, endless: () => startEndless(), endlessNext: () => endlessNext(), get endlessRun() { return endless && { ...endless }; }, get tempo() { return tempo(); },
     cb: { safe: () => cbSafe(), force: g => { spicePick = SPICE.length + g; spiceUntil = clock + 8; spiceTick(); }, get hurt() { return cbHurt.has(li); }, get at() { return cbAt; }, get pending() { return spiceAt; } }, // tests: curveball fairness
-    get clip() { return lastClip ? { size: lastClip.size, type: lastClip.type } : null; }, // tests: the last recorded replay clip
     get music() { return musG ? { gain: +musG.gain.value.toFixed(3), step: musStep } : null; }, // tests: is the loop running
-    winNow: () => win({ x: p.x + p.w / 2, y: p.y }), // tests: clear the current level from where the hero stands
+    winNow: () => win({ x: p.x + p.w / 2, y: p.y }),
+    kill: reason => die(reason), // tests: die of a given cause (death animations) // tests: clear the current level from where the hero stands
     endNow: () => { state = 'end'; stateT = 0; fade = 1; endBurst = 0; say('You beat it. All of it. I have nothing. Go outside.'); },
     get hero() { return { x: p.x, y: p.y, tx: Math.floor((p.x + p.w / 2) / T), ty: Math.floor((p.y + p.h / 2) / T) }; },
   };
+
+  // ---------- level links ----------
+  // A friend's level travels as a link: https://<LINK_HOST>/play/?c=TI1.… opens the app if it is installed (Android App Link,
+  // see STORE_COMPLIANCE.md) and otherwise the web build plays it; trustissues://play?c=… always opens the app.
+  // LINK_HOST is where the web build is hosted; keep it in sync with linkHost in android/app/build.gradle. Empty = share the code.
+  const LINK_HOST = '';
+  const levelLink = code => (LINK_HOST ? `https://${LINK_HOST}/play/?c=${encodeURIComponent(code)}` : '');
+  let pendingCode = null, booted = false;
+  function openCode(code) {
+    const CU = window.CUSTOM, c = CU && CU.decode(String(code || '').trim());
+    if (!c) { toast('That level link is broken. Ask for a new one.'); return; }
+    const level = CU.compile(c); level.rows = c.rows; level.code = String(code).trim(); scene = null; loadCustom(level, 'code'); state = 'play'; stateT = 0;
+  }
+  function openLink(url) { let c = null; try { c = new URL(url).searchParams.get('c'); } catch (e) { /* not a URL */ } if (!c) return; if (booted) openCode(c); else pendingCode = c; }
+  try { const q = new URLSearchParams(location.search).get('c'); if (q) pendingCode = q; } catch (e) { /* no location */ } // the web build: ?c= in the address
+  { const AP = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App; if (AP) { AP.addListener('appUrlOpen', e => openLink(e && e.url)); if (AP.getLaunchUrl) AP.getLaunchUrl().then(r => { if (r && r.url) openLink(r.url); }, () => {}); } } // the app: launched by a link, or a link while running
 
   // ---------- main loop ----------
   saverMode = store.get('saver', 'auto'); resScale = clamp(+store.get('resScale', 1) || 1, 0.45, 1); resize(); watchBattery();
@@ -4111,7 +4124,7 @@
     const bar = boot.querySelector('.bar i'), t0 = performance.now(), imgs = Object.values(TEX);
     let fontsIn = false, gone = false; if (bar) { bar.style.animation = 'none'; bar.style.transform = 'none'; bar.style.transition = 'width .25s ease-out'; bar.style.width = '6%'; }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fontsIn = true; }); else fontsIn = true;
-    const go = () => { if (gone) return; gone = true; if (bar) bar.style.width = '100%'; setTimeout(() => requestAnimationFrame(() => { boot.classList.add('done'); if (!store.get('seen_intro', false)) playScene('intro', introDone); else titleIn = clock; setTimeout(() => boot.remove(), 450); }), 220); }; // the opening starts as the cover fades
+    const go = () => { if (gone) return; gone = true; if (bar) bar.style.width = '100%'; setTimeout(() => requestAnimationFrame(() => { boot.classList.add('done'); booted = true; if (pendingCode) { const c = pendingCode; pendingCode = null; titleIn = clock; openCode(c); } else if (!store.get('seen_intro', false)) playScene('intro', introDone); else titleIn = clock; setTimeout(() => boot.remove(), 450); }), 220); }; // the opening starts as the cover fades
     const tick = () => {
       if (gone) return;
       const done = imgs.filter(im => im.complete).length + (fontsIn ? 3 : 0), pct = Math.round(6 + 94 * done / (imgs.length + 3)), t = performance.now() - t0;
@@ -4148,7 +4161,7 @@
     // fake lag: the sim keeps running, the picture freezes
     try {
       if (lagT > 0) { lagT -= dt; if (!lagShown) { render(); drawLag(); lagShown = true; } }
-      else { const cx = camX, cy = camY; camX = lerp(camPX, camX, renderAlpha); camY = lerp(camPY, camY, renderAlpha); render(); if (clipRec) clipFrame(); camX = cx; camY = cy; } // the camera between sim steps: smooth scrolling at any refresh rate
+      else { const cx = camX, cy = camY; camX = lerp(camPX, camX, renderAlpha); camY = lerp(camPY, camY, renderAlpha); render(); camX = cx; camY = cy; } // the camera between sim steps: smooth scrolling at any refresh rate
     } catch (e) { console.error(e); } // a bad frame must never kill the loop
     requestAnimationFrame(frame);
   }

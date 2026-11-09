@@ -443,9 +443,8 @@
   function share() {
     if (!isVerified()) { api.toast('Beat your own level first (TEST). No impossible levels.'); api.sfx.die(); return; }
     const code = C.encode({ title, say: '', rows });
-    const text = `Beat my Trust Issues level "${title}"? Paste this code in the game: ${code}`;
-    if (navigator.share) navigator.share({ text }).catch(() => showOverlay('share', code));
-    else showOverlay('share', code);
+    const link = api.link ? api.link(code) : '', text = `Beat my Trust Issues level "${title}"? ${link || `Paste this code in the game (FRIEND'S CODE): ${code}`}`;
+    if (api.share) api.share(text, 'Level copied. Send it.'); else showOverlay('share', code);
   }
 
   // DOM overlay for text entry (title, share code): canvas text input is not worth the pain on mobile.
@@ -466,7 +465,7 @@
     const mk = (label, fn, primary) => { const b = document.createElement('button'); b.textContent = label; b.style.cssText = `padding:10px 16px;border-radius:10px;border:0;font-weight:800;cursor:pointer;background:${primary ? '#f2c400' : '#2b2e34'};color:${primary ? '#1a1a1a' : '#fff'}`; b.onclick = fn; row.appendChild(b); };
     if (kind === 'share') { mk('Copy', () => { input.select(); try { navigator.clipboard.writeText(value); } catch (e) { document.execCommand('copy'); } api.toast('Copied.'); }, true); mk('Close', hideOverlay, false); }
     else if (kind === 'promo') { mk('Redeem', () => { const v = input.value; hideOverlay(); if (promoCb) promoCb(v); }, true); mk('Cancel', hideOverlay, false); }
-    else if (kind === 'code') { mk('Play', () => { const c = C.decode(input.value); if (!c) { h.textContent = 'That code is not valid. Ask for it again.'; return; } hideOverlay(); const level = C.compile(c); level.rows = c.rows; api.playCode(level); }, true); mk('Cancel', hideOverlay, false); }
+    else if (kind === 'code') { mk('Play', () => { const c = C.decode(input.value); if (!c) { h.textContent = 'That code is not valid. Ask for it again.'; return; } hideOverlay(); const level = C.compile(c); level.rows = c.rows; level.code = input.value.trim(); api.playCode(level); }, true); mk('Cancel', hideOverlay, false); }
     else { mk('Save', () => { title = input.value.trim() || 'My trap'; save(); hideOverlay(); }, true); mk('Cancel', hideOverlay, false); }
     // Escape closes, Enter presses the primary button (the game's own key handler ignores keys typed in here)
     input.addEventListener('keydown', e => { if (e.key === 'Escape') hideOverlay(); else if (e.key === 'Enter' && kind !== 'share') { e.preventDefault(); row.firstChild.click(); } });

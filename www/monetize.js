@@ -18,8 +18,12 @@
     aura_1100: { aura: 1100, type: 'consumable', fallback: '₹119' },
     aura_2300: { aura: 2300, type: 'consumable', fallback: '₹259' },
     full_value: { aura: 5000, type: 'non-consumable', fallback: '₹420' },
-    no_ads: { aura: 200, type: 'non-consumable', fallback: '₹69' },
-    supporter: { aura: 550, type: 'non-consumable', fallback: '₹149' }, // No Ads + 550 aura + a narrator shout-out; shown only once Play has the product
+    no_ads: { aura: 200, type: 'non-consumable', fallback: '₹99' },
+    supporter: { aura: 550, type: 'non-consumable', fallback: '₹129' }, // No Ads + 550 aura + a narrator shout-out: about 20% under buying both
+    skin_rizz: { aura: 0, type: 'non-consumable', fallback: '₹49', skins: ['rizz'] }, // direct skins: about 20-30% under the aura route
+    skin_goat: { aura: 0, type: 'non-consumable', fallback: '₹99', skins: ['goat'] },
+    skin_menace: { aura: 0, type: 'non-consumable', fallback: '₹169', skins: ['menace'] },
+    skins_bundle: { aura: 0, type: 'non-consumable', fallback: '₹229', skins: ['rizz', 'goat', 'menace'] }, // all three, about 27% under buying them one by one
   };
 
   const C = window.Capacitor;
