@@ -11,19 +11,28 @@
   // =======================================================================================================================
 
   const SAMPLE_IDS = { rewarded: 'ca-app-pub-3940256099942544/5224354917', interstitial: 'ca-app-pub-3940256099942544/1033173712' };
-  // Product IDs must match Play Console exactly. full_value also unlocks all worlds and no_ads removes interstitials (game.js).
+  // Product IDs must match Play Console exactly. Prices per country: PRICING.md (the fallback is the India price, shown in sim only).
+  // What a product gives is data: aura, skins ('all' = every skin), adsFree, worlds. Paying for a skin you already own pays its
+  // aura price instead (game.js grantSku), so nothing is ever bought twice for nothing.
   const SKUS = {
-    aura_starter: { aura: 400, type: 'consumable', fallback: '₹29' },
-    aura_550: { aura: 550, type: 'consumable', fallback: '₹69' },
-    aura_1100: { aura: 1100, type: 'consumable', fallback: '₹119' },
-    aura_2300: { aura: 2300, type: 'consumable', fallback: '₹259' },
-    full_value: { aura: 5000, type: 'non-consumable', fallback: '₹420' },
-    no_ads: { aura: 200, type: 'non-consumable', fallback: '₹99' },
-    supporter: { aura: 550, type: 'non-consumable', fallback: '₹129' }, // No Ads + 550 aura + a narrator shout-out: about 20% under buying both
-    skin_rizz: { aura: 0, type: 'non-consumable', fallback: '₹49', skins: ['rizz'] }, // direct skins: about 20-30% under the aura route
+    // aura packs: bigger = more aura per rupee, every country (PRICING.md checks)
+    aura_starter: { aura: 690, type: 'consumable', fallback: '₹29' }, // one time, first 48 h
+    aura_670: { aura: 670, type: 'consumable', fallback: '₹67' },
+    aura_1800: { aura: 1800, type: 'consumable', fallback: '₹169' },
+    aura_4690: { aura: 4690, type: 'consumable', fallback: '₹420' },
+    // skins outright: always cheaper than the aura you'd need for them
+    skin_rizz: { aura: 0, type: 'non-consumable', fallback: '₹49', skins: ['rizz'] },
     skin_goat: { aura: 0, type: 'non-consumable', fallback: '₹99', skins: ['goat'] },
     skin_menace: { aura: 0, type: 'non-consumable', fallback: '₹169', skins: ['menace'] },
-    skins_bundle: { aura: 0, type: 'non-consumable', fallback: '₹229', skins: ['rizz', 'goat', 'menace'] }, // all three, about 27% under buying them one by one
+    skins_bundle: { aura: 0, type: 'non-consumable', fallback: '₹269', skins: ['rizz', 'goat', 'menace'] },
+    // the daily deal: one a day, skin + aura about 30-40% under buying both (game.js dailyDeal)
+    deal_rizz: { aura: 670, type: 'non-consumable', fallback: '₹69', skins: ['rizz'], deal: true },
+    deal_goat: { aura: 1800, type: 'non-consumable', fallback: '₹169', skins: ['goat'], deal: true },
+    deal_menace: { aura: 4690, type: 'non-consumable', fallback: '₹420', skins: ['menace'], deal: true },
+    deal_aura: { aura: 1067, type: 'consumable', fallback: '₹67', deal: true }, // once a day at most
+    no_ads: { aura: 200, type: 'non-consumable', fallback: '₹99', adsFree: true },
+    supporter: { aura: 670, type: 'non-consumable', fallback: '₹129', adsFree: true, supporter: true }, // no ads + 670 aura + a narrator shout-out
+    everything: { aura: 10670, type: 'non-consumable', fallback: '₹1,067', skins: 'all', worlds: true, adsFree: true, supporter: true },
   };
 
   const C = window.Capacitor;
@@ -178,6 +187,11 @@
     price(sku) {
       const p = store && store.get(sku, GP);
       return (p && p.pricing && p.pricing.price) || (sim && SKUS[sku] ? SKUS[sku].fallback : null);
+    },
+    amount(sku) { // { n, cur }: the number behind price(), for sums and savings in the player's currency
+      const p = store && store.get(sku, GP), pr = p && p.pricing;
+      if (pr && pr.priceMicros && pr.currency) return { n: pr.priceMicros / 1e6, cur: pr.currency };
+      return sim && SKUS[sku] ? { n: +SKUS[sku].fallback.replace(/[^0-9.]/g, ''), cur: 'INR' } : null;
     },
     buy,
     onGrant: null, // replaced by the accessor below

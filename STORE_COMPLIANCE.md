@@ -18,21 +18,25 @@ Status key: ✅ done in this repo · ⏳ needs an account/device/Mac · ❌ not 
 - **Purchases:** granted only in the PURCHASED state, then consumed (packs) or acknowledged (unlocks). UPI purchases that sit PENDING are delivered when they complete, in-session or on a later launch. Owned unlocks are restored on every launch. There is no receipt server: grants are trusted on-device, which is fine for a single-player game.
 
 ### In-app products (Play Console > Monetize > In-app products, IDs must match exactly)
-| Product ID | Type | Grants | Price |
+| Product ID | Type | Grants | India price |
 |---|---|---|---|
-| `aura_starter` | consumable | 400 aura | ₹29 |
-| `aura_550` | consumable | 550 aura | ₹69 |
-| `aura_1100` | consumable | 1,100 aura | ₹119 |
-| `aura_2300` | consumable | 2,300 aura | ₹259 |
-| `full_value` | non-consumable | all worlds + 5,000 aura | ₹420 |
+| `aura_starter` | consumable | 690 aura (shown once, first 48 h) | ₹29 |
+| `aura_670` | consumable | 670 aura | ₹67 |
+| `aura_1800` | consumable | 1,800 aura | ₹169 |
+| `aura_4690` | consumable | 4,690 aura | ₹420 |
+| `skin_rizz` | non-consumable | Rizz | ₹49 |
+| `skin_goat` | non-consumable | GOAT | ₹99 |
+| `skin_menace` | non-consumable | Menace | ₹169 |
+| `skins_bundle` | non-consumable | Rizz + GOAT + Menace | ₹269 |
+| `deal_rizz` | non-consumable | Rizz + 670 aura (daily deal) | ₹69 |
+| `deal_goat` | non-consumable | GOAT + 1,800 aura (daily deal) | ₹169 |
+| `deal_menace` | non-consumable | Menace + 4,690 aura (daily deal) | ₹420 |
+| `deal_aura` | consumable | 1,067 aura (daily deal, once a day) | ₹67 |
 | `no_ads` | non-consumable | no interstitials + 200 aura | ₹99 |
-| `supporter` | non-consumable | no interstitials + 550 aura + a narrator shout-out at each world start | ₹129 (about 20% under `no_ads` + `aura_550`) |
-| `skin_rizz` | non-consumable | the Rizz skin | ₹49 |
-| `skin_goat` | non-consumable | the GOAT skin | ₹99 |
-| `skin_menace` | non-consumable | the Menace skin | ₹169 |
-| `skins_bundle` | non-consumable | Rizz + GOAT + Menace | ₹229 (about 27% under the three) |
+| `supporter` | non-consumable | no interstitials + 670 aura + a narrator shout-out | ₹129 |
+| `everything` | non-consumable | all worlds + every skin + no ads + shout-out + 10,670 aura | ₹1,067 |
 
-Every product shows up in the shop only once Play returns a price for it, so a product you skip just stays hidden. Prices for every other country: ../PRICING.md.
+Deals, skins, the bundle, Supporter and EVERYTHING show in the shop only once Play returns a price for them, so a product you skip just stays hidden. The four aura packs and NO ADS always show. Prices for every other country, and what happens when someone buys a skin they already own: ../PRICING.md.
 
 Play has a single "in-app product" type. Consumable vs non-consumable is decided by the app (`MONEY.SKUS`), not the console.
 
@@ -82,7 +86,7 @@ Play has a single "in-app product" type. Consumable vs non-consumable is decided
 6. `android/app/build.gradle`: bump `versionCode` / `versionName` per upload.
 7. Signing: an upload keystore kept out of git, `signingConfigs.release` reading from `~/.gradle/gradle.properties`, Play App Signing on first upload. `npm run release` builds the AAB. Sign it with the upload key.
 8. Building needs **JDK 21**. If `JAVA_HOME` points at an older JDK, use Android Studio's bundled JBR (`C:\Program Files\Android\Android Studio\jbr`).
-9. Device pass on a real phone: consent form (use a VPN to the EU or UMP debug geography), a rewarded ad to completion and one closed early, an interstitial, a license-tester purchase of a consumable and of `no_ads`, then reinstall and check that `no_ads` / `full_value` restore.
+9. Device pass on a real phone: consent form (use a VPN to the EU or UMP debug geography), a rewarded ad to completion and one closed early, an interstitial, a license-tester purchase of a consumable and of `no_ads`, then reinstall and check that `no_ads`, a skin and `everything` restore (skins and no ads back, no aura paid twice).
 10. Closed test: 12 testers × 14 days for a new personal account, then production.
 
 ## Level links (share a friend's level as a link)

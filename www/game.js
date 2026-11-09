@@ -683,18 +683,12 @@
   rwC = store.get('rwCharge', 0) | 0;
 
   // ---------- audio (synthesized, no asset files) ----------
-  let ac = null, noiseBuf = null, ambG = null;
+  let ac = null, noiseBuf = null, held = false; // held: an ad is on screen, nothing may wake the audio
   function unlockAudio() {
     try {
       if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended') ac.resume();
+      if (ac.state === 'suspended' && !held) ac.resume();
       loadSamples();
-      if (!ambG) { // ambient: looping filtered noise, swelling slowly; ducked to silence outside play
-        if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-        const src = ac.createBufferSource(), f = ac.createBiquadFilter(), lfo = ac.createOscillator(), lg = ac.createGain();
-        src.buffer = noiseBuf; src.loop = true; f.type = 'lowpass'; f.frequency.value = 220; f.Q.value = 0.7; lfo.frequency.value = 0.11; lg.gain.value = 120;
-        ambG = ac.createGain(); ambG.gain.value = 0; lfo.connect(lg); lg.connect(f.frequency); src.connect(f); f.connect(ambG); ambG.connect(ac.destination); src.start(); lfo.start();
-      }
     } catch (e) { ac = null; }
   }
   // a perk just saved you: a coloured chip over the hero naming the perk (rate-limited) + the run tally
@@ -704,7 +698,6 @@
     tone(1200, 1600, 0.08, 'triangle', 0.04);
     if (label === 'FEAR' && clock - yelpT > 12) { yelpT = clock; say(MENACE_YELP[perkSaves % MENACE_YELP.length]); mood('shock', 1); narr.restoreAt = clock + 2.2; } // the narrator flinches with the trap
   }
-  const ambient = on => { if (ambG && ac) { if (on && ac.state === 'suspended') wakeAudio(); ambG.gain.setTargetAtTime(on ? 0.022 : 0, ac.currentTime, 0.6); } };
   function bus() { // per audio context, built once
     if (ac.__bus) return ac.__bus;
     const g = ac.createGain(), c = ac.createDynamicsCompressor(), l = ac.createDynamicsCompressor();
@@ -729,52 +722,13 @@
     g.gain.value = vol * vScale; src.connect(g); g.connect(bus()); src.start(ac.currentTime + when); return true;
   }
   let lastSound = 0; // performance.now() of the last sound: a silent menu lets the audio stream sleep (big battery win on Android)
-  const wakeAudio = () => { lastSound = performance.now(); if (ac.state === 'suspended' && !adBusy && document.visibilityState === 'visible' && !(typeof OfflineAudioContext !== 'undefined' && ac instanceof OfflineAudioContext)) ac.resume(); }; // never resume an offline render mid-callback (renderSfx)
+  const wakeAudio = () => { lastSound = performance.now(); if (ac.state === 'suspended' && !held && document.visibilityState === 'visible' && !(typeof OfflineAudioContext !== 'undefined' && ac instanceof OfflineAudioContext)) ac.resume(); }; // never resume an offline render mid-callback (renderSfx)
   function tone(f0, f1, dur, type, vol, when = 0) {
     if (!ac || vScale < 0.03) return; vol *= vScale; wakeAudio();
     const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
     const att = Math.min(0.006, dur * 0.2); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); // soft attack: no click
     o.connect(g); g.connect(bus()); o.start(t); o.stop(t + dur + 0.05);
-  }
-  // Music: a quiet generated loop per world (16th-note grid, 4-bar minor progression): bass, a pad on each bar, hats,
-  // a kick from World 3 on. The final boss runs it faster with a kick, and his hunt (phase 2) adds an arpeggio.
-  // Scheduled 150 ms ahead on the audio clock, faded out of play. Off in the pause menu (MUSIC).
-  const MUSIC = [ // root Hz, bpm, chord roots per bar (semitones)
-    { root: 110, bpm: 92, prog: [0, -4, 3, -2] }, { root: 98, bpm: 100, prog: [0, 3, -4, -2] }, { root: 116.5, bpm: 108, prog: [0, -2, -4, -5] },
-    { root: 103.8, bpm: 116, prog: [0, -4, -2, 3] }, { root: 92.5, bpm: 124, prog: [0, 1, -4, -2] }];
-  const BASS = [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0];
-  let musOn = store.get('music', true), musG = null, musNext = 0, musStep = 0, musWant = -1, musT = 0;
-  function mNote(type, f, t, dur, vol, cut, f1) {
-    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.02, dur * 0.2)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    let n = o; if (cut) { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = cut; o.connect(fl); n = fl; }
-    n.connect(g); g.connect(musG); o.start(t); o.stop(t + dur + 0.03);
-  }
-  function mHat(t, vol) {
-    if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = 7000;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04); src.connect(f); f.connect(g); g.connect(musG); src.start(t, Math.random() * 0.5); src.stop(t + 0.06);
-  }
-  function musicTick(dt) { // 20 Hz is plenty: notes are scheduled 150 ms ahead on the audio clock
-    if ((musT += dt) < 0.05) return; musT = 0;
-    if (!ac || ac.state !== 'running' || ac instanceof (window.OfflineAudioContext || function () {})) return;
-    const on = musOn && !window.__tiBot && (state === 'play' || state === 'dead' || state === 'win' || state === 'continue' || state === 'pause');
-    if (!musG) { musG = ac.createGain(); musG.gain.value = 0; musG.connect(bus()); }
-    const want = on ? (state === 'pause' || state === 'continue' ? 0.25 : 0.55) : 0; if (want !== musWant) { musWant = want; musG.gain.setTargetAtTime(want, ac.currentTime, 0.5); } // only on change: an automation event per tick piles up
-    if (!on || state === 'pause') { musNext = 0; return; }
-    const boss = li >= 0 && L.outro === 'end', bh = boss && hazards.find(h => h.type === 'boss'), hunt = bh && bh.p2 && !bh.flee;
-    const m = MUSIC[Math.min(themeIdx, MUSIC.length - 1)], spb = 60 / (boss ? 138 : m.bpm) / 4, now = ac.currentTime;
-    if (!musNext || musNext < now) musNext = now + 0.05;
-    while (musNext < now + 0.15) {
-      const t = musNext, st = musStep % 16, ch = m.root * Math.pow(2, m.prog[(musStep >> 4) % 4] / 12);
-      if (BASS[st]) mNote('triangle', ch * (st === 6 || st === 13 ? 1.5 : 1) / 2, t, spb * 1.7, 0.1, 700);
-      if (st === 0) for (const iv of [0, 3, 7]) mNote('sine', ch * 2 * Math.pow(2, iv / 12), t, spb * 15, 0.016, 1800);
-      if (st % 2) mHat(t, st % 4 === 3 ? 0.02 : 0.012);
-      if ((themeIdx >= 2 || boss) && st % 4 === 0) mNote('sine', 120, t, 0.16, 0.12, 0, 45);
-      if (hunt) mNote('square', ch * 4 * Math.pow(2, [0, 3, 7, 12][st % 4] / 12), t, spb * 0.9, 0.012, 2600);
-      musNext += spb; musStep = (musStep + 1) % 64;
-    }
   }
   // noise(dur, vol, freq, type='lowpass', when=0): filtered noise burst. All sounds are synthesized; gains stay ≤ 0.2.
   function noise(dur, vol, freq, type = 'lowpass', when = 0, f1 = 0) { // f1: sweep the filter to f1 over the sound (whooshes)
@@ -1386,11 +1340,10 @@
       else { const sx = rx + rw - 70; rr(ctx, sx, y + 15, 52, 28, 14); ctx.fillStyle = on ? '#f2c400' : 'rgba(255,255,255,0.14)'; ctx.fill(); ctx.fillStyle = on ? '#14120a' : '#d8d6cf'; ctx.beginPath(); ctx.arc(sx + (on ? 38 : 14), y + 29, 10, 0, Math.PI * 2); ctx.fill(); }
       hits.push({ x: rx, y, w: rw, h: 58, fn: () => { fn(); sfx.tick(); } });
     };
-    row(cy0 + 62, 'MUSIC', null, musOn, () => { musOn = !musOn; store.set('music', musOn); });
-    row(cy0 + 128, 'STREAM CHAT', null, chatOn, () => { chatOn = !chatOn; store.set('chatOn', chatOn); });
-    row(cy0 + 194, 'BIG BUTTONS', 'larger touch pads', padK > 1, () => { padK = padK > 1 ? 1 : 1.25; store.set('bigPads', padK > 1); });
-    row(cy0 + 260, 'BATTERY SAVER', saverOn() ? '30 fps · longer battery' : saverMode === 'auto' ? 'turns on at 20% battery' : '60 fps · full graphics', saverMode !== 'off', () => { saverMode = { auto: 'on', on: 'off', off: 'auto' }[saverMode]; store.set('saver', saverMode); resize(); }, saverMode.toUpperCase());
-    if (MONEY() && MONEY().privacyRequired()) { ctx.textAlign = 'center'; button(rx, cy0 + 330, rw, 44, 'PRIVACY CHOICES (ADS)', () => MONEY().showPrivacyOptions(), false); }
+    row(cy0 + 62, 'STREAM CHAT', null, chatOn, () => { chatOn = !chatOn; store.set('chatOn', chatOn); });
+    row(cy0 + 128, 'BIG BUTTONS', 'larger touch pads', padK > 1, () => { padK = padK > 1 ? 1 : 1.25; store.set('bigPads', padK > 1); });
+    row(cy0 + 194, 'BATTERY SAVER', saverOn() ? '30 fps · longer battery' : saverMode === 'auto' ? 'turns on at 20% battery' : '60 fps · full graphics', saverMode !== 'off', () => { saverMode = { auto: 'on', on: 'off', off: 'auto' }[saverMode]; store.set('saver', saverMode); resize(); }, saverMode.toUpperCase());
+    if (MONEY() && MONEY().privacyRequired()) { ctx.textAlign = 'center'; button(rx, cy0 + 266, rw, 44, 'PRIVACY CHOICES (ADS)', () => MONEY().showPrivacyOptions(), false); }
     ctx.textAlign = 'center';
   }
   let lastWorldGain = 0, wcSpark = true;
@@ -1512,7 +1465,7 @@
   // 5 minutes of a rewarded ad, never for NO ADS owners, and a 1 s "sponsor break" card always announces it.
   const MONEY = () => window.MONEY || null;
   let adBusy = false, lastRewardAt = -1e12, lastInterAt = -1e12, breakSurprise = false, breakT = 0, breakNext = null, breakShown = false, buying = false, wcDoubled = false;
-  const audioHold = on => { try { if (ac) { if (on) ac.suspend(); else ac.resume(); } } catch (e) { /* audio is optional */ } };
+  const audioHold = on => { held = on; try { if (ac) { if (on) ac.suspend(); else ac.resume(); } } catch (e) { /* audio is optional */ } };
   const skuPrice = sku => { const M = MONEY(); return (M && M.price(sku)) || (M && M.SKUS[sku] && M.SKUS[sku].fallback) || ''; };
   const canReward = () => { const M = MONEY(); return !!(M && M.rewardedReady()); };
   const starterLeft = () => { const t0 = store.get('w1At', 0); return !store.get('starterBought', false) && t0 ? Math.max(0, 48 * 3600e3 - (Date.now() - t0)) : 0; }; // ms left on the starter offer
@@ -1548,14 +1501,45 @@
   }
   function grantSku(sku, o = {}) { // the only place a purchase pays out (monetize.js calls it once per purchase / restore)
     const M = MONEY(), info = M && M.SKUS[sku]; if (!info) return;
-    let got = 0;
-    if (sku === 'no_ads' || sku === 'supporter') { const k = sku === 'no_ads' ? 'noAdsBonus' : 'supporterBonus'; store.set('adsFree', true); if (sku === 'supporter') store.set('supporter', true); if (!store.get(k, false)) { store.set(k, true); got = info.aura; } }
-    else if (sku === 'full_value') { unlocked = WORLDS.length; if (!store.get('fullBonus', false)) { store.set('fullBonus', true); got = info.aura; } }
-    else if (info.skins) { const fresh = info.skins.filter(id => SKINS[id] && !owned.includes(id)); fresh.forEach(id => owned.push(id)); if (fresh.length && !o.restored) { skin = fresh[fresh.length - 1]; toast(`${fresh.map(id => SKINS[id].name).join(' + ')} unlocked. Equipped. The traps already know.`); sfx.win(); unlock('skin1'); } }
-    else if (!o.restored) { got = info.aura; if (sku === 'aura_starter') store.set('starterBought', true); }
-    if (got) { aura += got; noteAura(got); auraPulse = 1; sfx.achievement(); toast(`+${got} AURA. the narrator saw that. he is nervous.`); }
+    let got = 0, refund = 0; const fresh = [], dup = [];
+    if (info.type === 'consumable') { if (!o.restored) { got = info.aura; if (sku === 'aura_starter') store.set('starterBought', true); if (sku === 'deal_aura') store.set('dealAuraDay', localDay(new Date())); } }
+    else if (!store.get('paid_' + sku, false)) { store.set('paid_' + sku, true); got = info.aura; } // a one-time product's aura: once, the first time it is seen
+    if (info.adsFree) store.set('adsFree', true);
+    if (info.supporter) store.set('supporter', true);
+    if (info.worlds) unlocked = WORLDS.length;
+    for (const id of info.skins === 'all' ? Object.keys(SKINS) : info.skins || []) { // a skin you already had pays its aura price instead: never pay twice for nothing
+      if (!SKINS[id]) continue;
+      if (!owned.includes(id)) { owned.push(id); fresh.push(id); } else if (!o.restored && SKINS[id].price) { refund += SKINS[id].price; dup.push(SKINS[id].name); }
+    }
+    if (got + refund) { aura += got + refund; noteAura(got + refund); auraPulse = 1; }
+    if (!o.restored) {
+      if (fresh.length) { skin = fresh[fresh.length - 1]; unlock('skin1'); }
+      const msg = [info.skins === 'all' ? 'EVERYTHING unlocked. every world, every skin, no ads.' : fresh.length ? `${fresh.map(id => SKINS[id].name).join(' + ')} unlocked. Equipped.` : '',
+        refund ? `already had ${dup.join(' + ')}: +${refund} aura instead.` : '', got ? `+${got} AURA.` : ''].filter(Boolean).join(' ');
+      if (msg) { toast(fresh.length ? msg : msg + ' the narrator saw that. he is nervous.'); if (fresh.length) sfx.win(); else sfx.achievement(); }
+    } else if (got) toast(`+${got} AURA. the narrator saw that. he is nervous.`);
+    if (Object.keys(SKINS).every(k => owned.includes(k))) unlock('all_skins');
     saveMeta();
   }
+  // The daily deal: one skin + aura combo (or 1,067 aura) a day, picked once per local day from what you can still use (a skin
+  // you own is never offered), kept until midnight. Each skin deal can be bought once ever; the aura deal once a day.
+  const DEALS = { deal_rizz: ['skin_rizz', 'aura_670'], deal_goat: ['skin_goat', 'aura_1800'], deal_menace: ['skin_menace', 'aura_4690'], deal_aura: null };
+  const toMidnight = () => { const d = new Date(); d.setHours(24, 0, 0, 0); return d - Date.now(); };
+  const dealDone = sku => (sku === 'deal_aura' ? store.get('dealAuraDay', '') === localDay(new Date()) : store.get('paid_' + sku, false) || (MONEY().SKUS[sku].skins || []).some(id => owned.includes(id)));
+  function dailyDeal() {
+    const M = MONEY(); if (!M || M.web) return null;
+    const day = localDay(new Date()), cur = store.get('deal', null);
+    if (cur && cur.day === day && M.SKUS[cur.sku]) return cur.sku;
+    const ok = Object.keys(DEALS).filter(k => M.SKUS[k] && M.price(k) && !dealDone(k)); if (!ok.length) return null; // store not loaded yet: ask again later, don't lock the day
+    const sku = ok[Math.floor((Date.now() - new Date().getTimezoneOffset() * 60e3) / 864e5) % ok.length];
+    store.set('deal', { day, sku }); return sku;
+  }
+  function worth(skus) { // the store's own prices added up, in the player's currency: { text, n } or null (never a made-up number)
+    const M = MONEY(); if (!M || !M.amount) return null; let n = 0, cur = '';
+    for (const k of skus) { const a = M.amount(k); if (!a || (cur && a.cur !== cur)) return null; n += a.n; cur = a.cur; }
+    try { const f = n % 1 ? 2 : 0; return { n, text: new Intl.NumberFormat(undefined, { style: 'currency', currency: cur, minimumFractionDigits: f, maximumFractionDigits: f }).format(n) }; } catch (e) { return null; }
+  }
+  const saving = (sku, parts) => { const M = MONEY(), w = parts && worth(parts), a = w && M.amount(sku); return a && w.n > a.n ? { was: w.text, pct: Math.round((1 - a.n / w.n) * 100) } : null; };
   function buySku(sku) {
     const M = MONEY(); if (!M || buying) return; buying = true; sfx.tick();
     M.buy(sku).then(ok => { buying = false; if (!ok) toast('No purchase. Your aura is safe. Your wallet too.'); }, () => { buying = false; toast('The store is not answering. Try again in a sec.'); });
@@ -2347,9 +2331,8 @@
     updateNarr(dt); updateParts(dt);
     for (let i = toasts.length - 1; i >= 0; i--) if ((toasts[i].t -= dt) <= 0) toasts.splice(i, 1);
     for (const e of embers) { e.y -= e.v * dt; e.ph += dt; if (e.y < -10) { e.y = H + 10; e.x = Math.random() * W; } }
-    ambience(dt); chatTick(dt); updateBreak(); audioSleep(); musicTick(dt);
+    ambience(dt); chatTick(dt); updateBreak(); audioSleep();
     { const gp = state === 'play'; if (gp !== gpOn) { gpOn = gp; const M = MONEY(); if (M && M.gameplay) M.gameplay(gp); } } // web portals want gameplayStart/Stop
-    if (ambG && (clock * 10 | 0) % 5 === 0) ambient(state === 'play' || state === 'dead' || state === 'win' || state === 'load');
     if (state === 'play') { updatePlay(dt); if (state === 'play' || state === 'dead') updateFx(dt); }
     else if (state === 'load') updateLoad(dt);
     else if (state === 'scene') updateScene(dt);
@@ -3060,7 +3043,7 @@
     button(256, 600, 230, 54, 'HOW TO EARN AURA', () => { state = 'guide'; stateT = 0; guidePage = GUIDE.findIndex(g => g[0] === 'AURA'); }, false);
     if (MONEY()) { // the store: packs, NO ADS, and a rewarded +15 (3 a day)
       const M = MONEY(), free = store.get('adsFree', false), dk = 'adAura_' + localDay(new Date()), left = 3 - (store.get(dk, 0) | 0); let bx = 502;
-      if (!M.web) { button(bx, 600, 200, 54, starterLeft() > 0 ? 'BUY AURA · NEW' : 'BUY AURA', () => { shopModal = 'packs'; sfx.pop(); }, true); bx += 216; } // web portals: no purchases (their rules)
+      if (!M.web) { const dd = dailyDeal(); button(bx, 600, 200, 54, starterLeft() > 0 ? 'BUY AURA · NEW' : dd && !dealDone(dd) ? 'BUY AURA · DEAL' : 'BUY AURA', () => { shopModal = 'packs'; sfx.pop(); }, true); bx += 216; } // web portals: no purchases (their rules)
       if (!RELEASE) { button(bx, 600, 130, 54, 'CODE', () => { if (window.__editor) window.__editor.askPromo(ED, redeem); }, false); bx += 146; }
       if (!M.web) button(bx, 600, 190, 54, free ? 'ADS OFF ✓' : `NO ADS · ${skuPrice('no_ads')}`, () => (free ? toast('You already own the ad-free version.') : M.price('supporter') ? (shopModal = 'noads', sfx.pop()) : buySku('no_ads')), false); if (!M.web) bx += 206;
       if (M.rewardedReady() || left <= 0) button(bx, 600, Math.min(200, W - 24 - bx), 54, left > 0 ? `▶ AD · +15 (${left}/3)` : 'AD · back tomorrow', () => { if (left <= 0) { toast('3 a day. the sponsor has a budget.'); return; } watchAd(() => { store.set(dk, (store.get(dk, 0) | 0) + 1); aura += 15; noteAura(15); auraPulse = 1; saveMeta(); sfx.achievement(); }); }, false);
@@ -3070,7 +3053,7 @@
       const mw = 720, mh = 330, mx = W / 2 - mw / 2, my = H / 2 - mh / 2;
       rr(ctx, mx, my, mw, mh, 18); ctx.fillStyle = '#16171e'; ctx.fill(); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.stroke();
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 42px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('TURN THE ADS OFF', W / 2, my + 44);
-      [['no_ads', 'NO ADS', 'ads off · +200 aura', false], ['supporter', 'SUPPORTER ♥', 'ads off · +550 aura · the narrator thanks you (nervously)', true]].forEach(([sku, name, sub, hot], q) => {
+      [['no_ads', 'NO ADS', 'ads off · +200 aura', false], ['supporter', 'SUPPORTER ♥', 'ads off · +670 aura · the narrator thanks you (nervously)', true]].forEach(([sku, name, sub, hot], q) => {
         const x = mx + 30 + q * 340, y = my + 86, w = 320, h = 170;
         rr(ctx, x, y, w, h, 14); ctx.fillStyle = hot ? 'rgba(242,196,0,0.1)' : 'rgba(255,255,255,0.04)'; ctx.fill(); ctx.strokeStyle = hot ? '#f2c400' : 'rgba(255,255,255,0.14)'; ctx.lineWidth = hot ? 2 : 1; ctx.stroke();
         ctx.font = `400 32px ${DISPLAY}`; ctx.fillStyle = hot ? '#ffd76a' : '#f4f1ea'; ctx.fillText(name, x + w / 2, y + 36);
@@ -3079,34 +3062,54 @@
       });
       button(W / 2 - 80, my + mh - 52, 160, 40, 'CLOSE', () => { shopModal = null; }, false);
     }
-    if (shopModal === 'packs' && MONEY() && !MONEY().web) { // modal: nothing under it is tappable. each pack is sized to a skin
-      hits = []; ctx.fillStyle = 'rgba(5,4,10,0.78)'; fillView();
-      const M = MONEY(), mw = 980, mh = 600, mx = W / 2 - mw / 2, my = H / 2 - mh / 2, st = starterLeft();
+    if (shopModal === 'packs' && MONEY() && !MONEY().web) { // modal: nothing under it is tappable
+      hits = []; ctx.fillStyle = 'rgba(5,4,10,0.8)'; fillView();
+      const M = MONEY(), mw = 1000, mh = 684, mx = W / 2 - mw / 2, my = H / 2 - mh / 2, st = starterLeft(), fx = mx + 30, fw = mw - 60, mine = store.get('owned', []);
       rr(ctx, mx, my, mw, mh, 18); ctx.fillStyle = '#16171e'; ctx.fill(); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 46px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('BUY AURA', W / 2, my + 44);
-      ctx.font = `600 15px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.65)'; ctx.fillText('Every skin can be earned free. Packs just skip the grind.', W / 2, my + 80);
-      const cards = [...(st > 0 ? [['aura_starter', 'STARTER', `one time · ${Math.ceil(st / 3600e3)}h left`, 'classic', '#8cf542']] : []), ['aura_550', 'RIZZ PACK', '= one Rizz', 'rizz', '#3ee0ff'], ['aura_1100', 'GOAT PACK', '= one GOAT', 'goat', '#f2c400'], ['aura_2300', 'MENACE PACK', '= one Menace', 'menace', '#ff3b1f']];
-      const cw = 210, gap = 18, x0 = W / 2 - (cards.length * cw + (cards.length - 1) * gap) / 2;
-      cards.forEach(([sku, name, sub, sk, col], q) => {
-        const x = x0 + q * (cw + gap), y = my + 108, h = 250, best = sku === 'aura_1100';
-        rr(ctx, x, y, cw, h, 14); const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#22242e'); g.addColorStop(1, '#121318'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = best ? col : 'rgba(255,255,255,0.14)'; ctx.lineWidth = best ? 2.5 : 1.2; ctx.stroke();
-        ctx.save(); ctx.beginPath(); ctx.rect(x, y, cw, 112); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.22; ctx.drawImage(glowGold, x + cw / 2 - 70, y + 4, 140, 116); ctx.restore();
-        drawPlayer(x + cw / 2, y + 72, 1.5, 0, SKINS[sk], 'idle');
-        if (best || sku === 'aura_starter') { rr(ctx, x + cw / 2 - 62, y - 12, 124, 24, 8); ctx.fillStyle = col; ctx.fill(); ctx.font = `800 12px ${FONT}`; ctx.fillStyle = '#111'; ctx.textAlign = 'center'; ctx.fillText(best ? 'BEST VALUE' : 'NEW · 2× VALUE', x + cw / 2, y); }
-        ctx.textAlign = 'center'; ctx.font = `400 40px ${DISPLAY}`; ctx.fillStyle = col; ctx.fillText(`+${M.SKUS[sku].aura}`, x + cw / 2, y + 138);
-        ctx.font = `800 14px ${FONT}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(name, x + cw / 2, y + 168); ctx.font = `600 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.55)'; ctx.fillText(sub, x + cw / 2, y + 188);
-        button(x + 16, y + h - 54, cw - 32, 42, skuPrice(sku), () => buySku(sku), best);
-      });
-      const fy = my + 380, fw = 760, fx = W / 2 - fw / 2, owned = store.get('fullBonus', false); // the big one: every world + 5000 aura
-      rr(ctx, fx, fy, fw, 64, 14); const fg = ctx.createLinearGradient(fx, 0, fx + fw, 0); fg.addColorStop(0, '#3a2a00'); fg.addColorStop(0.5, '#5a4300'); fg.addColorStop(1, '#3a2a00'); ctx.fillStyle = fg; ctx.fill(); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.textAlign = 'left'; ctx.font = `400 28px ${DISPLAY}`; ctx.fillStyle = '#ffd76a'; ctx.fillText('FULL VALUE PACK', fx + 22, fy + 22); ctx.font = `700 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.8)'; ctx.fillText('all 5 worlds unlocked + 5000 aura · one time', fx + 22, fy + 46); ctx.textAlign = 'center';
-      button(fx + fw - 186, fy + 11, 170, 42, owned ? 'OWNED ✓' : skuPrice('full_value'), () => (owned ? toast('Already yours. All of it.') : buySku('full_value')), !owned);
-      if (M.SKUS.skins_bundle && M.price('skins_bundle')) { // the three perk skins together (only once Play has the product), about 27% under buying them one by one
-        const by = my + 454, mine = store.get('owned', []), all3 = ['rizz', 'goat', 'menace'].every(id => mine.includes(id)); // 'owned' is shadowed here (full value flag)
-        rr(ctx, fx, by, fw, 64, 14); ctx.fillStyle = 'rgba(255,59,31,0.1)'; ctx.fill(); ctx.strokeStyle = '#ff3b1f'; ctx.lineWidth = 1.6; ctx.stroke();
-        ctx.textAlign = 'left'; ctx.font = `400 26px ${DISPLAY}`; ctx.fillStyle = '#ff8f78'; ctx.fillText('PERK SKIN BUNDLE', fx + 22, by + 22); ctx.font = `700 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.8)'; ctx.fillText('Rizz + GOAT + Menace · save about 25% vs one by one', fx + 22, by + 46);
-        ctx.textAlign = 'center'; button(fx + fw - 186, by + 11, 170, 42, all3 ? 'OWNED ✓' : skuPrice('skins_bundle'), () => (all3 ? toast('All three are yours.') : buySku('skins_bundle')), false);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 44px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('BUY AURA', W / 2, my + 40);
+      ctx.font = `600 15px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.62)'; ctx.fillText('Every skin can be earned free. Packs just skip the grind.', W / 2, my + 74);
+      const strike = (t, x, y) => { const w = ctx.measureText(t).width, x0 = ctx.textAlign === 'left' ? x : x - w; ctx.fillText(t, x, y); ctx.fillRect(x0 - 2, y - 1, w + 4, 2); return w; };
+      let y = my + 96;
+      const dd = dailyDeal();
+      if (dd) { // DAILY DEAL: today's one special, a real countdown to midnight
+        const info = M.SKUS[dd], done = dealDone(dd), sv = DEALS[dd] && saving(dd, DEALS[dd]), skId = info.skins && info.skins[0], h = 100, left = toMidnight();
+        rr(ctx, fx, y, fw, h, 14); const g = ctx.createLinearGradient(fx, 0, fx + fw, 0); g.addColorStop(0, 'rgba(255,59,31,0.22)'); g.addColorStop(1, 'rgba(255,59,31,0.04)'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = done ? 'rgba(255,255,255,0.2)' : '#ff3b1f'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.save(); ctx.beginPath(); ctx.rect(fx, y, 130, h); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25; ctx.drawImage(glowGold, fx + 5, y - 10, 120, 120); ctx.restore();
+        if (skId) drawPlayer(fx + 66, y + 58, 1.25, 0, SKINS[skId], 'idle'); else { ctx.textAlign = 'center'; ctx.font = `400 46px ${DISPLAY}`; ctx.fillStyle = '#f2c400'; ctx.fillText('✦', fx + 66, y + h / 2); }
+        ctx.textAlign = 'left'; ctx.font = `800 12px ${FONT}`; const chip = done ? 'DAILY DEAL · CLAIMED' : `DAILY DEAL · ${Math.floor(left / 3600e3)}h ${Math.floor(left / 60e3) % 60}m left`, cw2 = ctx.measureText(chip).width + 18;
+        rr(ctx, fx + 130, y + 12, cw2, 22, 7); ctx.fillStyle = done ? '#5a5f6b' : '#ff3b1f'; ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(chip, fx + 139, y + 24);
+        ctx.font = `400 32px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(skId ? `${SKINS[skId].name.toUpperCase()} + ${info.aura.toLocaleString()} AURA` : `${info.aura.toLocaleString()} AURA`, fx + 130, y + 54);
+        ctx.font = `700 14px ${FONT}`; let tx = fx + 130;
+        if (sv) { ctx.fillStyle = 'rgba(244,241,234,0.5)'; tx += strike(`worth ${sv.was}`, tx, y + 82) + 12; ctx.fillStyle = '#ff8f78'; ctx.fillText(`SAVE ${sv.pct}% · one time`, tx, y + 82); }
+        else { ctx.fillStyle = 'rgba(244,241,234,0.72)'; const a = M.amount && M.amount(dd), b = M.amount && M.amount('aura_670'); ctx.fillText(!skId && a && b && a.n <= b.n ? 'the price of the 670 pack · once a day' : skId ? 'skin + aura · one time' : 'once a day', tx, y + 82); }
+        ctx.textAlign = 'center';
+        button(fx + fw - 196, y + h / 2 - 24, 180, 48, done ? (skId ? 'YOURS ✓' : 'BACK TOMORROW') : skuPrice(dd), () => (done ? toast(skId ? 'Already yours. A new deal at midnight.' : 'One a day. The sponsor has a budget.') : buySku(dd)), !done);
+        y += h + 14;
       }
+      // aura packs: bigger = more aura for the money (true in every country, PRICING.md)
+      const cards = [...(st > 0 ? [['aura_starter', 'STARTER', `one time · ${Math.ceil(st / 3600e3)}h left`, 'classic', '#8cf542']] : []), ['aura_670', 'POCKET', 'a Rizz + change', 'rizz', '#3ee0ff'], ['aura_1800', 'STACK', 'a GOAT + change', 'goat', '#f2c400'], ['aura_4690', 'VAULT', 'a Menace + change', 'menace', '#ff3b1f']];
+      const cw = 212, gap = 18, x0 = W / 2 - (cards.length * cw + (cards.length - 1) * gap) / 2, h = 214;
+      cards.forEach(([sku, name, sub, sk, col], q) => {
+        const x = x0 + q * (cw + gap), best = sku === 'aura_4690';
+        rr(ctx, x, y, cw, h, 14); const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#22242e'); g.addColorStop(1, '#121318'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = best || sku === 'aura_starter' ? col : 'rgba(255,255,255,0.14)'; ctx.lineWidth = best ? 2.5 : 1.2; ctx.stroke();
+        ctx.save(); ctx.beginPath(); ctx.rect(x, y, cw, 84); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.2; ctx.drawImage(glowGold, x + cw / 2 - 60, y, 120, 96); ctx.restore();
+        drawPlayer(x + cw / 2, y + 54, 1.2, 0, SKINS[sk], 'idle');
+        if (best || sku === 'aura_starter') { rr(ctx, x + cw / 2 - 62, y - 12, 124, 24, 8); ctx.fillStyle = col; ctx.fill(); ctx.font = `800 12px ${FONT}`; ctx.fillStyle = '#111'; ctx.textAlign = 'center'; ctx.fillText(best ? 'BEST VALUE' : 'NEW · 2× AURA', x + cw / 2, y); }
+        ctx.textAlign = 'center'; ctx.font = `400 38px ${DISPLAY}`; ctx.fillStyle = col; ctx.fillText(`+${M.SKUS[sku].aura.toLocaleString()}`, x + cw / 2, y + 108);
+        ctx.font = `800 14px ${FONT}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(name, x + cw / 2, y + 136); ctx.font = `600 12.5px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.55)'; ctx.fillText(sub, x + cw / 2, y + 155);
+        button(x + 16, y + h - 50, cw - 32, 40, skuPrice(sku), () => buySku(sku), best);
+      });
+      y += h + 14;
+      const banner = (sku, title, sub, c1, c2, stroke, have, haveMsg) => { // a wide one-time product row
+        rr(ctx, fx, y, fw, 64, 14); const g = ctx.createLinearGradient(fx, 0, fx + fw, 0); g.addColorStop(0, c1); g.addColorStop(0.5, c2); g.addColorStop(1, c1); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.textAlign = 'left'; ctx.font = `400 27px ${DISPLAY}`; ctx.fillStyle = '#ffd76a'; ctx.fillText(title, fx + 22, y + 22); ctx.font = `700 13.5px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.82)'; ctx.fillText(sub, fx + 22, y + 46); ctx.textAlign = 'center';
+        button(fx + fw - 196, y + 11, 180, 42, have ? 'OWNED ✓' : skuPrice(sku), () => (have ? toast(haveMsg) : buySku(sku)), false);
+        y += 64 + 12;
+      };
+      if (M.price('everything')) { const have = store.get('paid_everything', false), n = Object.keys(SKINS).length;
+        banner('everything', 'EVERYTHING', `all ${WORLDS.length} worlds · all ${n} skins · no ads · +${M.SKUS.everything.aura.toLocaleString()} aura · skins you own pay out as aura`, '#3a2a00', '#5a4300', '#f2c400', have, 'Already yours. All of it.'); }
+      if (M.price('skins_bundle')) { const all3 = ['rizz', 'goat', 'menace'].every(id => mine.includes(id)), sv = saving('skins_bundle', ['skin_rizz', 'skin_goat', 'skin_menace']), had = ['rizz', 'goat', 'menace'].filter(id => mine.includes(id));
+        banner('skins_bundle', 'PERK SKIN BUNDLE', `Rizz + GOAT + Menace${sv ? ` · save ${sv.pct}% vs one by one` : ''}${had.length && !all3 ? ` · you have ${had.map(id => SKINS[id].name).join(' + ')}: that pays ${had.reduce((t, id) => t + SKINS[id].price, 0)} aura` : ''}`, 'rgba(255,59,31,0.1)', 'rgba(255,59,31,0.16)', '#ff3b1f', all3, 'All three are yours.'); }
       button(W / 2 - 80, my + mh - 52, 160, 40, 'CLOSE', () => { shopModal = null; }, false);
     }
   }
@@ -4091,9 +4094,8 @@
     variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return sizeOf(0); }, worldOf, subOf, sizeOf, startOf,
     get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
     get shieldT() { return shieldT; }, perk: PERK, get chasing() { return !!(laser || riser); }, get lockedIn() { return lockT < 0.15; }, get lives() { return lives; }, get lockDeaths() { return lockDeaths; }, get charge() { return { rewind: rwC }; }, get lockOn() { return !!lockedIn(); }, get chaser() { return laser ? { pos: laser.x, delay: laser.delay } : riser ? { pos: riser.y, delay: riser.delay } : null; }, get halo() { return lives > 0; }, get manifest() { return manifest; }, get hazardsFear() { return bullets.some(b => b.fear && clock - b.fear < 0.05) || hazards.some(h => h.fear && clock - h.fear < 0.05); },
-    get ach() { return ACH; }, unlock, spice: i => SPICE.concat(SPICE_DAILY)[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; }, redeem, endless: () => startEndless(), endlessNext: () => endlessNext(), get endlessRun() { return endless && { ...endless }; }, get tempo() { return tempo(); },
+    get ach() { return ACH; }, unlock, spice: i => SPICE.concat(SPICE_DAILY)[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; }, redeem, deal: () => dailyDeal(), endless: () => startEndless(), endlessNext: () => endlessNext(), get endlessRun() { return endless && { ...endless }; }, get tempo() { return tempo(); },
     cb: { safe: () => cbSafe(), force: g => { spicePick = SPICE.length + g; spiceUntil = clock + 8; spiceTick(); }, get hurt() { return cbHurt.has(li); }, get at() { return cbAt; }, get pending() { return spiceAt; } }, // tests: curveball fairness
-    get music() { return musG ? { gain: +musG.gain.value.toFixed(3), step: musStep } : null; }, // tests: is the loop running
     winNow: () => win({ x: p.x + p.w / 2, y: p.y }),
     kill: reason => die(reason), // tests: die of a given cause (death animations) // tests: clear the current level from where the hero stands
     endNow: () => { state = 'end'; stateT = 0; fade = 1; endBurst = 0; say('You beat it. All of it. I have nothing. Go outside.'); },
@@ -4137,7 +4139,7 @@
   addEventListener('resize', resize);
   claimDaily();
   if (MONEY()) { MONEY().onGrant = grantSku; MONEY().init({ release: RELEASE }).catch(() => {}); } // consent first, then ads and the store
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { claimDaily(); if (hidden) { hidden = false; last = performance.now(); acc = 0; requestAnimationFrame(frame); } try { if (ac && ac.state === 'suspended') ac.resume(); } catch (e) {} } else { hidden = true; if (state === 'play') pause(); ambient(false); try { if (ac) ac.suspend(); } catch (e) {} } }); // backgrounded: no frames, no audio thread
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { claimDaily(); if (hidden) { hidden = false; last = performance.now(); acc = 0; requestAnimationFrame(frame); } try { if (ac && ac.state === 'suspended' && !held) ac.resume(); } catch (e) {} } else { hidden = true; if (state === 'play') pause(); try { if (ac) ac.suspend(); } catch (e) {} } }); // backgrounded: no frames, no audio thread
   let last = performance.now(), acc = 0, renderAlpha = 1, slowT = 0, hitStop = 0; // slowT: GOAT halo save slow-mo; hitStop: the freeze frame on a death
   let hidden = false, lastRaf = performance.now(), rafEma = 16.7;
   function frame(now) {
