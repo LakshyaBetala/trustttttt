@@ -278,6 +278,7 @@
       if (f >= 1.5 && !sc.faked) { sc.faked = 1; sfx.nope(); sfx.die(); burst(px, py - 30, 34, ['#ff2e63', '#ff8fab', '#ffffff']); texts.push({ t: 'FAKE!', x: px, y: py - 90, life: 1.2 }); if (!REDUCE) shake = Math.max(shake, 0.4); }
       if (f >= 1.7 && f < 2.4) nx = -99; // popped
       if (nx > 0) drawNarrMini(nx + (f < 0 ? Math.sin(clock * 40) * 1.5 : 0), 408 + hop(nx), walk);
+      if (nx > 0) { ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const tg = 'TRAPPED · lowkey_narr8r · 👁 3', tw = ctx.measureText(tg).width + 22, ty = 408 + hop(nx) - 82; rr(ctx, nx - tw / 2, ty - 13, tw, 26, 8); ctx.fillStyle = 'rgba(224,49,47,0.9)'; ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(tg, nx, ty + 1); } // his 3 viewers from the opening
       if (f >= 1.5 && f < 2.6) { ctx.font = `400 40px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ff3b4a'; ctx.fillText('FAKE!', px, py - 110 - (f - 1.5) * 30); }
     }
     ctx.fillStyle = 'rgba(255,255,255,0.03)'; for (let y = 64; y < 656; y += 4) ctx.fillRect(0, y, MAIN_W, 1); // capture-card scanlines
@@ -318,7 +319,7 @@
     }
     const cut = (t0, d) => t0 && clock - t0 > d && clock - t0 < d + 0.3; // static on each cut between the game and the street
     if (cut(sc.esc, 0.9) || cut(sc.swap, 1.0)) for (let q = 0; q < 160; q++) { ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.5})`; ctx.fillRect(Math.random() * MAIN_W, Math.random() * H, 3, 2); }
-    if (sc.viral && clock - sc.viral < 4.4) { // 1.2M: the number pops, confetti, the trending chip
+    if (sc.viral && clock - sc.viral < 4.4 && !sc.swap) { // 1.2M: the number pops, confetti, the trending chip (gone once the swap starts)
       const u = clock - sc.viral, pop = EASE_OUT(clamp(u / 0.35, 0, 1)), a = u < 3.8 ? 1 : 1 - (u - 3.8) / 0.6;
       if (!sc.vb || (sc.vb < 3 && u > sc.vb * 0.5)) { sc.vb = (sc.vb || 0) + 1; const x = 200 + Math.random() * 540; if (!REDUCE) for (let q = 0; q < 36; q++) { const an = Math.random() * Math.PI * 2, v = 150 + Math.random() * 380; parts.push({ x, y: 260, vx: Math.cos(an) * v, vy: Math.sin(an) * v - 140, life: 1.3, max: 1.3, sz: 3 + Math.random() * 4, col: ['#f2c400', '#3ef2ff', '#ff5fa2', '#8cf542', '#ffffff'][q % 5], g: 520 }); } }
       ctx.save(); ctx.globalAlpha = a; ctx.translate(MAIN_W / 2, 300); ctx.scale(0.6 + 0.4 * pop, 0.6 + 0.4 * pop); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -330,6 +331,13 @@
     }
     ctx.restore();
     drawStreamHud(sc); drawFacecam(sc, 0, 0, 0, 0); drawChatPanel(sc);
+    if (sc.swap && clock - sc.swap > 1.1 && clock - sc.swap < 4.4) { // the role swap lands: unc is the main character now
+      const u = clock - sc.swap - 1.1, k2 = EASE_OUT(clamp(u / 0.18, 0, 1)), a = u < 2.8 ? 1 : 1 - (u - 2.8) / 0.5;
+      if (!sc.mcStamp) { sc.mcStamp = 1; sfx.stamp(); buzz(60); if (!REDUCE) { shake = Math.max(shake, 0.4); for (let q = 0; q < 50; q++) { const an = Math.random() * Math.PI * 2, v = 160 + Math.random() * 420; parts.push({ x: MAIN_W / 2, y: 250, vx: Math.cos(an) * v, vy: Math.sin(an) * v - 160, life: 1.4, max: 1.4, sz: 3 + Math.random() * 4, col: ['#f2c400', '#3ef2ff', '#ff5fa2', '#8cf542', '#ffffff'][q % 5], g: 520 }); } } }
+      ctx.save(); ctx.globalAlpha = Math.max(0, a) * k2; ctx.translate(MAIN_W / 2, 250); ctx.rotate(-0.07); ctx.scale(2 - k2, 2 - k2); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `400 74px ${DISPLAY}`; const tw = ctx.measureText('MAIN CHARACTER').width + 60; rr(ctx, -tw / 2, -62, tw, 124, 14); ctx.fillStyle = 'rgba(10,8,16,0.82)'; ctx.fill(); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 5; ctx.stroke();
+      ctx.fillStyle = '#ffd76a'; ctx.fillText('MAIN CHARACTER', 0, -10); ctx.font = `800 18px ${FONT}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(`unc_irl is LIVE · ${sc.viewers.toLocaleString('en-US')} watching`, 0, 40); ctx.restore();
+    }
     if (sc.mom) { const u = enter(sc.mom, 0.35), a = clock - sc.mom < 4 ? 1 : Math.max(0, 1 - (clock - sc.mom - 4)); ctx.save(); ctx.globalAlpha = u * a; ctx.font = `800 16px ${FONT}`; const t = '❤️ mom subscribed to unc_irl', tw = ctx.measureText(t).width + 28; rr(ctx, 24 - (1 - u) * 40, 118, tw, 34, 10); ctx.fillStyle = 'rgba(145,70,255,0.92)'; ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, 38 - (1 - u) * 40, 135); ctx.restore(); }
     drawParts();
   }
@@ -511,7 +519,7 @@
     if (sc.glitch > 0) { for (let i = 0; i < 9; i++) { const y = Math.random() * H; ctx.fillStyle = Math.random() < 0.5 ? 'rgba(62,242,255,0.18)' : 'rgba(255,40,60,0.18)'; ctx.fillRect(0, y, W, 4 + Math.random() * 14); } }
     if (sc.id === 'intro') drawIntroCard(sc);
     if (stage) drawStreamTitle(sc);
-    if (sc.id === 'end' && sc.crt) { const k2 = Math.max(0.004, 1 - sc.crt * 2.4), bh2 = H * k2; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, (H - bh2) / 2); ctx.fillRect(0, (H + bh2) / 2, W, (H - bh2) / 2); if (k2 < 0.05) { ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(W / 2 - 300 * (1 - sc.crt), H / 2 - 1, 600 * (1 - sc.crt), 2); } } // the whole stream switches off like an old TV
+    if (sc.id === 'end' && sc.crt) { const k2 = Math.max(0.004, 1 - sc.crt * 2.4), bh2 = H * k2; ctx.fillStyle = '#000'; ctx.fillRect(VX0(), VY0(), VX1() - VX0(), (H - bh2) / 2 - VY0()); ctx.fillRect(VX0(), (H + bh2) / 2, VX1() - VX0(), VY1() - (H + bh2) / 2); if (k2 < 0.05) { ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(W / 2 - 300 * (1 - sc.crt), H / 2 - 1, 600 * (1 - sc.crt), 2); } } // the whole stream switches off like an old TV
     if (sc.skip) { if (stage) button(W - 150, 12, 132, 40, 'SKIP ▶▶', () => endScene(), false); else button(W - 170, 78, 130, 40, 'SKIP ▶▶', () => endScene(), false); }
   }
   // Menace's narrator is terrified of you: a panicked hello on every world start, a yelp when FEAR saves you, hype when you clear
@@ -734,7 +742,7 @@
   // so a line sounds like speech in its rhythm and the narrator's mouth can follow the same letters (open, wide, round,
   // closed on m/b/p). narr: a 150 Hz streamer; mc: a tired 112 Hz unc. CAPS are louder and higher, '?' lines rise.
   const VOW = { a: [780, 1240, 1], e: [460, 2050, 0.6], i: [320, 2450, 0.45], o: [520, 900, 0.8], u: [360, 820, 0.55], y: [330, 2300, 0.45] };
-  const mouth = { o: 0, to: 0, round: false, until: 0 }; let sylAt = 0;
+  const mouth = { o: 0, to: 0, round: false, until: 0, shake: 0 }; let sylAt = 0;
   function speak(text, i, who) {
     const ch = text[i]; if (!ch || text[0] === '[') return; const lo = ch.toLowerCase(), v = VOW[lo], me = who === 'narr';
     if (!v) {
@@ -744,7 +752,8 @@
     }
     if (me) { mouth.to = v[2]; mouth.round = lo === 'o' || lo === 'u'; mouth.until = clock + 0.16; }
     if (VOW[(text[i - 1] || ' ').toLowerCase()] || clock - sylAt < 0.065) return; // one syllable per vowel group
-    sylAt = clock; if (!ac || vScale < 0.03) return; wakeAudio();
+    sylAt = clock; if (me && ch !== lo) mouth.shake = clock + 0.12; // CAPS: louder, and his face shakes with it
+    if (!ac || vScale < 0.03) return; wakeAudio();
     const caps = ch !== lo, q = /\?\s*$/.test(text), prog = i / text.length;
     const f = (me ? 150 : 112) * (1 + (Math.random() - 0.5) * 0.12 + (caps ? 0.2 : 0) + (q ? prog * 0.35 : -prog * 0.12)), vol = (caps ? 0.2 : 0.14) * vScale;
     const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
@@ -760,7 +769,7 @@
     { root: 110, bpm: 92, prog: [0, -4, 3, -2] }, { root: 98, bpm: 100, prog: [0, 3, -4, -2] }, { root: 116.5, bpm: 108, prog: [0, -2, -4, -5] },
     { root: 103.8, bpm: 116, prog: [0, -4, -2, 3] }, { root: 92.5, bpm: 124, prog: [0, 1, -4, -2] }];
   const BASS = [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0];
-  let musOn = store.get('music', true), musG = null, musNext = 0, musStep = 0;
+  let musOn = store.get('music', true), musG = null, musNext = 0, musStep = 0, musWant = -1, musT = 0;
   function mNote(type, f, t, dur, vol, cut, f1) {
     const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.02, dur * 0.2)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -772,11 +781,12 @@
     const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = 7000;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04); src.connect(f); f.connect(g); g.connect(musG); src.start(t, Math.random() * 0.5); src.stop(t + 0.06);
   }
-  function musicTick() {
+  function musicTick(dt) { // 20 Hz is plenty: notes are scheduled 150 ms ahead on the audio clock
+    if ((musT += dt) < 0.05) return; musT = 0;
     if (!ac || ac.state !== 'running' || ac instanceof (window.OfflineAudioContext || function () {})) return;
     const on = musOn && !window.__tiBot && (state === 'play' || state === 'dead' || state === 'win' || state === 'continue' || state === 'pause');
     if (!musG) { musG = ac.createGain(); musG.gain.value = 0; musG.connect(bus()); }
-    musG.gain.setTargetAtTime(on ? (state === 'pause' || state === 'continue' ? 0.25 : 0.55) : 0, ac.currentTime, 0.5);
+    const want = on ? (state === 'pause' || state === 'continue' ? 0.25 : 0.55) : 0; if (want !== musWant) { musWant = want; musG.gain.setTargetAtTime(want, ac.currentTime, 0.5); } // only on change: an automation event per tick piles up
     if (!on || state === 'pause') { musNext = 0; return; }
     const boss = li >= 0 && L.outro === 'end', bh = boss && hazards.find(h => h.type === 'boss'), hunt = bh && bh.p2 && !bh.flee;
     const m = MUSIC[Math.min(themeIdx, MUSIC.length - 1)], spb = 60 / (boss ? 138 : m.bpm) / 4, now = ac.currentTime;
@@ -1399,7 +1409,9 @@
     button(W / 2 + 5, 660, 340, 44, musOn ? 'MUSIC: ON' : 'MUSIC: OFF', () => { musOn = !musOn; store.set('music', musOn); sfx.tick(); }, false);
   }
   let lastWorldGain = 0, wcSpark = true;
+  let gpOn = false;
   function worldClear() {
+    { const M = MONEY(); if (M && M.happy) M.happy(); }
     flipT = darkT = lagT = 0;
     if (li < 0) {
       state = 'worldclear'; stateT = 0; fade = 0; sfx.win();
@@ -1498,10 +1510,11 @@
   }
   // shortcut: test-only promo codes, remove before the store release
   const RELEASE = !!window.__TI_RELEASE; // store build: test codes and unwired store buttons are left out
-  const PROMO = RELEASE ? {} : { rizz12345: { aura: 500 }, rizzler12345: { aura: 2000 }, worldall12345: { worlds: true }, boss12345: { boss: true } };
+  const PROMO = RELEASE ? {} : { rizz12345: { aura: 500 }, rizzler12345: { aura: 2000 }, worldall12345: { worlds: true }, boss12345: { boss: true }, reset12345: { reset: true } };
   function redeem(code) {
     const key = String(code || '').trim().toLowerCase(), c = PROMO[key];
     if (!c) { toast('Not a code. Nice try.'); sfx.die(); return; }
+    if (c.reset) { try { Object.keys(localStorage).filter(k => k.startsWith('ti_')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* storage blocked */ } toast('Everything reset. Fresh unc. Reloading…'); setTimeout(() => location.reload(), 700); return; } // reusable; real Play purchases come back on the next restore
     if (c.boss) { const last = LEVELS.length - 1; toast('Boss test: W5-15. Reusable.'); loadLevel(last); playScene(LEVELS[last].intro, () => startLoad(last)); return; } // reusable: straight to the final boss, entrance scene included
     const used = store.get('redeemed', []).map(u => String(u).toLowerCase()); if (used.includes(key)) { toast('Already used. Codes are one-time. Nice try.'); sfx.die(); return; } used.push(key); store.set('redeemed', used);
     if (c.aura) { aura += c.aura; auraPulse = 1; toast(`+${c.aura} AURA. Testing privileges.`); }
@@ -2192,11 +2205,11 @@
       if ((clock * 2 | 0) % 2) { ctx.fillStyle = '#ff3b4a'; ctx.beginPath(); ctx.arc(W / 2 - ctx.measureText(`INSTANT REPLAY · DEATH #${replay.n} · 0.5×`).width / 2 - 18, H - 29, 7, 0, Math.PI * 2); ctx.fill(); }
     }
     if (state === 'win' && bossKO && clock - bossKO > 0.55) { // the final boss: knocked off his own stream
-      const u = clamp((clock - bossKO - 0.55) / 0.16, 0, 1), sc = 1.8 - 0.8 * EASE_OUT(u);
-      ctx.save(); ctx.translate(W / 2, H * 0.36); ctx.rotate(-0.08); ctx.scale(sc, sc); ctx.globalAlpha = u; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = `400 84px ${DISPLAY}`; const w = ctx.measureText('DISCONNECTED').width + 50;
-      ctx.fillStyle = 'rgba(10,6,14,0.75)'; rr(ctx, -w / 2, -58, w, 116, 12); ctx.fill(); ctx.strokeStyle = '#e0312f'; ctx.lineWidth = 6; ctx.stroke();
-      ctx.fillStyle = '#ff4a4a'; ctx.fillText('DISCONNECTED', 0, -6); ctx.font = `800 18px ${FONT}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('boss · 0 viewers · W unc', 0, 38); ctx.restore();
+      const u = clamp((clock - bossKO - 0.55) / 0.22, 0, 1), sc = 1.6 - 0.6 * EASE_OUT(u); // sideways: it slides in tilted from the left
+      ctx.save(); ctx.translate(W / 2 - (1 - EASE_OUT(u)) * 500, H * 0.36); ctx.rotate(-0.16); ctx.scale(sc, sc); ctx.globalAlpha = u; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `400 90px ${DISPLAY}`; const w = ctx.measureText('STREAM ENDED').width + 56;
+      ctx.fillStyle = 'rgba(10,6,14,0.78)'; rr(ctx, -w / 2, -60, w, 120, 12); ctx.fill(); ctx.strokeStyle = '#e0312f'; ctx.lineWidth = 6; ctx.stroke();
+      ctx.fillStyle = '#ff4a4a'; ctx.fillText('STREAM ENDED', 0, -6); ctx.font = `800 18px ${FONT}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('lowkey_narr8r · 0 viewers · W unc', 0, 40); ctx.restore();
     }
   }
   function die(reason) {
@@ -2303,6 +2316,8 @@
       if ((g.life -= dt) <= 0) { gibs.splice(i, 1); continue; }
       g.vy += 1600 * dt; g.x += g.vx * dt; g.y += g.vy * dt; g.r += g.vr * dt;
       const ty = Math.floor((g.y + 4) / T), tx = Math.floor(g.x / T);
+      const wx = Math.floor((g.x + Math.sign(g.vx) * 4) / T), wy = Math.floor(g.y / T);
+      if (g.vx && solid(wx, wy) && !solid(Math.floor(g.x / T), wy)) { const side = g.vx > 0 ? wx * T : (wx + 1) * T; if (!g.wp && splats.length < 40) { g.wp = 1; splats.push({ x: side, y: g.y, r: 4 + Math.random() * 5, col: (SKINS[skin].gibCols || ['#c0392b'])[0], wall: true }); } g.x = side - Math.sign(g.vx) * 4; g.vx *= -0.35; }
       if (g.vy > 0 && solid(tx, ty)) { g.y = ty * T - 4; g.vy *= -0.35; g.vx *= 0.6; g.vr *= 0.5; if (!g.sp && splats.length < 40) { g.sp = 1; splats.push({ x: g.x, y: ty * T, r: 4 + Math.random() * 5, col: (SKINS[skin].gibCols || ['#c0392b'])[0] }); } } // paint stays where it landed
     }
     auraShown += (aura - auraShown) * Math.min(1, dt * 5); auraPulse = Math.max(0, auraPulse - dt * 2); auraShake = Math.max(0, auraShake - dt * 2.5);
@@ -2336,7 +2351,8 @@
     updateNarr(dt); updateParts(dt);
     for (let i = toasts.length - 1; i >= 0; i--) if ((toasts[i].t -= dt) <= 0) toasts.splice(i, 1);
     for (const e of embers) { e.y -= e.v * dt; e.ph += dt; if (e.y < -10) { e.y = H + 10; e.x = Math.random() * W; } }
-    ambience(dt); chatTick(dt); updateBreak(); audioSleep(); musicTick();
+    ambience(dt); chatTick(dt); updateBreak(); audioSleep(); musicTick(dt);
+    { const gp = state === 'play'; if (gp !== gpOn) { gpOn = gp; const M = MONEY(); if (M && M.gameplay) M.gameplay(gp); } } // web portals want gameplayStart/Stop
     if (ambG && (clock * 10 | 0) % 5 === 0) ambient(state === 'play' || state === 'dead' || state === 'win' || state === 'load');
     if (state === 'play' || state === 'dead') sessT += dt;
     if (state === 'play') { updatePlay(dt); if (state === 'play' || state === 'dead') updateFx(dt); }
@@ -2625,6 +2641,7 @@
       ctx.strokeStyle = sk.face; ctx.lineWidth = 0.19 * headR; ctx.beginPath();
       if (air) ctx.arc(look, headY + 0.42 * headR, 0.25 * headR, 0, Math.PI * 2); else ctx.arc(look, headY + 0.23 * headR, 0.38 * headR, 0.25, Math.PI - 0.25);
       ctx.stroke();
+      if (sk.fx === 'menace' && (!inPlay || lives > 0)) { const look2 = face * 0.3 * headR, a0 = ctx.globalAlpha; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a0 * (0.45 + 0.2 * Math.sin(clock * 4)); ctx.fillStyle = '#ff2a1a'; for (const ex of [-0.36, 0.36]) { ctx.beginPath(); ctx.arc(ex * headR + look2, headY - 0.15 * headR, 0.34 * headR, 0, Math.PI * 2); ctx.fill(); } ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a0; } // TERROR armed: the eyes glow
     }
     const gold = (y0, y1) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#fff3b0'); g.addColorStop(0.45, '#f0c43a'); g.addColorStop(1, '#9a6c0c'); return g; };
     if (sk.acc === 'shades') {
@@ -3017,12 +3034,12 @@
     button(256, 600, 230, 54, 'HOW TO EARN AURA', () => { state = 'guide'; stateT = 0; guidePage = GUIDE.findIndex(g => g[0] === 'AURA'); }, false);
     if (MONEY()) { // the store: packs, NO ADS, and a rewarded +15 (3 a day)
       const M = MONEY(), free = store.get('adsFree', false), dk = 'adAura_' + localDay(new Date()), left = 3 - (store.get(dk, 0) | 0); let bx = 502;
-      button(bx, 600, 200, 54, starterLeft() > 0 ? 'BUY AURA · NEW' : 'BUY AURA', () => { shopModal = 'packs'; sfx.pop(); }, true); bx += 216;
+      if (!M.web) { button(bx, 600, 200, 54, starterLeft() > 0 ? 'BUY AURA · NEW' : 'BUY AURA', () => { shopModal = 'packs'; sfx.pop(); }, true); bx += 216; } // web portals: no purchases (their rules)
       if (!RELEASE) { button(bx, 600, 130, 54, 'CODE', () => { if (window.__editor) window.__editor.askPromo(ED, redeem); }, false); bx += 146; }
-      button(bx, 600, 190, 54, free ? 'ADS OFF ✓' : `NO ADS · ${skuPrice('no_ads')}`, () => (free ? toast('You already own the ad-free version.') : M.price('supporter') ? (shopModal = 'noads', sfx.pop()) : buySku('no_ads')), false); bx += 206;
+      if (!M.web) button(bx, 600, 190, 54, free ? 'ADS OFF ✓' : `NO ADS · ${skuPrice('no_ads')}`, () => (free ? toast('You already own the ad-free version.') : M.price('supporter') ? (shopModal = 'noads', sfx.pop()) : buySku('no_ads')), false); if (!M.web) bx += 206;
       if (M.rewardedReady() || left <= 0) button(bx, 600, Math.min(200, W - 24 - bx), 54, left > 0 ? `▶ AD · +15 (${left}/3)` : 'AD · back tomorrow', () => { if (left <= 0) { toast('3 a day. the sponsor has a budget.'); return; } watchAd(() => { store.set(dk, (store.get(dk, 0) | 0) + 1); aura += 15; noteAura(15); auraPulse = 1; saveMeta(); sfx.achievement(); }); }, false);
     }
-    if (shopModal === 'noads' && MONEY()) { // two ways to turn ads off; only offered once the Supporter product is live in Play
+    if (shopModal === 'noads' && MONEY() && !MONEY().web) { // two ways to turn ads off; only offered once the Supporter product is live in Play
       hits = []; ctx.fillStyle = 'rgba(5,4,10,0.78)'; fillView();
       const mw = 720, mh = 330, mx = W / 2 - mw / 2, my = H / 2 - mh / 2;
       rr(ctx, mx, my, mw, mh, 18); ctx.fillStyle = '#16171e'; ctx.fill(); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.stroke();
@@ -3036,7 +3053,7 @@
       });
       button(W / 2 - 80, my + mh - 52, 160, 40, 'CLOSE', () => { shopModal = null; }, false);
     }
-    if (shopModal === 'packs' && MONEY()) { // modal: nothing under it is tappable. each pack is sized to a skin
+    if (shopModal === 'packs' && MONEY() && !MONEY().web) { // modal: nothing under it is tappable. each pack is sized to a skin
       hits = []; ctx.fillStyle = 'rgba(5,4,10,0.78)'; fillView();
       const M = MONEY(), mw = 980, mh = 520, mx = W / 2 - mw / 2, my = H / 2 - mh / 2, st = starterLeft();
       rr(ctx, mx, my, mw, mh, 18); ctx.fillStyle = '#16171e'; ctx.fill(); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.stroke();
@@ -3132,8 +3149,11 @@
     const live = h.lethal, a0 = ctx.globalAlpha, sc = 3 + (clock - (h.cast || -9) < 0.3 ? 0.25 : 0) + (live ? 0.3 : 0);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a0 * (live ? 0.95 : 0.55); ctx.drawImage(glowRed, h.bx - 120, h.by - 120, 240, 240); ctx.restore();
     if (bossKO) { // knocked out: cracks spread over him, then he spins away, glitching, and blinks off
-      const u = clamp((clock - bossKO) / 2.1, 0, 1), c = clamp(u / 0.3, 0, 1), g = clamp((u - 0.3) / 0.7, 0, 1), jx = g > 0 ? (Math.random() - 0.5) * 14 * g : 0;
-      ctx.save(); ctx.translate(h.bx + jx, h.by - EASE_IO(g) * 160); ctx.rotate(g * g * 9); ctx.globalAlpha = a0 * (1 - g * g); drawNarrFace(0, 0, sc * (1 - g * 0.85));
+      const u = clamp((clock - bossKO) / 2.1, 0, 1), c = clamp(u / 0.3, 0, 1), g = clamp((u - 0.3) / 0.7, 0, 1), jx = g > 0 ? (Math.random() - 0.5) * 10 * (1 - g) : 0, e = EASE_IO(g);
+      const tx = winQ ? winQ.x : h.bx, ty = winQ ? winQ.y - 20 : h.by, x = h.bx + (tx - h.bx) * e + Math.cos(g * 14) * 60 * (1 - g) * g * 4, y = h.by + (ty - h.by) * e + Math.sin(g * 14) * 40 * (1 - g) * g * 4;
+      if (g > 0 && g < 0.95 && !REDUCE) for (let q = 0; q < 3; q++) { const px = x + (Math.random() - 0.5) * 70 * (1 - g), py = y + (Math.random() - 0.5) * 70 * (1 - g), d = Math.hypot(tx - px, ty - py) || 1; parts.push({ x: px, y: py, vx: (tx - px) / d * 260, vy: (ty - py) / d * 260, life: 0.45, max: 0.45, sz: 5 + Math.random() * 4, col: ['#e0312f', '#2a1414', '#ffd76a', '#ff8f78'][q], g: 0 }); } // he breaks into pixels that pour into the exit
+      if (g >= 1 && !h.sucked) { h.sucked = 1; burst(tx, ty, 40, ['#e0312f', '#ffd76a', '#ffffff']); sfx.whoosh(); }
+      ctx.save(); ctx.translate(x + jx, y); ctx.rotate(g * g * 12); ctx.globalAlpha = a0 * (1 - g * g * g); drawNarrFace(0, 0, sc * (1 - g * 0.92));
       ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2; ctx.beginPath();
       for (let q = 0; q < 6; q++) { const a = q * 1.05 + 0.3, L2 = 60 * c; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * L2 * 0.5 + 6, Math.sin(a) * L2 * 0.5 - 4); ctx.lineTo(Math.cos(a + 0.2) * L2, Math.sin(a + 0.2) * L2); }
       ctx.stroke(); if (g > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(0,255,255,0.25)'; ctx.fillRect(-50 + jx, -8, 100, 5); ctx.fillStyle = 'rgba(255,0,80,0.3)'; ctx.fillRect(-50 - jx, 12, 100, 4); }
@@ -3448,7 +3468,8 @@
   // COLOUR-BLIND (pause menu): red beams turn bright yellow (red reads dark for protan eyes, and W5's sky is red) and the
   // green acid turns cyan-blue (it sits next to W2's green theme for deutan eyes)
   let cbOn = store.get('cb', false);
-  const HZ = () => (cbOn ? { beam: '255,212,0', glow: '255,230,90', acid0: '90,190,255', acid1: '20,70,160', crest: '220,245,255' } : { beam: '255,40,90', glow: '255,120,100', acid0: '150,220,60', acid1: '60,110,20', crest: '230,255,170' });
+  const HZ_CB = { beam: '255,212,0', glow: '255,230,90', acid0: '90,190,255', acid1: '20,70,160', crest: '220,245,255' }, HZ_STD = { beam: '255,40,90', glow: '255,120,100', acid0: '150,220,60', acid1: '60,110,20', crest: '230,255,170' };
+  const HZ = () => (cbOn ? HZ_CB : HZ_STD); // no allocation per draw
   function drawLaser() {
     const right = laser.speed < 0;
     if (laser.delay > 0) { if (Math.sin(clock * 30) > 0) { ctx.fillStyle = `rgba(${HZ().beam},0.5)`; ctx.fillRect(right ? LW - T - 3 : T, 0, 3, LH); } return; }
@@ -3479,7 +3500,7 @@
 
   function drawParts() {
     for (const q of parts) { ctx.globalAlpha = clamp(q.life / q.max, 0, 1); ctx.fillStyle = q.col; ctx.fillRect(q.x - q.sz / 2, q.y - q.sz / 2, q.sz, q.sz); }
-    for (const sp of splats) { ctx.globalAlpha = 0.7; ctx.fillStyle = sp.col; ctx.beginPath(); ctx.ellipse(sp.x, sp.y - 1, sp.r * 1.7, sp.r * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(sp.x + sp.r * 1.6, sp.y - 2, 2.5, 2.5); ctx.fillRect(sp.x - sp.r * 2, sp.y - 1.5, 2, 2); }
+    for (const sp of splats) { ctx.globalAlpha = 0.7; ctx.fillStyle = sp.col; ctx.beginPath(); if (sp.wall) ctx.ellipse(sp.x, sp.y, sp.r * 0.42, sp.r * 1.7, 0, 0, Math.PI * 2); else ctx.ellipse(sp.x, sp.y - 1, sp.r * 1.7, sp.r * 0.42, 0, 0, Math.PI * 2); ctx.fill(); if (sp.wall) continue; ctx.fillRect(sp.x + sp.r * 1.6, sp.y - 2, 2.5, 2.5); ctx.fillRect(sp.x - sp.r * 2, sp.y - 1.5, 2, 2); }
     if (deathFx && state === 'dead' && clock - deathFx.t < 0.07) { ctx.globalAlpha = 0.9; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(deathFx.x, deathFx.y - 4, 13, 22, 0, 0, Math.PI * 2); ctx.fill(); } // hit flash
     if (deathFx && clock - deathFx.t < 0.45) { const u = (clock - deathFx.t) / 0.45; ctx.globalAlpha = 0.8 * (1 - u); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6 * (1 - u) + 1; ctx.beginPath(); ctx.arc(deathFx.x, deathFx.y, 14 + EASE_OUT(u) * 110, 0, Math.PI * 2); ctx.stroke(); } // impact ring
     if (replay && state === 'dead' && clock - replay.t0 > 0.55) { // instant replay: a ghost re-runs the last 1.5 s at half speed, a red line behind it
@@ -3607,7 +3628,7 @@
   function drawNarrFace(cx, cy, sc, cam = false) {
     const m = narr.mood && clock < narr.moodUntil ? narr.mood : 'smug';
     const shut = narr.blink < 0.14 || m === 'laugh';
-    ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc);
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc); if (clock < mouth.shake && !REDUCE) ctx.translate((Math.random() - 0.5) * 2.4, (Math.random() - 0.5) * 2.4);
     const bob = m === 'laugh' ? Math.sin(clock * 24) * 1.5 : Math.sin(clock * 1.7) * 0.5;
     const tilt = m === 'sus' ? -0.14 : m === 'shock' ? 0.06 : Math.sin(clock * 0.9) * 0.04;
     ctx.translate(0, bob); ctx.rotate(tilt);
@@ -4118,6 +4139,7 @@
     if (hitStop > 0) { hitStop -= dt; dt = 0; } // impact freeze, then the slow-mo
     if (state === 'dead' && stateT < (soClose ? 0.55 : 0.3)) dt *= soClose ? 0.3 : 0.35; // slow-motion death: the clip moment (longer when you were this close)
     if (slowT > 0) { slowT -= dt; dt *= 0.4; } // GOAT moment after a halo save
+    if (bossKO && state === 'win' && clock - bossKO > 0.25 && clock - bossKO < 1.5) dt *= 0.45; // the knockout plays in slow motion
     acc += dt;
     if (touchMode && touches.size) syncTouch(); // a held finger survives pauses, scenes and load wipes without a re-press
     if (portrait()) acc = 0; // paused behind the "rotate your phone" overlay

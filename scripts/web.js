@@ -1,16 +1,21 @@
-// Web build for portals (Poki / CrazyGames / itch): npm run web
-// Copies www/ to dist/web with the store flag on (no test codes), then zips it to ../releases/trust-issues-web-v<version>.zip.
-// No native ads or store on the web (monetize.js finds no Capacitor and stays off); a portal's own ad SDK is a later step.
+// Web build for portals (Poki / CrazyGames / itch): npm run web   (CrazyGames SDK)  |  npm run web -- --poki   (Poki SDK)
+// Copies www/ to dist/<portal> with the store flag on (no test codes), then zips it to ../releases/trust-issues-web-v<version>.zip.
+// Ads come from the portal's SDK through www/portal.js; no store on the web (portal rules).
 'use strict';
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
-const root = path.join(__dirname, '..'), out = path.join(root, 'dist', 'web');
+const root = path.join(__dirname, '..'), poki = process.argv.includes('--poki'), out = path.join(root, 'dist', poki ? 'poki' : 'crazygames'); // one folder per portal; only it is cleared (Windows can hold `dist` itself open)
 const ver = (fs.readFileSync(path.join(root, 'android/app/build.gradle'), 'utf8').match(/versionName "([^"]+)"/) || [])[1] || 'dev';
-fs.rmSync(path.join(root, 'dist'), { recursive: true, force: true });
+fs.rmSync(out, { recursive: true, force: true });
 fs.cpSync(path.join(root, 'www'), out, { recursive: true });
 const html = path.join(out, 'index.html'), src = fs.readFileSync(html, 'utf8');
 if (!src.includes('window.__TI_RELEASE = false;')) throw new Error('release flag not found in www/index.html');
-fs.writeFileSync(html, src.replace('window.__TI_RELEASE = false;', 'window.__TI_RELEASE = true;'));
-const zip = path.join(root, '..', 'releases', `trust-issues-web-v${ver}.zip`);
+// the portal's ad SDK + portal.js replace the Android-only monetize.js (AdMob / Play Billing)
+const sdk = poki ? 'https://game-cdn.poki.com/scripts/v2/poki-sdk.js' : 'https://sdk.crazygames.com/crazygames-sdk-v3.js';
+if (!src.includes('<script src="monetize.js"></script>')) throw new Error('monetize.js tag not found in www/index.html');
+fs.writeFileSync(html, src.replace('window.__TI_RELEASE = false;', 'window.__TI_RELEASE = true;').replace('<script src="monetize.js"></script>', `<script src="${sdk}"></script>
+  <script src="portal.js"></script>`));
+fs.rmSync(path.join(out, 'monetize.js'));
+const zip = path.join(root, '..', 'releases', `trust-issues-web-${poki ? 'poki' : 'crazygames'}-v${ver}.zip`);
 fs.rmSync(zip, { force: true });
 const tar = process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar'; // Windows' bsdtar (Git Bash's GNU tar cannot write zip)
 execSync(`"${tar}" -a -cf "${zip}" -C "${out}" .`, { stdio: 'inherit' }); // bsdtar (Windows 10+, macOS) writes .zip with -a
