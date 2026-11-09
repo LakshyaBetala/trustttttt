@@ -1383,6 +1383,7 @@
     button(W / 2 - 170, 310, 340, 60, 'RESUME', resume, true);
     if (lastClip) button(W / 2 + 190, 310, 250, 60, 'SHARE LAST CLIP', shareClip, false);
     button(W / 2 + 190, 385, 250, 52, REDUCE ? 'SCREEN SHAKE: LOW' : 'SCREEN SHAKE: FULL', () => { if (OS_CALM) { toast('Your phone asks for reduced motion. Kept low.'); return; } REDUCE = !REDUCE; store.set('calm', REDUCE); sfx.tick(); }, false);
+    button(W / 2 + 190, 519, 250, 44, cbOn ? 'COLOUR-BLIND: ON' : 'COLOUR-BLIND: OFF', () => { cbOn = !cbOn; store.set('cb', cbOn); sfx.tick(); }, false);
     button(W / 2 + 190, 452, 250, 52, padK > 1 ? 'BIG BUTTONS: ON' : 'BIG BUTTONS: OFF', () => { padK = padK > 1 ? 1 : 1.25; store.set('bigPads', padK > 1); sfx.tick(); }, false);
     button(W / 2 - 170, 385, 340, 52, li < 0 ? 'RETRY LEVEL' : `RESTART FROM ${gateOf(li) + 1}/${sizeAt(li)}`, () => { if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }, false);
     button(W / 2 - 170, 452, 340, 52, li < 0 && customFrom === 'editor' ? 'BACK TO EDITOR' : 'MAIN MENU', toTitle, false);
@@ -3173,9 +3174,9 @@
       if (h.type === 'cam') {
         if (h.ex === undefined) continue;
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
-        ctx.strokeStyle = 'rgba(255,40,40,0.18)'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(h.bx, h.by); ctx.lineTo(h.ex, h.ey); ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,90,80,0.9)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(h.bx, h.by); ctx.lineTo(h.ex, h.ey); ctx.stroke();
-        ctx.fillStyle = 'rgba(255,120,100,0.8)'; ctx.beginPath(); ctx.arc(h.ex, h.ey, 5 + Math.sin(clock * 40) * 1.5, 0, Math.PI * 2); ctx.fill();
+        const hz = HZ(); ctx.strokeStyle = `rgba(${hz.beam},0.18)`; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(h.bx, h.by); ctx.lineTo(h.ex, h.ey); ctx.stroke();
+        ctx.strokeStyle = `rgba(${hz.glow},0.9)`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(h.bx, h.by); ctx.lineTo(h.ex, h.ey); ctx.stroke();
+        ctx.fillStyle = `rgba(${hz.glow},0.8)`; ctx.beginPath(); ctx.arc(h.ex, h.ey, 5 + Math.sin(clock * 40) * 1.5, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
         // the camera: a dark dome on a bracket, red LED, lens pointing down the beam
         const ang = Math.atan2(h.ey - h.by, h.ex - h.bx);
@@ -3444,15 +3445,19 @@
     }
   }
 
+  // COLOUR-BLIND (pause menu): red beams turn bright yellow (red reads dark for protan eyes, and W5's sky is red) and the
+  // green acid turns cyan-blue (it sits next to W2's green theme for deutan eyes)
+  let cbOn = store.get('cb', false);
+  const HZ = () => (cbOn ? { beam: '255,212,0', glow: '255,230,90', acid0: '90,190,255', acid1: '20,70,160', crest: '220,245,255' } : { beam: '255,40,90', glow: '255,120,100', acid0: '150,220,60', acid1: '60,110,20', crest: '230,255,170' });
   function drawLaser() {
     const right = laser.speed < 0;
-    if (laser.delay > 0) { if (Math.sin(clock * 30) > 0) { ctx.fillStyle = 'rgba(255,46,99,0.5)'; ctx.fillRect(right ? LW - T - 3 : T, 0, 3, LH); } return; }
+    if (laser.delay > 0) { if (Math.sin(clock * 30) > 0) { ctx.fillStyle = `rgba(${HZ().beam},0.5)`; ctx.fillRect(right ? LW - T - 3 : T, 0, 3, LH); } return; }
     const x = laser.x;
-    ctx.fillStyle = 'rgba(255,30,80,0.14)';
+    const hz = HZ(); ctx.fillStyle = `rgba(${hz.beam},0.14)`;
     if (right) ctx.fillRect(x, 0, Math.max(0, W - x), H); else ctx.fillRect(0, 0, Math.max(0, x), H);
     ctx.globalCompositeOperation = 'lighter';
     const g = ctx.createLinearGradient(x - 26, 0, x + 26, 0);
-    g.addColorStop(0, 'rgba(255,40,90,0)'); g.addColorStop(0.5, 'rgba(255,40,90,0.75)'); g.addColorStop(1, 'rgba(255,40,90,0)');
+    g.addColorStop(0, `rgba(${hz.beam},0)`); g.addColorStop(0.5, `rgba(${hz.beam},0.75)`); g.addColorStop(1, `rgba(${hz.beam},0)`);
     ctx.fillStyle = g; ctx.fillRect(x - 26, 0, 52, H);
     ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 1.5 + (Math.random() - 0.5) * 2, 0, 3, H);
     ctx.globalCompositeOperation = 'source-over';
@@ -3462,14 +3467,14 @@
     const y = riser.y;
     if (y >= LH) return;
     const g = ctx.createLinearGradient(0, y, 0, LH);
-    g.addColorStop(0, 'rgba(150,220,60,0.8)'); g.addColorStop(1, 'rgba(60,110,20,0.95)');
+    const hz = HZ(); g.addColorStop(0, `rgba(${hz.acid0},0.8)`); g.addColorStop(1, `rgba(${hz.acid1},0.95)`);
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, LH);
     for (let x = 0; x <= LW; x += 32) ctx.lineTo(x, y + Math.sin(x * 0.03 + clock * 4) * 4);
     ctx.lineTo(LW, LH); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(230,255,170,0.9)'; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.strokeStyle = `rgba(${hz.crest},0.9)`; ctx.lineWidth = 2; ctx.beginPath();
     for (let x = 0; x <= LW; x += 32) { const yy = y + Math.sin(x * 0.03 + clock * 4) * 4; x ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); }
     ctx.stroke();
-    for (let i = 0; i < 12; i++) { const bx = (i * 137 + clock * 20) % W, by = y + 10 + ((i * 53 + clock * 25) % 60); ctx.fillStyle = 'rgba(230,255,170,0.35)'; ctx.beginPath(); ctx.arc(bx, by, 2 + (i % 3), 0, Math.PI * 2); ctx.fill(); }
+    for (let i = 0; i < 12; i++) { const bx = (i * 137 + clock * 20) % W, by = y + 10 + ((i * 53 + clock * 25) % 60); ctx.fillStyle = `rgba(${hz.crest},0.35)`; ctx.beginPath(); ctx.arc(bx, by, 2 + (i % 3), 0, Math.PI * 2); ctx.fill(); }
   }
 
   function drawParts() {
