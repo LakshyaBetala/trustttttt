@@ -1185,6 +1185,7 @@
   let skin = store.get('skin', 'classic'), owned = store.get('owned', ['classic']), cleared = store.get('cleared', []), best = store.get('best', 0) | 0;
   let unlocked = clamp(store.get('unlocked', 1) | 0, 1, WORLDS.length), selWorld = clamp(store.get('selWorld', 0) | 0, 0, unlocked - 1);
   if (!SKINS[skin]) skin = 'classic';
+  let streamer = store.get('streamer', false), sessT = 0; const deaths0 = store.get('deaths', 0) | 0; // Streamer Mode: deaths and time this session, big, for the VOD
   const toasts = [], gibs = [], splats = [], rec = []; let deathFx = null, bossKO = 0, replay = null; // rec: the hero's last 1.5 s (every 25 ms) for the instant replay
   let hits = [], auraShown = aura, auraPulse = 0;
   const toast = text => { toasts.push({ text, t: 2.6 }); };
@@ -1351,6 +1352,7 @@
     const priv = MONEY() && MONEY().privacyRequired();
     if (priv) button(W / 2 + 5, 606, 340, 44, 'PRIVACY CHOICES (ADS)', () => MONEY().showPrivacyOptions(), false);
     button(priv ? W / 2 - 345 : W / 2 - 170, 606, 340, 44, chatOn ? 'STREAM CHAT: ON' : 'STREAM CHAT: OFF', () => { chatOn = !chatOn; store.set('chatOn', chatOn); sfx.tick(); }, false);
+    button(W / 2 - 170, 660, 340, 44, streamer ? 'STREAMER MODE: ON' : 'STREAMER MODE: OFF', () => { streamer = !streamer; store.set('streamer', streamer); sfx.tick(); }, false);
   }
   let lastWorldGain = 0, wcSpark = true;
   function worldClear() {
@@ -2113,6 +2115,14 @@
     say(['IT RAN. it saw you and it RAN. new rule: nobody touches menace.', 'that trap just quit. on the spot. i am also considering quitting.', 'did that trap just faint??'][deaths % 3]); mood('shock', 2); narr.restoreAt = clock + 2.6;
   }
   const STAMP = { spikes: 'SPIKED', pit: 'FELL OFF', saw: 'SLICED', ball: 'BONKED', cannon: 'SNIPED', laser: 'ZAPPED', cam: 'SPOTTED', riser: 'MELTED', lava: 'MELTED', drop: 'ICED', block: 'FLATTENED', fake: 'FINESSED', boss: "RATIO'D", bubble: 'WORDED' };
+  function drawStreamer() {
+    if (!streamer) return; // only called in play states
+    const sd = deaths - deaths0, m = Math.floor(sessT / 60), x = 30, y = 262;
+    ctx.fillStyle = 'rgba(12,10,18,0.72)'; rr(ctx, x, y, 250, 74, 12); ctx.fill(); ctx.strokeStyle = 'rgba(255,59,74,0.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `400 40px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(`💀 ${sd}`, x + 14, y + 30);
+    ctx.font = `800 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.65)'; ctx.fillText(`this stream · ${levelDeaths} on this level`, x + 14, y + 58);
+    ctx.textAlign = 'right'; ctx.font = `400 26px ${DISPLAY}`; ctx.fillStyle = '#ff3b4a'; ctx.fillText(`${m}:${String(Math.floor(sessT % 60)).padStart(2, '0')}`, x + 236, y + 30);
+  }
   function drawStamp() { // screen space, over the death: the stamp slams in, tilted, then holds
     if (state === 'dead' && deathFx) {
       const u = clamp((clock - deathFx.t) / 0.14, 0, 1), sc = 1.7 - 0.7 * EASE_OUT(u), sx = clamp(deathFx.x - camX, 200, W - 200), sy = clamp(deathFx.y - camY - 90, 120, H - 200); // clear of the −1 AURA pop
@@ -2272,6 +2282,7 @@
     for (const e of embers) { e.y -= e.v * dt; e.ph += dt; if (e.y < -10) { e.y = H + 10; e.x = Math.random() * W; } }
     ambience(dt); chatTick(dt); updateBreak(); audioSleep();
     if (ambG && (clock * 10 | 0) % 5 === 0) ambient(state === 'play' || state === 'dead' || state === 'win' || state === 'load');
+    if (state === 'play' || state === 'dead') sessT += dt;
     if (state === 'play') { updatePlay(dt); if (state === 'play' || state === 'dead') updateFx(dt); }
     else if (state === 'load') updateLoad(dt);
     else if (state === 'scene') updateScene(dt);
@@ -2332,7 +2343,7 @@
     else if (state === 'load') { drawWorld(); drawLoad(); }
     else if (state === 'pause') { drawWorld(); drawPause(); }
     else drawWorld();
-    if (state === 'play' || state === 'dead' || state === 'win' || state === 'continue') { ctx.save(); ctx.setTransform(k, 0, 0, k, ox, oy); drawChat(); drawStamp(); ctx.restore(); }
+    if (state === 'play' || state === 'dead' || state === 'win' || state === 'continue') { ctx.save(); ctx.setTransform(k, 0, 0, k, ox, oy); drawChat(); drawStreamer(); drawStamp(); ctx.restore(); }
     if (breakT) drawBreak();
     drawToasts(); drawAchievements(1 / 60);
     ctx.setTransform(1, 0, 0, 1, 0, 0);

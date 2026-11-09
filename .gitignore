@@ -5,3 +5,4 @@ android/build/
 .playwright-mcp/
 android/local.properties
 .claude/
+dist/
