@@ -752,6 +752,44 @@
     for (const [fr, Q, k] of [[v[0], 5, 2.6], [v[1], 8, 1.5]]) { const b = ac.createBiquadFilter(), bg = ac.createGain(); b.type = 'bandpass'; b.frequency.value = fr; b.Q.value = Q; bg.gain.value = k; o.connect(b); b.connect(bg); bg.connect(g); }
     g.connect(bus()); o.start(t); o.stop(t + 0.16);
   }
+  // Music: a quiet generated loop per world (16th-note grid, 4-bar minor progression): bass, a pad on each bar, hats,
+  // a kick from World 3 on. The final boss runs it faster with a kick, and his hunt (phase 2) adds an arpeggio.
+  // Scheduled 150 ms ahead on the audio clock, faded out of play. Off in the pause menu (MUSIC).
+  const MUSIC = [ // root Hz, bpm, chord roots per bar (semitones)
+    { root: 110, bpm: 92, prog: [0, -4, 3, -2] }, { root: 98, bpm: 100, prog: [0, 3, -4, -2] }, { root: 116.5, bpm: 108, prog: [0, -2, -4, -5] },
+    { root: 103.8, bpm: 116, prog: [0, -4, -2, 3] }, { root: 92.5, bpm: 124, prog: [0, 1, -4, -2] }];
+  const BASS = [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0];
+  let musOn = store.get('music', true), musG = null, musNext = 0, musStep = 0;
+  function mNote(type, f, t, dur, vol, cut, f1) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.02, dur * 0.2)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let n = o; if (cut) { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = cut; o.connect(fl); n = fl; }
+    n.connect(g); g.connect(musG); o.start(t); o.stop(t + dur + 0.03);
+  }
+  function mHat(t, vol) {
+    if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = 7000;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04); src.connect(f); f.connect(g); g.connect(musG); src.start(t, Math.random() * 0.5); src.stop(t + 0.06);
+  }
+  function musicTick() {
+    if (!ac || ac.state !== 'running' || ac instanceof (window.OfflineAudioContext || function () {})) return;
+    const on = musOn && !window.__tiBot && (state === 'play' || state === 'dead' || state === 'win' || state === 'continue' || state === 'pause');
+    if (!musG) { musG = ac.createGain(); musG.gain.value = 0; musG.connect(bus()); }
+    musG.gain.setTargetAtTime(on ? (state === 'pause' || state === 'continue' ? 0.25 : 0.55) : 0, ac.currentTime, 0.5);
+    if (!on || state === 'pause') { musNext = 0; return; }
+    const boss = li >= 0 && L.outro === 'end', bh = boss && hazards.find(h => h.type === 'boss'), hunt = bh && bh.p2 && !bh.flee;
+    const m = MUSIC[Math.min(themeIdx, MUSIC.length - 1)], spb = 60 / (boss ? 138 : m.bpm) / 4, now = ac.currentTime;
+    if (!musNext || musNext < now) musNext = now + 0.05;
+    while (musNext < now + 0.15) {
+      const t = musNext, st = musStep % 16, ch = m.root * Math.pow(2, m.prog[(musStep >> 4) % 4] / 12);
+      if (BASS[st]) mNote('triangle', ch * (st === 6 || st === 13 ? 1.5 : 1) / 2, t, spb * 1.7, 0.1, 700);
+      if (st === 0) for (const iv of [0, 3, 7]) mNote('sine', ch * 2 * Math.pow(2, iv / 12), t, spb * 15, 0.016, 1800);
+      if (st % 2) mHat(t, st % 4 === 3 ? 0.02 : 0.012);
+      if ((themeIdx >= 2 || boss) && st % 4 === 0) mNote('sine', 120, t, 0.16, 0.12, 0, 45);
+      if (hunt) mNote('square', ch * 4 * Math.pow(2, [0, 3, 7, 12][st % 4] / 12), t, spb * 0.9, 0.012, 2600);
+      musNext += spb; musStep = (musStep + 1) % 64;
+    }
+  }
   // noise(dur, vol, freq, type='lowpass', when=0): filtered noise burst. All sounds are synthesized; gains stay ≤ 0.2.
   function noise(dur, vol, freq, type = 'lowpass', when = 0, f1 = 0) { // f1: sweep the filter to f1 over the sound (whooshes)
     if (!ac || vScale < 0.03) return; vol *= vScale; wakeAudio();
@@ -1352,7 +1390,8 @@
     const priv = MONEY() && MONEY().privacyRequired();
     if (priv) button(W / 2 + 5, 606, 340, 44, 'PRIVACY CHOICES (ADS)', () => MONEY().showPrivacyOptions(), false);
     button(priv ? W / 2 - 345 : W / 2 - 170, 606, 340, 44, chatOn ? 'STREAM CHAT: ON' : 'STREAM CHAT: OFF', () => { chatOn = !chatOn; store.set('chatOn', chatOn); sfx.tick(); }, false);
-    button(W / 2 - 170, 660, 340, 44, streamer ? 'STREAMER MODE: ON' : 'STREAMER MODE: OFF', () => { streamer = !streamer; store.set('streamer', streamer); sfx.tick(); }, false);
+    button(W / 2 - 345, 660, 340, 44, streamer ? 'STREAMER MODE: ON' : 'STREAMER MODE: OFF', () => { streamer = !streamer; store.set('streamer', streamer); sfx.tick(); }, false);
+    button(W / 2 + 5, 660, 340, 44, musOn ? 'MUSIC: ON' : 'MUSIC: OFF', () => { musOn = !musOn; store.set('music', musOn); sfx.tick(); }, false);
   }
   let lastWorldGain = 0, wcSpark = true;
   function worldClear() {
@@ -1978,7 +2017,7 @@
       else if (h.type === 'boss') { // W5-15: the narrator in person. Phase 1 he looms over you and throws his words; phase 2 (after the last lie) he hunts you
         const hx = p.x + p.w / 2, hy = p.y + p.h / 2;
         if (!s.t) {
-          if (h.bx < -900) { h.bx = hx; h.by = -90; h.fire = 3.2; }
+          if (h.bx < -900) { h.bx = hx; h.by = -90; h.fire = 3.2; G.later(0.8, () => G.card('PHASE 1 · HE IS THE LEVEL', 'dodge his words. reach the balcony.')); }
           h.bx += (clamp(hx, 120, LW - 220) - h.bx) * Math.min(1, dt * 1.3); h.by += (88 + Math.sin(clock * 2) * 8 - h.by) * Math.min(1, dt * 2.2);
           h.fire -= dt * fs; h.lethal = false;
           if (h.fire <= 0 && p.onGround) { // WORDS HURT: a speech bubble hangs over where you stand, then slams down
@@ -1987,7 +2026,7 @@
             if (!roof) { crushers.push({ x: clamp(hx - 46, 4, LW - 96), y: h.by + 34, w: 92, h: 38, wait: 0.9, vy: 0, shatter: true, text: BOSS_WORDS[(h.n = (h.n || 0) + 1) % BOSS_WORDS.length] }); h.cast = clock; mood('laugh', 0.6); sfx.pop(); }
           }
         } else {
-          if (!h.p2) { h.p2 = clock; h.bx = LW - 60; h.by = hy; shake = Math.max(shake, 0.8); sfx.slam(); buzz(90); mood('shock', 99); burst(h.bx, h.by, 40, ['#e0312f', '#ff8f78', '#1a0a0a']); h.flee = !!PK().fear; chatEvent(h.flee ? 'flee' : 'boss'); if (h.flee) G.later(1.0, () => { say('NOPE. nope nope nope. YOU chase ME now?? i did not sign up for this.'); narr.restoreAt = clock + 3; }); }
+          if (!h.p2) { h.p2 = clock; h.bx = LW - 60; h.by = hy; shake = Math.max(shake, 0.8); sfx.slam(); buzz(90); mood('shock', 99); burst(h.bx, h.by, 40, ['#e0312f', '#ff8f78', '#1a0a0a']); h.flee = !!PK().fear; chatEvent(h.flee ? 'flee' : 'boss'); G.later(1.3, () => G.card(h.flee ? 'PHASE 2 · HE RUNS' : 'PHASE 2 · HE HUNTS', h.flee ? 'touch him. he faints.' : 'ceiling. spawn. do not look back.')); if (h.flee) G.later(1.0, () => { say('NOPE. nope nope nope. YOU chase ME now?? i did not sign up for this.'); narr.restoreAt = clock + 3; }); }
           if (h.flee) { // Menace: the hunt flips. he runs, you chase; touch him and he faints
             h.lethal = false;
             if (!h.caught) { const dx = h.bx - hx, dy = h.by - hy, d = Math.hypot(dx, dy) || 1, sp = 150 * fs; h.bx = clamp(h.bx + dx / d * sp * dt, 50, LW - 50); h.by = clamp(h.by + dy / d * sp * dt, 50, LH - 50);
@@ -2115,6 +2154,16 @@
     say(['IT RAN. it saw you and it RAN. new rule: nobody touches menace.', 'that trap just quit. on the spot. i am also considering quitting.', 'did that trap just faint??'][deaths % 3]); mood('shock', 2); narr.restoreAt = clock + 2.6;
   }
   const STAMP = { spikes: 'SPIKED', pit: 'FELL OFF', saw: 'SLICED', ball: 'BONKED', cannon: 'SNIPED', laser: 'ZAPPED', cam: 'SPOTTED', riser: 'MELTED', lava: 'MELTED', drop: 'ICED', block: 'FLATTENED', fake: 'FINESSED', boss: "RATIO'D", bubble: 'WORDED' };
+  function drawBossBar() { // W5-15: his viewers drain as you get through it (half on the way out, half on the way home)
+    if (li < 0 || L.outro !== 'end' || state !== 'play') return;
+    const bh = hazards.find(h => h.type === 'boss'); if (!bh) return;
+    const far = 27 * T, u = s.t ? 0.5 + 0.5 * clamp((far - p.x) / (far - 2 * T), 0, 1) : 0.5 * clamp((p.x - 2 * T) / (far - 2 * T), 0, 1), v = 1 - u;
+    const w = 380, x = W / 2 - w / 2, y = 96;
+    ctx.fillStyle = 'rgba(12,10,18,0.72)'; rr(ctx, x - 10, y - 8, w + 20, 34, 9); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(x, y + 14, w, 6); ctx.fillStyle = '#e0312f'; ctx.fillRect(x, y + 14, w * v, 6);
+    ctx.textBaseline = 'middle'; ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = '#f4f1ea';
+    ctx.fillText(`● LIVE · ${(12.4 * v).toFixed(1)}K viewers`, x, y + 4); ctx.textAlign = 'right'; ctx.fillStyle = '#ff8f78'; ctx.fillText(s.t ? (bh.flee ? 'PHASE 2 · HE RUNS' : 'PHASE 2 · HE HUNTS') : 'PHASE 1 · WORDS', x + w, y + 4);
+  }
   function drawStreamer() {
     if (!streamer) return; // only called in play states
     const sd = deaths - deaths0, m = Math.floor(sessT / 60), x = 30, y = 262;
@@ -2280,7 +2329,7 @@
     updateNarr(dt); updateParts(dt);
     for (let i = toasts.length - 1; i >= 0; i--) if ((toasts[i].t -= dt) <= 0) toasts.splice(i, 1);
     for (const e of embers) { e.y -= e.v * dt; e.ph += dt; if (e.y < -10) { e.y = H + 10; e.x = Math.random() * W; } }
-    ambience(dt); chatTick(dt); updateBreak(); audioSleep();
+    ambience(dt); chatTick(dt); updateBreak(); audioSleep(); musicTick();
     if (ambG && (clock * 10 | 0) % 5 === 0) ambient(state === 'play' || state === 'dead' || state === 'win' || state === 'load');
     if (state === 'play' || state === 'dead') sessT += dt;
     if (state === 'play') { updatePlay(dt); if (state === 'play' || state === 'dead') updateFx(dt); }
@@ -2343,7 +2392,7 @@
     else if (state === 'load') { drawWorld(); drawLoad(); }
     else if (state === 'pause') { drawWorld(); drawPause(); }
     else drawWorld();
-    if (state === 'play' || state === 'dead' || state === 'win' || state === 'continue') { ctx.save(); ctx.setTransform(k, 0, 0, k, ox, oy); drawChat(); drawStreamer(); drawStamp(); ctx.restore(); }
+    if (state === 'play' || state === 'dead' || state === 'win' || state === 'continue') { ctx.save(); ctx.setTransform(k, 0, 0, k, ox, oy); drawChat(); drawStreamer(); drawBossBar(); drawStamp(); ctx.restore(); }
     if (breakT) drawBreak();
     drawToasts(); drawAchievements(1 / 60);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -3964,6 +4013,7 @@
     get shieldT() { return shieldT; }, perk: PERK, get chasing() { return !!(laser || riser); }, get lockedIn() { return lockT < 0.15; }, get lives() { return lives; }, get lockDeaths() { return lockDeaths; }, get charge() { return { rewind: rwC }; }, get lockOn() { return !!lockedIn(); }, get chaser() { return laser ? { pos: laser.x, delay: laser.delay } : riser ? { pos: riser.y, delay: riser.delay } : null; }, get halo() { return lives > 0; }, get manifest() { return manifest; }, get hazardsFear() { return bullets.some(b => b.fear && clock - b.fear < 0.05) || hazards.some(h => h.fear && clock - h.fear < 0.05); },
     get ach() { return ACH; }, unlock, spice: i => SPICE.concat(SPICE_DAILY)[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; }, redeem, endless: () => startEndless(), endlessNext: () => endlessNext(), get endlessRun() { return endless && { ...endless }; }, get tempo() { return tempo(); },
     cb: { safe: () => cbSafe(), force: g => { spicePick = SPICE.length + g; spiceUntil = clock + 8; spiceTick(); }, get hurt() { return cbHurt.has(li); }, get at() { return cbAt; }, get pending() { return spiceAt; } }, // tests: curveball fairness
+    get music() { return musG ? { gain: +musG.gain.value.toFixed(3), step: musStep } : null; }, // tests: is the loop running
     winNow: () => win({ x: p.x + p.w / 2, y: p.y }), // tests: clear the current level from where the hero stands
     endNow: () => { state = 'end'; stateT = 0; fade = 1; endBurst = 0; say('You beat it. All of it. I have nothing. Go outside.'); },
     get hero() { return { x: p.x, y: p.y, tx: Math.floor((p.x + p.w / 2) / T), ty: Math.floor((p.y + p.h / 2) / T) }; },
