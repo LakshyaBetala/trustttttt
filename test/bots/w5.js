@@ -202,7 +202,7 @@
     // climb the wall, troll portal → gravity flips: walk the ceiling home, hopping the two spike strips.
     (v, i, s) => {
       s.n = (s.n || 0) + 1;
-      const d = s.inv ? -1 : 1, go = dir => hold(i, dir * d);
+      const d = s.inv || v.inv ? -1 : 1, go = dir => hold(i, dir * d); // hands flipped: timed (2.2 s) on the escape
       const beam = dt => 220 + 187 * Math.tan(0.35 * Math.sin(((s.n - 1) / 120 + dt) * (v.tempo || 1))); // cam beam x at hero height (hazard time)
       const clear = (x0, x1, dur) => { for (let k = 0; k <= dur; k += 0.05) { const b = beam(k); if (b > x0 && b < x1) return false; } return true; };
       if (s.t) { go(v.cx > 112 ? -1 : 1); jumpAt(v, i, [945, 975], [465, 490]); return; }
