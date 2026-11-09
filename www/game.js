@@ -157,7 +157,8 @@
   // Opening: a street at night, a LIVE stream window, the hero walking by; on 'capture' a beam pulls the hero into the stream
   let titleIn = 0, introHero = null, introWin = null;
   function introDone() { state = 'title'; stateT = 0; titleIn = clock; flash = 0.35; flashCol = '255,255,255'; sfx.whoosh(); }
-  const REDUCE = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const OS_CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let REDUCE = OS_CALM || (() => { try { return localStorage.getItem('ti_calm') === 'true'; } catch (e) { return false; } })(); // the phone's reduce-motion, or SCREEN SHAKE: LOW in the pause menu
   // exact cubic-bezier easing (the strong ease-out for entrances, ease-in-out for moves on screen)
   const bezier = (x1, y1, x2, y2) => t => { if (t <= 0) return 0; if (t >= 1) return 1; let u = t; for (let k = 0; k < 6; k++) { const x = 3 * (1 - u) * (1 - u) * u * x1 + 3 * (1 - u) * u * u * x2 + u * u * u - t, dx = 3 * (1 - u) * (1 - u) * x1 + 6 * (1 - u) * u * (x2 - x1) + 3 * u * u * (1 - x2); if (Math.abs(x) < 1e-5 || !dx) break; u = clamp(u - x / dx, 0, 1); } return 3 * (1 - u) * (1 - u) * u * y1 + 3 * (1 - u) * u * u * y2 + u * u * u; };
   const EASE_OUT = bezier(0.23, 1, 0.32, 1), EASE_IO = bezier(0.77, 0, 0.175, 1);
@@ -1381,6 +1382,8 @@
     ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText('the traps are also resting. they needed it.', W / 2, 250);
     button(W / 2 - 170, 310, 340, 60, 'RESUME', resume, true);
     if (lastClip) button(W / 2 + 190, 310, 250, 60, 'SHARE LAST CLIP', shareClip, false);
+    button(W / 2 + 190, 385, 250, 52, REDUCE ? 'SCREEN SHAKE: LOW' : 'SCREEN SHAKE: FULL', () => { if (OS_CALM) { toast('Your phone asks for reduced motion. Kept low.'); return; } REDUCE = !REDUCE; store.set('calm', REDUCE); sfx.tick(); }, false);
+    button(W / 2 + 190, 452, 250, 52, padK > 1 ? 'BIG BUTTONS: ON' : 'BIG BUTTONS: OFF', () => { padK = padK > 1 ? 1 : 1.25; store.set('bigPads', padK > 1); sfx.tick(); }, false);
     button(W / 2 - 170, 385, 340, 52, li < 0 ? 'RETRY LEVEL' : `RESTART FROM ${gateOf(li) + 1}/${sizeAt(li)}`, () => { if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }, false);
     button(W / 2 - 170, 452, 340, 52, li < 0 && customFrom === 'editor' ? 'BACK TO EDITOR' : 'MAIN MENU', toTitle, false);
     const lbl = { auto: 'BATTERY SAVER: AUTO', on: 'BATTERY SAVER: ON', off: 'BATTERY SAVER: OFF' }[saverMode];
@@ -3936,7 +3939,7 @@
   // Touch controls: a left/right pad bottom-left, a big jump pad bottom-right. Zones are much larger than the drawn pads.
   function drawTouch() {
     if (!touchMode || !['play', 'dead', 'win', 'load', 'pause'].includes(state)) return;
-    const s = Math.min(sw, sh) * dpr, size = s * 0.23, y = cvs.height - size * 0.62 - s * 0.03, pad = s * 0.05;
+    const s = Math.min(sw, sh) * dpr, size = s * 0.23 * padK, y = cvs.height - size * 0.62 - s * 0.03, pad = s * 0.05;
     const btn = (x, w, on, kind) => {
       // frosted glass pad: soft fill, hairline edge, top highlight
       rr(ctx, x - w / 2, y - size / 2, w, size, size * 0.22);
@@ -4011,7 +4014,8 @@
   const touches = new Map();
   // Zones follow the drawn pads (left pad 0.06–0.26 s, right pad 0.28–0.48 s, jump pad on the right; s = short screen side):
   // the old 18% split cut the right pad in half, so its left half registered as LEFT and the hero "refused to go back".
-  const zone = x => { const sc = Math.min(sw, sh); return x < sc * 0.27 ? 'l' : x < sc * 0.5 ? 'r' : x > sw * 0.5 ? 'j' : null; };
+  let padK = store.get('bigPads', false) ? 1.25 : 1; // BIG BUTTONS: pads and their touch zones grow together
+  const zone = x => { const sc = Math.min(sw, sh); return x < sc * 0.27 * padK ? 'l' : x < sc * 0.5 * padK ? 'r' : x > sw * 0.5 ? 'j' : null; };
   let touchJ = false;
   function syncTouch() { // derives input from the fingers that are down right now (no allocation: runs every frame)
     let l = false, r = false, j = false;
@@ -4019,7 +4023,7 @@
     if (j && !touchJ) input.jPressed = true; touchJ = j; // a jump press is a new jump finger, never a re-sync
     input.l = l; input.r = r; input.j = j;
   }
-  const moveZone = x => (x < Math.min(sw, sh) * 0.27 ? 'l' : 'r'); // a move finger slides between the pads; no dead gap
+  const moveZone = x => (x < Math.min(sw, sh) * 0.27 * padK ? 'l' : 'r'); // a move finger slides between the pads; no dead gap
   cvs.addEventListener('touchstart', e => {
     e.preventDefault(); touchMode = true;
     for (const t of e.changedTouches) {
