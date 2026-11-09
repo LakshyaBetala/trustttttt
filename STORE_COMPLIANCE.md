@@ -26,6 +26,7 @@ Status key: ✅ done in this repo · ⏳ needs an account/device/Mac · ❌ not 
 | `aura_2300` | consumable | 2,300 aura | ₹259 |
 | `full_value` | non-consumable | all worlds + 5,000 aura | ₹420 |
 | `no_ads` | non-consumable | no interstitials + 200 aura | ₹69 |
+| `supporter` (optional) | non-consumable | no interstitials + 550 aura + a narrator shout-out at each world start | ₹149 (suggested). The shop only offers it once this product exists in Play; skip it and nothing changes. |
 
 Play has a single "in-app product" type. Consumable vs non-consumable is decided by the app (`MONEY.SKUS`), not the console.
 

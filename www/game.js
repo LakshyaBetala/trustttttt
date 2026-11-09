@@ -1380,6 +1380,7 @@
     ctx.font = `400 84px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('PAUSED', W / 2, 200);
     ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText('the traps are also resting. they needed it.', W / 2, 250);
     button(W / 2 - 170, 310, 340, 60, 'RESUME', resume, true);
+    if (lastClip) button(W / 2 + 190, 310, 250, 60, 'SHARE LAST CLIP', shareClip, false);
     button(W / 2 - 170, 385, 340, 52, li < 0 ? 'RETRY LEVEL' : `RESTART FROM ${gateOf(li) + 1}/${sizeAt(li)}`, () => { if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }, false);
     button(W / 2 - 170, 452, 340, 52, li < 0 && customFrom === 'editor' ? 'BACK TO EDITOR' : 'MAIN MENU', toTitle, false);
     const lbl = { auto: 'BATTERY SAVER: AUTO', on: 'BATTERY SAVER: ON', off: 'BATTERY SAVER: OFF' }[saverMode];
@@ -1543,7 +1544,7 @@
   function grantSku(sku, o = {}) { // the only place a purchase pays out (monetize.js calls it once per purchase / restore)
     const M = MONEY(), info = M && M.SKUS[sku]; if (!info) return;
     let got = 0;
-    if (sku === 'no_ads') { store.set('adsFree', true); if (!store.get('noAdsBonus', false)) { store.set('noAdsBonus', true); got = info.aura; } }
+    if (sku === 'no_ads' || sku === 'supporter') { const k = sku === 'no_ads' ? 'noAdsBonus' : 'supporterBonus'; store.set('adsFree', true); if (sku === 'supporter') store.set('supporter', true); if (!store.get(k, false)) { store.set(k, true); got = info.aura; } }
     else if (sku === 'full_value') { unlocked = WORLDS.length; if (!store.get('fullBonus', false)) { store.set('fullBonus', true); got = info.aura; } }
     else if (!o.restored) { got = info.aura; if (sku === 'aura_starter') store.set('starterBought', true); }
     if (got) { aura += got; noteAura(got); auraPulse = 1; sfx.achievement(); toast(`+${got} AURA. the narrator saw that. he is nervous.`); }
@@ -1718,6 +1719,7 @@
     resetAttempt(); if (narrGone) say('[ the narrator is no longer here ]', true); else say(A.say);
     if (i >= 0 && skin === 'menace' && !window.__tiBot) { const w = subOf(i) === 0 && !wasRewind ? [MENACE_HI[hash(playerSeed, i, 3) % MENACE_HI.length]] : []; w.forEach((t, k) => G.later(2.8 + k * 3.2, () => { say(t); narr.restoreAt = clock + 3.2; mood('shock', 1); })); } // Menace: a panicked hello; he is too scared to give tips (the stream chat snitches instead)
     // after the reset (which clears timers): announce the skin's perk at the top of every world run
+    if (i >= 0 && !endless && subOf(i) === 0 && !wasRewind && store.get('supporter', false) && !window.__tiBot) G.later(4.2, () => { say(['shout-out to our SUPPORTER. legend. still gonna end you tho.', 'supporter in the building. chat be nice. i will not.', 'a SUPPORTER. ok. thank you. this changes nothing. (it changes a little)'][worldOf(i) % 3]); narr.restoreAt = clock + 3.5; });
     if (i >= 0 && (endless ? endless.depth === 0 : subOf(i) === 0) && !wasRewind && SKINS[skin].perk) { const l = SKINS[skin].perk.split('|'); G.later(1.4, () => G.card(`${SKINS[skin].name.toUpperCase()} PERK`, l[0])); }
   }
   // Custom (player-made) levels run outside the world structure: no aura, retry on death, back to where you came from.
@@ -2224,6 +2226,7 @@
     shake = 0.7; flash = 1; flashCol = '255,46,99'; sfx.die(); buzz(45); hitStop = 0.06;
     deathFx = { x: p.x + p.w / 2, y: p.y + p.h / 2, t: clock, word: STAMP[reason] || 'COOKED' };
     replay = deaths % 10 === 0 && rec.length > 12 && !window.__tiBot ? { f: rec.slice(), t0: clock, n: deaths } : null; // every 10th death: the clip moment
+    if (replay) clipStart();
     if (replay) chatSay(['REPLAY 😭', 'watch it again lmaooo', 'frame by frame he is cooked', 'CLIP THAT', 'slow mo makes it worse'], 0.7);
     if (li >= 0) { const m = deathMarks.get(li) || []; m.push({ x: clamp(p.x + p.w / 2, 12, W - 12), y: clamp(p.y + p.h / 2, 70, H - 14) }); if (m.length > 12) m.shift(); deathMarks.set(li, m); } // pit deaths mark the floor edge
     let line;
@@ -2842,7 +2845,7 @@
       ctx.font = `italic 600 26px ${FONT}`; ctx.fillStyle = '#f2c400'; textSk(`“${L.title}” · ☠ ${levelDeaths} this level`, W / 2, 300);
       if (stateT > 0.6) {
         if (customFrom === 'daily') {
-          const dd = dailyDeaths(), text = `Trust Issues Daily #${custom.daily}: cleared in ${dd} death${dd === 1 ? '' : 's'} ${'💀'.repeat(Math.min(10, dd))}${dd === 0 ? '🧢 no cap' : ''}\nYour turn.`;
+          const dd = dailyDeaths(), text = `Trust Issues Daily #${custom.daily}: cleared in ${dd} death${dd === 1 ? '' : 's'} ${'💀'.repeat(Math.min(10, dd))}${dd === 0 ? '🧢 no cap' : ''}${dailyStreak() > 1 ? `\n🔥 ${dailyStreak()}-day streak` : ''}\nYour turn.`;
           button(W / 2 - 350, 390, 340, 64, 'SHARE RESULT', () => shareText(text, 'Result copied.'), true);
           button(W / 2 + 10, 390, 340, 64, 'DONE', leaveCustom, false);
         } else button(W / 2 - 170, 390, 340, 64, customFrom === 'editor' ? 'BACK TO EDITOR · share unlocked' : 'DONE', leaveCustom, true);
@@ -3012,8 +3015,22 @@
       const M = MONEY(), free = store.get('adsFree', false), dk = 'adAura_' + localDay(new Date()), left = 3 - (store.get(dk, 0) | 0); let bx = 502;
       button(bx, 600, 200, 54, starterLeft() > 0 ? 'BUY AURA · NEW' : 'BUY AURA', () => { shopModal = 'packs'; sfx.pop(); }, true); bx += 216;
       if (!RELEASE) { button(bx, 600, 130, 54, 'CODE', () => { if (window.__editor) window.__editor.askPromo(ED, redeem); }, false); bx += 146; }
-      button(bx, 600, 190, 54, free ? 'ADS OFF ✓' : `NO ADS · ${skuPrice('no_ads')}`, () => (free ? toast('You already own the ad-free version.') : buySku('no_ads')), false); bx += 206;
+      button(bx, 600, 190, 54, free ? 'ADS OFF ✓' : `NO ADS · ${skuPrice('no_ads')}`, () => (free ? toast('You already own the ad-free version.') : M.price('supporter') ? (shopModal = 'noads', sfx.pop()) : buySku('no_ads')), false); bx += 206;
       if (M.rewardedReady() || left <= 0) button(bx, 600, Math.min(200, W - 24 - bx), 54, left > 0 ? `▶ AD · +15 (${left}/3)` : 'AD · back tomorrow', () => { if (left <= 0) { toast('3 a day. the sponsor has a budget.'); return; } watchAd(() => { store.set(dk, (store.get(dk, 0) | 0) + 1); aura += 15; noteAura(15); auraPulse = 1; saveMeta(); sfx.achievement(); }); }, false);
+    }
+    if (shopModal === 'noads' && MONEY()) { // two ways to turn ads off; only offered once the Supporter product is live in Play
+      hits = []; ctx.fillStyle = 'rgba(5,4,10,0.78)'; fillView();
+      const mw = 720, mh = 330, mx = W / 2 - mw / 2, my = H / 2 - mh / 2;
+      rr(ctx, mx, my, mw, mh, 18); ctx.fillStyle = '#16171e'; ctx.fill(); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 42px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('TURN THE ADS OFF', W / 2, my + 44);
+      [['no_ads', 'NO ADS', 'ads off · +200 aura', false], ['supporter', 'SUPPORTER ♥', 'ads off · +550 aura · the narrator thanks you (nervously)', true]].forEach(([sku, name, sub, hot], q) => {
+        const x = mx + 30 + q * 340, y = my + 86, w = 320, h = 170;
+        rr(ctx, x, y, w, h, 14); ctx.fillStyle = hot ? 'rgba(242,196,0,0.1)' : 'rgba(255,255,255,0.04)'; ctx.fill(); ctx.strokeStyle = hot ? '#f2c400' : 'rgba(255,255,255,0.14)'; ctx.lineWidth = hot ? 2 : 1; ctx.stroke();
+        ctx.font = `400 32px ${DISPLAY}`; ctx.fillStyle = hot ? '#ffd76a' : '#f4f1ea'; ctx.fillText(name, x + w / 2, y + 36);
+        ctx.font = `700 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.75)'; wrap(sub, w - 30).slice(0, 2).forEach((ln, k2) => ctx.fillText(ln, x + w / 2, y + 72 + k2 * 18));
+        button(x + 60, y + h - 58, w - 120, 44, skuPrice(sku), () => { shopModal = null; buySku(sku); }, hot);
+      });
+      button(W / 2 - 80, my + mh - 52, 160, 40, 'CLOSE', () => { shopModal = null; }, false);
     }
     if (shopModal === 'packs' && MONEY()) { // modal: nothing under it is tappable. each pack is sized to a skin
       hits = []; ctx.fillStyle = 'rgba(5,4,10,0.78)'; fillView();
@@ -3455,6 +3472,7 @@
   function drawParts() {
     for (const q of parts) { ctx.globalAlpha = clamp(q.life / q.max, 0, 1); ctx.fillStyle = q.col; ctx.fillRect(q.x - q.sz / 2, q.y - q.sz / 2, q.sz, q.sz); }
     for (const sp of splats) { ctx.globalAlpha = 0.7; ctx.fillStyle = sp.col; ctx.beginPath(); ctx.ellipse(sp.x, sp.y - 1, sp.r * 1.7, sp.r * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(sp.x + sp.r * 1.6, sp.y - 2, 2.5, 2.5); ctx.fillRect(sp.x - sp.r * 2, sp.y - 1.5, 2, 2); }
+    if (deathFx && state === 'dead' && clock - deathFx.t < 0.07) { ctx.globalAlpha = 0.9; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(deathFx.x, deathFx.y - 4, 13, 22, 0, 0, Math.PI * 2); ctx.fill(); } // hit flash
     if (deathFx && clock - deathFx.t < 0.45) { const u = (clock - deathFx.t) / 0.45; ctx.globalAlpha = 0.8 * (1 - u); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6 * (1 - u) + 1; ctx.beginPath(); ctx.arc(deathFx.x, deathFx.y, 14 + EASE_OUT(u) * 110, 0, Math.PI * 2); ctx.stroke(); } // impact ring
     if (replay && state === 'dead' && clock - replay.t0 > 0.55) { // instant replay: a ghost re-runs the last 1.5 s at half speed, a red line behind it
       const f = replay.f, u = clamp((clock - replay.t0 - 0.55) / 2.0, 0, 1), n = Math.min(f.length - 1, Math.floor(u * (f.length - 1))), q = f[n];
@@ -3797,7 +3815,7 @@
     button(W / 2 - 250, 530, 290, 56, `PLAY  ·  WORLD ${selWorld + 1}`, () => anyPress(), true);
     const dayN = window.DAILY ? window.DAILY.dayNumber() : 0, dailyBest = store.get('daily' + dayN, null);
     button(W / 2 + 260, 530, 130, 56, unlocked > 1 ? 'CHAOS ∞' : '∞ 🔒', () => { if (unlocked > 1) { unlockAudio(); startEndless(); } else toast('Clear World 1 to unlock CHAOS ∞.'); }, false);
-    button(W / 2 + 50, 530, 200, 56, dailyBest === null ? `DAILY #${dayN}` : `DAILY ✓ ${dailyBest}☠`, () => { if (window.DAILY) { unlockAudio(); claimDaily(); loadCustom(window.DAILY.today(), 'daily'); } }, false);
+    button(W / 2 + 50, 530, 200, 56, (dailyBest === null ? `DAILY #${dayN}` : `DAILY ✓ ${dailyBest}☠`) + (dailyStreak() > 1 ? ` 🔥${dailyStreak()}` : ''), () => { if (window.DAILY) { unlockAudio(); claimDaily(); loadCustom(window.DAILY.today(), 'daily'); } }, false);
     const cw = 150, gap = 10, x0 = W / 2 - (WORLDS.length * cw + (WORLDS.length - 1) * gap) / 2;
     WORLDS.forEach((w, i) => {
       const open = i < unlocked, x = x0 + i * (cw + gap);
@@ -3869,6 +3887,41 @@
   }
   // share the screen itself as an image where the platform can (browser share sheet); otherwise the text
   // text share: the native sheet in the app (WhatsApp, Insta…; Android's WebView has no navigator.share), the browser's on the web, else the clipboard
+  // Clip export: each instant replay is also recorded as a 9:16 video (a crop around the death between title bands) for
+  // Shorts / Reels. Only while a replay plays (2.6 s every 10th death); shared from the pause menu.
+  let clipRec = null, lastClip = null; const clipBad = store.get('clipBad', []); // formats that recorded nothing here (no H.264 encoder): skipped from then on
+  function clipStart() {
+    if (clipRec || typeof MediaRecorder === 'undefined' || !document.createElement('canvas').captureStream) return;
+    try {
+      const type = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm'].find(t => !clipBad.includes(t) && MediaRecorder.isTypeSupported(t)); // mp4 first: WhatsApp / Insta take it if (!type) return;
+      const c = document.createElement('canvas'); c.width = 540; c.height = 960;
+      const mr = new MediaRecorder(c.captureStream(30), { mimeType: type, videoBitsPerSecond: 2.5e6 }), chunks = [];
+      mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      mr.onstop = () => { if (!chunks.length) { clipBad.push(type); store.set('clipBad', clipBad); return; } { lastClip = new Blob(chunks, { type: type.split(';')[0] }); toast('Clip saved. Pause → SHARE LAST CLIP.'); } };
+      clipRec = { c, x: c.getContext('2d'), mr, n: replay ? replay.n : deaths, until: performance.now() + 2600 }; mr.start();
+    } catch (e) { clipRec = null; }
+  }
+  function clipFrame() { // after each render while recording: copy the crop into the clip canvas
+    const r = clipRec, x = r.x, h0 = cvs.height, w0 = Math.min(cvs.width, h0 * 0.75), dx = deathFx ? (deathFx.x - camX) * k + ox : cvs.width / 2;
+    x.fillStyle = '#0b0910'; x.fillRect(0, 0, 540, 960); x.drawImage(cvs, clamp(dx - w0 / 2, 0, cvs.width - w0), 0, w0, h0, 0, 120, 540, 720);
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `400 58px ${DISPLAY}`; x.fillStyle = '#f4f1ea'; x.fillText('TRUST ISSUES', 270, 62);
+    x.font = `800 28px ${FONT}`; x.fillStyle = '#ff4a4a'; x.fillText(`death #${r.n} · instant replay 💀`, 270, 902);
+    if (performance.now() > r.until) { clipRec = null; try { r.mr.stop(); } catch (e) { /* already stopped */ } }
+  }
+  async function shareClip() {
+    if (!lastClip) return;
+    const name = `trust-issues-clip.${lastClip.type.includes('mp4') ? 'mp4' : 'webm'}`, C = window.Capacitor, P = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins;
+    try {
+      if (P && P.Filesystem && P.Share) { // the app: write it to the cache, hand the file to the share sheet
+        const b64 = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.onerror = no; fr.readAsDataURL(lastClip); });
+        const w = await P.Filesystem.writeFile({ path: name, data: b64, directory: 'CACHE' }); await P.Share.share({ files: [w.uri], dialogTitle: 'Share clip' }); return;
+      }
+      const f = new File([lastClip], name, { type: lastClip.type });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: 'Trust Issues 💀' }); return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; a.click(); toast('Clip downloaded.');
+    } catch (e) { if (!/cancel|abort/i.test(String(e && (e.message || e.name)))) toast('Could not share the clip. Try again.'); }
+  }
+  const dailyStreak = () => { if (!window.DAILY) return 0; let n = window.DAILY.dayNumber(), k = 0; if (store.get('daily' + n, null) === null) n--; while (n >= 0 && store.get('daily' + n, null) !== null) { k++; n--; } return k; }; // today counts once cleared; yesterday keeps it alive until then
   function shareText(text, copied = 'Copied. Go ruin a group chat.') {
     const C = window.Capacitor, S = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Share;
     if (S) S.share({ text, dialogTitle: 'Share' }).catch(() => {});
@@ -4013,6 +4066,7 @@
     get shieldT() { return shieldT; }, perk: PERK, get chasing() { return !!(laser || riser); }, get lockedIn() { return lockT < 0.15; }, get lives() { return lives; }, get lockDeaths() { return lockDeaths; }, get charge() { return { rewind: rwC }; }, get lockOn() { return !!lockedIn(); }, get chaser() { return laser ? { pos: laser.x, delay: laser.delay } : riser ? { pos: riser.y, delay: riser.delay } : null; }, get halo() { return lives > 0; }, get manifest() { return manifest; }, get hazardsFear() { return bullets.some(b => b.fear && clock - b.fear < 0.05) || hazards.some(h => h.fear && clock - h.fear < 0.05); },
     get ach() { return ACH; }, unlock, spice: i => SPICE.concat(SPICE_DAILY)[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; }, redeem, endless: () => startEndless(), endlessNext: () => endlessNext(), get endlessRun() { return endless && { ...endless }; }, get tempo() { return tempo(); },
     cb: { safe: () => cbSafe(), force: g => { spicePick = SPICE.length + g; spiceUntil = clock + 8; spiceTick(); }, get hurt() { return cbHurt.has(li); }, get at() { return cbAt; }, get pending() { return spiceAt; } }, // tests: curveball fairness
+    get clip() { return lastClip ? { size: lastClip.size, type: lastClip.type } : null; }, // tests: the last recorded replay clip
     get music() { return musG ? { gain: +musG.gain.value.toFixed(3), step: musStep } : null; }, // tests: is the loop running
     winNow: () => win({ x: p.x + p.w / 2, y: p.y }), // tests: clear the current level from where the hero stands
     endNow: () => { state = 'end'; stateT = 0; fade = 1; endBurst = 0; say('You beat it. All of it. I have nothing. Go outside.'); },
@@ -4063,7 +4117,7 @@
     // fake lag: the sim keeps running, the picture freezes
     try {
       if (lagT > 0) { lagT -= dt; if (!lagShown) { render(); drawLag(); lagShown = true; } }
-      else { const cx = camX, cy = camY; camX = lerp(camPX, camX, renderAlpha); camY = lerp(camPY, camY, renderAlpha); render(); camX = cx; camY = cy; } // the camera between sim steps: smooth scrolling at any refresh rate
+      else { const cx = camX, cy = camY; camX = lerp(camPX, camX, renderAlpha); camY = lerp(camPY, camY, renderAlpha); render(); if (clipRec) clipFrame(); camX = cx; camY = cy; } // the camera between sim steps: smooth scrolling at any refresh rate
     } catch (e) { console.error(e); } // a bad frame must never kill the loop
     requestAnimationFrame(frame);
   }

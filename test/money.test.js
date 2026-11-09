@@ -1,7 +1,7 @@
 // Purchases pay out only through MONEY.onGrant, exactly once per purchase; restores never pay twice. Run: node test/money.test.js
 'use strict';
 const assert = require('assert');
-const SKUS = { aura_starter: { aura: 400 }, aura_550: { aura: 550 }, aura_1100: { aura: 1100 }, aura_2300: { aura: 2300 }, full_value: { aura: 5000 }, no_ads: { aura: 200 } };
+const SKUS = { aura_starter: { aura: 400 }, aura_550: { aura: 550 }, aura_1100: { aura: 1100 }, aura_2300: { aura: 2300 }, full_value: { aura: 5000 }, no_ads: { aura: 200 }, supporter: { aura: 550 } };
 let inits = 0;
 globalThis.MONEY = { SKUS, init: () => { inits++; return Promise.resolve(); }, rewardedReady: () => true, interstitialReady: () => true, showRewarded: () => Promise.resolve(true), showInterstitial: () => Promise.resolve(), price: () => null, buy: () => Promise.resolve(true), privacyRequired: () => false, showPrivacyOptions: () => Promise.resolve(), onGrant: null };
 const { storage } = require('./load.js')({ storage: new Map([['ti_aura', '0']]) });
@@ -20,5 +20,8 @@ assert.strictEqual(storage.get('ti_adsFree'), 'true', 'NO ADS turns ads off');
 M.onGrant('full_value', { restored: true }); assert.strictEqual(aura(), 6150, 'FULL VALUE: 5000 aura the first time it is seen');
 assert.strictEqual(+storage.get('ti_unlocked'), globalThis.WORLDS.length, 'FULL VALUE unlocks every world');
 M.onGrant('full_value', { restored: true }); assert.strictEqual(aura(), 6150, 'and never again');
-M.onGrant('nonsense', {}); assert.strictEqual(aura(), 6150, 'unknown products pay nothing');
+M.onGrant('supporter', { restored: false }); assert.strictEqual(aura(), 6700, 'SUPPORTER pays its 550 once');
+M.onGrant('supporter', { restored: true }); assert.strictEqual(aura(), 6700, 'and restores pay nothing more');
+assert.strictEqual(storage.get('ti_supporter'), 'true', 'SUPPORTER is remembered (shout-out)');
+M.onGrant('nonsense', {}); assert.strictEqual(aura(), 6700, 'unknown products pay nothing');
 console.log('ok: purchases pay once, restores never double-pay');

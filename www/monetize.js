@@ -19,6 +19,7 @@
     aura_2300: { aura: 2300, type: 'consumable', fallback: '₹259' },
     full_value: { aura: 5000, type: 'non-consumable', fallback: '₹420' },
     no_ads: { aura: 200, type: 'non-consumable', fallback: '₹69' },
+    supporter: { aura: 550, type: 'non-consumable', fallback: '₹149' }, // No Ads + 550 aura + a narrator shout-out; shown only once Play has the product
   };
 
   const C = window.Capacitor;
