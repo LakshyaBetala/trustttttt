@@ -11,21 +11,8 @@ const KEY = process.env.ELEVENLABS_API_KEY, OUT = path.join(__dirname, '..', 'ww
 const NARR = 'TX3LPaxmHKxFdv7VOQHJ', UNC = 'iP95p4xoKVk53GoZ742B'; // Liam (young, energetic), Chris (casual, older)
 const say = (voice, text) => ({ voice, text }), fx = (sec, text) => ({ sec, text });
 const LIST = {
-  // narrator: the death-count lines, word for word what his bubble says
-  n_r1a: say(NARR, "[amused] Okay, that one was free. The rest aren't."), n_r1b: say(NARR, '[smug] Tutorial over. Welcome to Trust Issues.'),
-  n_r3: say(NARR, 'Three. [chuckles] The level has a win streak now.'), n_r5a: say(NARR, "Five. You're doing bits now."),
-  n_r5b: say(NARR, "Five. Same trap. Same you. It's giving loop."), n_r7: say(NARR, 'Seven. Your thumbs are also lying to you.'),
-  n_r10a: say(NARR, 'Ten. Double digits. What is the plan, genuinely?'), n_r10b: say(NARR, 'Ten deaths. [laughs] The traps put you in their bio.'),
-  n_r12: say(NARR, '[deadpan] Fine. A hint: skill issue.'), n_r15: say(NARR, 'Fifteen. I flipped the screen. You earned it.'),
-  n_r20: say(NARR, "Twenty. I said I'd make it easier. I lied. Shocker."), n_r25: say(NARR, 'Twenty-five. Uninstalling is a strategy too. No judgement. [quietly] Some judgement.'),
-  n_r30: say(NARR, "Thirty. Hardest game ever made says hi. It's me. I'm the game."),
   // narrator: bare reactions
   n_l1: say(NARR, '[laughs] Haha. Wow.'), n_l2: say(NARR, '[laughs hard] Bro...'), n_l3: say(NARR, '[snickers] Nahhh.'), n_l4: say(NARR, '[wheezing laugh] Chat.'), n_l5: say(NARR, '[giggles] Oh my god.'),
-  n_w1: say(NARR, 'First try? [suspicious] Sus.'), n_w2: say(NARR, 'First try. The devs are reviewing the footage.'), n_w3: say(NARR, 'No deaths. Who taught you that?'), n_w4: say(NARR, 'Speedrunner behaviour. Suspicious.'),
-  n_t1: say(NARR, '[laughs] You really trusted that?'), n_t2: say(NARR, '[mock sympathy] Aww. Trust issues yet?'),
-  n_run: say(NARR, '[shouting] Run, unc. RUN!'), n_ko: say(NARR, '[panicking] No. NO! My stream! Chat, do NOT clip this!'),
-  n_idle: say(NARR, '[confused] Hello? Unc? You good?'), n_close: say(NARR, '[laughing] So close. So cooked. Run it back, unc.'),
-  n_wc1: say(NARR, '[impressed] Okay, unc. Massive W.'), n_wc2: say(NARR, "[reluctant] Fine. That was clean. Don't get used to it."),
   // the unc: 31, tired, did not ask for this
   u_g3: say(UNC, '[groans] Ugh...'), u_g4: say(UNC, '[startled] Whoa!'), u_g5: say(UNC, '[pained] Ow!'), u_g6: say(UNC, '[exasperated sigh] Hahh...'),
   u_1: say(UNC, '[tired] I have work tomorrow.'), u_2: say(UNC, '[groans] My back.'), u_3: say(UNC, '[annoyed] Who designed this?'),
@@ -47,6 +34,12 @@ const LIST = {
   s_cheer: fx(2.0, 'Small crowd erupting in cheering and applause, excited whoops, short'),
   s_crt: fx(1.0, 'Old CRT television powering off, high-pitched whine collapsing into a soft static pop'),
 };
+// the narrator's gameplay lines, read from game.js LINES: [bubble, performance] per language -> en_<key>, hi_<key>
+{
+  const src = fs.readFileSync(path.join(__dirname, '..', 'www', 'game.js'), 'utf8'), i = src.indexOf('const LINES = {'), j = src.indexOf('\n  };', i);
+  const LINES = new Function('return ' + src.slice(i + 'const LINES = '.length, j + 4))();
+  for (const k in LINES) { LIST['en_' + k] = { voice: NARR, text: LINES[k][1], model: 'eleven_v4' }; LIST['hi_' + k] = { voice: NARR, text: LINES[k][3], model: 'eleven_v4' }; }
+}
 // the story scenes, read straight from game.js so the voice always says what the screen says (v_<scene>_<line>)
 {
   const src = fs.readFileSync(path.join(__dirname, '..', 'www', 'game.js'), 'utf8'), i = src.indexOf('const SCENES = {'), j = src.indexOf('\n  };', i);
@@ -62,6 +55,7 @@ const post = async (url, body) => {
 };
 (async () => {
   if (!KEY) throw new Error('ELEVENLABS_API_KEY is not set: run with node --env-file=.env');
+  if (process.argv[2] === '--json') { console.log(JSON.stringify(Object.fromEntries(Object.entries(LIST).filter(([, it]) => it.voice).map(([n, it]) => [n, it.text])))); return; } // the script, for scripts/hear.js
   if (process.argv[2] === '--dry') { let n = 0, c = 0; for (const [name, it] of Object.entries(LIST)) if (!fs.existsSync(path.join(OUT, name + '.ogg'))) { n++; c += it.voice ? it.text.length : it.sec * 40; if (it.voice) console.log(name.padEnd(12), it.text); } console.log(`${n} to make, about ${Math.round(c)} credits`); return; }
   if (process.argv[2] === '--board') { // soundboard.html: every clip with a play button, for listening checks
     const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;'), rows = Object.entries(LIST).filter(([n]) => fs.existsSync(path.join(OUT, n + '.ogg')))
@@ -75,7 +69,7 @@ const post = async (url, body) => {
     if (only.length ? !only.includes(name) : fs.existsSync(out)) continue;
     try {
       const raw = it.voice
-        ? await post(`https://api.elevenlabs.io/v1/text-to-speech/${it.voice}?output_format=mp3_44100_128`, { text: it.text, model_id: 'eleven_v3' })
+        ? await post(`https://api.elevenlabs.io/v1/text-to-speech/${it.voice}?output_format=mp3_44100_128`, { text: it.text, model_id: it.model || 'eleven_v3' })
         : await post('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128', { text: it.text, duration_seconds: it.sec, prompt_influence: 0.55, model_id: 'eleven_text_to_sound_v2' });
       spent += it.voice ? it.text.length : Math.round(it.sec * 40);
       const mp3 = path.join(tmp, name + '.mp3'), wav = path.join(tmp, name + '.wav'); fs.writeFileSync(mp3, raw);
