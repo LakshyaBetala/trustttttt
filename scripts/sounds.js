@@ -52,6 +52,7 @@ const LIST = {
   const clean = t => t.replace(/\*tap\*/g, '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(/narr8r/g, 'narrator').replace(/24\/7/g, 'twenty-four seven').replace(/UNC{2,}!*/g, 'UNC!').replace(/OMG/g, 'Oh my GOD,').replace(/ = /g, ' means ').replace(/…/g, '...').replace(/\s+/g, ' ').trim();
   const MOOD = { laugh: '[laughing] ', shock: '[shocked] ', sus: '[exasperated] ' };
   for (const id in SCENES) SCENES[id].forEach((l, k) => { if (l.who !== 'sys') LIST[`v_${id}_${k}`] = say(l.who === 'narr' ? NARR : UNC, (l.who === 'narr' ? MOOD[l.m] || '' : /\?\?/.test(l.t) ? '[indignant] ' : id === 'gone' ? '[quiet, uneasy] ' : '') + clean(l.t)); });
+  for (const id in SCENES) SCENES[id].forEach((l, k) => { if (l.who === 'narr') { const text = (MOOD[l.m] || '') + clean(l.t); LIST[`uk_v_${id}_${k}`] = { voice: NARR_UK, text, model: 'eleven_v4' }; LIST[`in_v_${id}_${k}`] = { voice: NARR_IN, text, model: 'eleven_v4' }; } });
 }
 const post = async (url, body) => {
   const r = await fetch(url, { method: 'POST', headers: { 'xi-api-key': KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });

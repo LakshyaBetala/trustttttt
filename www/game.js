@@ -115,7 +115,7 @@
     // death counts on one level
     n3: ["three. okay. it's a pattern now.", "Three. Okay. It's a pattern now.", 'teen. ab ye pattern ban gaya.', 'तीन. अब ये pattern बन गया.'],
     n5: ["five. bro is farming L's.", "Five. Bro is farming L's.", 'paanch. bhai L farm kar raha hai.', 'पाँच. भाई L farm कर रहा है.'],
-    n7: ['seven. be so for real right now.', '[exasperated] Seven. Be so for real right now.', 'saat. thoda serious ho ja yaar.', '[exasperated] सात. थोड़ा serious हो जा यार.'],
+    n7: ['seven. SIX SEVEN. sorry. chat made me.', 'Seven. [excited] Six, seven! [sheepish] Sorry. Chat made me.', 'saat. SIX SEVEN. sorry. chat ne bola.', 'सात. [excited] Six, seven! [sheepish] Sorry. चैट ने बोला.'],
     n10: ['ten. chat, do we tell him?', '[whispers] Ten. Chat, do we tell him?', 'dus. chat, bata dein isko?', '[whispers] दस. चैट, बता दें इसको?'],
     n12: ["twelve. here's a hint: skill issue.", "[deadpan] Twelve. Here's a hint: skill issue.", 'baarah. ek hint deta hoon: skill issue.', '[deadpan] बारह. एक hint देता हूँ: skill issue.'],
     n15: ['fifteen. i flipped the screen. you earned it.', 'Fifteen. I flipped the screen. You earned it.', 'pandrah. screen ulti kar di. tune kamaya hai.', 'पंद्रह. Screen उल्टी कर दी. तूने कमाया है.'],
@@ -150,6 +150,41 @@
     run: ['RUN, UNC. RUN.', '[shouting] Run, unc. RUN!', 'BHAAG UNC. BHAAG.', '[shouting] भाग unc. भाग!'],
     ko: ['no. NO. my stream— chat do NOT clip this.', '[panicking] No. NO! My stream! Chat, do NOT clip this!', 'nahi. NAHI. meri stream— chat, clip MAT karna.', '[panicking] नहीं. नहीं! मेरी stream! Chat, clip मत करना!'],
     close: ['so close. so cooked. run it back.', '[laughing] So close. So cooked. Run it back.', 'itna paas. itna cooked. phir se.', '[laughing] इतना पास. इतना cooked. फिर से.'],
+    // memes, each tied to a moment: death six then seven, the first death of a session, three deaths in twelve seconds, idling
+    n6: ['six.', 'Six.', 'chhe.', 'छह.'],
+    canon: ['first death. canon event. i cannot interfere.', '[solemn] First death. Canon event. I cannot interfere.', 'pehli death. canon event. main beech mein nahi aa sakta.', '[solemn] पहली death. Canon event. मैं बीच में नहीं आ सकता.'],
+    crash: ['he is about to crash out. chat, back up.', '[whispers] He is about to crash out. Chat, back up.', 'ye crash out karne wala hai. chat, peeche hato.', '[whispers] ये crash out करने वाला है. चैट, पीछे हटो.'],
+    farm: ['stop aura farming and move.', '[deadpan] Stop aura farming and move.', 'aura farming band kar. chal aage.', '[deadpan] Aura farming बंद कर. चल आगे.'],
+    // roasts: a shuffled pool for the deaths nothing more specific claims
+    r1: ['that jump was chopped.', '[deadpan] That jump was chopped.', 'ye jump ekdum chopped thi.', '[deadpan] ये jump एकदम chopped थी.'],
+    r2: ['he is so cooked. well done. literally.', '[amused] He is so cooked. Well done. Literally.', 'ye toh poora cooked hai. well done. sach mein.', '[amused] ये तो पूरा cooked है. Well done. सच में.'],
+    r3: ['unc is washed. double rinse.', '[dry chuckle] Unc is washed. Double rinse.', 'unc dhul gaya. double rinse.', '[dry chuckle] अंक धुल गया. Double rinse.'],
+    r4: ['you thought that would work? delulu.', '[amused] You thought that would work? Delulu.', 'laga tha ho jayega? delulu.', '[amused] लगा था हो जाएगा? Delulu.'],
+    r5: ["i'm not glazing, but that was your best death yet.", "[mock sincere] I'm not glazing, but that was your best death yet.", 'glaze nahi kar raha, par ye teri best death thi.', '[mock sincere] Glaze नहीं कर रहा, पर ये तेरी best death थी.'],
+    r6: ['negative aura. actually negative.', '[deadpan] Negative aura. Actually negative.', 'negative aura. sach mein negative.', '[deadpan] Negative aura. सच में negative.'],
+    // the boss fight: he talks while he throws words (b), while he hunts (bh), and when you reach his door (bp)
+    b1: ['this is MY stream, unc.', '[smug] This is MY stream, unc.', 'ye MERI stream hai, unc.', '[smug] ये मेरी stream है, अंक.'],
+    b2: ['dodge that. chat wrote it.', '[taunting] Dodge that. Chat wrote it.', 'isse bach. chat ne likha hai.', '[taunting] इससे बच. चैट ने लिखा है.'],
+    b3: ['you are doing great. for a tutorial.', '[mock sweet] You are doing great. For a tutorial.', 'bahut badhiya. tutorial ke hisaab se.', '[mock sweet] बहुत बढ़िया. Tutorial के हिसाब से.'],
+    b4: ['my words hit harder than your jumps.', 'My words hit harder than your jumps.', 'mere shabd teri jump se zyada lagte hain.', 'मेरे शब्द तेरी jump से ज़्यादा लगते हैं.'],
+    b5: ['still here? okay. respect. a tiny bit.', '[grudging] Still here? Okay. Respect. A tiny bit.', 'abhi bhi yahin? theek hai. thodi si izzat.', '[grudging] अभी भी यहीं? ठीक है. थोड़ी सी इज़्ज़त.'],
+    bh1: ["don't look back. i am RIGHT there.", "[menacing] Don't look back. I am RIGHT there.", 'peeche mat dekh. main WAHIN hoon.', '[menacing] पीछे मत देख. मैं वहीं हूँ.'],
+    bh2: ['faster, unc. chat is counting.', '[shouting] Faster, unc! Chat is counting!', 'tez bhaag, unc. chat gin rahi hai.', '[shouting] तेज़ भाग, अंक! चैट गिन रही है!'],
+    bp: ['wait. wait wait wait. not the door.', '[panicking] Wait. Wait, wait, wait. Not the door!', 'ruk. ruk ruk ruk. darwaza nahi.', '[panicking] रुक. रुक रुक रुक. दरवाज़ा नहीं!'],
+    // THE CLIMB: falls instead of deaths
+    k_start: ['welcome to the climb. nothing kills you here. gravity just humbles you.', '[smug] Welcome to the climb. Nothing kills you here. Gravity just humbles you.', 'climb mein swagat hai. yahan kuch nahi maarta. bas gravity aukaat dikhati hai.', '[smug] Climb में स्वागत है. यहाँ कुछ नहीं मारता. बस gravity औक़ात दिखाती है.'],
+    k_start2: ['every ledge breaks. keep moving. thinking is how you fall.', '[amused] Every ledge breaks. Keep moving. Thinking is how you fall.', 'har ledge tootegi. chalta reh. sochega toh girega.', '[amused] हर ledge टूटेगी. चलता रह. सोचेगा तो गिरेगा.'],
+    k_start3: ['i moved some saws around. where? fun question.', '[smug] I moved some saws around. Where? Fun question.', 'maine kuch aariyan idhar udhar kar di. kahan? accha sawaal hai.', '[smug] मैंने कुछ आरियाँ इधर उधर कर दीं. कहाँ? अच्छा सवाल है.'],
+    k_start4: ['new idea. you climb. i throw words at you.', '[excited] New idea. You climb. I throw words at you.', 'naya idea. tu chadh. main shabd phenkunga.', '[excited] नया idea. तू चढ़. मैं शब्द फेंकूँगा.'],
+    k_fall1: ['and down he goes.', '[amused] And down he goes.', 'aur ye gaya neeche.', '[amused] और ये गया नीचे.'],
+    k_fall2: ['gravity sends its regards.', '[deadpan] Gravity sends its regards.', 'gravity ne salaam bheja hai.', '[deadpan] Gravity ने सलाम भेजा है.'],
+    k_fall3: ['that looked expensive. 💀', '[dry chuckle] That looked expensive.', 'ye mehnga pada. 💀', '[dry chuckle] ये महँगा पड़ा.'],
+    k_great1: ['ALL the way down. all of it. 😭', '[wheezing laugh] ALL the way down. All of it.', 'POORA neeche. ekdum poora. 😭', '[wheezing laugh] पूरा नीचे. एकदम पूरा.'],
+    k_great2: ['back to the lobby, unc.', '[laughing] Back to the lobby, unc.', 'wapas lobby mein, unc.', '[laughing] वापस lobby में, अंक.'],
+    k_great3: ['that was ten minutes of your life. gone.', '[mock sympathy] That was ten minutes of your life. Gone.', 'das minute ki mehnat. khatam.', '[mock sympathy] दस मिनट की मेहनत. ख़त्म.'],
+    k_half: ["halfway. don't look down. actually, look down.", "[teasing] Halfway. Don't look down. Actually, look down.", 'aadha ho gaya. neeche mat dekh. accha, dekh le.', '[teasing] आधा हो गया. नीचे मत देख. अच्छा, देख ले.'],
+    k_near: ['almost there. no pressure. lots of pressure.', '[whispers] Almost there. No pressure. Lots of pressure.', 'bas pahunch gaya. tension mat le. bahut tension le.', '[whispers] बस पहुँच गया. Tension मत ले. बहुत tension ले.'],
+    k_top: ['he actually did it. chat, i need a minute.', '[stunned] He actually did it. Chat, I need a minute.', 'isne sach mein kar diya. chat, ek minute do mujhe.', '[stunned] इसने सच में कर दिया. चैट, एक मिनट दो मुझे.'],
   };
   // English packs with their own slang: [bubble, performance] per key. A key that is missing uses the LINES words in that pack's voice.
   const PACKS = {
@@ -162,7 +197,8 @@
       c_fall: ['gravity check. gravity won. unlucky.', '[deadpan] Gravity check. Gravity won. Unlucky.'],
       c_flat: ['flattened. he is a pancake now. tragic.', '[amused] Flattened. He is a pancake now. Tragic.'],
       n3: ["three. right. it's a pattern now.", "Three. Right. It's a pattern now."],
-      n7: ['seven. you are having a laugh.', '[exasperated] Seven. You are having a laugh.'],
+      r1: ['that jump was peak.', '[deadpan] That jump was peak.'],
+      r4: ["you thought that would work? don't get gassed.", "[amused] You thought that would work? Don't get gassed."],
       n12: ["twelve. here's a hint, mate: skill issue.", "[deadpan] Twelve. Here's a hint, mate: skill issue."],
       n25: ['twenty-five. uninstalling is also a shout.', '[gently] Twenty-five. Uninstalling is also a shout.'],
       same: ["same spot. it didn't move. you did. allow it.", "[dry chuckle] Same spot. It didn't move. You did. Allow it."],
@@ -188,7 +224,8 @@
       c_ice: ['out by an icicle. what is this behaviour.', '[sighs] Out by an icicle. What is this behaviour.'],
       c_flat: ['flattened. he is a dosa now.', '[amused] Flattened. He is a dosa now.'],
       n3: ["three. okay. now it's a pattern, bhai.", "Three. Okay. Now it's a pattern, bhai."],
-      n7: ['seven. be serious, yaar.', '[exasperated] Seven. Be serious, yaar.'],
+      r2: ['he is fully cooked. dum biryani level.', '[amused] He is fully cooked. Dum biryani level.'],
+      r4: ['you thought that would work? full delulu.', '[amused] You thought that would work? Full delulu.'],
       n12: ["twelve. one hint i'll give: skill issue.", "[deadpan] Twelve. One hint I'll give: skill issue."],
       n25: ['twenty-five. uninstalling is also an option, no?', '[gently] Twenty-five. Uninstalling is also an option, no?'],
       n30: ['thirty. you live here now. pay the rent.', 'Thirty. You live here now. Pay the rent.'],
@@ -243,7 +280,7 @@
   }
   function sceneVox(sc, on) { // story scenes are voiced line by line (v_<scene>_<line>); without the file the typing blips play as before
     if (sc.vox) { try { sc.vox.g.gain.setTargetAtTime(0, ac.currentTime, 0.03); sc.vox.src.stop(ac.currentTime + 0.15); } catch (e) { /* already over */ } sc.vox = null; }
-    sc.vd = 0; const l = on && sbuf[`v_${sc.id}_${sc.i}`]; if (!l || !l.length || !ac || held) return;
+    sc.vd = 0; const l = on && sndMode === 'all' && (sbuf[`${vx()}_v_${sc.id}_${sc.i}`] && sbuf[`${vx()}_v_${sc.id}_${sc.i}`].length ? sbuf[`${vx()}_v_${sc.id}_${sc.i}`] : sbuf[`v_${sc.id}_${sc.i}`]); if (!l || !l.length || !ac || held) return; // the pack's own narrator if it has this line
     wakeAudio(); const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = l[0]; g.gain.value = 0.7; src.connect(g); g.connect(bus()); src.start(ac.currentTime + 0.12);
     sc.vox = { src, g }; sc.vd = l[0].duration + 0.12; voiceEnd = ac.currentTime + sc.vd;
   }
@@ -813,11 +850,12 @@
   rwC = store.get('rwCharge', 0) | 0;
 
   // ---------- audio (synthesized, no asset files) ----------
+  let sndMode = 'all'; // 'all' | 'novoice' (effects only, bubbles tick instead) | 'off'. Read from the save below.
   let ac = null, noiseBuf = null, held = false; // held: an ad is on screen, nothing may wake the audio
   function unlockAudio() {
     try {
       if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended' && !held) ac.resume();
+      if (ac.state === 'suspended' && !held && sndMode !== 'off') ac.resume();
       loadSamples(); loadLines();
     } catch (e) { ac = null; }
   }
@@ -850,7 +888,7 @@
     for (const k in SAMPLES) for (const n of SAMPLES[k]) fetch('sfx/' + n + '.ogg').then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(buf => { (sbuf[k] = sbuf[k] || []).push(buf); }).catch(() => { /* the synth recipe covers it */ });
   }
   function sample(k, vol, rate = 1, when = 0) { // false when not loaded yet: the caller falls back to its synth recipe
-    const l = sbuf[k]; if (!ac || !l || !l.length) return false; if (vScale < 0.03) return true; wakeAudio();
+    if (sndMode === 'off') return true; const l = sbuf[k]; if (!ac || !l || !l.length) return false; if (vScale < 0.03) return true; wakeAudio();
     const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = l[(Math.random() * l.length) | 0]; src.playbackRate.value = rate * (0.94 + Math.random() * 0.12);
     g.gain.value = vol * vScale; src.connect(g); g.connect(bus()); src.start(ac.currentTime + when); return true;
   }
@@ -864,7 +902,7 @@
   //  4. Nothing plays under an ad, in the background, or in bot runs.
   let voiceEnd = 0, voiceN = 0;
   function voice(k, vol = 0.55, when = 0, force = false) { // returns the line's length in seconds, 0 if it stays quiet
-    const l = sbuf[k]; if (!ac || !l || !l.length || held || window.__tiBot) return 0;
+    const l = sbuf[k]; if (!ac || !l || !l.length || held || window.__tiBot || sndMode !== 'all') return 0;
     wakeAudio(); const t = ac.currentTime + when; if (!force && t < voiceEnd + 1.2) return 0;
     const buf = l[voiceN++ % l.length], src = ac.createBufferSource(), g = ac.createGain(); src.buffer = buf; g.gain.value = vol; src.connect(g); g.connect(bus()); src.start(t);
     voiceEnd = t + buf.duration; return buf.duration;
@@ -874,31 +912,35 @@
     narr.voiced = true; narr.wait = when; narr.cps = Math.max(12, narr.text.length / (d * 0.85)); narr.restoreAt = clock + when + d + 0.6; return true;
   }
   let lang = store.get('lang', 'en'); // the narrator: 'en' (US), 'uk', 'in' (Indian English), 'hi' (Hinglish, roman script), 'hd' (हिंदी: the Hinglish voice, bubbles in Devanagari)
+  sndMode = store.get('snd', 'all'); const SND = { all: 'ALL', novoice: 'NO VOICE', off: 'OFF' };
+  function setSnd(v) { sndMode = SND[v] ? v : 'all'; store.set('snd', sndMode); try { if (ac) { if (sndMode === 'off') ac.suspend(); else if (!held) ac.resume(); } } catch (e) { /* audio is optional */ } if (sndMode !== 'off') sfx.tick(); }
   const LANGS = { en: 'ENGLISH · US', uk: 'ENGLISH · UK', in: 'ENGLISH · INDIA', hi: 'HINGLISH', hd: 'हिंदी' };
   const vx = () => (lang === 'hd' ? 'hi' : lang), tx = k => (lang === 'hd' ? LINES[k][3].replace(/\[[^\]]*\]\s*/g, '') : lang === 'hi' ? LINES[k][2] : ((PACKS[lang] || {})[k] || LINES[k])[0]);
   function loadLines() { // only the chosen language's voice is loaded
     if (!ac || typeof fetch !== 'function') return;
-    for (const k in LINES) { const n = vx() + '_' + k; if (sbuf[n]) continue; sbuf[n] = []; fetch('sfx/' + n + '.ogg').then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(buf => sbuf[n].push(buf)).catch(() => { /* the bubble and its typing tick still carry the line */ }); }
+    const names = Object.keys(LINES).map(k => vx() + '_' + k); if (lang === 'uk' || lang === 'in') for (const id in SCENES) SCENES[id].forEach((l, k) => { if (l.who === 'narr') names.push(`${lang}_v_${id}_${k}`); });
+    for (const n of names) { if (sbuf[n]) continue; sbuf[n] = []; fetch('sfx/' + n + '.ogg').then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(buf => sbuf[n].push(buf)).catch(() => { /* the bubble and its typing tick still carry the line */ }); }
   }
   // Comment rules (so he is funny, never a loop):
-  //  1. Optional comments keep at least 10 s apart; laughs 14 s. Count lines, first-times and the boss always get through.
+  //  1. Optional comments keep at least 8 s apart; laughs 14 s. Count lines, first-times and the boss always get through.
   //  2. Every pool is a shuffled bag: no line repeats until its pool is used up. Once-only lines are said once per session.
   //  3. A death picks ONE comment, most specific first: boss near-miss > death count (3, 5, 7, 10, 12, 15, 20, 25, 30) > a fake
-  //     exit that just fooled you (once per level) > the same spot twice > dying at the door > dying in the first 1.5 s >
-  //     the first time this kind of trap gets you > the unc (every 6th) > a laugh.
+  //     exit that just fooled you (once per level) > three deaths in 12 s ("crash out", once per level) > the first death of the
+  //     session ("canon event") > the same spot twice > dying at the door > dying in the first 1.5 s > the first time this kind
+  //     of trap gets you in this world > a roast from the pool (every 3rd death) > the unc (every 6th) > a laugh.
   //  4. Clean clears are worth a word at a streak of 1, 3 and 5, once each. A long grind (8+ deaths) always gets one.
   //  5. Each world gets one opening line, once. With the Menace skin he is too scared to joke.
-  let talkAt = -99, cleanRun = 0, lastDie = null, worldLine = 0; const bags = {}, saidOnce = new Set();
+  let talkAt = -99, cleanRun = 0, lastDie = null, worldLine = 0; const bags = {}, saidOnce = new Set(), dieTimes = [];
   const pick = (...keys) => { let b = bags[keys[0]]; if (!b || !b.length) b = bags[keys[0]] = keys.slice().sort(() => Math.random() - 0.5); return b.pop(); };
   function comment(k, when = 0.9, must = false) {
-    if (narrGone || window.__tiBot || (!must && clock - talkAt < 10)) return false;
+    if (narrGone || window.__tiBot || (!must && clock - talkAt < 8)) return false;
     say(tx(k), true); narr.hidden = false; narr.restoreAt = clock + when + 2.6; speak(vx() + '_' + k, when, must); talkAt = clock; return true;
   }
   const firstTime = (id, k, when, must) => !saidOnce.has(id) && comment(k, when, must) && !!saidOnce.add(id);
   let lastSound = 0; // performance.now() of the last sound: a silent menu lets the audio stream sleep (big battery win on Android)
-  const wakeAudio = () => { lastSound = performance.now(); if (ac.state === 'suspended' && !held && document.visibilityState === 'visible' && !(typeof OfflineAudioContext !== 'undefined' && ac instanceof OfflineAudioContext)) ac.resume(); }; // never resume an offline render mid-callback (renderSfx)
+  const wakeAudio = () => { lastSound = performance.now(); if (ac.state === 'suspended' && !held && sndMode !== 'off' && document.visibilityState === 'visible' && !(typeof OfflineAudioContext !== 'undefined' && ac instanceof OfflineAudioContext)) ac.resume(); }; // never resume an offline render mid-callback (renderSfx)
   function tone(f0, f1, dur, type, vol, when = 0) {
-    if (!ac || vScale < 0.03) return; vol *= vScale; wakeAudio();
+    if (!ac || vScale < 0.03 || sndMode === 'off') return; vol *= vScale; wakeAudio();
     const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
     const att = Math.min(0.006, dur * 0.2); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); // soft attack: no click
@@ -906,7 +948,7 @@
   }
   // noise(dur, vol, freq, type='lowpass', when=0): filtered noise burst. All sounds are synthesized; gains stay ≤ 0.2.
   function noise(dur, vol, freq, type = 'lowpass', when = 0, f1 = 0) { // f1: sweep the filter to f1 over the sound (whooshes)
-    if (!ac || vScale < 0.03) return; vol *= vScale; wakeAudio();
+    if (!ac || vScale < 0.03 || sndMode === 'off') return; vol *= vScale; wakeAudio();
     if (!noiseBuf) {
       noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
       const d = noiseBuf.getChannelData(0);
@@ -1493,8 +1535,9 @@
     row(cy0 + 62, 'STREAM CHAT', null, chatOn, () => { chatOn = !chatOn; store.set('chatOn', chatOn); });
     row(cy0 + 128, 'BIG BUTTONS', 'larger touch pads', padK > 1, () => { padK = padK > 1 ? 1 : 1.25; store.set('bigPads', padK > 1); });
     row(cy0 + 194, 'BATTERY SAVER', saverOn() ? '30 fps · longer battery' : saverMode === 'auto' ? 'turns on at 20% battery' : '60 fps · full graphics', saverMode !== 'off', () => { saverMode = { auto: 'on', on: 'off', off: 'auto' }[saverMode]; store.set('saver', saverMode); resize(); }, saverMode.toUpperCase());
+    row(cy0 + 326, 'SOUND', null, sndMode !== 'off', () => setSnd({ all: 'novoice', novoice: 'off', off: 'all' }[sndMode]), SND[sndMode]);
     row(cy0 + 260, 'NARRATOR', null, true, () => { const o = Object.keys(LANGS); setLang(o[(o.indexOf(lang) + 1) % o.length]); }, LANGS[lang] || LANGS.en);
-    if (MONEY() && MONEY().privacyRequired()) { ctx.textAlign = 'center'; button(rx, cy0 + 330, rw, 44, 'PRIVACY CHOICES (ADS)', () => MONEY().showPrivacyOptions(), false); }
+    if (MONEY() && MONEY().privacyRequired()) { ctx.textAlign = 'center'; button(rx, cy0 + 396, rw, 44, 'PRIVACY CHOICES (ADS)', () => MONEY().showPrivacyOptions(), false); }
     ctx.textAlign = 'center';
   }
   let lastWorldGain = 0, wcSpark = true;
@@ -1506,6 +1549,7 @@
       state = 'worldclear'; stateT = 0; fade = 0; sfx.win();
       if (window.__editor && customFrom === 'editor') { window.__editor.verified(custom, levelDeaths); unlock('architect'); }
       if (customFrom === 'daily') { const k = 'daily' + custom.daily, prev = store.get(k, null), dd = dailyDeaths(); if (prev === null || dd < prev) store.set(k, dd); if (prev === null) { unlock('daily1'); if (bump('dailies') >= 5) unlock('daily5'); aura += DAILY_AURA; saveMeta(); floatText(`+${DAILY_AURA} AURA · daily`, '#f2c400'); } }
+      else if (customFrom === 'climb' && climb) { if (!store.get('climbDone' + climb.k, false)) { store.set('climbDone' + climb.k, true); aura += 30; saveMeta(); floatText(`+30 AURA · ${climb.tw.name}`, '#f2c400'); } comment('k_top', 0.6, true); } // once: no farming the tower
       else if (customFrom === 'title' && custom.rows) {
         // friend's levels: +5 once per level, at most 3 rewarded levels per day (codes are free to mint)
         const k = 'cl_' + (window.CUSTOM ? window.CUSTOM.hashRows(custom.rows) : custom.title), dayKey = 'fl_' + localDay(new Date()), n = store.get(dayKey, 0) | 0;
@@ -1542,26 +1586,66 @@
 
   let loadNext = -1, loadT = 0, loadTip = '', loadLabel = '', loadWorld = '';
   function setLang(v) { lang = LANGS[v] ? v : 'en'; store.set('lang', v); loadLines(); setTimeout(() => voice(vx() + '_idle', 0.6, 0, true), 500); } // he says a line so you hear the choice
+  let setupBack = false; // opened from the title as SETTINGS: DONE goes back instead of starting the stream
   function drawSetup() {
     ctx.fillStyle = '#0b0c11'; fillView();
     const g = ctx.createRadialGradient(W / 2, 250 + Math.sin(clock * 0.7) * 24, 40, W / 2, 260, 720); g.addColorStop(0, 'rgba(224,49,47,0.20)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; fillView();
     const u = clamp(stateT / 0.45, 0, 1), e = 1 - Math.pow(1 - u, 3); ctx.save(); ctx.globalAlpha = e; ctx.translate(0, (1 - e) * 26);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const live = Math.sin(clock * 5) > 0; rr(ctx, W / 2 - 92, 34, 184, 28, 14); ctx.fillStyle = 'rgba(224,49,47,0.18)'; ctx.fill(); ctx.font = `800 13px ${FONT}`; ctx.fillStyle = live ? '#ff5a4d' : '#a33'; ctx.fillText('●  STREAM SETUP', W / 2, 49);
-    ctx.font = `400 76px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('BEFORE WE GO LIVE', W / 2, 112);
+    ctx.font = `400 76px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(setupBack ? 'SETTINGS' : 'BEFORE WE GO LIVE', W / 2, 112);
     drawNarrCam(W / 2 - 56, 160, 112); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.78)'; ctx.fillText({ hd: '"जल्दी setup कर ले, unc. मैं कैसे बोलूँ?"', hi: '"jaldi setup kar le, unc. main kaise bolun?"', uk: '"quick setup, unc. how d\'you want me talking, bruv?"', in: '"quick setup, unc. how should i talk, tell me na."' }[lang] || '"quick setup, unc. how should i talk to you?"', W / 2, 300);
     if (chatOn === null) chatOn = store.get('chatOn', true);
     const row = (y, label, opts, wide = 460) => {
-      ctx.textAlign = 'right'; ctx.font = `800 17px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(label, W / 2 - 250, y + 28); ctx.textAlign = 'center';
-      const bw = (wide - 12 * (opts.length - 1)) / opts.length; opts.forEach(([t, on, fn], k) => button(W / 2 - 230 + k * (bw + 12), y, bw, 56, t, fn, on));
+      ctx.textAlign = 'right'; ctx.font = `800 17px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(label, W / 2 - 250, y + 26); ctx.textAlign = 'center';
+      const bw = (wide - 12 * (opts.length - 1)) / opts.length; opts.forEach(([t, on, fn], k) => button(W / 2 - 230 + k * (bw + 12), y, bw, 52, t, fn, on));
     };
-    row(340, 'NARRATOR', [['US', lang === 'en', () => setLang('en')], ['UK', lang === 'uk', () => setLang('uk')], ['INDIA', lang === 'in', () => setLang('in')], ['HINGLISH', lang === 'hi', () => setLang('hi')], ['हिंदी', lang === 'hd', () => setLang('hd')]], 640);
-    row(412, 'BUTTONS', [['NORMAL', padK === 1, () => { padK = 1; store.set('bigPads', false); }], ['BIG', padK > 1, () => { padK = 1.25; store.set('bigPads', true); }]]);
-    row(484, 'STREAM CHAT', [['ON', chatOn, () => { chatOn = true; store.set('chatOn', true); }], ['OFF', !chatOn, () => { chatOn = false; store.set('chatOn', false); }]]);
-    button(W / 2 - 180, 578, 360, 76, 'GO LIVE', () => { store.set('setup', true); sfx.win(); if (!store.get('seen_intro', false)) playScene('intro', introDone); else { state = 'title'; stateT = 0; titleIn = clock; } }, true);
+    row(326, 'NARRATOR', [['US', lang === 'en', () => setLang('en')], ['UK', lang === 'uk', () => setLang('uk')], ['INDIA', lang === 'in', () => setLang('in')], ['HINGLISH', lang === 'hi', () => setLang('hi')], ['हिंदी', lang === 'hd', () => setLang('hd')]], 640);
+    row(388, 'SOUND', [['ALL', sndMode === 'all', () => setSnd('all')], ['NO VOICE', sndMode === 'novoice', () => setSnd('novoice')], ['OFF', sndMode === 'off', () => setSnd('off')]]);
+    row(450, 'BUTTONS', [['NORMAL', padK === 1, () => { padK = 1; store.set('bigPads', false); }], ['BIG', padK > 1, () => { padK = 1.25; store.set('bigPads', true); }]]);
+    row(512, 'STREAM CHAT', [['ON', chatOn, () => { chatOn = true; store.set('chatOn', true); }], ['OFF', !chatOn, () => { chatOn = false; store.set('chatOn', false); }]]);
+    button(W / 2 - 180, 584, 360, 70, setupBack ? 'DONE' : 'GO LIVE', () => { if (setupBack) { setupBack = false; state = 'title'; stateT = 0; return; } store.set('setup', true); sfx.win(); if (!store.get('seen_intro', false)) playScene('intro', introDone); else { state = 'title'; stateT = 0; titleIn = clock; } }, true);
     ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.42)'; ctx.fillText('you can change these any time from the pause menu', W / 2, 682);
     ctx.restore();
+  }
+  // THE CLIMB (www/climb.js): one tall tower where a miss is a fall, never a death. Height is in tiles ("m") above the floor.
+  let climb = null, climbMenu = false;
+  function startClimb(k) { // a fresh tower every time you enter: RANDOM ACCESS re-places its props
+    unlockAudio(); const tw = window.CLIMB.make(k, Math.random); climbMenu = false;
+    climb = { k, tw, ground: 0, top: 0, best: store.get('climbBest' + k, 0), air: 0, whistled: false, intro: clock + 1.3, half: false, near: false };
+    loadCustom(tw.level, 'climb'); state = 'play'; stateT = 0;
+  }
+  function drawClimbMenu() { // modal over the title: nothing under it is tappable
+    hits = []; ctx.fillStyle = 'rgba(5,4,10,0.82)'; fillView();
+    const L2 = window.CLIMB.list, mw = 860, mh = 150 + L2.length * 92, mx = W / 2 - mw / 2, my = H / 2 - mh / 2;
+    rr(ctx, mx, my, mw, mh, 18); ctx.fillStyle = '#16171e'; ctx.fill(); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 46px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('THE TOWERS', W / 2, my + 42);
+    ctx.font = `600 15px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.62)'; ctx.fillText('one long climb each. miss a jump and you fall. miss in the middle and you fall all the way.', W / 2, my + 76);
+    L2.forEach((t, k) => {
+      const y = my + 100 + k * 92, best = store.get('climbBest' + k, 0), done = store.get('climbDone' + k, false);
+      rr(ctx, mx + 24, y, mw - 48, 80, 14); ctx.fillStyle = 'rgba(255,255,255,0.045)'; ctx.fill(); ctx.strokeStyle = done ? '#f2c400' : 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.textAlign = 'left'; ctx.font = `400 30px ${DISPLAY}`; ctx.fillStyle = done ? '#ffd76a' : '#f4f1ea'; ctx.fillText(t.name, mx + 44, y + 28);
+      ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.66)'; ctx.fillText(t.tag, mx + 44, y + 56);
+      ctx.textAlign = 'right'; ctx.font = `800 16px ${FONT}`; ctx.fillStyle = done ? '#f2c400' : 'rgba(244,241,234,0.75)'; ctx.fillText(done ? `CLEARED · ${t.top} m` : `best ${best} / ${t.top} m`, mx + mw - 190, y + 40);
+      ctx.textAlign = 'center'; button(mx + mw - 172, y + 16, 130, 48, 'CLIMB', () => startClimb(k), !done);
+    });
+    button(W / 2 - 80, my + mh - 46, 160, 38, 'CLOSE', () => { climbMenu = false; }, false);
+  }
+  function climbTick(dt) { // how high he stands, how far the last fall was, and what the narrator makes of it
+    const C = climb.tw, h = Math.max(0, Math.round((C.FLOOR * T - (p.y + p.h)) / T));
+    if (climb.intro && clock > climb.intro) { climb.intro = 0; comment(C.line, 0, true); }
+    if (!p.onGround) { if ((climb.air += dt) > 0.75 && p.vy > 600 && !climb.whistled) { climb.whistled = true; sample('d_fall', 0.3); } return; } // a long drop whistles
+    const fell = climb.ground - h; climb.ground = h; climb.air = 0; climb.whistled = false;
+    if (h > climb.top) climb.top = h;
+    if (h > climb.best) { climb.best = h; store.set('climbBest' + climb.k, h); }
+    if (fell >= 9) {
+      shake = Math.max(shake, Math.min(0.9, fell / 40)); buzz(60); floatText(`−${fell} m`, '#e0312f', false);
+      if (fell >= 30 || (h <= 1 && fell >= 18)) { sample('s_ooh', 0.3, 1, 0.1); chatEvent('death', 'pit'); comment(pick('k_great1', 'k_great2', 'k_great3'), 0.6, true); } // the great fall
+      else comment(pick('k_fall1', 'k_fall2', 'k_fall3'), 0.4, fell >= 15);
+    }
+    else if (!climb.half && h >= C.top / 2) { climb.half = true; comment('k_half', 0.2, true); }
+    else if (!climb.near && h >= C.top - 9) { climb.near = true; comment('k_near', 0.2, true); }
   }
   function startLoad(i) {
     loadNext = i; loadT = 0; loadTip = TIPS[hash(runSeed, i, deaths) % TIPS.length];
@@ -1779,6 +1863,23 @@
   // Curveball ladder for Worlds 1-4 (World 5 is v2.3: always one). CB_RATE: chance an attempt gets one. CB_HARD: chance it is a
   // real one (a lag spike or a pop-up block that closes itself) instead of a joke. Never the gravity flip: that stays World 5's.
   const CB_RATE = [0.35, 0.5, 0.65, 0.8], CB_HARD = [0, 0.3, 0.45, 0.6];
+  // Each World 1-4 level has its own plan, the same on every attempt: whether a curveball comes, when, and whether it is a real
+  // one. The share of levels with one (and with a real one) follows the ladder exactly, so each world is harder than the last.
+  const TROLLS = [ // W2 uses the first two, W3 the first four, W4 all five. Every one can be waited out by standing still.
+    () => SPICE_DAILY[0](), () => SPICE_DAILY[1](),
+    () => { G.speed(1.5); say('sponsored by caffeine. two seconds.', true); narr.restoreAt = clock + 2.6; G.later(2.4, () => G.speed(1)); },
+    () => { G.dark(1.4); say('lights out. vibes only.', true); narr.restoreAt = clock + 2.6; },
+    () => { G.flipScreen(1.6); say('new camera angle. chat voted.', true); narr.restoreAt = clock + 2.6; },
+  ], TROLL_N = [1, 2, 4, 5];
+  const CB_PLAN = [];
+  function cbPlan(i) {
+    if (!CB_PLAN.length) for (let w = 0; w < WORLDS.length; w++) {
+      const n = sizeOf(w), s0 = startOf(w), order = Array.from({ length: n }, (_, k) => k).sort((a, b) => hash(9173, s0 + a, 7) - hash(9173, s0 + b, 7));
+      const on = Math.round((CB_RATE[w] === undefined ? 1 : CB_RATE[w]) * n), hard = Math.round((CB_HARD[w] || 0) * on);
+      order.forEach((k, r) => { const h = hash(4421, s0 + k, 3); CB_PLAN[s0 + k] = { on: r < on, hard: r < hard, kind: h % (TROLL_N[w] || 1), at: 1.2 + ((h >>> 8) % 280) / 100 }; });
+    }
+    return CB_PLAN[i] || { on: false, hard: false, kind: 0, at: 2 };
+  }
   // Hazard speed per world. TEMPO is v2.3 (World 5 stays on it). Worlds 1-4 run on the faster TEMPO_HARD, except the levels in
   // TEMPO_KEEP: there the solver bot only clears the v2.3 speed, so a faster one is not proven beatable (retime the bot to lift it).
   const TEMPO = [1, 1.08, 1.14, 1.2, 1.25], TEMPO_HARD = [1.04, 1.12, 1.19, 1.24, 1.25], TEMPO_KEEP = new Set(['2-3', '2-4', '3-5']);
@@ -1876,7 +1977,7 @@
 
   let custom = null, customFrom = 'title';
   function loadLevel(i) {
-    li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0; chatEvent('start'); bossKO = 0; trollAt = -9; if (i >= 0 && subOf(i) === 0 && !saidOnce.has('w' + worldOf(i))) worldLine = worldOf(i) + 1;
+    li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0; chatEvent('start'); bossKO = 0; trollAt = -9; if (i < 0 && customFrom === 'climb' && climb) { climb.ground = 0; climb.air = 0; } if (i >= 0 && subOf(i) === 0 && !saidOnce.has('w' + worldOf(i))) worldLine = worldOf(i) + 1;
     if (resUp) { resUp = false; resScale = Math.min(resCeil, resScale / 0.85); store.set('resScale', resScale); resize(); }
     cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
     const wasRewind = rewinding;
@@ -1911,7 +2012,7 @@
     variantIdx = vs.length ? (forcedVariant >= 0 ? forcedVariant % vs.length : endless ? hash(runSeed, li, endless.depth) % vs.length : chaos ? hash(runSeed, li, levelDeaths) % vs.length : hash(playerSeed, li, 0) % vs.length) : 0; // Chaos: a fresh variant every attempt
     attemptStart = clock; idleT = 0; flips = []; idleSaid = false; paceSaid = false;
     mercy = false; // removed: a level must have the same traps every time // the panic level: suddenly nothing is there
-    spiceAt = (li >= 0 || customFrom === 'daily') && forcedVariant < 0 && !window.__tiBot && (chaos || w5 || customFrom === 'daily' || Math.random() < (CB_RATE[worldOf(li)] || 0.35)) && !L.intro && !L.absent ? clock + 1 + Math.random() * 3 : 0; // humans only: bots verify the base level
+    spiceAt = (li >= 0 || customFrom === 'daily') && forcedVariant < 0 && !window.__tiBot && (chaos || w5 || customFrom === 'daily' || (li >= 0 && !endless ? cbPlan(li).on : Math.random() < 0.35)) && !L.intro && !L.absent ? clock + (li >= 0 && !w5 && !chaos && !endless ? cbPlan(li).at : 1 + Math.random() * 3) : 0; // humans only: bots verify the base level
     A = Object.assign({}, L, vs[variantIdx] || {});
     if (mercy) { A = Object.assign({}, A, { hazards: [], tick: null, onJump: null, onTroll: L.onTroll, say: ['…this one is free. no trap. i swear.', 'nothing here. walk. yes it is suspicious.', 'free level. why are you not moving.'][deaths % 3] }); }
     grid = (A.map || L.map).map(r => r.split(''));
@@ -2063,11 +2164,11 @@
       skinFx(0.025);
     }
     if (A.ghost) { ghostCur.push(Math.round(p.x), Math.round(p.y)); ghostI++; }
-    if (spiceAt && clock >= spiceAt) { spiceAt = 0; const pool = (li < 0 && customFrom === 'daily') || (li >= 0 && worldOf(li) === WORLDS.length - 1) || (endless && endless.depth >= 5) ? SPICE.concat(SPICE_DAILY) : Math.random() < (CB_HARD[worldOf(li)] || 0) ? SPICE_DAILY.slice(0, 2) : SPICE; pool[Math.floor(Math.random() * pool.length)](); } // spiceAt fires once per attempt: World 5 gets at most one
+    if (spiceAt && clock >= spiceAt) { spiceAt = 0; const pool = (li < 0 && customFrom === 'daily') || (li >= 0 && worldOf(li) === WORLDS.length - 1) || (endless && endless.depth >= 5) ? SPICE.concat(SPICE_DAILY) : li >= 0 && !endless && cbPlan(li).hard && !laser && !riser ? [TROLLS[cbPlan(li).kind]] : SPICE; pool[Math.floor(Math.random() * pool.length)](); } // spiceAt fires once per attempt: World 5 gets at most one
     if (li >= 0 && !window.__tiBot) { // live commentary: standing around, pacing
       idleT = p.onGround && Math.abs(p.vx) < 5 ? idleT + dt : 0;
       if (idleT > 30 && state === 'play' && moved && li >= 0) unlock('afk');
-      if (idleT > 5 && !idleSaid) { idleSaid = true; say(['you good?', "the level won't solve itself. move.", "afk? the traps aren't.", 'take your time. the traps are patient.'][deaths % 4]); narr.restoreAt = clock + 3; firstTime('idle', 'idle', 0.1, true); }
+      if (idleT > 5 && !idleSaid) { idleSaid = true; say(['you good?', "the level won't solve itself. move.", "afk? the traps aren't.", 'take your time. the traps are patient.'][deaths % 4]); narr.restoreAt = clock + 3; if (!firstTime('idle', 'idle', 0.1, true)) firstTime('farm' + li, 'farm', 0.1); }
       if (p.onGround && Math.abs(p.vx) > 60 && (!flips.length || Math.sign(p.vx) !== flips[flips.length - 1].d)) { flips.push({ d: Math.sign(p.vx), t: clock }); if (flips.length > 8) flips.shift(); }
       if (!paceSaid && flips.length >= 6 && clock - flips[0].t < 5) { paceSaid = true; say(["pacing won't help. it's the other way.", 'left, right, left. the door is still there.'][deaths % 2]); narr.restoreAt = clock + 3; }
     }
@@ -2190,12 +2291,14 @@
       }
       else if (h.type === 'boss') { // W5-15: the narrator in person. Phase 1 he looms over you and throws his words; phase 2 (after the last lie) he hunts you
         const hx = p.x + p.w / 2, hy = p.y + p.h / 2;
+        if (!h.flee && state === 'play' && (h.talk = (h.talk === undefined ? 7 : h.talk) - dt) <= 0) { h.talk = h.p2 ? 9 : 13; comment(h.p2 ? pick('bh1', 'bh2') : pick('b1', 'b2', 'b3', 'b4', 'b5'), 0.1); } // a taunt every 13 s, every 9 s on the hunt
+        if (h.p2 && !h.flee && !h.panic && portals.some(q => !q.fake && !q.dead && Math.hypot(q.x - hx, q.y - hy) < 240)) { h.panic = 1; comment('bp', 0, true); } // you are about to win
         if (!s.t) {
-          if (h.bx < -900) { h.bx = hx; h.by = -90; h.fire = 3.2; G.later(0.8, () => G.card('PHASE 1 · HE IS THE LEVEL', 'dodge his words. reach the balcony.')); }
-          h.bx += (clamp(hx, 120, LW - 220) - h.bx) * Math.min(1, dt * 1.3); h.by += (88 + Math.sin(clock * 2) * 8 - h.by) * Math.min(1, dt * 2.2);
+          if (h.bx < -900) { h.bx = hx; h.by = -90; h.fire = 3.2; G.later(0.8, () => G.card(li < 0 ? 'HE IS THE TOWER' : 'PHASE 1 · HE IS THE LEVEL', li < 0 ? 'dodge his words. reach the top.' : 'dodge his words. reach the balcony.')); }
+          h.bx += (clamp(hx, 120, LW - 220) - h.bx) * Math.min(1, dt * 1.3); h.by += (camY + 88 + Math.sin(clock * 2) * 8 - h.by) * Math.min(1, dt * 2.2);
           h.fire -= dt * fs; h.lethal = false;
           if (h.fire <= 0 && p.onGround) { // WORDS HURT: a speech bubble hangs over where you stand, then slams down
-            h.fire = h.every || 2.6;
+            h.fire = h.every || 2.3;
             let roof = false; for (let ty = Math.floor(p.y / T) - 1; ty >= Math.max(1, Math.floor(p.y / T) - 6); ty--) if (solid(Math.floor(hx / T), ty)) roof = true;
             if (!roof) { crushers.push({ x: clamp(hx - 46, 4, LW - 96), y: h.by + 34, w: 92, h: 38, wait: 0.9, vy: 0, shatter: true, text: BOSS_WORDS[(h.n = (h.n || 0) + 1) % BOSS_WORDS.length] }); h.cast = clock; mood('laugh', 0.6); sfx.pop(); }
           }
@@ -2208,7 +2311,7 @@
             else if (clock - h.caught > 0.7) h.bx = h.by = -999; // fainted off stream
           }
           else h.lethal = clock - h.p2 > 0.8;
-          if (h.lethal) { const dx = hx - h.bx, dy = hy - h.by, d = Math.hypot(dx, dy) || 1, sp = (h.speed || 185) * fs; h.bx += dx / d * sp * dt; h.by += dy / d * sp * dt; if (Math.random() < dt * 30) parts.push({ x: h.bx + (Math.random() - 0.5) * 50, y: h.by + (Math.random() - 0.5) * 50, vx: 0, vy: -30, life: 0.6, max: 0.6, sz: 3 + Math.random() * 4, col: Math.random() < 0.5 ? '#e0312f' : '#2a1414' }); }
+          if (h.lethal) { const dx = hx - h.bx, dy = hy - h.by, d = Math.hypot(dx, dy) || 1, sp = (h.speed || 235) * fs; h.bx += dx / d * sp * dt; h.by += dy / d * sp * dt; if (Math.random() < dt * 30) parts.push({ x: h.bx + (Math.random() - 0.5) * 50, y: h.by + (Math.random() - 0.5) * 50, vx: 0, vy: -30, life: 0.6, max: 0.6, sz: 3 + Math.random() * 4, col: Math.random() < 0.5 ? '#e0312f' : '#2a1414' }); }
         }
       }
       else if (h.type === 'cannon') {
@@ -2423,15 +2526,18 @@
     say(line, ft > 0 && skin !== 'menace'); narr.hidden = false; narr.restoreAt = clock + 2.0;
     { // one voiced comment at most, the most specific first (comment rules, above comment())
       const cx = p.x + p.w / 2, cy = p.y + p.h / 2, same = lastDie && lastDie.li === li && Math.hypot(lastDie.x - cx, lastDie.y - cy) < 56, door = portals.some(q => !q.fake && !q.dead && Math.hypot(q.x - cx, q.y - cy) < 190);
-      lastDie = { li, x: cx, y: cy }; cleanRun = 0;
+      lastDie = { li, x: cx, y: cy }; cleanRun = 0; dieTimes.push(clock); if (dieTimes.length > 3) dieTimes.shift(); const crash = dieTimes.length === 3 && clock - dieTimes[0] < 12;
       if (soClose) { sample('s_ooh', 0.3, 1, 0.2); if (levelDeaths % 3 === 1) comment('close', 1.2, true); }
       else if (ft || skin === 'menace') { /* he is scared: his own lines stand */ }
       else if (LINES['n' + levelDeaths]) comment('n' + levelDeaths, 0.9, true);
       else if (clock - trollAt < 6 && firstTime('troll' + li, pick('troll', 'troll2'), 0.9, true)) { /* said */ }
+      else if (crash && firstTime('crash' + li, 'crash', 0.9, true)) { /* said */ }
+      else if (firstTime('canon', 'canon', 0.9, true)) { /* said */ }
       else if (same && levelDeaths > 1 && comment(pick('same', 'same2'))) { /* said */ }
       else if (door && comment(pick('far', 'far2'))) { /* said */ }
       else if (levelDeaths > 1 && clock - attemptStart < 1.5 && comment(pick('fast', 'fast2'))) { /* said */ }
-      else if (firstTime('c_' + dk, 'c_' + dk)) { /* said */ }
+      else if (firstTime('c_' + dk + (li >= 0 ? worldOf(li) : ''), 'c_' + dk)) { /* said */ }
+      else if (levelDeaths % 3 === 0 && comment(pick('r1', 'r2', 'r3', 'r4', 'r5', 'r6'))) { /* said */ }
       else if (levelDeaths % 6 === 0 && clock - talkAt > 10) { if (voice('u_l', 0.55, 0.9)) talkAt = clock; } // the unc has opinions
       else if (levelDeaths % 2 === 0 && clock - talkAt > 14) { if (voice('n_l', 0.45, 0.9)) talkAt = clock; }
     }
@@ -2500,6 +2606,7 @@
     auraFlash *= Math.max(0, 1 - dt * 2.2); auraDeltaT = Math.max(0, auraDeltaT - dt);
   }
   function updateNarr(dt) {
+    if (climb && li < 0 && customFrom === 'climb' && state === 'play') climbTick(dt);
     if (worldLine && state === 'play' && clock - attemptStart > 1.2) { const n = worldLine; worldLine = 0; if (LINES['w' + n] && comment('w' + n, 0.1, true)) saidOnce.add('w' + (n - 1)); }
     if (narr.restoreAt && clock >= narr.restoreAt && state === 'play') say(A.say);
     const before = Math.floor(narr.shown);
@@ -2579,7 +2686,7 @@
     drawEmbers();
     hits = [];
     if (state === 'setup') drawSetup();
-    else if (state === 'title') { drawTitle(); if (loginCard && clock - titleIn > 1.6) drawLoginCard(); } // the daily card waits until the title has landed
+    else if (state === 'title') { drawTitle(); if (loginCard && clock - titleIn > 1.6) drawLoginCard(); else if (climbMenu) drawClimbMenu(); } // the daily card waits until the title has landed
     else if (state === 'shop') drawShop();
     else if (state === 'trophies') drawTrophies();
     else if (state === 'guide') drawGuide();
@@ -3943,7 +4050,7 @@
       hits.push({ x: 36, y: 22, w: 56, h: 52, fn: pause });
     }
     // one HUD strip: level label, chaos tag and the death streak share a panel
-    const label = li < 0 ? (customFrom === 'daily' ? `DAILY #${custom.daily}` : 'CUSTOM') : endless ? `∞ ROOM ${endless.depth + 1} · CP ${Math.floor(endless.depth / 5) * 5 + 1}` : `W${worldOf(li) + 1} · ${subOf(li) + 1}/${sizeAt(li)}`;
+    const label = li < 0 ? (customFrom === 'daily' ? `DAILY #${custom.daily}` : customFrom === 'climb' && climb ? `${climb.tw.name} · ▲ ${climb.ground} m · best ${climb.best} m` : 'CUSTOM') : endless ? `∞ ROOM ${endless.depth + 1} · CP ${Math.floor(endless.depth / 5) * 5 + 1}` : `W${worldOf(li) + 1} · ${subOf(li) + 1}/${sizeAt(li)}`;
     ctx.font = `400 26px ${DISPLAY}`; let hw = ctx.measureText(label).width + 24; const parts2 = [];
     if (endless) parts2.push([`BEST ${endless.best}`, '#f2c400']); else if (chaos && li >= 0) parts2.push(['CHAOS', '#ff4a3c']);
     if (inverted && state === 'play') parts2.push(['⇄ CONTROLS FLIPPED', '#b26bff']);
@@ -4079,6 +4186,8 @@
       const open = i < unlocked, x = x0 + i * (cw + gap);
       button(x, 596, cw, 40, open ? `${i + 1} · ${w.name}` : `${i + 1} · 🔒`, () => { if (open) { selWorld = i; saveMeta(); } else toast(`Locked. Clear world ${i} first.`); }, open && i === selWorld);
     });
+    button(24, 18, 156, 40, '⚙ SETTINGS', () => { setupBack = true; state = 'setup'; stateT = 0; unlockAudio(); }, false);
+    button(W / 2 - 460, 530, 200, 56, 'TOWERS ▲', () => { climbMenu = true; unlockAudio(); sfx.pop(); }, false);
     button(W / 2 - 460, 648, 110, 40, 'GUIDE', () => { state = 'guide'; stateT = 0; guidePage = 0; unlockAudio(); }, false);
     button(W / 2 - 340, 648, 180, 40, 'SHOP', () => { state = 'shop'; stateT = 0; unlockAudio(); }, false);
     button(W / 2 - 148, 648, 200, 40, 'CREATE A LEVEL', () => { if (window.__editor) { state = 'editor'; stateT = 0; unlockAudio(); window.__editor.open(ED); } }, false);
@@ -4334,7 +4443,7 @@
   addEventListener('resize', resize);
   claimDaily();
   if (MONEY()) { MONEY().onGrant = grantSku; MONEY().init({ release: RELEASE }).catch(() => {}); } // consent first, then ads and the store
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { claimDaily(); if (hidden) { hidden = false; last = performance.now(); acc = 0; requestAnimationFrame(frame); } try { if (ac && ac.state === 'suspended' && !held) ac.resume(); } catch (e) {} } else { hidden = true; if (state === 'play') pause(); try { if (ac) ac.suspend(); } catch (e) {} } }); // backgrounded: no frames, no audio thread
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { claimDaily(); if (hidden) { hidden = false; last = performance.now(); acc = 0; requestAnimationFrame(frame); } try { if (ac && ac.state === 'suspended' && !held && sndMode !== 'off') ac.resume(); } catch (e) {} } else { hidden = true; if (state === 'play') pause(); try { if (ac) ac.suspend(); } catch (e) {} } }); // backgrounded: no frames, no audio thread
   let last = performance.now(), acc = 0, renderAlpha = 1, slowT = 0, hitStop = 0; // slowT: GOAT halo save slow-mo; hitStop: the freeze frame on a death
   let hidden = false, lastRaf = performance.now(), rafEma = 16.7;
   function frame(now) {

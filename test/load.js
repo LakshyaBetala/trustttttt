@@ -26,6 +26,7 @@ module.exports = function load({ storage = new Map() } = {}) {
   }
   run(path.join(www, 'custom.js'));
   run(path.join(www, 'daily.js'));
+  run(path.join(www, 'climb.js'));
   run(path.join(www, 'game.js'));
   run(path.join(__dirname, 'harness.js'));
   const botsDir = path.join(__dirname, 'bots');

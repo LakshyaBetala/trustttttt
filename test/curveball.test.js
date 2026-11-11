@@ -1,6 +1,6 @@
 // World 5 is pinned to v2.3 (the owner's call: hard and unfair is the point, even when a curveball makes an attempt
 // impossible). 1. The level file is the v2.3 file. 2. Curveballs follow the v2.3 rules: every attempt at a World 5 level
-// schedules one, 1-4 s in, with no warning and no back-off however often you die; other worlds roll about 35%.
+// schedules one, 1-4 s in, with no warning and no back-off however often you die. Worlds 1-4 use a fixed plan per level.
 // Run: node test/curveball.test.js
 'use strict';
 const assert = require('assert'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -25,7 +25,13 @@ let lvl = -1; for (let i = w5; i < w5 + n5 && lvl < 0; i++) { ti.start(i, -1); i
 ti.start(lvl, -1); sec(0.9); assert(ti.spiceAt > 0 || ti.state !== 'play', 'never before 1 s');
 ti.start(lvl, -1); sec(4.2); assert(ti.spiceAt === 0 || ti.state !== 'play', 'always fired by 4 s');
 
-// World 1: a roll, not a rule
-let on = 0, off = 0; for (let k = 0; k < 60; k++) { ti.start(2, -1); if (ti.spiceAt > 0) on++; else off++; }
-assert(on > 5 && off > 20, `World 1 should roll about 35% (got ${on}/60)`);
-console.log(`ok: World 5 is the v2.3 file, with a curveball on every attempt on ${always}/${n5} levels (no warning, no back-off)`);
+// Worlds 1-4: each level has a fixed plan (the same on every attempt, so a surprise can be learned), and the share of
+// levels with a curveball climbs world by world
+const share = [];
+for (let w = 0; w < 4; w++) {
+  const s0 = ti.startOf(w), n = ti.sizeOf(w); let on = 0;
+  for (let i = s0; i < s0 + n; i++) { ti.start(i, -1); const a = ti.spiceAt > 0, t1 = ti.spiceAt; ti.start(i, -1); const b = ti.spiceAt > 0; assert.strictEqual(a, b, `level ${i}: the plan must not change between attempts`); if (a) on++; }
+  share.push(on / n);
+}
+assert(share[0] < share[1] && share[1] < share[2] && share[2] < share[3], `curveball share must climb through Worlds 1-4 (got ${share.map(x => Math.round(x * 100) + '%').join(', ')})`);
+console.log(`ok: World 5 is the v2.3 file (curveball every attempt on ${always}/${n5} levels); Worlds 1-4 fixed plans: ${share.map(x => Math.round(x * 100) + '%').join(' < ')}`);
