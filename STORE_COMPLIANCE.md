@@ -40,6 +40,12 @@ Deals, skins, the bundle, Supporter and EVERYTHING show in the shop only once Pl
 
 Play has a single "in-app product" type. Consumable vs non-consumable is decided by the app (`MONEY.SKUS`), not the console.
 
+## Recorded voices and sounds (ElevenLabs)
+- The narrator, the unc, the death sounds and the stream reactions in `www/sfx` (files starting `n_`, `u_`, `d_`, `s_`, `v_`) were generated with ElevenLabs.
+- **Licence, before release:** audio made on ElevenLabs' free plan is for non-commercial use and needs attribution. A game with ads and purchases is commercial, so the account must be on a paid plan (Starter or higher) that includes a commercial licence. Check which plan terms cover clips made earlier on the free plan; if they are not covered, regenerate them on the paid plan with `node --env-file=.env scripts/sounds.js <names>` (about 4,650 credits for all of them).
+- The voices are stock ElevenLabs voices (Liam, Chris), not clones of real people.
+- The API key lives in `game/.env` (git-ignored). It is only used by `scripts/sounds.js` on the dev machine and is never in the app.
+
 ## Google Play
 | Requirement | Status | Note |
 |---|---|---|

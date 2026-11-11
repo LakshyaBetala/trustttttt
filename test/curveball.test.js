@@ -28,6 +28,12 @@ ti.cb.force(0);
 sec(0.5); assert.strictEqual(ti.lagT, 0, 'no effect during the warning');
 sec(0.7); assert(ti.lagT > 0 || ti.cb.at > 0, 'the curveball lands after the warning');
 
+// 2b. the level moves first (its own gravity flip during the warning second): the curveball stands down
+ti.start(lvl, 0); sec(0.4); { const at0 = ti.cb.at; ti.cb.force(2); sec(0.5); ti.cb.gravity(-1); sec(0.8); assert.strictEqual(ti.cb.at, at0, 'a curveball never lands on top of a level flip'); }
+// 2c. a level flip during an UPSIDE DOWN curveball is permanent: the curveball's 2.2 s flip-back must not undo it
+ti.start(lvl, 0); sec(0.4); ti.cb.force(2); sec(1.2);
+if (ti.grav < 0) { ti.cb.gravity(-1); sec(2.6); if (ti.state === 'play') assert.strictEqual(ti.grav, -1, "the level's gravity outlives the curveball's timer"); }
+
 // 3. die right after it: that level goes jokes-only, and stays so after the death reloads it
 ti.place(ti.hero.x, 3000); sec(0.1);
 assert(ti.deaths > 0 && ti.cb.hurt, 'a death within 4 s of a curveball marks the level');

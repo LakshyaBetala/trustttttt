@@ -122,13 +122,19 @@
     if (l.fx === 'omg') { if (!REDUCE) shake = Math.max(shake, 0.45); buzz(40); sfx.pop(); sc.headTo = 2.8; }
     if (l.fx === 'capture') { sc.cap = clock; sfx.zap(); if (!REDUCE) shake = Math.max(shake, 0.5); buzz(60); flash = 0.5; flashCol = '224,49,47'; }
   }
-  function endScene() { const sc = scene; store.set('seen_' + sc.id, true); stopRain(sc); scene = null; sc.after(); }
+  function sceneVox(sc, on) { // story scenes are voiced line by line (v_<scene>_<line>); without the file the typing blips play as before
+    if (sc.vox) { try { sc.vox.g.gain.setTargetAtTime(0, ac.currentTime, 0.03); sc.vox.src.stop(ac.currentTime + 0.15); } catch (e) { /* already over */ } sc.vox = null; }
+    sc.vd = 0; const l = on && sbuf[`v_${sc.id}_${sc.i}`]; if (!l || !l.length || !ac || held) return;
+    wakeAudio(); const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = l[0]; g.gain.value = 0.7; src.connect(g); g.connect(bus()); src.start(ac.currentTime + 0.12);
+    sc.vox = { src, g }; sc.vd = l[0].duration + 0.12; voiceEnd = ac.currentTime + sc.vd;
+  }
+  function endScene() { const sc = scene; store.set('seen_' + sc.id, true); stopRain(sc); sceneVox(sc, false); scene = null; sc.after(); }
   function stopRain(sc) { if (sc && sc.rain) { try { sc.rain.g.gain.setTargetAtTime(0, ac.currentTime, 0.3); sc.rain.src.stop(ac.currentTime + 1.2); } catch (e) {} sc.rain = null; } }
   function sceneNext() {
     const sc = scene; if (!sc) return; const l = sc.lines[sc.i];
     if (sc.shown < l.t.length) { sc.shown = l.t.length; return; } // the first tap finishes the line, the next one moves on
     if (sc.t < 0.35) return;
-    sc.i++; sc.shown = 0; sc.t = 0;
+    sc.i++; sc.shown = 0; sc.t = 0; sc.said = 0; sceneVox(sc, false);
     if (sc.i >= sc.lines.length) { endScene(); return; }
     sceneFx(sc.lines[sc.i]);
   }
@@ -145,12 +151,15 @@
       for (const c of sc.chat) if (!c.pinged && clock >= c.at) { c.pinged = 1; sfx.chat(); }
       if (sc.chat.length > 40) sc.chat.splice(0, sc.chat.length - 40);
     }
+    if (!sc.said) { // give a voice that is still loading (first touch) 0.6 s to arrive before the line starts without it
+      if (sbuf[`v_${sc.id}_${sc.i}`] || !ac || l.who === 'sys' || (sc.hold = (sc.hold || 0) + dt) > 0.6) { sc.said = 1; sc.hold = 0; sceneVox(sc, true); } else return;
+    }
     sc.t += dt;
-    const before = Math.floor(sc.shown); sc.shown = Math.min(l.t.length, sc.shown + dt * (l.who === 'sys' ? 20 : 34));
-    if (Math.floor(sc.shown) > before && l.t[before] && l.t[before] !== ' ' && before % 2 === 0) { // typewriter blips: one voice each
+    const before = Math.floor(sc.shown); sc.shown = Math.min(l.t.length, sc.shown + dt * (sc.vd ? Math.max(9, l.t.length / (sc.vd * 0.9)) : l.who === 'sys' ? 20 : 34));
+    if (!sc.vd && Math.floor(sc.shown) > before && l.t[before] && l.t[before] !== ' ' && before % 2 === 0) { // typewriter blips: one voice each
       if (l.who === 'narr') tone(170 + Math.random() * 30, 150, 0.035, 'square', 0.018); else if (l.who === 'mc') tone(560 + Math.random() * 60, 600, 0.03, 'triangle', 0.022); else tone(80, 70, 0.05, 'sawtooth', 0.02);
     }
-    if (sc.shown >= l.t.length && sc.t > l.t.length / 34 + 2.8) sceneNext(); // auto-advance for readers who just watch
+    if (sc.shown >= l.t.length && sc.t > (sc.vd ? Math.max(sc.vd + 0.7, l.fx ? l.t.length / 34 + 2.2 : 0) : l.t.length / 34 + 2.8)) sceneNext(); // auto-advance for those who just watch: a clear beat after each line
     sc.headV += ((sc.headTo - sc.head) * 90 - sc.headV * 11) * dt; sc.head = Math.max(0, sc.head + sc.headV * dt);
     sc.glitch = Math.max(0, sc.glitch - dt); if (sc.crt) sc.crt += dt;
   }
@@ -710,7 +719,11 @@
   let vScale = 1; // positional one-shots: at() scales every tone/noise it triggers by the source's distance from the hero
   // Recorded props: Kenney "Impact Sounds" (CC0, www/sfx/LICENSE-kenney.txt), decoded once on the first touch.
   // Each play picks a random take and nudges the pitch so repeats never sound copy-pasted.
-  const SAMPLES = { stone: [0, 1, 2, 3, 4].map(n => 'impactMining_00' + n), metal: [0, 1, 2].map(n => 'impactMetal_light_00' + n), metalH: [0, 1, 2].map(n => 'impactMetal_heavy_00' + n), glass: [0, 1, 2].map(n => 'impactGlass_light_00' + n), thud: [0, 1, 2].map(n => 'impactPunch_heavy_00' + n), plate: [0, 1, 2].map(n => 'impactPlate_heavy_00' + n), step: [0, 1, 2, 3, 4].map(n => 'footstep_concrete_00' + n), soft: [0, 1, 2].map(n => 'impactSoft_medium_00' + n) };
+  const SAMPLES = { ...Object.fromEntries(Object.keys(SCENES).flatMap(id => SCENES[id].map((l, k) => (l.who === 'sys' ? '' : `v_${id}_${k}`))).filter(Boolean).map(n => [n, [n]])), stone: [0, 1, 2, 3, 4].map(n => 'impactMining_00' + n), metal: [0, 1, 2].map(n => 'impactMetal_light_00' + n), metalH: [0, 1, 2].map(n => 'impactMetal_heavy_00' + n), glass: [0, 1, 2].map(n => 'impactGlass_light_00' + n), thud: [0, 1, 2].map(n => 'impactPunch_heavy_00' + n), plate: [0, 1, 2].map(n => 'impactPlate_heavy_00' + n), step: [0, 1, 2, 3, 4].map(n => 'footstep_concrete_00' + n), soft: [0, 1, 2].map(n => 'impactSoft_medium_00' + n),
+    // ElevenLabs (scripts/sounds.js): one sound per way to die, the stream's reactions, the narrator (19, streamer), the unc (31)
+    ...Object.fromEntries(['d_slice', 'd_impale', 'd_zap', 'd_melt', 'd_ice', 'd_blast', 'd_fall', 'd_flat', 'd_glitch', 's_airhorn', 's_scratch', 's_ooh', 's_cheer', 's_crt',
+      'n_r1a', 'n_r1b', 'n_r3', 'n_r5a', 'n_r5b', 'n_r7', 'n_r10a', 'n_r10b', 'n_r12', 'n_r15', 'n_r20', 'n_r25', 'n_r30', 'n_w1', 'n_w2', 'n_w3', 'n_w4', 'n_t1', 'n_t2', 'n_run', 'n_ko', 'n_idle', 'n_close'].map(n => [n, [n]])),
+    n_l: [1, 2, 3, 4, 5].map(n => 'n_l' + n), n_wc: ['n_wc1', 'n_wc2'], u_g: [3, 4, 5, 6].map(n => 'u_g' + n), u_l: [1, 2, 3, 4, 5, 6].map(n => 'u_' + n) };
   const sbuf = {}; let samplesAsked = false;
   function loadSamples() {
     if (samplesAsked || !ac || typeof fetch !== 'function') return; samplesAsked = true;
@@ -720,6 +733,25 @@
     const l = sbuf[k]; if (!ac || !l || !l.length) return false; if (vScale < 0.03) return true; wakeAudio();
     const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = l[(Math.random() * l.length) | 0]; src.playbackRate.value = rate * (0.94 + Math.random() * 0.12);
     g.gain.value = vol * vScale; src.connect(g); g.connect(bus()); src.start(ac.currentTime + when); return true;
+  }
+  // Voice rules (the whole mix follows them):
+  //  1. One voice at a time. A new line needs 1.2 s of quiet after the last one, or it is skipped (the bubble still shows).
+  //  2. A death plays in order: the prop's own sound at once, the unc's short grunt under it, then after 0.9 s at most one
+  //     voice line. Which one is decided by the death count on the level, never by chance: the narrator's count lines
+  //     (1, 3, 5, 7, 10...), the unc every 4th death, a narrator laugh on the other even deaths.
+  //  3. A voiced bubble waits for the voice, types at the speed he talks (no typing tick under speech), and stays until
+  //     0.6 s after he is done.
+  //  4. Nothing plays under an ad, in the background, or in bot runs.
+  let voiceEnd = 0, voiceN = 0;
+  function voice(k, vol = 0.55, when = 0, force = false) { // returns the line's length in seconds, 0 if it stays quiet
+    const l = sbuf[k]; if (!ac || !l || !l.length || held || window.__tiBot) return 0;
+    wakeAudio(); const t = ac.currentTime + when; if (!force && t < voiceEnd + 1.2) return 0;
+    const buf = l[voiceN++ % l.length], src = ac.createBufferSource(), g = ac.createGain(); src.buffer = buf; g.gain.value = vol; src.connect(g); g.connect(bus()); src.start(t);
+    voiceEnd = t + buf.duration; return buf.duration;
+  }
+  function speak(k, when = 0.9, force = false) { // the narrator says the line that is in his bubble
+    const d = voice(k, 0.6, when, force); if (!d) return false;
+    narr.voiced = true; narr.wait = when; narr.cps = Math.max(12, narr.text.length / (d * 0.85)); narr.restoreAt = clock + when + d + 0.6; return true;
   }
   let lastSound = 0; // performance.now() of the last sound: a silent menu lets the audio stream sleep (big battery win on Android)
   const wakeAudio = () => { lastSound = performance.now(); if (ac.state === 'suspended' && !held && document.visibilityState === 'visible' && !(typeof OfflineAudioContext !== 'undefined' && ac instanceof OfflineAudioContext)) ac.resume(); }; // never resume an offline render mid-callback (renderSfx)
@@ -826,7 +858,7 @@
   }
 
   // W5's last level: dying within a few tiles of the real exit gets the slow-mo, the zoom, the stamp and a crying narrator
-  let soClose = null, menHide = 0;
+  let soClose = null, menHide = 0, trollAt = -9;
   // World grades: deaths in a world since you last cleared it
   const wDeaths = store.get('wd', []), gradeOf = (d, n) => (d <= Math.ceil(n / 2) ? 'S' : d <= n * 2 ? 'A' : d <= n * 5 ? 'B' : 'C');
   const GRADE_LINE = { S: 'S TIER · the traps filed a complaint', A: 'A · lowkey cracked', B: 'B · mid, but it cleared', C: 'C · you passed. the floor did not.' };
@@ -1252,7 +1284,7 @@
     if (!cbSafe()) { spiceAt = clock + 0.25; return; } // try again in a beat
     spiceAt = 0; spicePick = -1; say(CB_WARN[g]); narr.restoreAt = clock + 3; mood('sus', 1.4); chatEvent('vote');
     for (let k = 0; k < 3; k++) G.later(k * 0.33, () => { sfx.tick(); texts.push({ t: String(3 - k), x: p.x + p.w / 2, y: p.y - 34, life: 0.32, col: '#f2c400', size: 30, vy: -20 }); });
-    G.later(1.0, () => { if (state !== 'play') return; cbAt = clock; SPICE_DAILY[g](); });
+    G.later(1.0, () => { if (state !== 'play' || laser || riser || grav < 0 || inverted) return; cbAt = clock; SPICE_DAILY[g](); }); // the level moved first: the curveball stands down
   }
   let manifest = 0, rewinding = false, rewindCard = null; // Delulu: a charged MANIFEST (one every 10 deaths), spent by a death on level 3+
   let lives = 0; // one save per world run (GOAT halo / Menace terror), armed when a world starts from level 1
@@ -1366,7 +1398,7 @@
     const w = worldOf(li);
     { const d = wDeaths[w] || 0, g = gradeOf(d, sizeOf(w)), best = store.get('grades', {}); lastGrade = { g, d, best: best[w] }; if (!best[w] || 'SABC'.indexOf(g) < 'SABC'.indexOf(best[w])) { best[w] = g; store.set('grades', best); } wDeaths[w] = 0; store.set('wd', wDeaths); }
     store.set('adSaved', adSavedSet().filter(x => x !== w)); wcDoubled = false; if (w === 0 && !store.get('w1At', 0)) store.set('w1At', Date.now());
-    state = 'worldclear'; stateT = 0; fade = 0;
+    state = 'worldclear'; stateT = 0; fade = 0; sample('s_airhorn', 0.26, 1, 0.25); voice('n_wc', 0.6, 1.7, true); // the stream celebrates, then he admits it
     if (w + 2 > unlocked) unlocked = Math.min(WORLDS.length, w + 2);
     const firstW = !cleared.includes('w' + w), gainW = (firstW ? WORLD_AURA : RECLEAR_AURA) + (chaos ? 10 : 0); lastWorldGain = gainW; wcSpark = false; chaos = false;
     if (firstW) cleared.push('w' + w);
@@ -1615,7 +1647,7 @@
     const tails = FEAR_TAILS[tier], out = tier >= 2 ? t.replace(/^(\W*)([A-Za-z])/, (m, a, c) => `${a}${c}-${c.toLowerCase()}`) : t;
     return out + tails[hash(li, t.length, 5) % tails.length];
   }
-  function say(text, raw) { if (narrGone && !raw) return; narr.text = raw ? text : fearful(text); narr.shown = 0; narr.restoreAt = 0; }
+  function say(text, raw) { if (narrGone && !raw) return; narr.text = raw ? text : fearful(text); narr.shown = 0; narr.restoreAt = 0; narr.voiced = false; narr.wait = 0; narr.cps = 45; }
   let nbMemo = { t: null, b: null };
   function narrBox() {
     if (nbMemo.t === narr.text && nbMemo.b) { ctx.font = `700 ${nbMemo.b.size}px ${FONT}`; return nbMemo.b; } // same line: same box
@@ -1653,7 +1685,7 @@
       const q = { x: tx * T + T / 2, y: ty * T + T / 2, md: 0, mt: 0, fake: false, troll: false, dead: false };
       portals.push(q); burst(q.x, q.y, 20, ['#3ef2ff', '#b26bff', '#ffffff']); sfx.whoosh();
     },
-    gravity(g) { grav = g; p.onGround = false; p.coyote = 0; p.ride = null; sfx.flip(); chatEvent('flip'); },
+    gravity(g) { grav = g; gravT = 0; p.onGround = false; p.coyote = 0; p.ride = null; sfx.flip(); chatEvent('flip'); },
     invert(v) { inverted = v; invT = 0; sfx.flip(); if (v) chatEvent('invert'); },
     invertFor(sec) { inverted = true; invT = invMax = sec; sfx.flip(); buzz(40); chatEvent('invert'); }, // flips back by itself (the ⇄ tag counts down)
     crusher(cx) { const w = 90; crushers.push({ x: clamp(cx - w / 2, T, W - T - w), y: -100, w, h: 70, vy: 1200, wait: 0, landed: false }); },
@@ -1693,7 +1725,7 @@
 
   let custom = null, customFrom = 'title';
   function loadLevel(i) {
-    li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0; chatEvent('start'); bossKO = 0; cbAt = -9;
+    li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0; chatEvent('start'); bossKO = 0; cbAt = -9; trollAt = -9;
     if (resUp) { resUp = false; resScale = Math.min(resCeil, resScale / 0.85); store.set('resScale', resScale); resize(); }
     cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
     const wasRewind = rewinding;
@@ -1884,7 +1916,7 @@
     if (li >= 0 && !window.__tiBot) { // live commentary: standing around, pacing
       idleT = p.onGround && Math.abs(p.vx) < 5 ? idleT + dt : 0;
       if (idleT > 30 && state === 'play' && moved && li >= 0) unlock('afk');
-      if (idleT > 5 && !idleSaid) { idleSaid = true; say(['you good?', "the level won't solve itself. move.", "afk? the traps aren't.", 'take your time. the traps are patient.'][deaths % 4]); narr.restoreAt = clock + 3; }
+      if (idleT > 5 && !idleSaid) { idleSaid = true; say(['you good?', "the level won't solve itself. move.", "afk? the traps aren't.", 'take your time. the traps are patient.'][deaths % 4]); narr.restoreAt = clock + 3; if (deaths % 4 === 0) speak('n_idle', 0.1); }
       if (p.onGround && Math.abs(p.vx) > 60 && (!flips.length || Math.sign(p.vx) !== flips[flips.length - 1].d)) { flips.push({ d: Math.sign(p.vx), t: clock }); if (flips.length > 8) flips.shift(); }
       if (!paceSaid && flips.length >= 6 && clock - flips[0].t < 5) { paceSaid = true; say(["pacing won't help. it's the other way.", 'left, right, left. the door is still there.'][deaths % 2]); narr.restoreAt = clock + 3; }
     }
@@ -2017,7 +2049,7 @@
             if (!roof) { crushers.push({ x: clamp(hx - 46, 4, LW - 96), y: h.by + 34, w: 92, h: 38, wait: 0.9, vy: 0, shatter: true, text: BOSS_WORDS[(h.n = (h.n || 0) + 1) % BOSS_WORDS.length] }); h.cast = clock; mood('laugh', 0.6); sfx.pop(); }
           }
         } else {
-          if (!h.p2) { h.p2 = clock; h.bx = LW - 60; h.by = hy; shake = Math.max(shake, 0.8); sfx.slam(); buzz(90); mood('shock', 99); burst(h.bx, h.by, 40, ['#e0312f', '#ff8f78', '#1a0a0a']); h.flee = !!PK().fear; chatEvent(h.flee ? 'flee' : 'boss'); G.later(1.3, () => G.card(h.flee ? 'PHASE 2 · HE RUNS' : 'PHASE 2 · HE HUNTS', h.flee ? 'touch him. he faints.' : 'ceiling. spawn. do not look back.')); if (h.flee) G.later(1.0, () => { say('NOPE. nope nope nope. YOU chase ME now?? i did not sign up for this.'); narr.restoreAt = clock + 3; }); }
+          if (!h.p2) { h.p2 = clock; h.bx = LW - 60; h.by = hy; shake = Math.max(shake, 0.8); sfx.slam(); buzz(90); mood('shock', 99); burst(h.bx, h.by, 40, ['#e0312f', '#ff8f78', '#1a0a0a']); h.flee = !!PK().fear; if (!h.flee) voice('n_run', 0.65, 0.3, true); chatEvent(h.flee ? 'flee' : 'boss'); G.later(1.3, () => G.card(h.flee ? 'PHASE 2 · HE RUNS' : 'PHASE 2 · HE HUNTS', h.flee ? 'touch him. he faints.' : 'ceiling. spawn. do not look back.')); if (h.flee) G.later(1.0, () => { say('NOPE. nope nope nope. YOU chase ME now?? i did not sign up for this.'); narr.restoreAt = clock + 3; }); }
           if (h.flee) { // Menace: the hunt flips. he runs, you chase; touch him and he faints
             h.lethal = false;
             if (!h.caught) { const dx = h.bx - hx, dy = h.by - hy, d = Math.hypot(dx, dy) || 1, sp = 150 * fs; h.bx = clamp(h.bx + dx / d * sp * dt, 50, LW - 50); h.by = clamp(h.by + dy / d * sp * dt, 50, LH - 50);
@@ -2102,7 +2134,7 @@
       if (dx * dx + dy * dy >= 26 * 26) continue;
       if (q.troll) {
         q.dead = true; burst(q.x, q.y, 30, ['#3ef2ff', '#b26bff', '#ffffff']); sfx.win(); flash = 0.8; flashCol = '255,255,255';
-        if (A.onTroll) A.onTroll(s, view(), G); chatEvent('moved');
+        if (A.onTroll) { A.onTroll(s, view(), G); trollAt = clock; sample('s_scratch', 0.35); } chatEvent('moved');
         continue;
       }
       if (q.fake) {
@@ -2222,7 +2254,7 @@
     else { aura--; saveMeta(); floatText(aura < 0 ? `−1 AURA · debt ${aura}` : '−1 AURA', '#e0312f'); }
     if (A.ghost) ghostPrev = ghostCur;
     const dk = deathAnim(reason);
-    shake = 0.7; flash = 0.6; flashCol = '255,46,99'; sfx.die(); buzz(45); hitStop = 0.06; // a lighter flash: the prop's own animation is the show
+    shake = 0.7; flash = 0.6; flashCol = '255,46,99'; if (sample('d_' + dk, 0.5)) { vScale = 0.4; sfx.die(); vScale = 1; } else sfx.die(); if (skin !== 'npc') sample('u_g', 0.2, 1, 0.06); buzz(45); hitStop = 0.06; // a lighter flash: the prop's own animation is the show
     deathFx = { x: p.x + p.w / 2, y: p.y + p.h / 2, foot: p.y + p.h, t: clock, word: STAMP[reason] || 'COOKED', kind: dk, face: p.face };
     if (li >= 0) { const m = deathMarks.get(li) || []; m.push({ x: clamp(p.x + p.w / 2, 12, W - 12), y: clamp(p.y + p.h / 2, 70, H - 14) }); if (m.length > 12) m.shift(); deathMarks.set(li, m); } // pit deaths mark the floor edge
     let line;
@@ -2238,7 +2270,14 @@
     else if (skin === 'menace') line = TAUNTS_MENACE[(deaths + levelDeaths) % TAUNTS_MENACE.length];
     else { let i; do i = Math.floor(Math.random() * TAUNTS.length); while (i === lastTaunt); lastTaunt = i; line = TAUNTS[i]; }
     if (soClose) { line = ['all five worlds for THIS? cry about it. then retry.', 'the final boss is a skill check. you did not pass.', 'so close. so cooked. run it back, unc.', 'imagine getting this far to play like that.', 'i was nervous for a second. i am not anymore.'][deaths % 5]; mood('laugh', 5); }
+    const counted = !soClose && RAGE[levelDeaths] && line === RAGE[levelDeaths], fooled = !counted && !soClose && !ft && skin !== 'menace' && clock - trollAt < 6;
+    if (fooled) line = ['you really trusted that?', 'aww. trust issues yet?'][deaths % 2]; // dying right after a fake exit
     say(line, ft > 0 && skin !== 'menace'); narr.hidden = false; narr.restoreAt = clock + 2.0;
+    if (soClose) { sample('s_ooh', 0.3, 1, 0.2); if (deaths % 5 === 2) speak('n_close', 1.2); }
+    else if (counted) speak('n_r' + levelDeaths + (levelDeaths === 1 || levelDeaths === 5 || levelDeaths === 10 ? 'ab'[deaths % 2] : ''));
+    else if (fooled) speak('n_t' + (deaths % 2 + 1));
+    else if (levelDeaths % 4 === 0) voice('u_l', 0.55, 0.9); // the unc has opinions
+    else if (levelDeaths % 2 === 0 && skin !== 'menace') voice('n_l', 0.45, 0.9);
     chatEvent('death', reason);
   }
 
@@ -2247,14 +2286,14 @@
     state = 'win'; stateT = 0; winQ = q; winFrom = { x: p.x + p.w / 2, y: p.y + p.h / 2 }; mood('shock', 2);
     if (li >= 0) { // commentary on how it went
       const t = clock - attemptStart;
-      if (levelDeaths === 0 && !cleared.includes(li)) say(['first try?? sus.', 'first try. the devs are reviewing the footage.', 'no deaths. who taught you that.'][deaths % 3]);
+      if (levelDeaths === 0 && !cleared.includes(li)) { say(['first try?? sus.', 'first try. the devs are reviewing the footage.', 'no deaths. who taught you that.'][deaths % 3]); speak('n_w' + (deaths % 3 + 1), 0.5); }
       else if (levelDeaths >= 10) say(`${levelDeaths} deaths. you earned that door. barely.`);
-      else if (t < 4) say('speedrunner behaviour. suspicious.');
+      else if (t < 4) { say('speedrunner behaviour. suspicious.'); speak('n_w4', 0.5); }
       else if (skin === 'menace') say(MENACE_WIN[(deaths + li) % MENACE_WIN.length]); // scared hype instead of silence
       narr.restoreAt = clock + 2.5;
     }
     sfx.win(); flash = 0.8; flashCol = '255,255,255';
-    if (li >= 0 && L.outro === 'end') { bossKO = clock; hitStop = 0.2; shake = 1.2; flash = 1; flashCol = '224,49,47'; buzz(140); say('no. NO. my stream— chat do NOT clip this.'); mood('shock', 3); G.later(0.05, () => { sfx.slam(); sfx.boom(); }); G.later(0.6, () => sfx.shatter()); for (let q = 0; q < 6; q++) chatSay(['W', 'WWWWWW', 'HE DID IT', 'BOSS DISCONNECTED 😭', 'W UNC', 'clip it CLIP IT'], 0.3 + q * 0.22); }
+    if (li >= 0 && L.outro === 'end') { bossKO = clock; hitStop = 0.2; shake = 1.2; flash = 1; flashCol = '224,49,47'; buzz(140); say('no. NO. my stream— chat do NOT clip this.'); speak('n_ko', 0.5, true); mood('shock', 3); G.later(0.05, () => { sfx.slam(); sfx.boom(); }); G.later(0.6, () => sfx.shatter()); sample('s_cheer', 0.3, 1, 1.1); sample('s_crt', 0.4, 1, 5.4); for (let q = 0; q < 6; q++) chatSay(['W', 'WWWWWW', 'HE DID IT', 'BOSS DISCONNECTED 😭', 'W UNC', 'clip it CLIP IT'], 0.3 + q * 0.22); }
     if (li >= 0 && !endless && !cleared.includes(li)) { cleared.push(li); aura += SUB_AURA; saveMeta(); floatText(`+${SUB_AURA} AURA · first clear`, '#f2c400'); unlock('first_clear'); }
     if (li >= 0) { if (moved && clock - moveStart < 3 && subOf(li) > 0) unlock('speed'); if (bump('subs') >= 100) unlock('sub100'); } // campaign only; timed from the first input
     motes(q.x, q.y - 10, 26);
@@ -2306,9 +2345,9 @@
   function updateNarr(dt) {
     if (narr.restoreAt && clock >= narr.restoreAt && state === 'play') say(A.say);
     const before = Math.floor(narr.shown);
-    narr.shown = Math.min(narr.text.length, narr.shown + dt * 45);
+    if (narr.wait > 0) narr.wait -= dt; else narr.shown = Math.min(narr.text.length, narr.shown + dt * (narr.cps || 45));
     const now = Math.floor(narr.shown);
-    if (now > before && now % 2 === 0 && narr.text[now - 1] !== ' ') sfx.tick();
+    if (now > before && now % 2 === 0 && narr.text[now - 1] !== ' ' && !narr.voiced) sfx.tick();
   }
 
   // narrator box dock: 0 = top, 1 = bottom. It falls to the bottom when gravity flips or the hero climbs high, on a soft spring
@@ -4089,13 +4128,13 @@
       };
       if (together) out.push(await one(names)); else for (const n of names) out.push(await one([n]));
       return out;
-    }, get sfxNames() { return Object.keys(sfx); }, get res() { return { scale: resScale, dpr }; }, get grav() { return grav; }, scene: id => playScene(id, toTitle), get dark() { return darkT; }, get sceneLine() { return scene ? scene.i : -1; }, get sceneId() { return scene && scene.id; }, key: (code, down) => (down ? onKeyDown : onKeyUp)({ code, preventDefault() {} }), render: () => render(), get skins() { return SKINS; }, get texts() { return texts; }, get parts() { return parts; },
+    }, get sfxNames() { return Object.keys(sfx); }, get res() { return { scale: resScale, dpr }; }, get grav() { return grav; }, scene: id => playScene(id, toTitle), get sceneV() { return scene && { i: scene.i, vd: +(scene.vd || 0).toFixed(2), t: +scene.t.toFixed(2) }; }, get dark() { return darkT; }, get sceneLine() { return scene ? scene.i : -1; }, get sceneId() { return scene && scene.id; }, key: (code, down) => (down ? onKeyDown : onKeyUp)({ code, preventDefault() {} }), render: () => render(), get skins() { return SKINS; }, get texts() { return texts; }, get parts() { return parts; },
     get stateT() { return stateT; }, get lagT() { return lagT; }, get fade() { return fade; },
     variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return sizeOf(0); }, worldOf, subOf, sizeOf, startOf,
     get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
     get shieldT() { return shieldT; }, perk: PERK, get chasing() { return !!(laser || riser); }, get lockedIn() { return lockT < 0.15; }, get lives() { return lives; }, get lockDeaths() { return lockDeaths; }, get charge() { return { rewind: rwC }; }, get lockOn() { return !!lockedIn(); }, get chaser() { return laser ? { pos: laser.x, delay: laser.delay } : riser ? { pos: riser.y, delay: riser.delay } : null; }, get halo() { return lives > 0; }, get manifest() { return manifest; }, get hazardsFear() { return bullets.some(b => b.fear && clock - b.fear < 0.05) || hazards.some(h => h.fear && clock - h.fear < 0.05); },
     get ach() { return ACH; }, unlock, spice: i => SPICE.concat(SPICE_DAILY)[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; }, redeem, deal: () => dailyDeal(), endless: () => startEndless(), endlessNext: () => endlessNext(), get endlessRun() { return endless && { ...endless }; }, get tempo() { return tempo(); },
-    cb: { safe: () => cbSafe(), force: g => { spicePick = SPICE.length + g; spiceUntil = clock + 8; spiceTick(); }, get hurt() { return cbHurt.has(li); }, get at() { return cbAt; }, get pending() { return spiceAt; } }, // tests: curveball fairness
+    cb: { safe: () => cbSafe(), force: g => { spicePick = SPICE.length + g; spiceUntil = clock + 8; spiceTick(); }, get hurt() { return cbHurt.has(li); }, get at() { return cbAt; }, get pending() { return spiceAt; }, gravity: g => G.gravity(g) }, // tests: curveball fairness
     winNow: () => win({ x: p.x + p.w / 2, y: p.y }),
     kill: reason => die(reason), // tests: die of a given cause (death animations) // tests: clear the current level from where the hero stands
     endNow: () => { state = 'end'; stateT = 0; fade = 1; endBurst = 0; say('You beat it. All of it. I have nothing. Go outside.'); },

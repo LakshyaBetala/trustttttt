@@ -350,7 +350,7 @@
           onTroll(s, p, G) { s.t = 1; G.card('WORLD CLEARED', '"lol no"'); G.gravity(-1); G.invertFor(2.2); G.addPortal(2, 1); G.riser(200, 1.0); G.say('Real one is at spawn. On the ceiling. Hands flipped for a sec. The moat rises anyway.'); },
         },
         {
-          onTroll(s, p, G) { trollBack(s, G, -450); G.gravity(-1); G.addPortal(2, 1); G.invertFor(2.2); G.say('Real one is at spawn. Ceiling. Hands flipped for a sec. Wall behind you. Lock in.'); },
+          onTroll(s, p, G) { trollBack(s, G, -450); G.gravity(-1); G.addPortal(2, 1); G.invert(true); s.inv = 1; G.say('Real one is at spawn. Ceiling. Controls flipped. Wall behind you. Lock in.'); },
         },
       ],
     },
@@ -477,7 +477,7 @@
         },
         {
           say: 'Say less. The balcony exit is real. Controls stay normal. Clean slate. For both of us.',
-          onTroll(s, p, G) { s.t = 1; G.card('YOU WIN', '"i checked. i lied."'); G.gravity(-1); G.addPortal(2, 1); G.riser(160, 1.0); G.invertFor(2.2); G.say('Last lie. Spawn. Ceiling. Hands flipped for a sec. And I am right behind you.'); },
+          onTroll(s, p, G) { s.t = 1; G.card('YOU WIN', '"i checked. i lied."'); G.gravity(-1); G.addPortal(2, 1); G.riser(160, 1.0); G.invert(true); s.inv = 1; G.say('Last lie. Spawn. Ceiling. Left is right. And I am right behind you.'); },
         },
       ],
     },
