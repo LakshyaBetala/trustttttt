@@ -1345,30 +1345,6 @@
     () => { const kind = levelDeaths >= 4 ? 'easy' : 'rate'; G.popup(kind, p.x + p.w / 2 + 260, 0.8); G.later(3.3, () => { const i = blocks.findIndex(b => b.kind === kind); if (i >= 0) { burst(blocks[i].x + blocks[i].w / 2, blocks[i].y + blocks[i].h / 2, 12, ['#f4f1ff']); blocks.splice(i, 1); sfx.pop(); } }); }, // closes itself: never a permanent wall
     () => upsideDown(8),
   ];
-  // A curveball that touches the game is a surprise, never a coin-flip death: it waits for a calm moment (on the ground,
-  // no chase, nothing lethal within reach), chat "votes" it in ~1 s ahead, and once one has killed you on this level
-  // (or after 4 deaths) the level only gets jokes.
-  const CB_WARN = ['chat voted: LAG SPIKE. hold still.', 'chat voted: AD BREAK. it lands ahead of you.', 'chat voted: UPSIDE DOWN. plant your feet.'];
-  let spicePick = -1, spiceUntil = 0, cbAt = -9; const cbHurt = new Set(); // levels where a curveball has killed you (this session)
-  const triesHere = () => (li >= 0 ? lockDeaths[li] || 0 : levelDeaths); // a W5 death reloads the level (levelDeaths resets), so count per level for the session
-  function cbSafe() {
-    if (!p.onGround || laser || riser || grav < 0 || inverted || crushers.length) return false;
-    const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
-    for (const h of hazards) if (h.r && Math.hypot(h.bx - cx, h.by - cy) < 260) return false;
-    for (const b of bullets) if (Math.abs(b.x - cx) < 340 && Math.abs(b.y - cy) < 160) return false;
-    for (const sp of spikes) if (Math.abs((sp.x + 0.5) * T - cx) < 3 * T && Math.abs((sp.y + 0.5) * T - cy) < 2 * T) return false;
-    return true;
-  }
-  function spiceTick() {
-    const big = (li < 0 && customFrom === 'daily') || (li >= 0 && worldOf(li) === WORLDS.length - 1) || (endless && endless.depth >= 5);
-    if (spicePick < 0) { const n = SPICE.length + (big ? SPICE_DAILY.length : 0); spicePick = Math.floor(Math.random() * n); spiceUntil = clock + 8; }
-    const g = spicePick - SPICE.length;
-    if (g < 0 || cbHurt.has(li) || triesHere() >= 4 || clock > spiceUntil) { spiceAt = 0; SPICE[g < 0 ? spicePick : Math.floor(Math.random() * SPICE.length)](); spicePick = -1; return; } // jokes never hurt
-    if (!cbSafe()) { spiceAt = clock + 0.25; return; } // try again in a beat
-    spiceAt = 0; spicePick = -1; say(CB_WARN[g]); narr.restoreAt = clock + 3; mood('sus', 1.4); chatEvent('vote');
-    for (let k = 0; k < 3; k++) G.later(k * 0.33, () => { sfx.tick(); texts.push({ t: String(3 - k), x: p.x + p.w / 2, y: p.y - 34, life: 0.32, col: '#f2c400', size: 30, vy: -20 }); });
-    G.later(1.0, () => { if (state !== 'play' || laser || riser || grav < 0 || inverted) return; cbAt = clock; SPICE_DAILY[g](); }); // the level moved first: the curveball stands down
-  }
   let manifest = 0, rewinding = false, rewindCard = null; // Delulu: a charged MANIFEST (one every 10 deaths), spent by a death on level 3+
   let lives = 0; // one save per world run (GOAT halo / Menace terror), armed when a world starts from level 1
   let shieldT = 0, lockT = 99; // GOAT shield seconds left; Sigma LOCK IN: seconds since a hazard was last in range (drives the rings), no time scaling anywhere
@@ -1795,7 +1771,7 @@
       const q = { x: tx * T + T / 2, y: ty * T + T / 2, md: 0, mt: 0, fake: false, troll: false, dead: false };
       portals.push(q); burst(q.x, q.y, 20, ['#3ef2ff', '#b26bff', '#ffffff']); sfx.whoosh();
     },
-    gravity(g) { grav = g; gravT = 0; p.onGround = false; p.coyote = 0; p.ride = null; sfx.flip(); chatEvent('flip'); },
+    gravity(g) { grav = g; p.onGround = false; p.coyote = 0; p.ride = null; sfx.flip(); chatEvent('flip'); },
     invert(v) { inverted = v; invT = 0; sfx.flip(); if (v) chatEvent('invert'); },
     invertFor(sec) { inverted = true; invT = invMax = sec; sfx.flip(); buzz(40); chatEvent('invert'); }, // flips back by itself (the ⇄ tag counts down)
     crusher(cx) { const w = 90; crushers.push({ x: clamp(cx - w / 2, T, W - T - w), y: -100, w, h: 70, vy: 1200, wait: 0, landed: false }); },
@@ -1835,7 +1811,7 @@
 
   let custom = null, customFrom = 'title';
   function loadLevel(i) {
-    li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0; chatEvent('start'); bossKO = 0; cbAt = -9; trollAt = -9; if (i >= 0 && subOf(i) === 0 && !saidOnce.has('w' + worldOf(i))) worldLine = worldOf(i) + 1;
+    li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0; chatEvent('start'); bossKO = 0; trollAt = -9; if (i >= 0 && subOf(i) === 0 && !saidOnce.has('w' + worldOf(i))) worldLine = worldOf(i) + 1;
     if (resUp) { resUp = false; resScale = Math.min(resCeil, resScale / 0.85); store.set('resScale', resScale); resize(); }
     cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
     const wasRewind = rewinding;
@@ -1868,9 +1844,9 @@
     const w5 = li >= 0 && worldOf(li) === WORLDS.length - 1; upsideRuns = 0;
     // the same traps every time you play a level (rolled once per player); only Chaos Run (opt-in) re-rolls per attempt
     variantIdx = vs.length ? (forcedVariant >= 0 ? forcedVariant % vs.length : endless ? hash(runSeed, li, endless.depth) % vs.length : chaos ? hash(runSeed, li, levelDeaths) % vs.length : hash(playerSeed, li, 0) % vs.length) : 0; // Chaos: a fresh variant every attempt
-    attemptStart = clock; spicePick = -1; idleT = 0; flips = []; idleSaid = false; paceSaid = false;
+    attemptStart = clock; idleT = 0; flips = []; idleSaid = false; paceSaid = false;
     mercy = false; // removed: a level must have the same traps every time // the panic level: suddenly nothing is there
-    spiceAt = (li >= 0 || customFrom === 'daily') && forcedVariant < 0 && !window.__tiBot && (chaos || (w5 && triesHere() % 2 === 0) || customFrom === 'daily' || Math.random() < 0.35) && !L.intro && !L.absent ? clock + 1 + Math.random() * 3 : 0; // humans only: bots verify the base level
+    spiceAt = (li >= 0 || customFrom === 'daily') && forcedVariant < 0 && !window.__tiBot && (chaos || w5 || customFrom === 'daily' || Math.random() < 0.35) && !L.intro && !L.absent ? clock + 1 + Math.random() * 3 : 0; // humans only: bots verify the base level
     A = Object.assign({}, L, vs[variantIdx] || {});
     if (mercy) { A = Object.assign({}, A, { hazards: [], tick: null, onJump: null, onTroll: L.onTroll, say: ['…this one is free. no trap. i swear.', 'nothing here. walk. yes it is suspicious.', 'free level. why are you not moving.'][deaths % 3] }); }
     grid = (A.map || L.map).map(r => r.split(''));
@@ -2022,7 +1998,7 @@
       skinFx(0.025);
     }
     if (A.ghost) { ghostCur.push(Math.round(p.x), Math.round(p.y)); ghostI++; }
-    if (spiceAt && clock >= spiceAt) spiceTick(); // fires once per attempt: World 5 gets at most one
+    if (spiceAt && clock >= spiceAt) { spiceAt = 0; const pool = (li < 0 && customFrom === 'daily') || (li >= 0 && worldOf(li) === WORLDS.length - 1) || (endless && endless.depth >= 5) ? SPICE.concat(SPICE_DAILY) : SPICE; pool[Math.floor(Math.random() * pool.length)](); } // spiceAt fires once per attempt: World 5 gets at most one
     if (li >= 0 && !window.__tiBot) { // live commentary: standing around, pacing
       idleT = p.onGround && Math.abs(p.vx) < 5 ? idleT + dt : 0;
       if (idleT > 30 && state === 'play' && moved && li >= 0) unlock('afk');
@@ -2352,7 +2328,6 @@
       return;
     }
     state = 'dead'; stateT = 0; flipT = 0; darkT = 0; lagT = 0; mood('laugh', 1.6);
-    if (clock - cbAt < 4) cbHurt.add(li); // a curveball just got you: this level only gets jokes from now on
     if (li >= 0 && L.outro === 'end') soClose = { px: p.x + p.w / 2, py: p.y + p.h / 2, qx: p.x + p.w / 2, qy: p.y + p.h / 2 }; // the last level: every death is a slow-mo kill
     if (li >= 0 && !endless) { const w = worldOf(li); wDeaths[w] = (wDeaths[w] || 0) + 1; store.set('wd', wDeaths); }
     deaths++; levelDeaths++; runDeaths++; store.set('deaths', deaths); if (li >= 0) lockDeaths[li] = (lockDeaths[li] || 0) + 1;
@@ -4253,7 +4228,7 @@
     get state() { return state; }, get li() { return li; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
     get shieldT() { return shieldT; }, perk: PERK, get chasing() { return !!(laser || riser); }, get lockedIn() { return lockT < 0.15; }, get lives() { return lives; }, get lockDeaths() { return lockDeaths; }, get charge() { return { rewind: rwC }; }, get lockOn() { return !!lockedIn(); }, get chaser() { return laser ? { pos: laser.x, delay: laser.delay } : riser ? { pos: riser.y, delay: riser.delay } : null; }, get halo() { return lives > 0; }, get manifest() { return manifest; }, get hazardsFear() { return bullets.some(b => b.fear && clock - b.fear < 0.05) || hazards.some(h => h.fear && clock - h.fear < 0.05); },
     get ach() { return ACH; }, unlock, spice: i => SPICE.concat(SPICE_DAILY)[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; }, redeem, deal: () => dailyDeal(), endless: () => startEndless(), endlessNext: () => endlessNext(), get endlessRun() { return endless && { ...endless }; }, get tempo() { return tempo(); },
-    cb: { safe: () => cbSafe(), force: g => { spicePick = SPICE.length + g; spiceUntil = clock + 8; spiceTick(); }, get hurt() { return cbHurt.has(li); }, get at() { return cbAt; }, get pending() { return spiceAt; }, gravity: g => G.gravity(g) }, // tests: curveball fairness
+    get spiceAt() { return spiceAt; }, // tests: is a curveball scheduled for this attempt
     winNow: () => win({ x: p.x + p.w / 2, y: p.y }),
     kill: reason => die(reason), // tests: die of a given cause (death animations) // tests: clear the current level from where the hero stands
     endNow: () => { state = 'end'; stateT = 0; fade = 1; endBurst = 0; say('You beat it. All of it. I have nothing. Go outside.'); },
