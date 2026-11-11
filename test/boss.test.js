@@ -1,6 +1,6 @@
 // The final boss must stay beatable by a human, not only by a bot that starts on the perfect frame: the boss bot waits a
 // different time before its first move (0-1 s, like a person reading the screen) and must win from most of those starts,
-// so the boss's timing (words every 2.3 s, the hunt at 235) leaves real windows instead of one lucky phase.
+// so the boss's timing (v2.3 values: words every 2.6 s, the hunt at 185) leaves real windows instead of one lucky phase.
 // (A fixed input delay is not a fair test: the bot steers to exact pixel windows, so any lag breaks it even on easy levels.)
 // Run: node test/boss.test.js
 'use strict';

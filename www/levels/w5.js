@@ -466,7 +466,7 @@
         { type: 'saw', x0: 21, y0: 12.45, x1: 22.5, y1: 12.45, speed: 4 },
         { type: 'drop', x: 23, y: 0 }, { type: 'drop', x: 24, y: 0 }, { type: 'drop', x: 25, y: 0 },
         { type: 'cannon', x: 26, y: 7, dir: 1, every: 1.2, speed: 240 },
-        { type: 'boss', every: 2.3, speed: 235 }, // words every 2.3 s, hunts at 235: very hard, but wins from ~80% of start times (test/boss.test.js)
+        { type: 'boss' }, // the narrator: words fall on you, then he hunts you (game.js)
       ],
       onTroll(s, p, G) { s.t = 1; G.card('YOU WIN', '"i checked. i lied."'); G.gravity(-1); G.addPortal(2, 1); G.riser(160, 1.0); G.say('THAT was the last lie. Real exit: spawn, on the ceiling. And now I come for you myself. RUN.'); },
       variants: [
