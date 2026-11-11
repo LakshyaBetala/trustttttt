@@ -151,6 +151,64 @@
     ko: ['no. NO. my stream— chat do NOT clip this.', '[panicking] No. NO! My stream! Chat, do NOT clip this!', 'nahi. NAHI. meri stream— chat, clip MAT karna.', '[panicking] नहीं. नहीं! मेरी stream! Chat, clip मत करना!'],
     close: ['so close. so cooked. run it back.', '[laughing] So close. So cooked. Run it back.', 'itna paas. itna cooked. phir se.', '[laughing] इतना पास. इतना cooked. फिर से.'],
   };
+  // English packs with their own slang: [bubble, performance] per key. A key that is missing uses the LINES words in that pack's voice.
+  const PACKS = {
+    uk: {
+      c_slice: ['the saw was right there, bruv. spinning. loudly. 💀', '[dry chuckle] The saw was right there, bruv. Spinning. Loudly.'],
+      c_bonk: ['bonked. by a ball. on a rope. peak.', '[amused] Bonked. By a ball. On a rope. Peak.'],
+      c_impale: ['spikes. pointy side up. hope that helps, mate.', '[deadpan] Spikes. Pointy side up. Hope that helps, mate.'],
+      c_zap: ['red beam. famously not safe, innit.', '[deadpan] Red beam. Famously not safe, innit.'],
+      c_ice: ['done in by an icicle. in this economy.', '[sighs] Done in by an icicle. In this economy.'],
+      c_fall: ['gravity check. gravity won. unlucky.', '[deadpan] Gravity check. Gravity won. Unlucky.'],
+      c_flat: ['flattened. he is a pancake now. tragic.', '[amused] Flattened. He is a pancake now. Tragic.'],
+      n3: ["three. right. it's a pattern now.", "Three. Right. It's a pattern now."],
+      n7: ['seven. you are having a laugh.', '[exasperated] Seven. You are having a laugh.'],
+      n12: ["twelve. here's a hint, mate: skill issue.", "[deadpan] Twelve. Here's a hint, mate: skill issue."],
+      n25: ['twenty-five. uninstalling is also a shout.', '[gently] Twenty-five. Uninstalling is also a shout.'],
+      same: ["same spot. it didn't move. you did. allow it.", "[dry chuckle] Same spot. It didn't move. You did. Allow it."],
+      same2: ['again? there? calm.', '[confused] Again? There? ...Calm.'],
+      far: ["right at the door. that's proper painful.", "[winces] Right at the door. That's proper painful."],
+      troll: ['you trusted the door. absolute rookie.', '[laughs] You trusted the door. Absolute rookie.'],
+      ft1: ['first try. hm. jammy.', 'First try. [suspicious] Hm. Jammy.'],
+      ft3: ["three clean. who's coaching you, bruv?", "Three clean. Who's coaching you, bruv?"],
+      ft5: ["five in a row. chat, i'm a bit shook.", "[nervous] Five in a row. Chat, I'm a bit shook."],
+      grind: ['finally. i aged watching that. bare long.', '[long sigh] Finally. I aged watching that. Bare long.'],
+      speed: ['alright, speedrunner. calm down.', 'Alright, speedrunner. Calm down.'],
+      w1: ["world one. it's a tutorial. i'm being sound.", "World one. It's a tutorial. I'm being sound."],
+      w4: ['world four. i stopped being sound two worlds ago.', 'World four. I stopped being sound two worlds ago.'],
+      wc2: ['world done. my mum is going to hear about this.', 'World done. My mum is going to hear about this.'],
+      idle: ['you alright, unc? blink twice.', '[concerned] You alright, unc? Blink twice.'],
+      close: ['so close. so cooked. run it back, bruv.', '[laughing] So close. So cooked. Run it back, bruv.'],
+    },
+    in: {
+      c_slice: ['arre, the saw was right there only. spinning. loudly. 💀', '[dry chuckle] Arre, the saw was right there only. Spinning. Loudly.'],
+      c_bonk: ['bonked. by a ball. on a rope. full comedy.', '[amused] Bonked. By a ball. On a rope. Full comedy.'],
+      c_impale: ['spikes. pointy side up. basic, yaar.', '[deadpan] Spikes. Pointy side up. Basic, yaar.'],
+      c_zap: ['red beam. not safe, boss.', '[deadpan] Red beam. Not safe, boss.'],
+      c_ice: ['out by an icicle. what is this behaviour.', '[sighs] Out by an icicle. What is this behaviour.'],
+      c_flat: ['flattened. he is a dosa now.', '[amused] Flattened. He is a dosa now.'],
+      n3: ["three. okay. now it's a pattern, bhai.", "Three. Okay. Now it's a pattern, bhai."],
+      n7: ['seven. be serious, yaar.', '[exasperated] Seven. Be serious, yaar.'],
+      n12: ["twelve. one hint i'll give: skill issue.", "[deadpan] Twelve. One hint I'll give: skill issue."],
+      n25: ['twenty-five. uninstalling is also an option, no?', '[gently] Twenty-five. Uninstalling is also an option, no?'],
+      n30: ['thirty. you live here now. pay the rent.', 'Thirty. You live here now. Pay the rent.'],
+      same: ["same spot. it didn't move. you only moved.", "[dry chuckle] Same spot. It didn't move. You only moved."],
+      same2: ['again? same place? okay, boss.', '[confused] Again? Same place? ...Okay, boss.'],
+      fast2: ["he didn't even load, yaar. 😭", "[wheezing laugh] He didn't even load, yaar."],
+      far: ['right at the door. this one hurts, bhai.', '[winces] Right at the door. This one hurts, bhai.'],
+      troll: ['you trusted the door. first day?', '[laughs] You trusted the door. First day?'],
+      ft1: ['first try. hmm. fluke.', 'First try. [suspicious] Hmm. Fluke.'],
+      ft3: ['three clean. who is giving you tuition?', 'Three clean. Who is giving you tuition?'],
+      ft5: ["five in a row. chat, i'm getting tension.", "[nervous] Five in a row. Chat, I'm getting tension."],
+      grind: ['finally. i became old watching that.', '[long sigh] Finally. I became old watching that.'],
+      speed: ['arre, speedrunner. chill.', 'Arre, speedrunner. Chill.'],
+      w1: ["world one. it's a tutorial. i'm being decent.", "World one. It's a tutorial. I'm being decent."],
+      w2: ['world two. now the floor also has opinions.', 'World two. Now the floor also has opinions.'],
+      wc2: ['world done. i am telling my mummy about this.', 'World done. I am telling my mummy about this.'],
+      idle: ['all okay, unc? blink two times.', '[concerned] All okay, unc? Blink two times.'],
+      close: ['so close. so cooked. once more, bhai.', '[laughing] So close. So cooked. Once more, bhai.'],
+    },
+  };
   let scene = null, narrGone = false;
   function playScene(id, after) {
     if (window.__tiBot) { after(); return; } // solver bots verify levels, not cutscenes
@@ -815,8 +873,9 @@
     const d = voice(k, 0.6, when, force); if (!d) return false;
     narr.voiced = true; narr.wait = when; narr.cps = Math.max(12, narr.text.length / (d * 0.85)); narr.restoreAt = clock + when + d + 0.6; return true;
   }
-  let lang = store.get('lang', 'en'); // the narrator's language: 'en', 'hi' (Hinglish, roman script) or 'hd' (हिंदी: the same voice, bubbles in Devanagari)
-  const vx = () => (lang === 'en' ? 'en' : 'hi'), tx = k => (lang === 'hd' ? LINES[k][3].replace(/\[[^\]]*\]\s*/g, '') : LINES[k][lang === 'hi' ? 2 : 0]);
+  let lang = store.get('lang', 'en'); // the narrator: 'en' (US), 'uk', 'in' (Indian English), 'hi' (Hinglish, roman script), 'hd' (हिंदी: the Hinglish voice, bubbles in Devanagari)
+  const LANGS = { en: 'ENGLISH · US', uk: 'ENGLISH · UK', in: 'ENGLISH · INDIA', hi: 'HINGLISH', hd: 'हिंदी' };
+  const vx = () => (lang === 'hd' ? 'hi' : lang), tx = k => (lang === 'hd' ? LINES[k][3].replace(/\[[^\]]*\]\s*/g, '') : lang === 'hi' ? LINES[k][2] : ((PACKS[lang] || {})[k] || LINES[k])[0]);
   function loadLines() { // only the chosen language's voice is loaded
     if (!ac || typeof fetch !== 'function') return;
     for (const k in LINES) { const n = vx() + '_' + k; if (sbuf[n]) continue; sbuf[n] = []; fetch('sfx/' + n + '.ogg').then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(buf => sbuf[n].push(buf)).catch(() => { /* the bubble and its typing tick still carry the line */ }); }
@@ -1434,7 +1493,7 @@
     row(cy0 + 62, 'STREAM CHAT', null, chatOn, () => { chatOn = !chatOn; store.set('chatOn', chatOn); });
     row(cy0 + 128, 'BIG BUTTONS', 'larger touch pads', padK > 1, () => { padK = padK > 1 ? 1 : 1.25; store.set('bigPads', padK > 1); });
     row(cy0 + 194, 'BATTERY SAVER', saverOn() ? '30 fps · longer battery' : saverMode === 'auto' ? 'turns on at 20% battery' : '60 fps · full graphics', saverMode !== 'off', () => { saverMode = { auto: 'on', on: 'off', off: 'auto' }[saverMode]; store.set('saver', saverMode); resize(); }, saverMode.toUpperCase());
-    row(cy0 + 260, 'NARRATOR', null, true, () => setLang({ en: 'hi', hi: 'hd', hd: 'en' }[lang] || 'en'), lang === 'hd' ? 'हिंदी' : lang === 'hi' ? 'HINGLISH' : 'ENGLISH');
+    row(cy0 + 260, 'NARRATOR', null, true, () => { const o = Object.keys(LANGS); setLang(o[(o.indexOf(lang) + 1) % o.length]); }, LANGS[lang] || LANGS.en);
     if (MONEY() && MONEY().privacyRequired()) { ctx.textAlign = 'center'; button(rx, cy0 + 330, rw, 44, 'PRIVACY CHOICES (ADS)', () => MONEY().showPrivacyOptions(), false); }
     ctx.textAlign = 'center';
   }
@@ -1482,7 +1541,7 @@
   ];
 
   let loadNext = -1, loadT = 0, loadTip = '', loadLabel = '', loadWorld = '';
-  function setLang(v) { lang = v; store.set('lang', v); loadLines(); setTimeout(() => voice(vx() + '_idle', 0.6, 0, true), 500); } // he says a line so you hear the choice
+  function setLang(v) { lang = LANGS[v] ? v : 'en'; store.set('lang', v); loadLines(); setTimeout(() => voice(vx() + '_idle', 0.6, 0, true), 500); } // he says a line so you hear the choice
   function drawSetup() {
     ctx.fillStyle = '#0b0c11'; fillView();
     const g = ctx.createRadialGradient(W / 2, 250 + Math.sin(clock * 0.7) * 24, 40, W / 2, 260, 720); g.addColorStop(0, 'rgba(224,49,47,0.20)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; fillView();
@@ -1491,13 +1550,13 @@
     const live = Math.sin(clock * 5) > 0; rr(ctx, W / 2 - 92, 34, 184, 28, 14); ctx.fillStyle = 'rgba(224,49,47,0.18)'; ctx.fill(); ctx.font = `800 13px ${FONT}`; ctx.fillStyle = live ? '#ff5a4d' : '#a33'; ctx.fillText('●  STREAM SETUP', W / 2, 49);
     ctx.font = `400 76px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('BEFORE WE GO LIVE', W / 2, 112);
     drawNarrCam(W / 2 - 56, 160, 112); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.78)'; ctx.fillText(lang === 'hd' ? '"जल्दी setup कर ले, unc. मैं कैसे बोलूँ?"' : lang === 'hi' ? '"jaldi setup kar le, unc. main kaise bolun?"' : '"quick setup, unc. how should i talk to you?"', W / 2, 300);
+    ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.78)'; ctx.fillText({ hd: '"जल्दी setup कर ले, unc. मैं कैसे बोलूँ?"', hi: '"jaldi setup kar le, unc. main kaise bolun?"', uk: '"quick setup, unc. how d\'you want me talking, bruv?"', in: '"quick setup, unc. how should i talk, tell me na."' }[lang] || '"quick setup, unc. how should i talk to you?"', W / 2, 300);
     if (chatOn === null) chatOn = store.get('chatOn', true);
-    const row = (y, label, opts) => {
+    const row = (y, label, opts, wide = 460) => {
       ctx.textAlign = 'right'; ctx.font = `800 17px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(label, W / 2 - 250, y + 28); ctx.textAlign = 'center';
-      const bw = (460 - 12 * (opts.length - 1)) / opts.length; opts.forEach(([t, on, fn], k) => button(W / 2 - 230 + k * (bw + 12), y, bw, 56, t, fn, on));
+      const bw = (wide - 12 * (opts.length - 1)) / opts.length; opts.forEach(([t, on, fn], k) => button(W / 2 - 230 + k * (bw + 12), y, bw, 56, t, fn, on));
     };
-    row(340, 'NARRATOR', [['ENGLISH', lang === 'en', () => setLang('en')], ['HINGLISH', lang === 'hi', () => setLang('hi')], ['हिंदी', lang === 'hd', () => setLang('hd')]]);
+    row(340, 'NARRATOR', [['US', lang === 'en', () => setLang('en')], ['UK', lang === 'uk', () => setLang('uk')], ['INDIA', lang === 'in', () => setLang('in')], ['HINGLISH', lang === 'hi', () => setLang('hi')], ['हिंदी', lang === 'hd', () => setLang('hd')]], 640);
     row(412, 'BUTTONS', [['NORMAL', padK === 1, () => { padK = 1; store.set('bigPads', false); }], ['BIG', padK > 1, () => { padK = 1.25; store.set('bigPads', true); }]]);
     row(484, 'STREAM CHAT', [['ON', chatOn, () => { chatOn = true; store.set('chatOn', true); }], ['OFF', !chatOn, () => { chatOn = false; store.set('chatOn', false); }]]);
     button(W / 2 - 180, 578, 360, 76, 'GO LIVE', () => { store.set('setup', true); sfx.win(); if (!store.get('seen_intro', false)) playScene('intro', introDone); else { state = 'title'; stateT = 0; titleIn = clock; } }, true);
@@ -1720,8 +1779,11 @@
   // Curveball ladder for Worlds 1-4 (World 5 is v2.3: always one). CB_RATE: chance an attempt gets one. CB_HARD: chance it is a
   // real one (a lag spike or a pop-up block that closes itself) instead of a joke. Never the gravity flip: that stays World 5's.
   const CB_RATE = [0.35, 0.5, 0.65, 0.8], CB_HARD = [0, 0.3, 0.45, 0.6];
-  const TEMPO = [1, 1.08, 1.14, 1.2, 1.25]; // hazard speed per world (v2.3 values). shortcut: 1.11 / 1.18 / 1.23 breaks the W2-4 and W3-5 solver bots, so faster worlds need those bots retimed first
-  const tempo = () => li < 0 ? 1 : endless ? Math.max(TEMPO[worldOf(li)] || 1, ENDLESS_TEMPO(endless.depth)) : TEMPO[worldOf(li)] || 1;
+  // Hazard speed per world. TEMPO is v2.3 (World 5 stays on it). Worlds 1-4 run on the faster TEMPO_HARD, except the levels in
+  // TEMPO_KEEP: there the solver bot only clears the v2.3 speed, so a faster one is not proven beatable (retime the bot to lift it).
+  const TEMPO = [1, 1.08, 1.14, 1.2, 1.25], TEMPO_HARD = [1.04, 1.12, 1.19, 1.24, 1.25], TEMPO_KEEP = new Set(['2-3', '2-4', '3-5']);
+  const worldTempo = () => { const w = worldOf(li); return TEMPO_KEEP.has(`${w + 1}-${subOf(li) + 1}`) ? TEMPO[w] || 1 : TEMPO_HARD[w] || 1; };
+  const tempo = () => li < 0 ? 1 : endless ? Math.max(worldTempo(), ENDLESS_TEMPO(endless.depth)) : worldTempo();
   const fearOf = () => li >= 0 && worldOf(li) === WORLDS.length - 1 && subOf(li) <= 12 ? clamp((subOf(li) - 8) / 4, 0, 1) : 0; // levels 10–13 only: gone on 14, back as the boss on 15
   const FEAR_TAILS = [[''], [' …right?', ' i think', ' ok?'], [' please.', ' …why are you still here.', ' stop looking at me.'], [' PLEASE.', ' i am begging.', ' you are scaring chat.'], [' i am leaving after this.', ' i mean it. i am leaving.', ' my hands are shaking.']];
   const FEAR_DEATH = [
@@ -3365,9 +3427,9 @@
       if (h.type === 'cam') {
         if (h.ex === undefined) continue;
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
-        const hz = HZ(); ctx.strokeStyle = `rgba(${hz.beam},0.18)`; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(h.bx, h.by); ctx.lineTo(h.ex, h.ey); ctx.stroke();
-        ctx.strokeStyle = `rgba(${hz.glow},0.9)`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(h.bx, h.by); ctx.lineTo(h.ex, h.ey); ctx.stroke();
-        ctx.fillStyle = `rgba(${hz.glow},0.8)`; ctx.beginPath(); ctx.arc(h.ex, h.ey, 5 + Math.sin(clock * 40) * 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,40,40,0.18)'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(h.bx, h.by); ctx.lineTo(h.ex, h.ey); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,90,80,0.9)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(h.bx, h.by); ctx.lineTo(h.ex, h.ey); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,120,100,0.8)'; ctx.beginPath(); ctx.arc(h.ex, h.ey, 5 + Math.sin(clock * 40) * 1.5, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
         // the camera: a dark dome on a bracket, red LED, lens pointing down the beam
         const ang = Math.atan2(h.ey - h.by, h.ex - h.bx);
@@ -3636,18 +3698,15 @@
     }
   }
 
-  // COLOUR-BLIND (pause menu): red beams turn bright yellow (red reads dark for protan eyes, and W5's sky is red) and the
-  // green acid turns cyan-blue (it sits next to W2's green theme for deutan eyes)
-  const HZ_STD = { beam: '255,40,90', glow: '255,120,100', acid0: '150,220,60', acid1: '60,110,20', crest: '230,255,170' }, HZ = () => HZ_STD; // hazard colours
   function drawLaser() {
     const right = laser.speed < 0;
-    if (laser.delay > 0) { if (Math.sin(clock * 30) > 0) { ctx.fillStyle = `rgba(${HZ().beam},0.5)`; ctx.fillRect(right ? LW - T - 3 : T, 0, 3, LH); } return; }
+    if (laser.delay > 0) { if (Math.sin(clock * 30) > 0) { ctx.fillStyle = 'rgba(255,46,99,0.5)'; ctx.fillRect(right ? LW - T - 3 : T, 0, 3, LH); } return; }
     const x = laser.x;
-    const hz = HZ(); ctx.fillStyle = `rgba(${hz.beam},0.14)`;
+    ctx.fillStyle = 'rgba(255,30,80,0.14)';
     if (right) ctx.fillRect(x, 0, Math.max(0, W - x), H); else ctx.fillRect(0, 0, Math.max(0, x), H);
     ctx.globalCompositeOperation = 'lighter';
     const g = ctx.createLinearGradient(x - 26, 0, x + 26, 0);
-    g.addColorStop(0, `rgba(${hz.beam},0)`); g.addColorStop(0.5, `rgba(${hz.beam},0.75)`); g.addColorStop(1, `rgba(${hz.beam},0)`);
+    g.addColorStop(0, 'rgba(255,40,90,0)'); g.addColorStop(0.5, 'rgba(255,40,90,0.75)'); g.addColorStop(1, 'rgba(255,40,90,0)');
     ctx.fillStyle = g; ctx.fillRect(x - 26, 0, 52, H);
     ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 1.5 + (Math.random() - 0.5) * 2, 0, 3, H);
     ctx.globalCompositeOperation = 'source-over';
@@ -3657,14 +3716,14 @@
     const y = riser.y;
     if (y >= LH) return;
     const g = ctx.createLinearGradient(0, y, 0, LH);
-    const hz = HZ(); g.addColorStop(0, `rgba(${hz.acid0},0.8)`); g.addColorStop(1, `rgba(${hz.acid1},0.95)`);
+    g.addColorStop(0, 'rgba(150,220,60,0.8)'); g.addColorStop(1, 'rgba(60,110,20,0.95)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, LH);
     for (let x = 0; x <= LW; x += 32) ctx.lineTo(x, y + Math.sin(x * 0.03 + clock * 4) * 4);
     ctx.lineTo(LW, LH); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = `rgba(${hz.crest},0.9)`; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.strokeStyle = 'rgba(230,255,170,0.9)'; ctx.lineWidth = 2; ctx.beginPath();
     for (let x = 0; x <= LW; x += 32) { const yy = y + Math.sin(x * 0.03 + clock * 4) * 4; x ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); }
     ctx.stroke();
-    for (let i = 0; i < 12; i++) { const bx = (i * 137 + clock * 20) % W, by = y + 10 + ((i * 53 + clock * 25) % 60); ctx.fillStyle = `rgba(${hz.crest},0.35)`; ctx.beginPath(); ctx.arc(bx, by, 2 + (i % 3), 0, Math.PI * 2); ctx.fill(); }
+    for (let i = 0; i < 12; i++) { const bx = (i * 137 + clock * 20) % W, by = y + 10 + ((i * 53 + clock * 25) % 60); ctx.fillStyle = 'rgba(230,255,170,0.35)'; ctx.beginPath(); ctx.arc(bx, by, 2 + (i % 3), 0, Math.PI * 2); ctx.fill(); }
   }
 
   function drawParts() {

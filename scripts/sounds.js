@@ -9,6 +9,7 @@
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync, spawnSync } = require('child_process');
 const KEY = process.env.ELEVENLABS_API_KEY, OUT = path.join(__dirname, '..', 'www', 'sfx');
 const NARR = 'TX3LPaxmHKxFdv7VOQHJ', UNC = 'iP95p4xoKVk53GoZ742B'; // Liam (young, energetic), Chris (casual, older)
+const NARR_UK = '2mltbVQP21Fq8XgIfRQJ', NARR_IN = 'nwj0s2LU9bDWRKND5yzA', NARR_HI = '7b9mYhmnp0y2qSH1FnBL'; // library voices added to the account: Axell (young British), Bunty (Indian English), Bunty - Funny Best Friend (Hindi)
 const say = (voice, text) => ({ voice, text }), fx = (sec, text) => ({ sec, text });
 const LIST = {
   // narrator: bare reactions
@@ -38,7 +39,11 @@ const LIST = {
 {
   const src = fs.readFileSync(path.join(__dirname, '..', 'www', 'game.js'), 'utf8'), i = src.indexOf('const LINES = {'), j = src.indexOf('\n  };', i);
   const LINES = new Function('return ' + src.slice(i + 'const LINES = '.length, j + 4))();
-  for (const k in LINES) { LIST['en_' + k] = { voice: NARR, text: LINES[k][1], model: 'eleven_v4' }; LIST['hi_' + k] = { voice: NARR, text: LINES[k][3], model: 'eleven_v4' }; }
+  const i2 = src.indexOf('const PACKS = {'), j2 = src.indexOf('\n  };', i2), PACKS = new Function('return ' + src.slice(i2 + 'const PACKS = '.length, j2 + 4))();
+  for (const k in LINES) {
+    LIST['en_' + k] = { voice: NARR, text: LINES[k][1], model: 'eleven_v4' }; LIST['hi_' + k] = { voice: NARR_HI, text: LINES[k][3], model: 'eleven_v4' };
+    LIST['uk_' + k] = { voice: NARR_UK, text: (PACKS.uk[k] || LINES[k])[1], model: 'eleven_v4' }; LIST['in_' + k] = { voice: NARR_IN, text: (PACKS.in[k] || LINES[k])[1], model: 'eleven_v4' };
+  }
 }
 // the story scenes, read straight from game.js so the voice always says what the screen says (v_<scene>_<line>)
 {
@@ -69,8 +74,8 @@ const post = async (url, body) => {
     if (only.length ? !only.includes(name) : fs.existsSync(out)) continue;
     try {
       const raw = it.voice
-        ? await post(`https://api.elevenlabs.io/v1/text-to-speech/${it.voice}?output_format=mp3_44100_128`, { text: it.text, model_id: it.model || 'eleven_v3' })
-        : await post('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128', { text: it.text, duration_seconds: it.sec, prompt_influence: 0.55, model_id: 'eleven_text_to_sound_v2' });
+        ? await post(`https://api.elevenlabs.io/v1/text-to-speech/${it.voice}?output_format=mp3_44100_128`, { text: it.text, model_id: it.model || 'eleven_v4' })
+        : await post('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128', { text: it.text, duration_seconds: it.sec, prompt_influence: 0.55, model_id: 'eleven_text_to_sound_v3' });
       spent += it.voice ? it.text.length : Math.round(it.sec * 40);
       const mp3 = path.join(tmp, name + '.mp3'), wav = path.join(tmp, name + '.wav'); fs.writeFileSync(mp3, raw);
       // trim the silence at both ends, then lift the peak to -2 dB so every clip sits at a known level (the game sets the mix)
