@@ -1322,6 +1322,9 @@
   if (typeof Image !== 'undefined') {
     for (const n of ['concrete', 'concrete2', 'rust', 'metal', 'plates', 'rubber', 'planks']) { const im = new Image(); im.onload = () => { tilesDirty = true; }; im.src = `tex/${n}.jpg`; TEX[n] = im; }
     for (const n of ['saw', 'cannon', 'chain']) { const im = new Image(); im.src = `tex/${n}.png`; TEX[n] = im; }
+    // Optional art for props and backgrounds (scripts/art.js imports it from art/incoming and lists it in tex/art.json). A prop with
+    // no image is drawn by code as before, and collision never depends on the image: each one is fitted to the prop's own box.
+    if (typeof fetch === 'function') fetch('tex/art.json').then(r => (r.ok ? r.json() : [])).then(list => { for (const f of list) { const n = f.replace(/\.\w+$/, ''), im = new Image(); im.onload = () => { if (n.startsWith('bg_w')) bgLayer = renderBg(); else if (n === 'spikes') spikeSprite = renderSpike(); }; im.src = 'tex/' + f; TEX[n] = im; } }).catch(() => { /* no art pack: everything is drawn by code */ });
   }
   // draw a random 96px crop of a 512px texture into a tile (seeded so the layer is stable)
   const texTile = (x, im, X, Y, rnd, size = T) => { const s = 96, w = im.naturalWidth, h = im.naturalHeight; x.drawImage(im, Math.floor(rnd() * (w - s)), Math.floor(rnd() * (h - s)), s, s, X, Y, size + 0.5, size + 0.5); };
@@ -1378,6 +1381,7 @@
   function renderBg() {
     const c = mk(W * kb, H * kb), x = c.getContext('2d'); x.scale(kb, kb);
     const th = theme();
+    if (texOk(TEX['bg_w' + (themeIdx + 1)])) { x.drawImage(TEX['bg_w' + (themeIdx + 1)], 0, 0, W, H); return c; } // a painted backdrop for this world (1280x720)
     let seed = 1234567;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const sky = x.createLinearGradient(0, 0, 0, H);
@@ -1420,6 +1424,7 @@
   // Two steel spikes on a base plate (sprite, drawn flipped for ceiling spikes).
   function renderSpike() {
     const c = mk(T * k, T * k), x = c.getContext('2d'); x.scale(k, k);
+    if (texOk(TEX.spikes)) { x.drawImage(TEX.spikes, 2, 6, T - 4, T - 6); return c; } // two spikes on their base plate, 36x34
     x.fillStyle = '#2a2d33'; x.fillRect(2, T - 5, T - 4, 5); x.fillStyle = '#4a4f58'; x.fillRect(2, T - 5, T - 4, 1.5);
     for (let i = 0; i < 2; i++) {
       const bx = i * 20 + 10;
@@ -3649,12 +3654,15 @@
     const pulse = 0.85 + Math.sin(clock * 3) * 0.1;
     const spill = ctx.createRadialGradient(0, 18, 4, 0, 18, 70); spill.addColorStop(0, `rgba(255,214,150,${0.35 * pulse})`); spill.addColorStop(1, 'rgba(255,214,150,0)');
     ctx.fillStyle = spill; ctx.fillRect(-80, -40, 160, 70);
-    ctx.fillStyle = '#2b2e34'; rr(ctx, -w / 2 - 4, top - 4, w + 8, h + 4, 4); ctx.fill();
-    const lg = ctx.createLinearGradient(0, top, 0, top + h); lg.addColorStop(0, '#fff6dc'); lg.addColorStop(1, `rgba(255,200,120,${pulse})`);
-    ctx.fillStyle = lg; ctx.fillRect(-w / 2, top, w, h);
-    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * pulse; ctx.drawImage(glowGold, -50, -40, 100, 100); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-    ctx.fillStyle = '#4a4f58'; ctx.fillRect(-w / 2 - 4, top - 4, w + 8, 3);
-    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(-w / 2 - 1, top, 3, h);
+    if (texOk(TEX.door)) ctx.drawImage(TEX.door, -w / 2 - 4, top - 4, w + 8, h + 4); // the real and the fake door share one image: they must look the same
+    else {
+      ctx.fillStyle = '#2b2e34'; rr(ctx, -w / 2 - 4, top - 4, w + 8, h + 4, 4); ctx.fill();
+      const lg = ctx.createLinearGradient(0, top, 0, top + h); lg.addColorStop(0, '#fff6dc'); lg.addColorStop(1, `rgba(255,200,120,${pulse})`);
+      ctx.fillStyle = lg; ctx.fillRect(-w / 2, top, w, h);
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * pulse; ctx.drawImage(glowGold, -50, -40, 100, 100); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      ctx.fillStyle = '#4a4f58'; ctx.fillRect(-w / 2 - 4, top - 4, w + 8, 3);
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(-w / 2 - 1, top, 3, h);
+    }
     ctx.font = `800 9px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f2c400';
     rr(ctx, -14, top - 16, 28, 11, 2); ctx.fill(); ctx.fillStyle = '#1a1a1a'; ctx.fillText('EXIT', 0, top - 10.5);
     ctx.restore();
@@ -3794,17 +3802,20 @@
         ctx.fillStyle = '#3a3e45'; ctx.beginPath(); ctx.arc(0, -24, 4, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       } else if (h.type === 'button') { // a red plunger on a steel base; flat once it has been pressed
-        const up = h.down ? 2 : 9, x = h.bx, y = h.y * T;
+        const up = h.down ? 2 : 9, x = h.bx, y = h.y * T, bi = TEX[h.down ? 'button_down' : 'button'];
+        if (texOk(bi)) { ctx.drawImage(bi, x - 16, y - (h.down ? 7 : 14), 32, h.down ? 7 : 14); continue; }
         ctx.fillStyle = '#3b4048'; rr(ctx, x - 16, y - 4, 32, 5, 2); ctx.fill();
         ctx.fillStyle = h.down ? '#7a1a18' : '#e0312f'; rr(ctx, x - 11, y - 4 - up, 22, up + 1, 3); ctx.fill();
         if (!h.down) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(x - 8, y - 12, 10, 2); }
       } else if (h.type === 'tele') { // a square of static with a swirl turning in it
+        if (texOk(TEX.tele)) { const pu = 1 + Math.sin(clock * 5) * 0.04; ctx.drawImage(TEX.tele, h.bx - 17 * pu, h.by - 17 * pu, 34 * pu, 34 * pu); continue; }
         ctx.save(); ctx.translate(h.bx, h.by); ctx.fillStyle = 'rgba(62,242,255,0.10)'; ctx.fillRect(-17, -17, 34, 34); ctx.strokeStyle = '#3ef2ff'; ctx.lineWidth = 2; ctx.strokeRect(-17, -17, 34, 34);
         ctx.rotate(clock * 2.4); ctx.strokeStyle = '#b26bff'; ctx.beginPath(); for (let a = 0; a < 9; a += 0.3) ctx.lineTo(Math.cos(a) * a * 1.7, Math.sin(a) * a * 1.7); ctx.stroke(); ctx.restore();
       } else if (h.type === 'roll') { // an iron ball (the rubber one that only shoves is red), with a stripe so you see it turn
         if (h.bx > -900) {
           ctx.save(); ctx.translate(h.bx, h.by); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(2, h.r, h.r, 4, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.rotate(h.bx / h.r); ctx.fillStyle = h.lethal === false ? '#c0392b' : '#3b4048'; ctx.beginPath(); ctx.arc(0, 0, h.r, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.stroke();
+          ctx.rotate(h.bx / h.r); const ri = TEX[h.lethal === false ? 'roll_rubber' : 'roll']; if (texOk(ri)) { ctx.drawImage(ri, -h.r, -h.r, h.r * 2, h.r * 2); ctx.restore(); continue; }
+          ctx.fillStyle = h.lethal === false ? '#c0392b' : '#3b4048'; ctx.beginPath(); ctx.arc(0, 0, h.r, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.stroke();
           ctx.strokeStyle = h.lethal === false ? '#f4f1ea' : '#8e949d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-h.r + 3, 0); ctx.lineTo(h.r - 3, 0); ctx.stroke(); ctx.restore();
         }
       } else if (h.type === 'wall') { // steel from ceiling to floor, spikes on the face that leads, hazard paint round the window
@@ -3820,7 +3831,8 @@
           const s0 = Math.sign(h.x1 - h.x0) || 1, a = h.x0 * T - s0 * 22, b = h.bx - s0 * 22; ctx.strokeStyle = '#8e949d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a - s0 * 5, h.by);
           for (let k = 0; k <= 8; k++) ctx.lineTo(a + (b - a) * k / 8, h.by + (k % 8 ? (k % 2 ? -8 : 8) : 0)); ctx.stroke(); ctx.fillStyle = '#3b4048'; ctx.fillRect(a - s0 * 5 - 3, h.by - 14, 6, 28);
         }
-        const x = h.bx - 22, y = h.by - 13, hit = clamp(1 - (clock - (h.hit || -9)) / 0.25, 0, 1);
+        const x = h.bx - 22, y = h.by - 13, hit = clamp(1 - (clock - (h.hit || -9)) / 0.25, 0, 1), bi = TEX[h.lethal ? 'sled' : h.pop ? 'piston' : 'bar'];
+        if (texOk(bi)) { if (h.lethal) ctx.drawImage(bi, x, y - 15, 44, 41); else ctx.drawImage(bi, x, y, 44, 26); continue; } // the sled's image includes its spikes (15 px above the bar)
         ctx.fillStyle = 'rgba(0,0,0,0.35)'; rr(ctx, x + 2, y + 4, 44, 26, 6); ctx.fill();
         rr(ctx, x, y, 44, 26, 6); ctx.fillStyle = '#3b4048'; ctx.fill();
         ctx.save(); rr(ctx, x, y, 44, 26, 6); ctx.clip(); ctx.fillStyle = '#f2c400'; for (let k = -1; k < 5; k++) { ctx.beginPath(); ctx.moveTo(x + k * 14, y + 26); ctx.lineTo(x + k * 14 + 7, y + 26); ctx.lineTo(x + k * 14 + 20, y); ctx.lineTo(x + k * 14 + 13, y); ctx.closePath(); ctx.fill(); }
