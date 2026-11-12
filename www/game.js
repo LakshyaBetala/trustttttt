@@ -364,7 +364,7 @@
   let scene = null, narrGone = false;
   function playScene(id, after) {
     if (window.__tiBot) { after(); return; } // solver bots verify levels, not cutscenes
-    const hiS = (lang === 'hi' || lang === 'hd') && STORY_HI[id], lines = hiS ? SCENES[id].map((l, k) => (hiS[k] ? { ...l, t: lang === 'hi' ? hiS[k][0] : hiS[k][1].replace(/\[[^\]]*\]\s*/g, '') } : l)) : SCENES[id];
+    const hiS = lang === 'in' && STORY_HI[id], lines = hiS ? SCENES[id].map((l, k) => (hiS[k] ? { ...l, t: hiS[k][0] } : l)) : SCENES[id];
     scene = { id, lines, i: 0, shown: 0, t: 0, t0: clock, chat: [], cam: id === 'end' ? { x: MAIN_W / 2, y: 360, z: 1 } : { x: W * 0.22, y: 380, z: 1.12 }, after, skip: id === 'intro' || !!store.get('seen_' + id, false), head: id === 'end' ? 3.4 : 0, headV: 0, headTo: id === 'end' ? 3.4 : 0, glitch: 0, crt: 0 };
     state = 'scene'; stateT = 0; input.l = input.r = input.j = false; flipT = darkT = lagT = 0;
     if (id === 'end') Object.assign(scene, { live: clock - 9, upBase: 3 * 3600 + 1340, dry: true, v0: Math.max(4, Math.round(chatBase * chatBoost)) }); // the stream has been up all night
@@ -396,7 +396,7 @@
   }
   function sceneVox(sc, on) { // story scenes are voiced line by line (v_<scene>_<line>); without the file the typing blips play as before
     if (sc.vox) { try { sc.vox.g.gain.setTargetAtTime(0, ac.currentTime, 0.03); sc.vox.src.stop(ac.currentTime + 0.15); } catch (e) { /* already over */ } sc.vox = null; }
-    sc.vd = 0; const l = on && sndMode === 'all' && (sbuf[`${vx()}_v_${sc.id}_${sc.i}`] && sbuf[`${vx()}_v_${sc.id}_${sc.i}`].length ? sbuf[`${vx()}_v_${sc.id}_${sc.i}`] : sbuf[`v_${sc.id}_${sc.i}`]); if (!l || !l.length || !ac || held) return; // the pack's own narrator if it has this line
+    sc.vd = 0; const l = on && sndMode === 'all' && (sbuf[`${sx()}_v_${sc.id}_${sc.i}`] && sbuf[`${sx()}_v_${sc.id}_${sc.i}`].length ? sbuf[`${sx()}_v_${sc.id}_${sc.i}`] : sbuf[`v_${sc.id}_${sc.i}`]); if (!l || !l.length || !ac || held) return; // the pack's own narrator if it has this line
     wakeAudio(); const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = l[0]; g.gain.value = 0.7; src.connect(g); g.connect(bus()); src.start(ac.currentTime + 0.12);
     sc.vox = { src, g }; sc.vd = l[0].duration + 0.12; voiceEnd = ac.currentTime + sc.vd;
   }
@@ -824,6 +824,8 @@
       if (h.type === 'cannon' && !out.some(o => o.k === 'cannon')) out.push({ k: 'cannon', t: `Cannon fires every ${(h.every || 1.5).toFixed(1)}s at head height. Stay low, jump between shots.` });
       if (h.type === 'ball' && !out.some(o => o.k === 'ball')) out.push({ k: 'ball', t: 'Ball is on a metronome. Wait for the far swing, then commit.' });
       if (h.type === 'flag' && !out.some(o => o.k === 'flag')) out.push({ k: 'flag', t: 'That checkpoint flag is a liar. Walk past it. Never stop on it.' });
+      const tip = { button: 'Buttons. Whatever he says about one, the opposite is closer to the truth.', tele: 'Teleport pads. One leads to a fake door. And jump the pad in the last room.', roll: 'The balls roll on a rhythm. Hop them, or wait one out.', wall: 'Spike walls: look at the gap, not at him. High gap, jump. Low gap, stay down.', door: 'The door runs when you get close. If it ends up over a pit, jump into it.' }[h.type] || (h.pop && h.lethal ? 'Those spikes sit on a spring. They lunge once, then sleep. Bait them, wait, go.' : '');
+      if (tip && !out.some(o => o.k === h.type)) out.push({ k: h.type, t: tip });
     }
     if (portals.some(q => q.fake) && !out.some(o => o.k === 'fake')) out.push({ k: 'fake', t: 'One of the doors is fake. The real one is usually further than you want.' });
     if (portals.some(q => q.troll) && !out.some(o => o.k === 'troll')) out.push({ k: 'troll', t: 'The exit will move when you touch it. Be ready to go back.' });
@@ -1027,15 +1029,16 @@
     const d = voice(k, 0.6, when, force); if (!d) return false;
     narr.voiced = true; narr.wait = when; narr.cps = Math.max(12, narr.text.length / (d * 0.85)); narr.restoreAt = clock + when + d + 0.6; return true;
   }
-  let lang = store.get('lang', 'en'); // the narrator: 'en' (US), 'uk', 'in' (Indian English), 'hi' (Hinglish, roman script), 'hd' (हिंदी: the Hinglish voice, bubbles in Devanagari)
+  let lang = store.get('lang', 'en'), inHi = true; // the narrator: 'en' (US), 'uk', 'in' (India: one narrator who switches between English and Hinglish line by line, the way people do)
   sndMode = store.get('snd', 'all'); const SND = { all: 'ALL', novoice: 'NO VOICE', off: 'OFF' };
   function setSnd(v) { sndMode = SND[v] ? v : 'all'; store.set('snd', sndMode); try { if (ac) { if (sndMode === 'off') ac.suspend(); else if (!held) ac.resume(); } } catch (e) { /* audio is optional */ } if (sndMode !== 'off') sfx.tick(); }
-  const LANGS = { en: 'ENGLISH · US', uk: 'ENGLISH · UK', in: 'ENGLISH · INDIA', hi: 'HINGLISH', hd: 'हिंदी' };
-  const vx = () => (lang === 'hd' ? 'hi' : lang), tx = k => (lang === 'hd' ? (PACKS.hi[k] ? PACKS.hi[k][1] : LINES[k][3]).replace(/\[[^\]]*\]\s*/g, '') : lang === 'hi' ? (PACKS.hi[k] ? PACKS.hi[k][0] : LINES[k][2]) : ((PACKS[lang] || {})[k] || LINES[k])[0]);
+  const LANGS = { en: 'US', uk: 'UK', in: 'INDIA' }; if (!LANGS[lang]) lang = 'in'; // older saves: Hinglish and Hindi are part of India now
+  const vx = () => (lang === 'in' && inHi ? 'hi' : lang), sx = () => (lang === 'in' ? 'hi' : lang), tx = k => (vx() === 'hi' ? (PACKS.hi[k] ? PACKS.hi[k][0] : LINES[k][2]) : ((PACKS[lang] || {})[k] || LINES[k])[0]); // vx: the pack this line is said in; sx: the pack the story is told in
   function loadLines() { // only the chosen language's voice is loaded
     if (!ac || typeof fetch !== 'function') return;
-    const names = Object.keys(LINES).map(k => vx() + '_' + k); if (lang === 'uk' || lang === 'in') for (const id in SCENES) SCENES[id].forEach((l, k) => { if (l.who === 'narr') names.push(`${lang}_v_${id}_${k}`); });
-    else if (vx() === 'hi') for (const id in STORY_HI) STORY_HI[id].forEach((r, k) => { if (r && SCENES[id][k].who !== 'sys') names.push(`hi_v_${id}_${k}`); }); // the whole story, both voices
+    const names = []; for (const pk of lang === 'in' ? ['in', 'hi'] : [lang]) for (const k in LINES) names.push(pk + '_' + k);
+    if (lang === 'uk') for (const id in SCENES) SCENES[id].forEach((l, k) => { if (l.who === 'narr') names.push(`uk_v_${id}_${k}`); });
+    else if (lang === 'in') for (const id in STORY_HI) STORY_HI[id].forEach((r, k) => { if (r && SCENES[id][k].who !== 'sys') names.push(`hi_v_${id}_${k}`); }); // the whole story, both voices
     for (const n of names) { if (sbuf[n]) continue; sbuf[n] = []; fetch('sfx/' + n + '.ogg').then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(buf => sbuf[n].push(buf)).catch(() => { /* the bubble and its typing tick still carry the line */ }); }
   }
   // Comment rules (so he is funny, never a loop):
@@ -1051,6 +1054,7 @@
   const pick = (...keys) => { let b = bags[keys[0]]; if (!b || !b.length) b = bags[keys[0]] = keys.slice().sort(() => Math.random() - 0.5); return b.pop(); };
   function comment(k, when = 0.9, must = false) {
     if (narrGone || window.__tiBot || (!must && clock - talkAt < 8)) return false;
+    if (lang === 'in') inHi = Math.random() < 0.6;
     say(tx(k), true); narr.hidden = false; narr.restoreAt = clock + when + 2.6; speak(vx() + '_' + k, when, must); talkAt = clock; return true;
   }
   const firstTime = (id, k, when, must) => !saidOnce.has(id) && comment(k, when, must) && !!saidOnce.add(id);
@@ -1666,7 +1670,6 @@
       state = 'worldclear'; stateT = 0; fade = 0; sfx.win();
       if (window.__editor && customFrom === 'editor') { window.__editor.verified(custom, levelDeaths); unlock('architect'); }
       if (customFrom === 'daily') { const k = 'daily' + custom.daily, prev = store.get(k, null), dd = dailyDeaths(); if (prev === null || dd < prev) store.set(k, dd); if (prev === null) { unlock('daily1'); if (bump('dailies') >= 5) unlock('daily5'); aura += DAILY_AURA; saveMeta(); floatText(`+${DAILY_AURA} AURA · daily`, '#f2c400'); } }
-      else if (customFrom === 'climb' && climb) { if (!store.get('climbDone' + climb.k, false)) { store.set('climbDone' + climb.k, true); aura += 30; saveMeta(); floatText(`+30 AURA · ${climb.tw.name}`, '#f2c400'); } comment('k_top', 0.6, true); } // once: no farming the tower
       else if (customFrom === 'title' && custom.rows) {
         // friend's levels: +5 once per level, at most 3 rewarded levels per day (codes are free to mint)
         const k = 'cl_' + (window.CUSTOM ? window.CUSTOM.hashRows(custom.rows) : custom.title), dayKey = 'fl_' + localDay(new Date()), n = store.get(dayKey, 0) | 0;
@@ -1712,13 +1715,13 @@
     const live = Math.sin(clock * 5) > 0; rr(ctx, W / 2 - 92, 34, 184, 28, 14); ctx.fillStyle = 'rgba(224,49,47,0.18)'; ctx.fill(); ctx.font = `800 13px ${FONT}`; ctx.fillStyle = live ? '#ff5a4d' : '#a33'; ctx.fillText('●  STREAM SETUP', W / 2, 49);
     ctx.font = `400 76px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(setupBack ? 'SETTINGS' : 'BEFORE WE GO LIVE', W / 2, 112);
     drawNarrCam(W / 2 - 56, 160, 112); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.78)'; ctx.fillText({ hd: '"जल्दी setup कर ले, unc. मैं कैसे बोलूँ?"', hi: '"jaldi setup kar le, unc. main kaise bolun?"', uk: '"quick setup, unc. how d\'you want me talking, bruv?"', in: '"quick setup, unc. how should i talk, tell me na."' }[lang] || '"quick setup, unc. how should i talk to you?"', W / 2, 300);
+    ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.78)'; ctx.fillText({ uk: '"quick setup, unc. how d\'you want me talking, bruv?"', in: '"jaldi setup kar le, unc. how should i talk, bata na."' }[lang] || '"quick setup, unc. how should i talk to you?"', W / 2, 300);
     if (chatOn === null) chatOn = store.get('chatOn', true);
     const row = (y, label, opts, wide = 460) => {
       ctx.textAlign = 'right'; ctx.font = `800 17px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(label, W / 2 - 250, y + 26); ctx.textAlign = 'center';
       const bw = (wide - 12 * (opts.length - 1)) / opts.length; opts.forEach(([t, on, fn], k) => button(W / 2 - 230 + k * (bw + 12), y, bw, 52, t, fn, on));
     };
-    row(326, 'NARRATOR', [['US', lang === 'en', () => setLang('en')], ['UK', lang === 'uk', () => setLang('uk')], ['INDIA', lang === 'in', () => setLang('in')], ['HINGLISH', lang === 'hi', () => setLang('hi')], ['हिंदी', lang === 'hd', () => setLang('hd')]], 640);
+    row(326, 'NARRATOR', [['US', lang === 'en', () => setLang('en')], ['UK', lang === 'uk', () => setLang('uk')], ['INDIA', lang === 'in', () => setLang('in')]]);
     row(388, 'SOUND', [['ALL', sndMode === 'all', () => setSnd('all')], ['NO VOICE', sndMode === 'novoice', () => setSnd('novoice')], ['OFF', sndMode === 'off', () => setSnd('off')]]);
     row(450, 'BUTTONS', [['NORMAL', padK === 1, () => { padK = 1; store.set('bigPads', false); }], ['BIG', padK > 1, () => { padK = 1.25; store.set('bigPads', true); }]]);
     row(512, 'STREAM CHAT', [['ON', chatOn, () => { chatOn = true; store.set('chatOn', true); }], ['OFF', !chatOn, () => { chatOn = false; store.set('chatOn', false); }]]);
@@ -1726,32 +1729,11 @@
     ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.42)'; ctx.fillText('you can change these any time from the pause menu', W / 2, 682);
     ctx.restore();
   }
-  // THE CLIMB (www/climb.js): one tall tower where a miss is a fall, never a death. Height is in tiles ("m") above the floor.
-  let climb = null, climbMenu = false, spawnPt = { x: 0, y: 0 };
-  function startClimb(k) { // a fresh tower every time you enter: RANDOM ACCESS re-places its props
-    unlockAudio(); const tw = window.CLIMB.make(k, Math.random); climbMenu = false;
-    climb = { k, tw, ground: 0, top: 0, best: store.get('climbBest' + k, 0), air: 0, whistled: false, intro: clock + 1.3, half: false, near: false };
-    loadCustom(tw.level, 'climb'); state = 'play'; stateT = 0;
-  }
-  function drawClimbMenu() { // modal over the title: nothing under it is tappable
-    hits = []; ctx.fillStyle = 'rgba(5,4,10,0.82)'; fillView();
-    const L2 = window.CLIMB.list, mw = 860, mh = 150 + L2.length * 92, mx = W / 2 - mw / 2, my = H / 2 - mh / 2;
-    rr(ctx, mx, my, mw, mh, 18); ctx.fillStyle = '#16171e'; ctx.fill(); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 46px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('THE TOWERS', W / 2, my + 42);
-    ctx.font = `600 15px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.62)'; ctx.fillText('one long climb each. miss a jump and you fall. miss in the middle and you fall all the way.', W / 2, my + 76);
-    L2.forEach((t, k) => {
-      const y = my + 100 + k * 92, best = store.get('climbBest' + k, 0), done = store.get('climbDone' + k, false);
-      rr(ctx, mx + 24, y, mw - 48, 80, 14); ctx.fillStyle = 'rgba(255,255,255,0.045)'; ctx.fill(); ctx.strokeStyle = done ? '#f2c400' : 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1.4; ctx.stroke();
-      ctx.textAlign = 'left'; ctx.font = `400 30px ${DISPLAY}`; ctx.fillStyle = done ? '#ffd76a' : '#f4f1ea'; ctx.fillText(t.name, mx + 44, y + 28);
-      ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.66)'; ctx.fillText(t.tag, mx + 44, y + 56);
-      ctx.textAlign = 'right'; ctx.font = `800 16px ${FONT}`; ctx.fillStyle = done ? '#f2c400' : 'rgba(244,241,234,0.75)'; ctx.fillText(done ? `CLEARED · ${t.top} m` : `best ${best} / ${t.top} m`, mx + mw - 190, y + 40);
-      ctx.textAlign = 'center'; button(mx + mw - 172, y + 16, 130, 48, 'CLIMB', () => startClimb(k), !done);
-    });
-    button(W / 2 - 80, my + mh - 46, 160, 38, 'CLOSE', () => { climbMenu = false; }, false);
-  }
+  // The towers (www/climb.js, one per world): a miss is a fall, never a death. Height is in tiles ("m") above the floor.
+  let climb = null, spawnPt = { x: 0, y: 0 };
   function climbTick(dt) { // how high he stands, how far the last fall was, and what the narrator makes of it
     const C = climb.tw, h = Math.max(0, Math.round((C.FLOOR * T - (p.y + p.h)) / T));
-    if (climb.intro && clock > climb.intro) { climb.intro = 0; comment(C.line, 0, true); }
+    if (climb.intro && clock > climb.intro) { climb.intro = 0; firstTime('k_start', 'k_start', 0, true); } // the first tower of a session gets its welcome
     if (!p.onGround) { if ((climb.air += dt) > 0.75 && p.vy > 600 && !climb.whistled) { climb.whistled = true; sample('d_fall', 0.3); } return; } // a long drop whistles
     const fell = climb.ground - h; climb.ground = h; climb.air = 0; climb.whistled = false;
     if (h > climb.top) climb.top = h;
@@ -1781,6 +1763,7 @@
     const x0 = slide * (W + 160);
     ctx.save(); ctx.translate(x0, 0);
     ctx.fillStyle = '#111318'; ctx.beginPath(); ctx.moveTo(-80, 0); ctx.lineTo(W + 80, 0); ctx.lineTo(W + 160, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    for (let y = 0; y < H; y += 60) { const xl = -80 + y / 9, xr = W + 80 + y / 9; ctx.beginPath(); ctx.moveTo(xl + 2, y); ctx.lineTo(xl - 44, y + 30); ctx.lineTo(xl + 9, y + 60); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(xr - 2, y); ctx.lineTo(xr + 44, y + 30); ctx.lineTo(xr + 5, y + 60); ctx.closePath(); ctx.fill(); } // the panel is a jaw: teeth on both edges
     ctx.fillStyle = '#f2c400'; ctx.beginPath(); ctx.moveTo(-80, 0); ctx.lineTo(-70, 0); ctx.lineTo(10, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `800 18px ${FONT}`; ctx.fillStyle = '#f2c400'; ctx.fillText(loadWorld, W / 2, 186);
@@ -1969,7 +1952,7 @@
       cx, cy, tx: Math.floor(cx / T), ty: Math.floor(cy / T), onGround: p.onGround, vx: p.vx, vy: p.vy, inv: inverted, tempo: tempo(),
       wall: p.onGround ? 0 : wallSide(0), riding: !!p.ride, movers: movers.map(m => ({ x: m.x, y: m.y, w: m.w, dir: Math.sign(m.dx) })),
       blocks: blocks.map(b => ({ x: b.x, w: b.w, top: b.y, st: b.st })),
-      hazards: hazards.map(h => ({ type: h.type, x: h.bx, y: h.by, tile: h.x !== undefined ? h.x : h.x0, pop: !!h.pop, rest: h.rest > 0, home: h.pop ? h.x0 * T : 0, lethal: h.lethal === true })), bubbles: crushers.filter(c => c.text).map(c => ({ x: c.x, w: c.w, wait: c.wait })), bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx })),
+      hazards: hazards.map(h => ({ type: h.type, x: h.bx, y: h.by, tile: h.x !== undefined ? h.x : h.x0, pop: !!h.pop, rest: h.rest > 0, home: h.pop ? h.x0 * T : 0, lethal: h.lethal === true, id: h.id, down: !!h.down, y0: h.y0, y1: h.y1 })), bubbles: crushers.filter(c => c.text).map(c => ({ x: c.x, w: c.w, wait: c.wait })), bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx })),
     };
   };
 
@@ -2001,7 +1984,7 @@
   }
   // Hazard speed per world. TEMPO is v2.3 (World 5 stays on it). Worlds 1-4 run on the faster TEMPO_HARD, except the levels in
   // TEMPO_KEEP: there the solver bot only clears the v2.3 speed, so a faster one is not proven beatable (retime the bot to lift it).
-  const TEMPO = [1, 1.08, 1.14, 1.2, 1.25], TEMPO_HARD = [1.1, 1.18, 1.23, 1.25, 1.25], TEMPO_KEEP = new Set(['2-3', '2-4', '3-5', '3-15', '4-16']);
+  const TEMPO = [1, 1.08, 1.14, 1.2, 1.25], TEMPO_HARD = [1.1, 1.18, 1.23, 1.25, 1.25], TEMPO_KEEP = new Set(['2-3', '2-4', '3-5', '3-15', '4-18']);
   const worldTempo = () => { const w = worldOf(li); return TEMPO_KEEP.has(`${w + 1}-${subOf(li) + 1}`) ? TEMPO[w] || 1 : TEMPO_HARD[w] || 1; };
   const tempo = () => li < 0 ? 1 : endless ? Math.max(worldTempo(), ENDLESS_TEMPO(endless.depth)) : worldTempo();
   const fearOf = () => li >= 0 && worldOf(li) === WORLDS.length - 1 && subOf(li) <= 12 ? clamp((subOf(li) - 8) / 4, 0, 1) : 0; // levels 10–13 only: gone on 14, back as the boss on 15
@@ -2096,8 +2079,8 @@
 
   let custom = null, customFrom = 'title';
   function loadLevel(i) {
-    li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0; chatEvent('start'); bossKO = 0; trollAt = -9; if (i < 0 && customFrom === 'climb' && climb) { climb.ground = 0; climb.air = 0; }
-    if (i >= 0) climb = L.tower ? { k: L.tower.k, tw: L.tower, ground: 0, top: 0, best: store.get('climbBest' + L.tower.k, 0), air: 0, whistled: false, intro: 0, half: false, near: false } : null; if (i >= 0 && subOf(i) === 0 && !saidOnce.has('w' + worldOf(i))) worldLine = worldOf(i) + 1;
+    li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0; chatEvent('start'); bossKO = 0; trollAt = -9;
+    if (i >= 0) climb = L.tower ? { k: L.tower.k, tw: L.tower, ground: 0, top: 0, best: store.get('climbBest' + L.tower.k, 0), air: 0, whistled: false, intro: clock + 1.3, half: false, near: false } : null; if (i >= 0 && subOf(i) === 0 && !saidOnce.has('w' + worldOf(i))) worldLine = worldOf(i) + 1;
     if (resUp) { resUp = false; resScale = Math.min(resCeil, resScale / 0.85); store.set('resScale', resScale); resize(); }
     cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
     const wasRewind = rewinding;
@@ -2120,7 +2103,10 @@
   function loadCustom(level, from = 'title') { custom = level; customFrom = from; forcedVariant = -1; loadLevel(-1); }
   function leaveCustom() { flipT = darkT = lagT = 0; state = customFrom === 'editor' && window.__editor ? 'editor' : 'title'; stateT = 0; }
 
-  const makeHazard = h => ({ ...h, t: h.phase || 0, bx: -999, by: -999, r: h.r || (h.type === 'ball' ? 26 : h.type === 'saw' ? 22 : h.type === 'boss' ? 38 : 0) });
+  const makeHazard = h => ({ ...h, t: h.phase || 0, bx: -999, by: -999, r: h.r || (h.type === 'ball' ? 26 : h.type === 'saw' ? 22 : h.type === 'boss' ? 38 : h.type === 'roll' ? 17 : 0) });
+  // a button answers once: to the hero standing on it, or to a ball rolling over it
+  const press = h => { h.down = clock; sfx.tick(); sfx.pop(); buzz(25); shake = Math.max(shake, 0.12); if (A.onButton) A.onButton(s, h.id, G, view()); };
+  let teleAt = 0; // teleporter pads rest for a moment after a jump, so two pads cannot ping-pong you
 
   const deathMarks = new Map(); // li → [{x,y}] where you died this session (drawn as faint skulls: a map of your own mistakes)
   function resetAttempt() {
@@ -2391,7 +2377,47 @@
           if (h.lethal) return die('spikes'); // the spike sled
           const side = p.x + p.w / 2 >= h.bx ? 1 : -1; // out the side you are on, at the bar's own pace plus a shove
           p.x = clamp(h.bx + side * (22 + p.w / 2) - p.w / 2 + dx, T, LW - T - p.w); p.vx = side * Math.max(Math.abs(p.vx) * 0.25, h.pop ? 260 : 130);
+          if (h.pop && h.out === 1) { p.vx = side * 520; p.vy = -280; p.onGround = false; p.lock = 0.2; } // the spring: a punch throws you, it does not nudge
           if (clock - (h.hit || -9) > 0.6) { h.hit = clock; sfx.wall(); buzz(20); } if (climb) climb.pushT = clock;
+        }
+      }
+      else if (h.type === 'button') { // a floor plunger (tile x, on top of floor row y): the level answers through onButton(s, id, G)
+        h.bx = (h.x + 0.5) * T; h.by = h.y * T - 5;
+        if (!h.down && state === 'play' && p.onGround && Math.abs(p.x + p.w / 2 - h.bx) < 18 && Math.abs(p.y + p.h - h.y * T) < 4) press(h);
+      }
+      else if (h.type === 'tele') { // a pad in cell (x, y): touch it and you stand in cell `to`, still moving
+        h.bx = (h.x + 0.5) * T; h.by = (h.y + 0.5) * T;
+        if (state === 'play' && clock > teleAt && Math.abs(p.x + p.w / 2 - h.bx) < 16 && Math.abs(p.y + p.h / 2 - h.by) < 22) {
+          burst(h.bx, h.by, 14, ['#3ef2ff', '#b26bff', '#ffffff']); p.x = (h.to[0] + 0.5) * T - p.w / 2; p.y = (h.to[1] + 1) * T - p.h; p.vy = 0; p.trail = []; teleAt = clock + 0.35;
+          burst(p.x + p.w / 2, p.y + p.h / 2, 14, ['#3ef2ff', '#b26bff', '#ffffff']); sfx.whoosh(); flash = 0.25; flashCol = '62,242,255'; buzz(20); if (A.onTele) A.onTele(s, h.id, G);
+        }
+      }
+      else if (h.type === 'roll') { // a ball rolls floor row y from x0 to x1 and drops out; the next one comes `gap` seconds later
+        const d = Math.abs(h.x1 - h.x0) * T, v = (h.speed || 5) * T, u = (h.t % (d / v + (h.gap === undefined ? 0.8 : h.gap))) * v / d;
+        if (u >= 1) { if (h.bx > -900) burst(h.bx, h.by, 8, ['#5b6069', '#8e949d']); h.bx = h.by = -999; }
+        else {
+          h.bx = lerp(h.x0 * T, h.x1 * T, u); h.by = h.y * T - h.r;
+          for (const b of hazards) if (b.type === 'button' && !b.down && b.y === h.y && Math.abs(b.bx - h.bx) < 14) press(b); // it presses the button you jumped over
+          if (h.lethal === false && state === 'play' && Math.abs(p.x + p.w / 2 - h.bx) < h.r + p.w / 2 - 3 && Math.abs(p.y + p.h / 2 - h.by) < h.r + p.h / 2 - 3) { // the rubber one does not kill: it bowls you over, the way it is going
+            const dir = Math.sign(h.x1 - h.x0); p.vx = dir * 430; p.vy = -300; p.onGround = false; p.lock = 0.25; p.x = clamp(p.x + dir * 6, T, LW - T - p.w);
+            if (clock - (h.hit || -9) > 0.6) { h.hit = clock; sfx.wall(); buzz(30); shake = Math.max(shake, 0.2); } if (climb) climb.pushT = clock;
+          }
+        }
+      }
+      else if (h.type === 'door') { // exit i has legs: it runs to its next stop when you come close; after the last stop it may hover to (x1, y1) and back
+        const q = portals[h.i || 0], n = h.n || 0, stops = h.stops || [];
+        if (q && !q.dead) {
+          if (n < stops.length) { if (q.md === 0 && state === 'play' && Math.hypot(q.x - p.x - p.w / 2, q.y - p.y - p.h / 2) < (h.near || 120)) { h.n = n + 1; G.movePortal(h.i || 0, stops[n][0], stops[n][1], 0.35); if (A.onDoor) A.onDoor(s, n + 1, G); } }
+          else if (h.x1 !== undefined && q.md === 0) { if (h.hx === undefined) { h.hx = q.x; h.hy = q.y; h.t = 0; } const u = (1 - Math.cos(h.t * (h.speed || 1.5))) / 2; q.x = lerp(h.hx, (h.x1 + 0.5) * T, u); q.y = lerp(h.hy, (h.y1 + 0.5) * T, u); }
+          h.bx = q.x; h.by = q.y;
+        }
+      }
+      else if (h.type === 'wall') { // a wall of spikes crosses the level once, from x0 to x1. The only way through is its window (rows y0..y1)
+        const u = h.t * (h.speed || 5) / Math.abs(h.x1 - h.x0);
+        if (u >= 1) h.bx = -999;
+        else {
+          h.bx = lerp(h.x0 * T, h.x1 * T, u); h.by = (h.y0 + h.y1 + 1) / 2 * T;
+          if (state === 'play' && p.x + p.w - 4 > h.bx - 12 && p.x + 4 < h.bx + 12 && !(p.y + 4 >= h.y0 * T && p.y + p.h - 4 <= (h.y1 + 1) * T)) return die('spikes');
         }
       }
       else if (h.type === 'saw') { const u = (1 - Math.cos(h.t * h.speed)) / 2; h.bx = lerp(h.x0 * T, h.x1 * T, u); h.by = lerp(h.y0 * T, h.y1 * T, u); }
@@ -2485,7 +2511,7 @@
     if (!inv) {
     const grazed = (cx, cy, r) => { if (!lk) return false; const gx = p.x + 3, gy = p.y + 3, hx = p.x + p.w - 3, hy = p.y + p.h - 3, dx = cx - clamp(cx, gx, hx), dy = cy - clamp(cy, gy, hy); return dx * dx + dy * dy < r * r; };
     const mg = PERK.lockMargin, circleG = (cx, cy, r, k) => { if (!gOn(k) || sc === 'all') return circle(cx, cy, r); const gx = p.x + mg, gy = p.y + mg, hx = p.x + p.w - mg, hy = p.y + p.h - mg, dx = cx - clamp(cx, gx, hx), dy = cy - clamp(cy, gy, hy); return dx * dx + dy * dy < r * r; };
-    for (const h of hazards) if (h.r && !(h.gone > clock) && h.lethal !== false) { if (circleG(h.bx, h.by, h.r, 'swing')) return die(h.type); if (gOn('swing') && grazed(h.bx, h.by, h.r)) perkSave('LOCK IN'); nearMiss(h.bx, h.by, h.r, 'h' + hazards.indexOf(h)); }
+    for (const h of hazards) if (h.r && !(h.gone > clock) && h.lethal !== false) { if (circleG(h.bx, h.by, h.r, 'swing')) return die(h.type === 'roll' ? 'ball' : h.type); if (gOn('swing') && grazed(h.bx, h.by, h.r)) perkSave('LOCK IN'); nearMiss(h.bx, h.by, h.r, 'h' + hazards.indexOf(h)); }
     for (const h of hazards) {
       if (h.type === 'drop' && h.st === 1) { const hx = (h.x + 0.5) * T; if (hit(hx - 7, h.py - 30, hx + 7, h.py + 2)) return die('drop'); }
       else if (h.type === 'cam' && h.ex !== undefined) {
@@ -2693,7 +2719,8 @@
     state = 'win'; stateT = 0; winQ = q; winFrom = { x: p.x + p.w / 2, y: p.y + p.h / 2 }; mood('shock', 2);
     if (li >= 0) { // commentary on how it went
       const t = clock - attemptStart;
-      if (levelDeaths === 0 && !cleared.includes(li)) { cleanRun++; if (cleanRun === 1 || cleanRun === 3 || cleanRun === 5) firstTime('ft' + cleanRun, 'ft' + cleanRun, 0.5, true); } // a clean streak gets a word at 1, 3 and 5, once each
+      if (L.tower) comment('k_top', 0.5, true);
+      else if (levelDeaths === 0 && !cleared.includes(li)) { cleanRun++; if (cleanRun === 1 || cleanRun === 3 || cleanRun === 5) firstTime('ft' + cleanRun, 'ft' + cleanRun, 0.5, true); } // a clean streak gets a word at 1, 3 and 5, once each
       else if (levelDeaths >= 8) comment(pick('grind', 'grind2'), 0.5, true);
       else if (t < 4 && subOf(li) > 0) firstTime('speed' + worldOf(li), 'speed', 0.5);
       else if (skin === 'menace') say(MENACE_WIN[(deaths + li) % MENACE_WIN.length]); // scared hype instead of silence
@@ -2750,7 +2777,7 @@
     auraFlash *= Math.max(0, 1 - dt * 2.2); auraDeltaT = Math.max(0, auraDeltaT - dt);
   }
   function updateNarr(dt) {
-    if (climb && state === 'play' && (li < 0 ? customFrom === 'climb' : !!L.tower)) climbTick(dt);
+    if (climb && state === 'play' && li >= 0 && L.tower) climbTick(dt);
     if (worldLine && state === 'play' && clock - attemptStart > 1.2) { const n = worldLine; worldLine = 0; if (LINES['w' + n] && comment('w' + n, 0.1, true)) saidOnce.add('w' + (n - 1)); }
     if (narr.restoreAt && clock >= narr.restoreAt && state === 'play') say(A.say);
     const before = Math.floor(narr.shown);
@@ -2830,7 +2857,7 @@
     drawEmbers();
     hits = [];
     if (state === 'setup') drawSetup();
-    else if (state === 'title') { drawTitle(); if (loginCard && clock - titleIn > 1.6) drawLoginCard(); else if (climbMenu) drawClimbMenu(); } // the daily card waits until the title has landed
+    else if (state === 'title') { drawTitle(); if (loginCard && clock - titleIn > 1.6) drawLoginCard(); } // the daily card waits until the title has landed
     else if (state === 'shop') drawShop();
     else if (state === 'trophies') drawTrophies();
     else if (state === 'guide') drawGuide();
@@ -3738,7 +3765,32 @@
         ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.ellipse(-10, -11, 5, 3, -0.7, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#3a3e45'; ctx.beginPath(); ctx.arc(0, -24, 4, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
+      } else if (h.type === 'button') { // a red plunger on a steel base; flat once it has been pressed
+        const up = h.down ? 2 : 9, x = h.bx, y = h.y * T;
+        ctx.fillStyle = '#3b4048'; rr(ctx, x - 16, y - 4, 32, 5, 2); ctx.fill();
+        ctx.fillStyle = h.down ? '#7a1a18' : '#e0312f'; rr(ctx, x - 11, y - 4 - up, 22, up + 1, 3); ctx.fill();
+        if (!h.down) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(x - 8, y - 12, 10, 2); }
+      } else if (h.type === 'tele') { // a square of static with a swirl turning in it
+        ctx.save(); ctx.translate(h.bx, h.by); ctx.fillStyle = 'rgba(62,242,255,0.10)'; ctx.fillRect(-17, -17, 34, 34); ctx.strokeStyle = '#3ef2ff'; ctx.lineWidth = 2; ctx.strokeRect(-17, -17, 34, 34);
+        ctx.rotate(clock * 2.4); ctx.strokeStyle = '#b26bff'; ctx.beginPath(); for (let a = 0; a < 9; a += 0.3) ctx.lineTo(Math.cos(a) * a * 1.7, Math.sin(a) * a * 1.7); ctx.stroke(); ctx.restore();
+      } else if (h.type === 'roll') { // an iron ball (the rubber one that only shoves is red), with a stripe so you see it turn
+        if (h.bx > -900) {
+          ctx.save(); ctx.translate(h.bx, h.by); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(2, h.r, h.r, 4, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.rotate(h.bx / h.r); ctx.fillStyle = h.lethal === false ? '#c0392b' : '#3b4048'; ctx.beginPath(); ctx.arc(0, 0, h.r, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.stroke();
+          ctx.strokeStyle = h.lethal === false ? '#f4f1ea' : '#8e949d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-h.r + 3, 0); ctx.lineTo(h.r - 3, 0); ctx.stroke(); ctx.restore();
+        }
+      } else if (h.type === 'wall') { // steel from ceiling to floor, spikes on the face that leads, hazard paint round the window
+        if (h.bx > -900) {
+          const x = h.bx - 12, top = h.y0 * T, bot = (h.y1 + 1) * T, end = (h.y2 || ROWS - 5) * T, dir = Math.sign(h.x1 - h.x0);
+          ctx.fillStyle = '#3b4048'; ctx.fillRect(x, 0, 24, top); ctx.fillRect(x, bot, 24, end - bot);
+          ctx.fillStyle = '#f2c400'; ctx.fillRect(x, top - 6, 24, 6); if (bot < end) ctx.fillRect(x, bot, 24, 6);
+          ctx.fillStyle = '#d7dbe2'; for (let y = 4; y < end - 12; y += 16) if (y + 16 <= top - 6 || y >= bot + 6) { ctx.beginPath(); ctx.moveTo(h.bx + dir * 12, y); ctx.lineTo(h.bx + dir * 26, y + 8); ctx.lineTo(h.bx + dir * 12, y + 16); ctx.closePath(); ctx.fill(); }
+        }
       } else if (h.type === 'sweep') { // a squat steel ram with hazard stripes, an arrow the way it is moving
+        if (h.pop) { // a piston sits on a coil spring bolted to a plate: you can see what is about to throw you
+          const s0 = Math.sign(h.x1 - h.x0) || 1, a = h.x0 * T - s0 * 22, b = h.bx - s0 * 22; ctx.strokeStyle = '#8e949d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a - s0 * 5, h.by);
+          for (let k = 0; k <= 8; k++) ctx.lineTo(a + (b - a) * k / 8, h.by + (k % 8 ? (k % 2 ? -8 : 8) : 0)); ctx.stroke(); ctx.fillStyle = '#3b4048'; ctx.fillRect(a - s0 * 5 - 3, h.by - 14, 6, 28);
+        }
         const x = h.bx - 22, y = h.by - 13, hit = clamp(1 - (clock - (h.hit || -9)) / 0.25, 0, 1);
         ctx.fillStyle = 'rgba(0,0,0,0.35)'; rr(ctx, x + 2, y + 4, 44, 26, 6); ctx.fill();
         rr(ctx, x, y, 44, 26, 6); ctx.fillStyle = '#3b4048'; ctx.fill();
@@ -4203,7 +4255,7 @@
       hits.push({ x: 36, y: 22, w: 56, h: 52, fn: pause });
     }
     // one HUD strip: level label, chaos tag and the death streak share a panel
-    const label = li < 0 ? (customFrom === 'daily' ? `DAILY #${custom.daily}` : customFrom === 'climb' && climb ? `${climb.tw.name} · ▲ ${climb.ground} m · best ${climb.best} m` : 'CUSTOM') : endless ? `∞ ROOM ${endless.depth + 1} · CP ${Math.floor(endless.depth / 5) * 5 + 1}` : `W${worldOf(li) + 1} · ${subOf(li) + 1}/${sizeAt(li)}`;
+    const label = li < 0 ? (customFrom === 'daily' ? `DAILY #${custom.daily}` : 'CUSTOM') : endless ? `∞ ROOM ${endless.depth + 1} · CP ${Math.floor(endless.depth / 5) * 5 + 1}` : `W${worldOf(li) + 1} · ${subOf(li) + 1}/${sizeAt(li)}`;
     ctx.font = `400 26px ${DISPLAY}`; let hw = ctx.measureText(label).width + 24; const parts2 = [];
     if (endless) parts2.push([`BEST ${endless.best}`, '#f2c400']); else if (chaos && li >= 0) parts2.push(['CHAOS', '#ff4a3c']);
     if (inverted && state === 'play') parts2.push(['⇄ CONTROLS FLIPPED', '#b26bff']);
@@ -4256,7 +4308,7 @@
   function drawCard() {
     if (cardT > 1.9 || state === 'pause' || state === 'continue' || state === 'worldclear') return;
     const tIn = clamp(cardT / 0.28, 0, 1), tOut = clamp((cardT - 1.45) / 0.45, 0, 1), e = ease(tIn), a = (1 - tOut) * clamp(cardT / 0.12, 0, 1);
-    const big = cardText ? cardText.big : li < 0 ? L.title : `${subOf(li) + 1} / ${sizeAt(li)}`, small = cardText ? cardText.small : li < 0 ? (customFrom === 'climb' && climb && window.CLIMB.list[climb.k] ? `${climb.tw.top} m · ${window.CLIMB.list[climb.k].tag}` : '') : `“${L.title}”`; // a custom level's name is already the big line
+    const big = cardText ? cardText.big : li < 0 ? L.title : `${subOf(li) + 1} / ${sizeAt(li)}`, small = cardText ? cardText.small : li < 0 ? '' : `“${L.title}”`; // a custom level's name is already the big line
     const bandH = 170, by = 236 - tOut * 40, bw = W * e;
     ctx.save(); ctx.globalAlpha = a;
     ctx.fillStyle = 'rgba(8,8,14,0.55)'; ctx.fillRect(W / 2 - bw / 2, by, bw, bandH);
@@ -4340,7 +4392,6 @@
       button(x, 596, cw, 40, open ? `${i + 1} · ${w.name}` : `${i + 1} · 🔒`, () => { if (open) { selWorld = i; saveMeta(); } else toast(`Locked. Clear world ${i} first.`); }, open && i === selWorld);
     });
     button(24, 18, 156, 40, '⚙ SETTINGS', () => { setupBack = true; state = 'setup'; stateT = 0; unlockAudio(); }, false);
-    button(W / 2 - 460, 530, 200, 56, 'TOWERS ▲', () => { climbMenu = true; unlockAudio(); sfx.pop(); }, false);
     button(W / 2 - 460, 648, 110, 40, 'GUIDE', () => { state = 'guide'; stateT = 0; guidePage = 0; unlockAudio(); }, false);
     button(W / 2 - 340, 648, 180, 40, 'SHOP', () => { state = 'shop'; stateT = 0; unlockAudio(); }, false);
     button(W / 2 - 148, 648, 200, 40, 'CREATE A LEVEL', () => { if (window.__editor) { state = 'editor'; stateT = 0; unlockAudio(); window.__editor.open(ED); } }, false);

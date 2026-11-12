@@ -1,35 +1,41 @@
-// The stand-alone towers (201 m each, props placed afresh on every entry) must be climbable, and a fall must never kill.
-// The shared tower bot (test/bots/w99.js) climbs each one with three different prop layouts. In the two towers that cannot
-// kill, it must arrive without a death; in the two that can (saws, the boss), a hit sends it back to the floor, so the test
-// is that it still gets to the top in time. The summit towers inside Worlds 1-4 are covered by the level runs (test/run.js).
+// Everything www/climb.js adds to the worlds.
+// Towers (one per world, props placed afresh on every attempt): the tower bot must reach the top of each one on three more prop
+// layouts than the level runs use, without a death (a death would restart the world). A great fall and a fake door never kill.
+// Prop levels: the level runs prove each one can be beaten; here, each one must also kill the player who just runs right
+// (the lie has to work), and a rolling ball must press a button.
 // Run: node test/climb.test.js
 'use strict';
 const assert = require('assert');
 const { ti } = require('./load.js')({ storage: new Map([['ti_seed', '1']]) });
-const CL = globalThis.CLIMB, T = 40;
-assert(CL && CL.list.length === 4 && CL.world.length === 4, 'four towers and four summits');
-function climb(k, seed, limit) {
-  const C = CL.make(k, CL.seeded(seed)); globalThis.__tiBot = globalThis.towerBot(C);
-  ti.load(C.level, 'climb'); const d0 = ti.deaths; let n = 0;
-  while (n++ < 120 * limit && ti.state !== 'win' && ti.state !== 'worldclear') ti.step(1);
-  globalThis.__tiBot = null;
-  return { won: ti.state === 'win' || ti.state === 'worldclear', deaths: ti.deaths - d0, secs: Math.round(n / 120), props: C.level.hazards.length };
-}
+const CL = globalThis.CLIMB, T = 40, W = globalThis.WORLDS;
+assert.deepStrictEqual(W.map(w => w.levels.length), [15, 16, 17, 18, 20], 'world sizes');
+assert(CL && CL.world.length === 5 && W.every(w => w.levels.filter(l => l.tower).length === 1), 'one tower in every world');
+{ const w5 = W[4].levels.map(l => l.title); assert(w5[17] === 'Signal lost' && W[4].levels[17].absent && W[4].levels[18].tower && W[4].levels[18].absent && W[4].levels[19].outro === 'end', 'World 5: the narrator cuts off on 18, the tower on 19 is silent, he is back as the boss on 20'); }
+const at = l => { let g = 0; for (const w of W) for (const x of w.levels) { if (x === l) return g; g++; } };
+const run = (i, bot, secs) => { globalThis.__tiBot = bot; ti.start(i); const d0 = ti.deaths; let n = 0; while (n++ < 120 * secs && ti.state === 'play' && ti.li === i) ti.step(1); globalThis.__tiBot = null; return { won: ti.state !== 'play' && ti.state !== 'dead', deaths: ti.deaths - d0, secs: Math.round(n / 120) }; };
 const out = [];
-for (const k of [0, 1, 2, 3]) for (const seed of [1, 2, 3]) {
-  const r = climb(k, seed, 900), name = CL.list[k].name;
-  assert(r.won, `${name} layout ${seed}: the bot did not reach the top in 900 s (${r.deaths} deaths, ${r.props} props)`);
-  if (k < 2) assert.strictEqual(r.deaths, 0, `${name} must never kill (layout ${seed})`);
-  out.push(`${name} #${seed} ${r.secs}s${r.deaths ? '/' + r.deaths + '☠' : ''}`);
-}
+CL.world.forEach((t, w) => { for (const seed of [11, 12, 13]) {
+  globalThis.__tiSeed = seed; const r = run(at(t.level), globalThis.towerBot(t), 900); globalThis.__tiSeed = 0;
+  assert(r.won && r.deaths === 0, `World ${w + 1} tower, layout ${seed}: the bot did not reach the top (${r.secs} s, ${r.deaths} deaths)`);
+  out.push(`W${w + 1}#${seed} ${r.secs}s`);
+} });
+const still = (v, input) => { input.l = input.r = input.j = false; };
 // the great fall: step off into the centre shaft from high up and land alive on the floor
-{ const C = CL.make(0, CL.seeded(9)); globalThis.__tiBot = (v, input) => { input.l = input.r = input.j = false; };
-  ti.load(C.level, 'climb'); const d1 = ti.deaths; ti.place(15.5 * T - 13, (C.FLOOR - 150) * T);
+{ const t = CL.world[3]; globalThis.__tiBot = still; ti.start(at(t.level)); const d = ti.deaths; ti.place(15.5 * T - 13, (t.FLOOR - 150) * T);
   for (let k = 0; k < 120 * 12; k++) ti.step(1);
-  assert.strictEqual(ti.deaths, d1, 'a great fall never kills'); assert(ti.hero.y > (C.FLOOR - 2) * T, 'the centre shaft drops you all the way to the floor'); globalThis.__tiBot = null; }
+  assert.strictEqual(ti.deaths, d, 'a great fall never kills'); assert(ti.hero.y > (t.FLOOR - 2) * T, 'the centre shaft drops you all the way to the floor'); }
 // the wrong door at the top: no death, back on the floor
-{ const C = CL.make(0, CL.seeded(5)); assert(C.fakeAt, 'THE CLIMB ends in two doors'); globalThis.__tiBot = (v, input) => { input.l = input.r = input.j = false; };
-  ti.load(C.level, 'climb'); const d2 = ti.deaths; ti.place(C.fakeAt.tx * T + 7, (C.fakeAt.ty + 1) * T - 27);
+{ const t = CL.world[1]; assert(t.fakeAt, 'the World 2 tower ends in two doors'); globalThis.__tiBot = still; ti.start(at(t.level)); const d = ti.deaths; ti.place(t.fakeAt.tx * T + 7, (t.fakeAt.ty + 1) * T - 27);
   for (let k = 0; k < 120 * 3; k++) ti.step(1);
-  assert.strictEqual(ti.deaths, d2, 'a fake door in a tower never kills'); assert.strictEqual(ti.state, 'play', 'and the climb goes on'); assert(ti.hero.y > (C.FLOOR - 2) * T, 'it puts you back on the floor'); globalThis.__tiBot = null; }
-console.log('ok: towers climbable (201 m): ' + out.join(', ') + '; a 150 m drop down the centre shaft lands alive');
+  assert.strictEqual(ti.deaths, d, 'a fake door in a tower never kills'); assert.strictEqual(ti.state, 'play', 'and the climb goes on'); assert(ti.hero.y > (t.FLOOR - 2) * T, 'it puts you back on the floor'); }
+globalThis.__tiBot = null;
+// the prop levels: whoever believes him and just runs right must die
+const props = W.flatMap(w => w.levels.filter(l => l.i0 === undefined && !l.tower));
+assert.strictEqual(props.length, 8, 'eight prop levels');
+for (const l of props) { const r = run(at(l), (v, input) => { input.r = true; input.l = input.j = false; }, 14); assert(r.deaths === 1 && !r.won, `"${l.title}" must kill the player who just runs right`); }
+// a rolling ball presses the button the player jumped over
+{ let pressed = ''; globalThis.__tiBot = still;
+  ti.load({ title: 't', say: '', map: globalThis.build(m => { m.put(2, 12, 'P'); m.put(29, 12, 'O'); }), hazards: [{ type: 'roll', lethal: false, x0: 20, x1: 8, y: 13, speed: 6 }, { type: 'button', x: 12, y: 13, id: 'x' }], onButton(s, id) { pressed = id; } }, 'title');
+  for (let k = 0; k < 120 * 3; k++) ti.step(1); globalThis.__tiBot = null;
+  assert.strictEqual(pressed, 'x', 'a ball rolling over a button presses it'); }
+console.log('ok: towers climbable on 3 extra layouts each (' + out.join(', ') + '); falls and fake doors never kill; all 8 prop levels kill a naive runner; balls press buttons');

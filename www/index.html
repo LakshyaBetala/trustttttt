@@ -42,7 +42,7 @@
     // launch (progress, aura, skins, settings, the first-launch setup), so installing over an old copy starts clean. Purchases
     // come back from Play on their own; the list of already-paid transactions is kept so nothing is paid twice.
     // Bump SAVE_VER only when a wipe is wanted: every bump resets every player once.
-    (function () { var SAVE_VER = '2.15'; try { if (localStorage.getItem('ti_saveVer') !== SAVE_VER) { Object.keys(localStorage).filter(function (k) { return k.indexOf('ti_') === 0 && k !== 'ti_money_paid'; }).forEach(function (k) { localStorage.removeItem(k); }); localStorage.setItem('ti_saveVer', SAVE_VER); } } catch (e) { /* storage blocked: nothing to wipe */ } })();
+    (function () { var SAVE_VER = '2.17'; try { if (localStorage.getItem('ti_saveVer') !== SAVE_VER) { Object.keys(localStorage).filter(function (k) { return k.indexOf('ti_') === 0 && k !== 'ti_money_paid'; }).forEach(function (k) { localStorage.removeItem(k); }); localStorage.setItem('ti_saveVer', SAVE_VER); } } catch (e) { /* storage blocked: nothing to wipe */ } })();
   </script>
   <script>window.__TI_RELEASE = false; /* npm run release flips this for the store build: no test codes, no unwired store buttons */</script>
   <script src="levels/core.js"></script>
