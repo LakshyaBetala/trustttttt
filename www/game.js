@@ -4283,13 +4283,6 @@
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.beginPath(); ctx.ellipse(0, 9, 11, 6, 0, 0, Math.PI); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.32)'; ctx.beginPath(); ctx.ellipse(-6, -9.5, 4.5, 2.2, -0.6, 0, Math.PI * 2); ctx.fill();
-    // the drip: backwards cap between the horns, one earbud, a chain under the chin
-    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 16.4, Math.PI + 0.25, -0.25); ctx.lineTo(16, -9); ctx.lineTo(-16, -9); ctx.closePath(); ctx.clip();
-    ctx.fillStyle = '#17181d'; ctx.fillRect(-18, -20, 36, 12); ctx.fillStyle = '#2a2c34'; ctx.fillRect(-18, -11, 36, 2.5); ctx.restore();
-    ctx.fillStyle = '#17181d'; ctx.beginPath(); ctx.moveTo(-15, -10); ctx.lineTo(-22, -7); ctx.lineTo(-21, -4); ctx.lineTo(-14, -7); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#f4f1ea'; ctx.beginPath(); ctx.ellipse(15.5, 1, 1.8, 2.6, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(15.2, 2, 1.6, 4);
-    ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-10, 12); ctx.quadraticCurveTo(0, 20, 10, 12); ctx.stroke();
-    ctx.fillStyle = '#f2c400'; ctx.beginPath(); ctx.arc(0, 16.6, 2.2, 0, Math.PI * 2); ctx.fill();
     // eyes: whites, amber iris, pupil, glint; track the hero while playing, drift while idle
     const dx = state === 'play' || state === 'dead' ? clamp((p.x + p.w / 2 - camX - cx) / 400, -1, 1) : Math.sin(clock * 1.3), dy = state === 'play' ? clamp((p.y - camY - cy) / 500, -0.6, 1) : 0;
     const look = m === 'shock' ? 0 : dx * 1.8, lookY = m === 'shock' ? 0 : dy * 1.2, lid = m === 'sus' ? 1.7 : m === 'shock' ? 5 : 3.5;

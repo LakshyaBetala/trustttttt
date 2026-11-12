@@ -26,7 +26,7 @@ for (const [w, sub] of jobs) {
         else if (a.kind === 'wait') { inp.r = false; if (++done[k] > a.n) done[k] = true; }
         else if (a.kind === 'back') { inp.r = false; inp.l = true; if (v.cx <= a.x - a.n * T) done[k] = true; }
       });
-      if (v.onGround && v.ty === 12 && !calm && inp.r) { const a = Math.floor((v.cx + 0.75 * T) / T); if (m[13][a] === '.' || m[12][a] === '^' || m[12][a + 1] === '^' || v.hazards.some(h => (h.type === 'saw' || h.type === 'roll') && h.y > 11.5 * T && h.x > v.cx && h.x - v.cx < 2.2 * T)) inp.jPressed = true; }
+      if (v.onGround && v.ty === 12 && !calm && inp.r) { const a = Math.floor((v.cx + 0.75 * T) / T); if (m[13][a] === '.' || m[12][a] === '^' || m[12][a + 1] === '^' || v.hazards.some(h => (h.type === 'saw' || h.type === 'roll' || h.type === 'sweep') && h.y > 11.5 * T && h.x > v.cx && h.x - v.cx < 2.2 * T)) inp.jPressed = true; }
     };
     globalThis.__tiBot = own; ti.start(i, 0); const d0 = ti.deaths;
     while (n++ < 120 * 150 && ti.state === 'play' && ti.li === i) { ti.step(1); x = ti.hero.x; if (x > best + 4) { best = x; bestAt = n; } if (n - bestAt > 120 * 12) break; } // twelve seconds without new ground: lost

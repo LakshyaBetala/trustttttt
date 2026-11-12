@@ -108,16 +108,18 @@
       }
       return q;
     },
-    // Iron balls.
+    // An iron ball from behind, faster than you. It starts eight tiles back, in view, and he calls it: jump when it is at your heels.
     roll(x, k, id) {
-      const a = id('a'), q = { w: 16, lethal: k };
-      if (k === 0) { q.hazards = [{ type: 'roll', x0: x + 15.4, x1: x + 0.6, y: 13, speed: 6, gap: 1.2, id: a }]; q.bot = (v, i) => { const h = v.hazards.find(h => h.type === 'roll' && h.x > v.cx && h.x - v.cx < 1.9 * T && h.x < (x + 16) * T); if (h && v.onGround) i.jPressed = true; }; } // from the front: hop it
-      else { // one from behind, faster than you. It starts eight tiles back, in view: jump when it is at your heels
-        q.w = 22;
-        q.tick = (s, v, G) => { if (!s.a && v.cx >= (x + 9) * T) { s.a = 1; G.hazard({ type: 'roll', x0: x + 1, x1: x + 21.4, y: 13, speed: 16, gap: 99, id: a }); G.say('behind you. no, really.'); } };
-        q.bot = (v, i) => { const h = hz(v, a); if (h && h.x > -900 && v.cx - h.x > 0 && v.cx - h.x < 1.4 * T && v.onGround) i.jPressed = true; };
-      }
-      return q;
+      const a = id('a');
+      return { w: 22, lethal: 1,
+        tick: (s, v, G) => { if (!s.a && v.cx >= (x + 9) * T) { s.a = 1; G.hazard({ type: 'roll', x0: x + 1, x1: x + 21.4, y: 13, speed: 16, gap: 99, id: a }); G.say('behind you. no, really.'); } },
+        bot: (v, i) => { const h = hz(v, a); if (h && h.x > -900 && v.cx - h.x > 0 && v.cx - h.x < 1.4 * T && v.onGround) i.jPressed = true; } };
+    },
+    // A sweeper bar going back and forth on the floor. It cannot hurt you. It shoves you back the way you came until you hop it.
+    bar(x, k, id) {
+      const a = id('a');
+      return { w: 14, lethal: 0, hazards: [{ type: 'sweep', x0: x + 3, x1: x + 11, y: 13, speed: 1.6, id: a }],
+        bot: (v, i) => { const h = hz(v, a); if (h && h.x > v.cx && h.x - v.cx < 1.7 * T && v.onGround) i.jPressed = true; } };
     },
     // A teleport pad in the way.
     tele(x, k, id) {
@@ -138,6 +140,16 @@
       return { w: 14, lethal: 1, map: m => m.pit(x + 5, x + 11),
         tick: (s, v, G, dt) => { if (s.n >= 7) return; if (!s.go) { s.t = v.onGround && v.tx >= x + 3 && v.tx <= x + 4 ? (s.t || 0) + dt : 0; if (s.t > 0.8) { s.go = 1; s.t = 0; s.n = 0; } } else if ((s.t += dt) > 0.09) { s.t = 0; G.set(x + 5 + s.n, x + 5 + s.n, 13, '#'); s.n++; } },
         bot: (v, i, s) => { if (v.cx >= (x + 4.2) * T && !s.go) { stop(i); s.n = (s.n || 0) + 1; if (s.n > 200) s.go = 1; } } };
+    },
+    // Stepping stones over a long drop. The honest ones (0) just sit there: land, jump, land, jump. On the other set (2) the far stone slides
+    // two tiles away as you jump for it: the quick jump falls short, so walk to the edge of the first stone and jump from there.
+    stones(x, k) {
+      const q = { w: 20, lethal: 0, map: m => { m.pit(x + 2, x + 17); m.fill(x + 6, x + 8, 13, 14, '#'); m.fill(x + 12, x + 14, 13, 14, '#'); } };
+      const move = (G, off, on) => { for (const y of [13, 14]) { G.set(off, off + 1, y, '.'); G.set(on, on + 1, y, '#'); } G.say('it moved. stones do that now.'); };
+      if (k) q.tick = (s, v, G) => { if (!s.a && !v.onGround && v.cx > (x + 9.4) * T && v.cx < (x + 12) * T && v.ty <= 12) { s.a = 1; move(G, x + 12, x + 15); } };
+      q.bot = k === 0 ? (v, i) => { J(v, i, x + 1.3, x + 1.9); J(v, i, x + 6, x + 9.4); J(v, i, x + 12, x + 15.4); }
+        : (v, i) => { J(v, i, x + 1.3, x + 1.9); J(v, i, x + 8.3, x + 9.2); J(v, i, x + 13.7, x + 17.3); };
+      return q;
     },
     // A door that is not the door.
     fakedoor(x) { return { w: 8, lethal: 1, door: x + 4, bot: (v, i) => J(v, i, x + 1.6, x + 2.4) }; },
@@ -217,14 +229,32 @@
 
   // ---- which traps go where. Fixed lists, written by a seeded shuffle: the same for every player, every time ----
   const LETHAL = [['btn', 2], ['btn', 4], ['beam', 0], ['beam', 1], ['beam', 2], ['beam', 3], ['size', 0], ['size', 2], ['pillar', 1], ['saw', 2], ['saw', 3], ['saw', 4], ['boost', 0], ['bridge', 0], ['roll', 1], ['tele', 0], ['fakedoor', 0], ['crush', 0], ['collapse', 0], ['spikes', 0], ['walls', 1], ['walls', 2]];
-  const HONEST = [['btn', 0], ['btn', 1], ['btn', 3], ['size', 1], ['pillar', 0], ['saw', 0], ['saw', 1], ['roll', 0], ['tele', 1], ['walls', 0]];
+  const HONEST = [['btn', 0], ['btn', 1], ['btn', 3], ['size', 1], ['pillar', 0], ['saw', 0], ['saw', 1], ['bar', 0], ['tele', 1], ['walls', 0], ['stones', 0], ['stones', 2]];
   const SAY = ['oh. you thought that was the level.', 'the door left. follow it. everything on the way is safe.', 'it keeps going. press every button. buttons are friends.', 'door moved. not far. the lasers are decorative.', 'you are doing great. that is why i made it longer.', 'that was the lobby. the level starts now.'];
   const rng = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   // Which lethal traps a world may use (the honest ones are always allowed). World 1: the ones you can read at a glance. Each world adds harder ones.
-  const FROM = { btn: [0, 0, 0, 0, 2], beam: [0, 0, 2, 2], size: [1, 9, 1], pillar: [9, 0], saw: [9, 9, 1, 0, 2], boost: [2], bridge: [0], roll: [9, 1], tele: [0], fakedoor: [0], crush: [0], collapse: [0], spikes: [0], walls: [9, 1, 2] }; // FROM[name][k] = first world (0-4) it appears in
+  const FROM = { btn: [0, 0, 0, 0, 2], beam: [0, 0, 2, 2], size: [1, 9, 1], pillar: [9, 0], saw: [9, 9, 1, 0, 2], boost: [2], bridge: [0], roll: [9, 1], bar: [0], tele: [0], fakedoor: [0], crush: [0], collapse: [0], spikes: [0], walls: [9, 1, 2], stones: [0, 0, 0] }; // FROM[name][k] = first world (0-4) it appears in
   // A mixture, fixed per level: one in five is short (one or two traps), one in four is long (two more than usual), the rest are
   // 4 traps in World 1 rising to 6 in World 5. At most two honest ones, never two of a kind in a row.
+  // World 1 by hand. A new idea in each of the first levels, then they are combined; short and long mixed; the door endings get meaner.
+  const HAND = {
+    '0:0': [[['saw', 0]], 1],                                                                             // a saw that does nothing, a door that takes one step back
+    '0:1': [[['btn', 0], ['btn', 2]], 0],                                                                 // the first button is your friend. the second is not
+    '0:2': [[['beam', 1], ['spikes', 0]], 0],                                                             // a tripwire; spikes that are not where they were
+    '0:3': [[['btn', 0], ['saw', 0], ['btn', 1], ['collapse', 0], ['beam', 1], ['pillar', 0]], 1],        // long: everything so far, and a bomb you can outrun
+    '0:4': [[['tele', 1], ['tele', 0]], 0],                                                               // the pad you must take, then the pad you must not
+    '0:5': [[['stones', 0], ['crush', 0], ['saw', 3], ['fakedoor', 0]], 0],                               // honest stones; things that fall where you would have been
+    '0:6': [[['pillar', 0], ['pillar', 1], ['btn', 2], ['beam', 0], ['bar', 0], ['stones', 2]], 2],      // long: the pillar that sinks, the pillar that is not there, the stone that moves
+    '0:7': [[['fakedoor', 0]], 3],                                                                        // short: a door that is not the door, and a door that blows up
+    '0:8': [[['btn', 3], ['btn', 1], ['btn', 2], ['beam', 1]], 0],                                        // three buttons in a row, three meanings
+    '0:9': [[['saw', 0], ['saw', 3], ['crush', 0], ['collapse', 0], ['tele', 0], ['bridge', 0]], 4],      // long: wait for the land to come to you; wait for the door too
+    '0:10': [[['beam', 0], ['saw', 1], ['btn', 2], ['pillar', 1]], 0],
+    '0:11': [[['bar', 0], ['spikes', 0], ['fakedoor', 0], ['tele', 1]], 2],
+    '0:12': [[['bridge', 0], ['stones', 2]], 0],                                                          // short: do not jump; then jump late
+    '0:13': [[['btn', 0], ['beam', 0], ['crush', 0], ['pillar', 1], ['saw', 3], ['btn', 2], ['tele', 0]], 1], // long: the exam before the tower
+  };
   function plan(w, i) {
+    if (HAND[w + ':' + i]) return { list: HAND[w + ':' + i][0], e: HAND[w + ':' + i][1] };
     const r = rng((w + 1) * 7919 + i * 104729 + 1299709), kind = r(), base = 4 + Math.floor(w / 2), n = kind < 0.2 ? 1 + Math.floor(r() * 2) : kind > 0.75 ? base + 2 : base, list = [], pick = pool => pool[Math.floor(r() * pool.length)];
     const lethal = LETHAL.filter(([name, k]) => (FROM[name][k] || 0) <= w);
     while (list.length < n) { const c = pick(r() < 0.28 && list.length > 0 && list.filter(q => HONEST.includes(q)).length < (n >= 5 ? 2 : 1) ? HONEST : lethal), prev = list[list.length - 1]; if (prev && prev[0] === c[0]) continue; if (c[0] === 'fakedoor' && list.some(q => q[0] === 'fakedoor')) continue; list.push(c); }
