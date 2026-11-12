@@ -182,13 +182,28 @@
     k_great1: ['ALL the way down. all of it. 😭', '[wheezing laugh] ALL the way down. All of it.', 'POORA neeche. ekdum poora. 😭', '[wheezing laugh] पूरा नीचे. एकदम पूरा.'],
     k_great2: ['back to the lobby, unc.', '[laughing] Back to the lobby, unc.', 'wapas lobby mein, unc.', '[laughing] वापस lobby में, अंक.'],
     k_great3: ['that was ten minutes of your life. gone.', '[mock sympathy] That was ten minutes of your life. Gone.', 'das minute ki mehnat. khatam.', '[mock sympathy] दस मिनट की मेहनत. ख़त्म.'],
+    k_push1: ['shoved. by a bar. embarrassing.', '[amused] Shoved. By a bar. Embarrassing.', 'ek dande ne dhakka de diya. sharam kar.', '[amused] एक डंडे ने धक्का दे दिया. शर्म कर.'],
+    k_push2: ['that bar has more aura than you.', '[deadpan] That bar has more aura than you.', 'us dande ka aura tujhse zyada hai.', '[deadpan] उस डंडे का aura तुझसे ज़्यादा है.'],
+    k_push3: ['it pushed. you went. simple.', '[dry chuckle] It pushed. You went. Simple.', 'usne dhakka diya. tu chala gaya. simple.', '[dry chuckle] उसने धक्का दिया. तू चला गया. Simple.'],
+    k_fall4: ['wow. just... wow.', '[disappointed] Wow. Just... wow.', 'waah. bas... waah.', '[disappointed] वाह. बस... वाह.'],
+    k_great4: ['all that height. back to zero. love that for you.', '[fake sweet] All that height. Back to zero. Love that for you.', 'itni unchai. wapas zero. bahut badhiya.', '[fake sweet] इतनी ऊँचाई. वापस zero. बहुत बढ़िया.'],
     k_half: ["halfway. don't look down. actually, look down.", "[teasing] Halfway. Don't look down. Actually, look down.", 'aadha ho gaya. neeche mat dekh. accha, dekh le.', '[teasing] आधा हो गया. नीचे मत देख. अच्छा, देख ले.'],
     k_near: ['almost there. no pressure. lots of pressure.', '[whispers] Almost there. No pressure. Lots of pressure.', 'bas pahunch gaya. tension mat le. bahut tension le.', '[whispers] बस पहुँच गया. Tension मत ले. बहुत tension ले.'],
     k_top: ['he actually did it. chat, i need a minute.', '[stunned] He actually did it. Chat, I need a minute.', 'isne sach mein kar diya. chat, ek minute do mujhe.', '[stunned] इसने सच में कर दिया. चैट, एक मिनट दो मुझे.'],
   };
   // English packs with their own slang: [bubble, performance] per key. A key that is missing uses the LINES words in that pack's voice.
   const PACKS = {
-    hi: { // Hinglish / Hindi meme lines that replace the plain ones in LINES: [roman bubble, Devanagari performance]
+    hi: { // Hinglish / Hindi lines that replace the plain ones in LINES (memes, and wording that read as a translation): [roman bubble, Devanagari performance]
+      k_start: ["welcome to the climb. yahan koi marta nahi. bas gravity aukaat dikha deti hai.", "[smug] Welcome to the climb. यहाँ कोई मरता नहीं. बस gravity औक़ात दिखा देती है."],
+      k_fall2: ["gravity ne yaad kiya tha.", "[deadpan] Gravity ने याद किया था."],
+      k_great3: ["das minute ki mehnat. paani mein.", "[mock sympathy] दस मिनट की मेहनत. पानी में."],
+      canon: ["pehli death. canon event hai. main rok nahi sakta.", "[solemn] पहली death. Canon event है. मैं रोक नहीं सकता."],
+      c_impale: ["spikes. nukeela hissa upar hota hai. bas bata raha hoon.", "[deadpan] Spikes. नुकीला हिस्सा ऊपर होता है. बस बता रहा हूँ."],
+      c_ice: ["barf se out ho gaya. kya zamana aa gaya.", "[sighs] बर्फ़ से out हो गया. क्या ज़माना आ गया."],
+      b4: ["mere words teri jump se zyada hit karte hain.", "मेरे words तेरी jump से ज़्यादा hit करते हैं."],
+      b5: ["abhi tak yahin hai? theek hai. thodi si respect.", "[grudging] अभी तक यहीं है? ठीक है. थोड़ी सी respect."],
+      n3: ["teen. ab toh pattern ban gaya.", "तीन. अब तो pattern बन गया."],
+      wc2: ["world khatam. mummy ko bataunga aaj.", "World ख़त्म. मम्मी को बताऊँगा आज."],
       same: ["dekh raha hai Binod? same jagah. phir se.", "[dry chuckle] देख रहा है बिनोद? Same जगह. फिर से."],
       troll: ["darwaze pe bharosa? bhai sahab, ye kis line mein aa gaye aap.", "[laughs] दरवाज़े पे भरोसा? भाई साहब, ये किस line में आ गए आप."],
       fast: ["jaldi the. late ho gaye. permanently.", "[amused] जल्दी थे. Late हो गए. Permanently."],
@@ -270,76 +285,77 @@
       close: ['so close. so cooked. once more, bhai.', '[laughing] So close. So cooked. Once more, bhai.'],
     },
   };
-  // The story in Hinglish and Hindi, line for line with SCENES: [Hinglish bubble (roman), Hindi performance (Devanagari, also the हिंदी
-  // bubble without its tags)]. null = the line stays as it is (system cards). Jokes are localised, not translated word for word:
+  // The story in Hinglish and Hindi, line for line with SCENES: [Hinglish bubble (roman), the same line in Devanagari for the voice and
+  // the हिंदी bubble]. null = the line stays as it is (system cards). Written the way urban Hinglish is spoken (English nouns and verbs
+  // stay English: "password change kar diya"), not translated word for word. How each line is acted is in scripts/sounds.js (DIR). Jokes are localised:
   // "no cap" becomes a topi, the credit score becomes a CIBIL score, 1.2 million becomes 12 lakh. Voice: sfx/hi_v_<scene>_<line>.ogg.
   const STORY_HI = {
     intro: [
-      ["makaan maalik ne wi-fi ka password phir badal diya. \"kiraya\" ke chakkar mein. aisa wo kehta hai.", "मकान मालिक ने wi-fi का password फिर बदल दिया. किराये के चक्कर में. ऐसा वो कहता है."],
-      ["raat ke do baje. dukaan ka free wi-fi. teesri energy drink. kamar dukh rahi hai aur main bas KHADA hoon.", "रात के दो बजे. दुकान का free wi-fi. तीसरी energy drink. कमर दुख रही है और मैं बस खड़ा हूँ."],
-      ["ooh. \"FREE FLASH GAMES. 2009 jaise.\" meri zindagi ka best saal. *tap*", "ओह. Free flash games. 2009 जैसे. मेरी ज़िंदगी का best साल."],
+      ["landlord ne phir se wi-fi ka password change kar diya. bolta hai pehle rent do. bada aaya.", "Landlord ने फिर से wi-fi का password change कर दिया. बोलता है पहले rent दो. बड़ा आया."],
+      ["raat ke do baj rahe hain. dukaan ka free wi-fi. teesri energy drink. aur kamar aise dukh rahi hai jaise maine kuch kiya ho. main bas KHADA hoon.", "रात के दो बज रहे हैं. दुकान का free wi-fi. तीसरी energy drink. और कमर ऐसे दुख रही है जैसे मैंने कुछ किया हो. मैं बस खड़ा हूँ."],
+      ["arre waah. \"FREE FLASH GAMES. bilkul 2009 jaise.\" kya saal tha yaar. *tap*", "अरे वाह. Free flash games. बिल्कुल 2009 जैसे. क्या साल था यार."],
       null,
-      ["chat. CHAT. kisi ne sach mein ad pe tap kar diya. hum wapas aa gaye.", "चैट. चैट! किसी ने सच में ad पे tap कर दिया. हम वापस आ गए."],
-      ["ruk, isko padhne de. 2014 ki hoodie. kamar pakad ke khada hai. KHADE khade.", "रुक, इसको पढ़ने दे. 2014 की hoodie. कमर पकड़ के खड़ा है. खड़े खड़े."],
-      ["AGE SCAN. abhi bol raha hoon, chat: ye aadmi CHAALIS ka hai. kam se kam.", "एज स्कैन. अभी बोल रहा हूँ, चैट: ये आदमी चालीस का है. कम से कम."],
-      ["CHAALIS?? main 31 ka hoon. IKATTIS. mera skincare routine hai. paani.", "[indignant] चालीस?? मैं इकत्तीस का हूँ. इकत्तीस. मेरा skincare routine है. पानी."],
-      ["31?? aur aisa dikhta hai? baap re. chaalis nahi, chat. usse bura. ye UNCLE hai.", "[laughing] इकत्तीस?? और ऐसा दिखता है? बाप रे. चालीस नहीं, चैट. उससे बुरा. ये uncle है."],
-      ["kaun bola ye. mera phone kyun bol raha hai. ye insta live hai kya?", "कौन बोला ये. मेरा phone क्यों बोल रहा है. ये insta live है क्या?"],
-      ["stream hai, unc. teen viewers. do bot aur meri mummy. hi bol.", "Stream है, अंक. तीन viewers. दो bot और मेरी मम्मी. Hi बोल."],
-      ["aaj raat viral nahi hua toh mummy ring light wapas le legi. toh. pehle se sorry.", "आज रात viral नहीं हुआ तो मम्मी ring light वापस ले लेगी. तो. पहले से sorry."],
-      ["ye floor TILES ka kyun hai. meri body dandi kyun ban gayi.", "ये floor tiles का क्यों है. मेरी body डंडी क्यों बन गई."],
-      ["mere game mein swagat hai. paanch world. koi checkpoint nahi. main tips dunga. tu bharosa karega.", "मेरे game में स्वागत है. पाँच world. कोई checkpoint नहीं. मैं tips दूँगा. तू भरोसा करेगा."],
-      ["pichhli baar kisi ne \"bharosa kar\" bola tha, maine crypto le liya. sabse upar ke daam pe.", "पिछली बार किसी ने भरोसा कर बोला था, मैंने crypto ले लिया. सबसे ऊपर के दाम पे."],
-      ["ek hi chaal mein paisa bhi gaya, aura bhi. iconic. pure uncle harkat.", "[laughing] एक ही चाल में पैसा भी गया, aura भी. Iconic. Pure uncle हरकत."],
-      ["par ye game fair hai. no cap.", "पर ये game fair है. No cap."],
-      ["no cap? ye no cap kya hota hai. topi wali baat hai? mujhe topi pehenni chahiye kya?", "No cap? ये no cap क्या होता है. टोपी वाली बात है? मुझे टोपी पहननी चाहिए क्या?"],
-      ["hey bhagwan, ye UNCLE!!! 😭😭", "[shocked] हे भगवान, ये uncle!"],
-      ["no cap matlab jhooth nahi. JHOOTH. NAHI. topi nahi hai ye. bhai. BHAI. 2026 chal raha hai.", "[exasperated] No cap मतलब झूठ नहीं. झूठ. नहीं. टोपी नहीं है ये. भाई. भाई! 2026 चल रहा है."],
-      ["theek hai. jhooth nahi. chalo. maine 2009 mein har flash game khatam kiya tha. kisi se bhi pooch lo. 2009 wale se.", "ठीक है. झूठ नहीं. चलो. मैंने 2009 में हर flash game ख़त्म किया था. किसी से भी पूछ लो. 2009 वाले से."],
-      ["isne 2009 bola. chat, clip kar lo. aakhri shabd jaisa lag raha hai.", "इसने 2009 बोला. चैट, clip कर लो. आख़िरी शब्द जैसा लग रहा है."],
-      ["deal ye hai, unc: paanchon world clear kar, main chhod dunga. mara, toh wo world phir se shuru.", "Deal ये है, अंक: पाँचों world clear कर, मैं छोड़ दूँगा. मरा, तो वो world फिर से शुरू."],
-      ["aur haan. kone mein wo number dikh raha hai? wo tera aura hai. 20 se shuru.", "और हाँ. कोने में वो number दिख रहा है? वो तेरा aura है. बीस से शुरू."],
-      ["aura. matlab… vibe ka score?", "Aura. मतलब... vibe का score?"],
-      ["har death pe ek kam. level clear kar toh wapas milta hai. skins aura se milti hain.", "हर death पे एक कम. Level clear कर तो वापस मिलता है. Skins aura से मिलती हैं."],
-      ["zero se neeche gaya toh shop baat karna band kar degi.", "[laughing] Zero से नीचे गया तो shop बात करना बंद कर देगी."],
-      ["matlab ye CIBIL score hai.", "मतलब ये सिबिल score है."],
-      ["…haan. CIBIL score hi hai, unc.", "[exasperated] ...हाँ. सिबिल score ही है, अंक."],
+      ["chat. CHAT! kisi ne sach mein ad pe click kar diya. we are so back.", "चैट. चैट! किसी ने सच में ad पे click कर दिया. We are so back."],
+      ["ruk ruk, isko dekhne de. 2014 wali hoodie. kamar pakad ke khada hai. KHADE khade thak gaya ye.", "रुक रुक, इसको देखने दे. 2014 वाली hoodie. कमर पकड़ के खड़ा है. खड़े खड़े थक गया ये."],
+      ["AGE SCAN. chat, likh ke le lo: ye banda CHAALIS ka hai. minimum.", "एज स्कैन. चैट, लिख के ले लो: ये बंदा चालीस का है. Minimum."],
+      ["CHAALIS?? abe main 31 ka hoon. IKATTIS. mera proper skincare routine hai. paani peeta hoon.", "चालीस?? अबे मैं इकत्तीस का हूँ. इकत्तीस! मेरा proper skincare routine है. पानी पीता हूँ."],
+      ["31?? aur shakal aisi? baap re. chaalis nahi hai chat. usse bhi bura. ye toh UNCLE hai.", "इकत्तीस?? और शकल ऐसी? बाप रे. चालीस नहीं है चैट. उससे भी बुरा. ये तो uncle है."],
+      ["ye kaun bola? mera phone kyun bol raha hai? ye koi insta live hai kya?", "ये कौन बोला? मेरा phone क्यों बोल रहा है? ये कोई insta live है क्या?"],
+      ["stream hai, unc. teen log dekh rahe hain. do bot hain, ek meri mummy. hi bol do.", "Stream है, अंक. तीन लोग देख रहे हैं. दो bot हैं, एक मेरी मम्मी. Hi बोल दो."],
+      ["aaj ki stream viral nahi hui na, toh mummy ring light wapas le legi. toh... advance mein sorry.", "आज की stream viral नहीं हुई ना, तो मम्मी ring light वापस ले लेगी. तो... advance में sorry."],
+      ["ye zameen TILES ki kyun hai? aur main... main dandi kyun ban gaya?", "ये ज़मीन tiles की क्यों है? और मैं... मैं डंडी क्यों बन गया?"],
+      ["welcome to my game. paanch world. checkpoint ek bhi nahi. main tips dunga, tu trust karega.", "Welcome to my game. पाँच world. Checkpoint एक भी नहीं. मैं tips दूँगा, तू trust करेगा."],
+      ["pichhli baar kisi ne \"trust me\" bola tha na, maine crypto le liya tha. all-time high pe.", "पिछली बार किसी ने trust me बोला था ना, मैंने crypto ले लिया था. All-time high पे."],
+      ["ek hi move mein paisa bhi gaya, aura bhi. iconic. full uncle behaviour.", "एक ही move में पैसा भी गया, aura भी. Iconic. Full uncle behaviour."],
+      ["par tension mat le, ye game fair hai. no cap.", "पर tension मत ले, ये game fair है. No cap."],
+      ["no cap? ye no cap kya hota hai? topi ki baat ho rahi hai? mujhe topi pehenni hai kya?", "No cap? ये no cap क्या होता है? टोपी की बात हो रही है? मुझे टोपी पहननी है क्या?"],
+      ["hey bhagwan. ye UNCLE!!! 😭😭", "हे भगवान. ये uncle!"],
+      ["no cap matlab jhooth nahi bol raha. JHOOTH. NAHI. topi ka koi scene nahi hai. bhai. BHAI! 2026 chal raha hai.", "No cap मतलब झूठ नहीं बोल रहा. झूठ. नहीं. टोपी का कोई scene नहीं है. भाई. भाई! 2026 चल रहा है."],
+      ["accha theek hai. jhooth nahi. waise maine 2009 mein saare flash games khatam kar diye the. kisi se bhi pooch lo. matlab, 2009 wale kisi se.", "अच्छा ठीक है. झूठ नहीं. वैसे मैंने 2009 में सारे flash games ख़त्म कर दिए थे. किसी से भी पूछ लो. मतलब, 2009 वाले किसी से."],
+      ["isne phir 2009 bola. chat, clip kar lo. last words lag rahe hain.", "इसने फिर 2009 बोला. चैट, clip कर लो. Last words लग रहे हैं."],
+      ["toh deal ye hai, unc: paanchon world clear kar de, main tujhe jaane dunga. beech mein mara, toh wo world shuru se.", "तो deal ये है, अंक: पाँचों world clear कर दे, मैं तुझे जाने दूँगा. बीच में मरा, तो वो world शुरू से."],
+      ["aur haan. wo kone mein number dikh raha hai? wo tera aura hai. 20 se start.", "और हाँ. वो कोने में number दिख रहा है? वो तेरा aura है. बीस से start."],
+      ["aura? matlab... vibe ke marks?", "Aura? मतलब... vibe के marks?"],
+      ["har death pe ek kat-ta hai. level clear karega toh wapas milega. aur skins aura se aati hain.", "हर death पे एक कटता है. Level clear करेगा तो वापस मिलेगा. और skins aura से आती हैं."],
+      ["aur zero se neeche gaya na, toh shop tujhse baat karna band kar degi.", "और zero से नीचे गया ना, तो shop तुझसे बात करना बंद कर देगी."],
+      ["accha. toh ye CIBIL score hai.", "अच्छा. तो ये सिबिल score है."],
+      ["...haan. CIBIL score hi samajh le, unc.", "...हाँ. सिबिल score ही समझ ले, अंक."],
       null,
     ],
     gone: [
-      ["…hello?", "...Hello?"],
-      ["na \"skill issue\". na \"no cap\". abhi toh mujhe inka matlab samajh aaya tha.", "[quiet, uneasy] ना skill issue. ना no cap. अभी तो मुझे इनका मतलब समझ आया था."],
-      ["wo mujhse dar gaya tha. aur ab bas… chala gaya.", "[quiet, uneasy] वो मुझसे डर गया था. और अब बस... चला गया."],
-      ["kitni shaanti hai. shaanti zyada buri kyun lag rahi hai.", "[quiet, uneasy] कितनी शांति है. शांति ज़्यादा बुरी क्यों लग रही है."],
+      ["...hello?", "...Hello?"],
+      ["na koi \"skill issue\". na koi \"no cap\". abhi abhi toh mujhe inka matlab samajh aaya tha.", "ना कोई skill issue. ना कोई no cap. अभी अभी तो मुझे इनका मतलब समझ आया था."],
+      ["wo mujhse dar gaya tha. aur ab... bas gayab.", "वो मुझसे डर गया था. और अब... बस ग़ायब."],
+      ["itni shaanti hai yahan. pata nahi kyun, shaanti zyada dara rahi hai.", "इतनी शांति है यहाँ. पता नहीं क्यों, शांति ज़्यादा डरा रही है."],
       null,
     ],
     enter: [
-      ["aakhri darwaza. koi awaaz nahi. koi chaal nahi. bas chalna hai.", "आख़िरी दरवाज़ा. कोई आवाज़ नहीं. कोई चाल नहीं. बस चलना है."],
+      ["last darwaza. na koi awaaz. na koi chaal. bas seedha chalna hai.", "Last दरवाज़ा. ना कोई आवाज़. ना कोई चाल. बस सीधा चलना है."],
       null,
-      ["yaad aayi meri?", "याद आई मेरी?"],
-      ["tu bhaag gaya tha.", "तू भाग गया था."],
-      ["main REGROUP kar raha tha, unc. bilkul alag cheez hai.", "मैं regroup कर रहा था, अंक. बिल्कुल अलग चीज़ है."],
-      ["yahan tak kisi ko nahi pahunchna tha. ek bhi player ko nahi. meri mummy ko bhi nahi.", "यहाँ तक किसी को नहीं पहुँचना था. एक भी player को नहीं. मेरी मम्मी को भी नहीं."],
-      ["toh bakwaas band kar aur hat.", "तो बकवास बंद कर और हट."],
-      ["bas itna hi. ab level main hoon.", "बस इतना ही. अब level मैं हूँ."],
+      ["miss kiya mujhe?", "Miss किया मुझे?"],
+      ["tu toh bhaag gaya tha.", "तू तो भाग गया था."],
+      ["bhaaga nahi tha, unc. REGROUP kar raha tha. bahut fark hota hai.", "भागा नहीं था, अंक. Regroup कर रहा था. बहुत फ़र्क़ होता है."],
+      ["yahan tak koi nahi aana chahiye tha. ek bhi player nahi. meri mummy tak nahi.", "यहाँ तक कोई नहीं आना चाहिए था. एक भी player नहीं. मेरी मम्मी तक नहीं."],
+      ["toh bolna band kar, aur side ho ja.", "तो बोलना बंद कर, और side हो जा."],
+      ["say less. ab level main khud hoon.", "Say less. अब level मैं ख़ुद हूँ."],
     ],
     end: [
-      ["ruk. ruk ruk ruk. tune asli wala chhoo liya.", "रुक. रुक रुक रुक. तूने असली वाला छू लिया."],
-      ["wo mera aakhri trap tha. mere paas aur nahi hai.", "वो मेरा आख़िरी trap था. मेरे पास और नहीं है."],
+      ["ruk. ruk ruk ruk. tune asli wala touch kar diya.", "रुक. रुक रुक रुक. तूने असली वाला touch कर दिया."],
+      ["wo mera last trap tha. ab mere paas kuch nahi bacha.", "वो मेरा last trap था. अब मेरे पास कुछ नहीं बचा."],
       ["toh darwaza khol.", "तो दरवाज़ा खोल."],
       null,
-      ["concrete. ASLI concrete. ab zindagi mein tile nahi chhoonga.", "Concrete. असली concrete. अब ज़िंदगी में tile नहीं छूऊँगा."],
-      ["chat. ye viewer count ko kya ho raha hai.", "चैट. ये viewer count को क्या हो रहा है."],
+      ["concrete. ASLI concrete. ab zindagi mein kabhi tile ko haath nahi lagaunga.", "Concrete. असली concrete. अब ज़िंदगी में कभी tile को हाथ नहीं लगाऊँगा."],
+      ["chat... ye viewer count ko kya ho gaya?", "चैट... ये viewer count को क्या हो गया?"],
       null,
-      ["12 LAKH?? mummy. MUMMY. ring light yahin rahegi!!", "[laughing] बारह लाख?? मम्मी. मम्मी! Ring light यहीं रहेगी!"],
-      ["uske baare mein.", "उसके बारे में."],
-      ["tune mujhe paanch world tak stream kiya. ab teri baari, narr8r.", "तूने मुझे पाँच world तक stream किया. अब तेरी बारी, narrator."],
-      ["ye floor TILES ka kyun hai. meri body dandi kyun ban gayi.", "ये floor tiles का क्यों है. मेरी body डंडी क्यों बन गई."],
-      ["tere game mein swagat hai. paanch world. koi checkpoint nahi. main tips dunga. tu bharosa karega.", "तेरे game में स्वागत है. पाँच world. कोई checkpoint नहीं. मैं tips दूँगा. तू भरोसा करेगा."],
-      ["accha accha. us darwaze pe EXIT likha hai. EXIT matlab exit. hai na??", "अच्छा अच्छा. उस दरवाज़े पे exit लिखा है. Exit मतलब exit. है ना??"],
+      ["12 LAKH?? mummy. MUMMY! ring light kahin nahi ja rahi!!", "बारह लाख?? मम्मी. मम्मी! Ring light कहीं नहीं जा रही!"],
+      ["haan, uske baare mein...", "हाँ, उसके बारे में..."],
+      ["tune mujhe paanch world tak stream kiya. ab teri baari hai, narr8r.", "तूने मुझे पाँच world तक stream किया. अब तेरी बारी है, narrator."],
+      ["ye zameen TILES ki kyun hai? aur main dandi kyun ban gaya?", "ये ज़मीन tiles की क्यों है? और मैं डंडी क्यों बन गया?"],
+      ["welcome to your game. paanch world. checkpoint ek bhi nahi. main tips dunga, tu trust karega.", "Welcome to your game. पाँच world. Checkpoint एक भी नहीं. मैं tips दूँगा, तू trust करेगा."],
+      ["accha accha. us darwaze pe EXIT likha hai. EXIT matlab exit hi hota hai na??", "अच्छा अच्छा. उस दरवाज़े पे exit लिखा है. Exit मतलब exit ही होता है ना??"],
       null,
-      ["skill issue. …ek minute. maine ye sahi bola kya?", "Skill issue. ...एक मिनट. मैंने ये सही बोला क्या?"],
-      ["EKDUM sahi. ye seekh gaya. paanch world mein SEEKH gaya. ab mujhe NIKAAL.", "एकदम सही. ये सीख गया. पाँच world में सीख गया. अब मुझे निकाल!"],
+      ["skill issue. ...ek second. maine sahi jagah use kiya na?", "Skill issue. ...एक second. मैंने सही जगह use किया ना?"],
+      ["EKDUM sahi. ye seekh gaya. paanch world mein SEEKH gaya ye! ab mujhe bahar NIKAAL!", "एकदम सही. ये सीख गया. पाँच world में सीख गया ये! अब मुझे बाहर निकाल!"],
       ["no cap. stream khatam.", "No cap. Stream ख़त्म."],
     ],
   };
@@ -1023,7 +1039,7 @@
   // Comment rules (so he is funny, never a loop):
   //  1. Optional comments keep at least 8 s apart; laughs 14 s. Count lines, first-times and the boss always get through.
   //  2. Every pool is a shuffled bag: no line repeats until its pool is used up. Once-only lines are said once per session.
-  //  3. A death picks ONE comment, most specific first: boss near-miss > death count (3, 5, 7, 10, 12, 15, 20, 25, 30) > a fake
+  //  3. A death picks ONE comment, most specific first: boss near-miss > death count (3, 5, 6, 7, 10... each said once per session) > a fake
   //     exit that just fooled you (once per level) > three deaths in 12 s ("crash out", once per level) > the first death of the
   //     session ("canon event") > the same spot twice > dying at the door > dying in the first 1.5 s > the first time this kind
   //     of trap gets you in this world > a roast from the pool (every 3rd death) > the unc (every 6th) > a laugh.
@@ -1738,10 +1754,12 @@
     const fell = climb.ground - h; climb.ground = h; climb.air = 0; climb.whistled = false;
     if (h > climb.top) climb.top = h;
     if (h > climb.best) { climb.best = h; store.set('climbBest' + climb.k, h); }
-    if (fell >= 9) {
+    if (fell >= 9) { // a fall worth feeling: 9 m shakes, 15 m gets a word, the great fall always does
       shake = Math.max(shake, Math.min(0.9, fell / 40)); buzz(60); floatText(`−${fell} m`, '#e0312f', false);
-      if (fell >= 30 || (h <= 1 && fell >= 18)) { sample('s_ooh', 0.3, 1, 0.1); chatEvent('death', 'pit'); comment(pick('k_great1', 'k_great2', 'k_great3'), 0.6, true); } // the great fall
-      else comment(pick('k_fall1', 'k_fall2', 'k_fall3'), 0.4, fell >= 15);
+      const pushed = clock - (climb.pushT || -9) < 3;
+      if (fell >= 30 || (h <= 1 && fell >= 18)) { sample('s_ooh', 0.3, 1, 0.1); chatEvent('death', 'pit'); comment(pick('k_great1', 'k_great2', 'k_great3', 'k_great4'), 0.6, true); } // the great fall
+      else if (pushed) comment(pick('k_push1', 'k_push2', 'k_push3'), 0.4);
+      else if (fell >= 15) comment(pick('k_fall1', 'k_fall2', 'k_fall3', 'k_fall4'), 0.4);
     }
     else if (!climb.half && h >= C.top / 2) { climb.half = true; comment('k_half', 0.2, true); }
     else if (!climb.near && h >= C.top - 9) { climb.near = true; comment('k_near', 0.2, true); }
@@ -1949,7 +1967,7 @@
       cx, cy, tx: Math.floor(cx / T), ty: Math.floor(cy / T), onGround: p.onGround, vx: p.vx, vy: p.vy, inv: inverted, tempo: tempo(),
       wall: p.onGround ? 0 : wallSide(0), riding: !!p.ride, movers: movers.map(m => ({ x: m.x, y: m.y, w: m.w, dir: Math.sign(m.dx) })),
       blocks: blocks.map(b => ({ x: b.x, w: b.w, top: b.y, st: b.st })),
-      hazards: hazards.map(h => ({ type: h.type, x: h.bx, y: h.by, tile: h.x !== undefined ? h.x : h.x0 })), bubbles: crushers.filter(c => c.text).map(c => ({ x: c.x, w: c.w, wait: c.wait })), bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx })),
+      hazards: hazards.map(h => ({ type: h.type, x: h.bx, y: h.by, tile: h.x !== undefined ? h.x : h.x0, pop: !!h.pop, rest: h.rest > 0, home: h.pop ? h.x0 * T : 0, lethal: h.lethal === true })), bubbles: crushers.filter(c => c.text).map(c => ({ x: c.x, w: c.w, wait: c.wait })), bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx })),
     };
   };
 
@@ -1961,15 +1979,15 @@
   // World tempo: traps, cameras, cannons and projectiles run a notch faster each world (World 1 is the baseline); chasers do not
   // Curveball ladder for Worlds 1-4 (World 5 is v2.3: always one). CB_RATE: chance an attempt gets one. CB_HARD: chance it is a
   // real one (a lag spike or a pop-up block that closes itself) instead of a joke. Never the gravity flip: that stays World 5's.
-  const CB_RATE = [0.35, 0.5, 0.65, 0.8], CB_HARD = [0, 0.3, 0.45, 0.6];
+  const CB_RATE = [0.5, 0.65, 0.8, 0.95], CB_HARD = [0.3, 0.45, 0.6, 0.75];
   // Each World 1-4 level has its own plan, the same on every attempt: whether a curveball comes, when, and whether it is a real
   // one. The share of levels with one (and with a real one) follows the ladder exactly, so each world is harder than the last.
-  const TROLLS = [ // W2 uses the first two, W3 the first four, W4 all five. Every one can be waited out by standing still.
+  const TROLLS = [ // W1 uses the first two, W2 three, W3 four, W4 all five. Every one can be waited out by standing still.
     () => SPICE_DAILY[0](), () => SPICE_DAILY[1](),
     () => { G.speed(1.5); say('sponsored by caffeine. two seconds.', true); narr.restoreAt = clock + 2.6; G.later(2.4, () => G.speed(1)); },
     () => { G.dark(1.4); say('lights out. vibes only.', true); narr.restoreAt = clock + 2.6; },
     () => { G.flipScreen(1.6); say('new camera angle. chat voted.', true); narr.restoreAt = clock + 2.6; },
-  ], TROLL_N = [1, 2, 4, 5];
+  ], TROLL_N = [2, 3, 4, 5];
   const CB_PLAN = [];
   function cbPlan(i) {
     if (!CB_PLAN.length) for (let w = 0; w < WORLDS.length; w++) {
@@ -1981,7 +1999,7 @@
   }
   // Hazard speed per world. TEMPO is v2.3 (World 5 stays on it). Worlds 1-4 run on the faster TEMPO_HARD, except the levels in
   // TEMPO_KEEP: there the solver bot only clears the v2.3 speed, so a faster one is not proven beatable (retime the bot to lift it).
-  const TEMPO = [1, 1.08, 1.14, 1.2, 1.25], TEMPO_HARD = [1.04, 1.12, 1.19, 1.24, 1.25], TEMPO_KEEP = new Set(['2-3', '2-4', '3-5']);
+  const TEMPO = [1, 1.08, 1.14, 1.2, 1.25], TEMPO_HARD = [1.1, 1.18, 1.23, 1.25, 1.25], TEMPO_KEEP = new Set(['2-3', '2-4', '3-5', '3-15', '4-16']);
   const worldTempo = () => { const w = worldOf(li); return TEMPO_KEEP.has(`${w + 1}-${subOf(li) + 1}`) ? TEMPO[w] || 1 : TEMPO_HARD[w] || 1; };
   const tempo = () => li < 0 ? 1 : endless ? Math.max(worldTempo(), ENDLESS_TEMPO(endless.depth)) : worldTempo();
   const fearOf = () => li >= 0 && worldOf(li) === WORLDS.length - 1 && subOf(li) <= 12 ? clamp((subOf(li) - 8) / 4, 0, 1) : 0; // levels 10–13 only: gone on 14, back as the boss on 15
@@ -2076,7 +2094,8 @@
 
   let custom = null, customFrom = 'title';
   function loadLevel(i) {
-    li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0; chatEvent('start'); bossKO = 0; trollAt = -9; if (i < 0 && customFrom === 'climb' && climb) { climb.ground = 0; climb.air = 0; } if (i >= 0 && subOf(i) === 0 && !saidOnce.has('w' + worldOf(i))) worldLine = worldOf(i) + 1;
+    li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0; chatEvent('start'); bossKO = 0; trollAt = -9; if (i < 0 && customFrom === 'climb' && climb) { climb.ground = 0; climb.air = 0; }
+    if (i >= 0) climb = L.tower ? { k: L.tower.k, tw: L.tower, ground: 0, top: 0, best: store.get('climbBest' + L.tower.k, 0), air: 0, whistled: false, intro: 0, half: false, near: false } : null; if (i >= 0 && subOf(i) === 0 && !saidOnce.has('w' + worldOf(i))) worldLine = worldOf(i) + 1;
     if (resUp) { resUp = false; resScale = Math.min(resCeil, resScale / 0.85); store.set('resScale', resScale); resize(); }
     cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
     const wasRewind = rewinding;
@@ -2111,7 +2130,7 @@
     variantIdx = vs.length ? (forcedVariant >= 0 ? forcedVariant % vs.length : endless ? hash(runSeed, li, endless.depth) % vs.length : chaos ? hash(runSeed, li, levelDeaths) % vs.length : hash(playerSeed, li, 0) % vs.length) : 0; // Chaos: a fresh variant every attempt
     attemptStart = clock; idleT = 0; flips = []; idleSaid = false; paceSaid = false;
     mercy = false; // removed: a level must have the same traps every time // the panic level: suddenly nothing is there
-    spiceAt = (li >= 0 || customFrom === 'daily') && forcedVariant < 0 && !window.__tiBot && (chaos || w5 || customFrom === 'daily' || (li >= 0 && !endless ? cbPlan(li).on : Math.random() < 0.35)) && !L.intro && !L.absent ? clock + (li >= 0 && !w5 && !chaos && !endless ? cbPlan(li).at : 1 + Math.random() * 3) : 0; // humans only: bots verify the base level
+    spiceAt = (li >= 0 || customFrom === 'daily') && forcedVariant < 0 && !window.__tiBot && (chaos || w5 || customFrom === 'daily' || (li >= 0 && !endless ? cbPlan(li).on : Math.random() < 0.35)) && !L.intro && !L.absent && !L.tower ? clock + (li >= 0 && !w5 && !chaos && !endless ? cbPlan(li).at : 1 + Math.random() * 3) : 0; // humans only: bots verify the base level
     A = Object.assign({}, L, vs[variantIdx] || {});
     if (mercy) { A = Object.assign({}, A, { hazards: [], tick: null, onJump: null, onTroll: L.onTroll, say: ['…this one is free. no trap. i swear.', 'nothing here. walk. yes it is suspicious.', 'free level. why are you not moving.'][deaths % 3] }); }
     grid = (A.map || L.map).map(r => r.split(''));
@@ -2127,7 +2146,7 @@
         portals.push({ x: x * T + T / 2, y: y * T + T / 2, md: 0, mt: 0, fake: !!(A.fake && A.fake.includes(n)), troll: !!(A.troll && A.troll.includes(n)), dead: false });
       }
     }
-    hazards = (A.hazards || []).map(makeHazard).filter(h => !mercy || h.type === 'npc'); bullets = [];
+    hazards = (A.props ? A.props() : A.hazards || []).map(makeHazard).filter(h => !mercy || h.type === 'npc'); bullets = [];
     movers = (A.movers || []).map(m => {
       const ax = m.x0 * T, ay = m.y * T, bx = m.x1 * T, by = (m.y1 === undefined ? m.y : m.y1) * T;
       return { ax, ay, bx, by, x: ax, y: ay, py: ay, w: m.w * T, h: 14, speed: m.speed, d: 0, dir: 1, dx: 0, dy: 0 };
@@ -2354,6 +2373,25 @@
           if (h.snap !== undefined && (p.x + p.w / 2) / T >= h.snap && Math.abs(h.bx - (p.x + p.w / 2)) < 36 && h.by < p.y - 110) { h.fv = 0; sfx.crack(); texts.push({ t: 'SNAP', x: h.bx, y: h.by - 40, life: 0.9, col: '#ff4a3c', size: 26, vy: -30 }); }
         }
       }
+      else if (h.type === 'sweep') {
+        let u;
+        if (h.pop) { // a piston: waits at x0, punches out to x1 the moment you step within reach on its floor, holds, then creeps back
+          const near = Math.abs(p.y + p.h - h.y * T) < 46 && Math.abs(p.x + p.w / 2 - h.x0 * T) < 210 && state === 'play';
+          h.e = h.e || 0;
+          if (h.rest > 0) h.rest -= dt; else if (!h.out && near) { h.out = 1; sfx.pop(); } // after a punch it sleeps for a while: bait it, wait, go
+          if (h.out === 1) { if ((h.e = Math.min(1, h.e + dt * 5)) >= 1) { h.out = 2; h.hold = 0.45; } }
+          else if (h.out === 2) { if ((h.hold -= dt) <= 0) h.out = 3; }
+          else if (h.out === 3) { if ((h.e = Math.max(0, h.e - dt * 0.9)) <= 0) { h.out = 0; h.rest = 2.2; } }
+          u = h.e;
+        } else u = (1 - Math.cos(h.t * h.speed)) / 2;
+        const nx = lerp(h.x0 * T, h.x1 * T, u), dx = h.bx > -900 ? nx - h.bx : 0; h.bx = nx; h.by = h.y * T - 13;
+        if (state === 'play' && Math.abs(p.x + p.w / 2 - h.bx) < 22 + p.w / 2 && Math.abs(p.y + p.h / 2 - h.by) < 13 + p.h / 2) {
+          if (h.lethal) return die('spikes'); // the spike sled
+          const side = p.x + p.w / 2 >= h.bx ? 1 : -1; // out the side you are on, at the bar's own pace plus a shove
+          p.x = clamp(h.bx + side * (22 + p.w / 2) - p.w / 2 + dx, T, LW - T - p.w); p.vx = side * Math.max(Math.abs(p.vx) * 0.25, h.pop ? 260 : 130);
+          if (clock - (h.hit || -9) > 0.6) { h.hit = clock; sfx.wall(); buzz(20); } if (climb) climb.pushT = clock;
+        }
+      }
       else if (h.type === 'saw') { const u = (1 - Math.cos(h.t * h.speed)) / 2; h.bx = lerp(h.x0 * T, h.x1 * T, u); h.by = lerp(h.y0 * T, h.y1 * T, u); }
       else if (h.type === 'npc') {
         if (h.line === undefined) h.line = NPC_LINES[Math.floor(Math.random() * NPC_LINES.length)];
@@ -2410,7 +2448,7 @@
             else if (clock - h.caught > 0.7) h.bx = h.by = -999; // fainted off stream
           }
           else h.lethal = clock - h.p2 > 0.8;
-          if (h.lethal) { const dx = hx - h.bx, dy = hy - h.by, d = Math.hypot(dx, dy) || 1, sp = (h.speed || 235) * fs; h.bx += dx / d * sp * dt; h.by += dy / d * sp * dt; if (Math.random() < dt * 30) parts.push({ x: h.bx + (Math.random() - 0.5) * 50, y: h.by + (Math.random() - 0.5) * 50, vx: 0, vy: -30, life: 0.6, max: 0.6, sz: 3 + Math.random() * 4, col: Math.random() < 0.5 ? '#e0312f' : '#2a1414' }); }
+          if (h.lethal) { const dx = hx - h.bx, dy = hy - h.by, d = Math.hypot(dx, dy) || 1, sp = (h.speed || 300) * fs; h.bx += dx / d * sp * dt; h.by += dy / d * sp * dt; if (Math.random() < dt * 30) parts.push({ x: h.bx + (Math.random() - 0.5) * 50, y: h.by + (Math.random() - 0.5) * 50, vx: 0, vy: -30, life: 0.6, max: 0.6, sz: 3 + Math.random() * 4, col: Math.random() < 0.5 ? '#e0312f' : '#2a1414' }); }
         }
       }
       else if (h.type === 'cannon') {
@@ -2628,7 +2666,7 @@
       lastDie = { li, x: cx, y: cy }; cleanRun = 0; dieTimes.push(clock); if (dieTimes.length > 3) dieTimes.shift(); const crash = dieTimes.length === 3 && clock - dieTimes[0] < 12;
       if (soClose) { sample('s_ooh', 0.3, 1, 0.2); if (levelDeaths % 3 === 1) comment('close', 1.2, true); }
       else if (ft || skin === 'menace') { /* he is scared: his own lines stand */ }
-      else if (LINES['n' + levelDeaths]) comment('n' + levelDeaths, 0.9, true);
+      else if (LINES['n' + levelDeaths] && firstTime('n' + levelDeaths, 'n' + levelDeaths, 0.9, true)) { /* said: each count line once per session */ }
       else if (clock - trollAt < 6 && firstTime('troll' + li, pick('troll', 'troll2'), 0.9, true)) { /* said */ }
       else if (crash && firstTime('crash' + li, 'crash', 0.9, true)) { /* said */ }
       else if (firstTime('canon', 'canon', 0.9, true)) { /* said */ }
@@ -2705,7 +2743,7 @@
     auraFlash *= Math.max(0, 1 - dt * 2.2); auraDeltaT = Math.max(0, auraDeltaT - dt);
   }
   function updateNarr(dt) {
-    if (climb && li < 0 && customFrom === 'climb' && state === 'play') climbTick(dt);
+    if (climb && state === 'play' && (li < 0 ? customFrom === 'climb' : !!L.tower)) climbTick(dt);
     if (worldLine && state === 'play' && clock - attemptStart > 1.2) { const n = worldLine; worldLine = 0; if (LINES['w' + n] && comment('w' + n, 0.1, true)) saidOnce.add('w' + (n - 1)); }
     if (narr.restoreAt && clock >= narr.restoreAt && state === 'play') say(A.say);
     const before = Math.floor(narr.shown);
@@ -3693,6 +3731,15 @@
         ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.ellipse(-10, -11, 5, 3, -0.7, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#3a3e45'; ctx.beginPath(); ctx.arc(0, -24, 4, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
+      } else if (h.type === 'sweep') { // a squat steel ram with hazard stripes, an arrow the way it is moving
+        const x = h.bx - 22, y = h.by - 13, hit = clamp(1 - (clock - (h.hit || -9)) / 0.25, 0, 1);
+        ctx.fillStyle = 'rgba(0,0,0,0.35)'; rr(ctx, x + 2, y + 4, 44, 26, 6); ctx.fill();
+        rr(ctx, x, y, 44, 26, 6); ctx.fillStyle = '#3b4048'; ctx.fill();
+        ctx.save(); rr(ctx, x, y, 44, 26, 6); ctx.clip(); ctx.fillStyle = '#f2c400'; for (let k = -1; k < 5; k++) { ctx.beginPath(); ctx.moveTo(x + k * 14, y + 26); ctx.lineTo(x + k * 14 + 7, y + 26); ctx.lineTo(x + k * 14 + 20, y); ctx.lineTo(x + k * 14 + 13, y); ctx.closePath(); ctx.fill(); }
+        ctx.fillStyle = `rgba(255,255,255,${0.12 + hit * 0.5})`; ctx.fillRect(x, y, 44, 9); ctx.restore();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; rr(ctx, x, y, 44, 26, 6); ctx.stroke();
+        if (h.lethal) { ctx.fillStyle = '#d7dbe2'; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 1; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(x + 3 + k * 13, y + 1); ctx.lineTo(x + 9.5 + k * 13, y - 15); ctx.lineTo(x + 16 + k * 13, y + 1); ctx.closePath(); ctx.fill(); ctx.stroke(); } } // the spike sled wears its spikes on top
+        else if (h.pop && !h.out && !(h.rest > 0)) { ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', h.bx, h.by + 1); } // an armed piston shows its mark; a sleeping one does not
       } else if (h.type === 'saw') {
         ctx.save(); ctx.translate(h.bx, h.by);
         ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(2, 30, 24, 4, 0, 0, Math.PI * 2); ctx.fill();
@@ -4202,7 +4249,7 @@
   function drawCard() {
     if (cardT > 1.9 || state === 'pause' || state === 'continue' || state === 'worldclear') return;
     const tIn = clamp(cardT / 0.28, 0, 1), tOut = clamp((cardT - 1.45) / 0.45, 0, 1), e = ease(tIn), a = (1 - tOut) * clamp(cardT / 0.12, 0, 1);
-    const big = cardText ? cardText.big : li < 0 ? L.title : `${subOf(li) + 1} / ${sizeAt(li)}`, small = cardText ? cardText.small : `“${L.title}”`;
+    const big = cardText ? cardText.big : li < 0 ? L.title : `${subOf(li) + 1} / ${sizeAt(li)}`, small = cardText ? cardText.small : li < 0 ? (customFrom === 'climb' && climb && window.CLIMB.list[climb.k] ? `${climb.tw.top} m · ${window.CLIMB.list[climb.k].tag}` : '') : `“${L.title}”`; // a custom level's name is already the big line
     const bandH = 170, by = 236 - tOut * 40, bw = W * e;
     ctx.save(); ctx.globalAlpha = a;
     ctx.fillStyle = 'rgba(8,8,14,0.55)'; ctx.fillRect(W / 2 - bw / 2, by, bw, bandH);

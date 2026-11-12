@@ -30,6 +30,7 @@ for (const f of fs.readdirSync(path.join(www, 'levels')).filter(n => /^w\d+\.js$
 }
 load(path.join(www, 'custom.js'));
 load(path.join(www, 'daily.js'));
+load(path.join(www, 'climb.js'));
 load(path.join(www, 'game.js'));
 load(path.join(__dirname, 'harness.js'));
 const botsDir = path.join(__dirname, 'bots');
