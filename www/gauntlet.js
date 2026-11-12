@@ -42,8 +42,8 @@
       if (k === 0) { q.hazards = [beam(x + 5.5, 8, x + 5.5, 13, { on: 0.9, off: 1.1, wake: 3, id: a })]; q.bot = (v, i, s) => gate(v, i, s, a, x + 3.2, 'g'); } // fires as you arrive: wait it out
       else if (k === 1) { q.hazards = [beam(x + 3, 12.55, x + 6, 12.55, { id: a })]; q.bot = (v, i) => J(v, i, x + 1.4, x + 2.1); } // a tripwire at shin height: jump it
       else if (k === 2) { // a bar that comes down on you as you walk under it: wait for it to rise
-        q.hazards = [beam(x + 2, 12, x + 8, 12, { amp: 0.8, speed: 2.2, wake: 2, id: a })];
-        q.bot = (v, i, s) => { const h = hz(v, a); if (s.go) return; if (v.cx >= (x + 0.6) * T) stop(i); if (h && h.live && s.py !== undefined && h.y < s.py && h.y <= 12 * T) s.go = 1; s.py = h ? h.y : undefined; };
+        q.hazards = [beam(x + 2, 11.8, x + 8, 11.8, { amp: 0.8, speed: 2.2, wake: 2, id: a })];
+        q.bot = (v, i, s) => { const h = hz(v, a); if (s.go) return; if (v.cx >= (x + 0.6) * T) stop(i); if (h && h.live && s.py !== undefined && h.y < s.py && h.y <= 11.8 * T) s.go = 1; s.py = h ? h.y : undefined; };
       } else { // two gates, one after the other: there is a safe pocket between them
         q.w = 12; q.hazards = [beam(x + 3.5, 8, x + 3.5, 13, { on: 0.9, off: 1.1, wake: 3, id: a }), beam(x + 8.5, 8, x + 8.5, 13, { on: 0.9, off: 1.1, wake: 3, id: b })];
         q.bot = (v, i, s) => { gate(v, i, s, a, x + 1.2, 'g'); if (s.g) gate(v, i, s, b, x + 6.2, 'h'); };
@@ -54,7 +54,7 @@
     size(x, k, id) {
       const a = id('a'), b = id('b'), q = {};
       if (k === 0) { // the first button shrinks you (needed), the second one grows you back (the trap): press one, jump one
-        q.w = 22; q.lethal = 1; q.hazards = [{ ...btn(x + 2, a), again: 1 }, { ...btn(x + 4, b), again: 1 }, beam(x + 10, 12.6, x + 18, 12.6, {})]; // both pop back up: press the wrong one and you can walk back and put it right
+        q.w = 22; q.lethal = 1; q.hazards = [{ ...btn(x + 2, a), again: 1 }, { ...btn(x + 4, b), again: 1 }, beam(x + 10, 12.3, x + 18, 12.3, {})]; // both pop back up: press the wrong one and you can walk back and put it right
         q.onButton = (s, n, G) => G.size(n === 'a' ? 13 : 26);
         q.tick = (s, v, G) => { if (v.size < 26 && v.cx > (x + 19.5) * T && v.cx < (x + 23) * T) G.size(26); };
         q.bot = (v, i) => J(v, i, x + 2.6, x + 2.95);

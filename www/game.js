@@ -2574,9 +2574,10 @@
       if (h.type === 'drop' && h.st === 1) { const hx = (h.x + 0.5) * T; if (hit(hx - 7, h.py - 30, hx + 7, h.py + 2)) return die('drop'); }
       else if ((h.type === 'cam' || (h.type === 'beam' && h.live)) && h.ex !== undefined) {
         // distance from the hero box's centre to the beam segment, against half the box plus the beam's width
-        const cx = (ax + bx) / 2, cy = (ay + by) / 2, vx = h.ex - h.bx, vy = h.ey - h.by, L2 = vx * vx + vy * vy || 1, u = clamp(((cx - h.bx) * vx + (cy - h.by) * vy) / L2, 0, 1);
+        const top = h.type === 'beam' ? ay - p.h * 0.36 : ay; // a laser is tested against the drawn figure, head included
+        const cx = (ax + bx) / 2, cy = (top + by) / 2, vx = h.ex - h.bx, vy = h.ey - h.by, L2 = vx * vx + vy * vy || 1, u = clamp(((cx - h.bx) * vx + (cy - h.by) * vy) / L2, 0, 1);
         const qx = h.bx + vx * u, qy = h.by + vy * u;
-        if (Math.abs(qx - cx) < (bx - ax) / 2 + 3 && Math.abs(qy - cy) < (by - ay) / 2 + 3) return die(h.type === 'beam' ? 'laser' : 'cam');
+        if (Math.abs(qx - cx) < (bx - ax) / 2 + 3 && Math.abs(qy - cy) < (by - top) / 2 + 3) return die(h.type === 'beam' ? 'laser' : 'cam');
       }
     }
     for (const b of bullets) { if (circleG(b.x, b.y, b.r, 'bullets')) return die('cannon'); if (gOn('bullets') && grazed(b.x, b.y, b.r)) perkSave('LOCK IN'); if (b.fear && clock - b.fear < 0.1 && circle(b.x, b.y, b.r + 9)) perkSave('FEAR'); nearMiss(b.x, b.y, b.r, 'b' + bullets.indexOf(b)); }
