@@ -2874,6 +2874,7 @@
     const inMenu = state === 'title' || state === 'end';
     const par = inMenu ? Math.sin(clock * 0.3) * 6 : -((p.x + p.w / 2 - camX) - W / 2) / (W / 2) * 8;
     ctx.drawImage(bgLayer, (cvs.width - W * kb) / 2 + par * dpr, (cvs.height - H * kb) / 2);
+    const mid = TEX['mid_w' + (themeIdx + 1)]; if (texOk(mid)) { const mw = W * kb * 1.06, mh = H * kb * 1.06; ctx.drawImage(mid, (cvs.width - mw) / 2 + (par * 3 + Math.sin(clock * 0.15) * 6) * dpr, (cvs.height - mh) / 2, mw, mh); } // drawn 6% over so its edges never show
     const tr = Math.min(1, shake), amp = shake > 0 ? (tr * tr * 0.6 + tr * 0.4) * (REDUCE ? 4 : 13) : 0, shx = amp * (Math.sin(clock * 53) + 0.5 * Math.sin(clock * 97)) / 1.5, shy = amp * (Math.cos(clock * 61) + 0.5 * Math.sin(clock * 89)) / 1.5; // smooth trauma shake: small hits barely move, big ones punch
     ctx.setTransform(k, 0, 0, k, ox + shx * k, oy + shy * k);
     // camera punch: a quick zoom toward the hero on death
@@ -3732,9 +3733,10 @@
         if (h.st === 2) continue;
         const hx = (h.x + 0.5) * T, top = h.st ? h.py - 34 : (h.y + 1) * T, wob = !h.st && Math.abs(p.x + p.w / 2 - hx) < 140 ? Math.sin(clock * 30) * 1.5 : 0;
         ctx.save(); ctx.translate(hx + wob, top);
+        if (texOk(TEX.icicle)) ctx.drawImage(TEX.icicle, -9, 0, 18, 34); else {
         const g = ctx.createLinearGradient(-8, 0, 8, 0); g.addColorStop(0, '#dff6ff'); g.addColorStop(0.5, '#8fc8f0'); g.addColorStop(1, '#4a86b8');
         ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(9, 0); ctx.lineTo(3, 18); ctx.lineTo(0, 34); ctx.lineTo(-3, 18); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(-5, 2, 2, 16);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(-5, 2, 2, 16); }
         if (wob) { ctx.fillStyle = 'rgba(200,235,255,0.8)'; ctx.beginPath(); ctx.arc(0, 36 + (clock * 60) % 10, 1.6, 0, Math.PI * 2); ctx.fill(); } // a drip: the tell
         ctx.restore(); continue;
       }
@@ -3749,9 +3751,10 @@
         const ang = Math.atan2(h.ey - h.by, h.ex - h.bx);
         ctx.fillStyle = '#2b2e34'; ctx.fillRect(h.bx - 12, h.by - 6, 24, 6);
         ctx.save(); ctx.translate(h.bx, h.by); ctx.rotate(ang);
+        if (texOk(TEX.camera)) { if (Math.cos(ang) < 0) ctx.scale(1, -1); ctx.drawImage(TEX.camera, -12, -11, 32, 22); } else {
         const dg = ctx.createRadialGradient(-4, -4, 2, 0, 0, 16); dg.addColorStop(0, '#6a7079'); dg.addColorStop(1, '#15171c');
         ctx.fillStyle = dg; ctx.beginPath(); ctx.ellipse(4, 0, 16, 11, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#0a0b0e'; ctx.beginPath(); ctx.arc(14, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,80,80,0.9)'; ctx.beginPath(); ctx.arc(14, 0, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0a0b0e'; ctx.beginPath(); ctx.arc(14, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,80,80,0.9)'; ctx.beginPath(); ctx.arc(14, 0, 2.5, 0, Math.PI * 2); ctx.fill(); }
         ctx.restore();
         ctx.fillStyle = Math.floor(clock * 2) % 2 ? '#ff2e2e' : '#5a1010'; ctx.beginPath(); ctx.arc(h.bx - 8, h.by + 4, 2.2, 0, Math.PI * 2); ctx.fill();
         continue;
@@ -3792,6 +3795,7 @@
         ctx.save(); ctx.translate(h.bx, h.by);
         ctx.scale(1.2, 1.2); // visual only: the ball's collision radius is unchanged
         ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(3, 26, 20, 5, 0, 0, Math.PI * 2); ctx.fill();
+        if (texOk(TEX.ball)) { ctx.rotate(ang - Math.PI / 2); ctx.fillStyle = '#3a3e45'; ctx.beginPath(); ctx.arc(0, -24, 4, 0, Math.PI * 2); ctx.fill(); ctx.drawImage(TEX.ball, -26, -26, 52, 52); ctx.restore(); continue; } // a picture turns with the chain, so it reads as a swinging weight
         if (texOk(TEX.rust)) { ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(TEX.rust, 60, 60, 200, 200, -26, -26, 52, 52); ctx.restore(); }
         const g = ctx.createRadialGradient(-9, -9, 3, 0, 0, 26);
         if (texOk(TEX.rust)) { g.addColorStop(0, 'rgba(255,255,255,0.35)'); g.addColorStop(0.4, 'rgba(60,40,30,0.15)'); g.addColorStop(1, 'rgba(0,0,0,0.85)'); }
@@ -3803,7 +3807,7 @@
         ctx.restore();
       } else if (h.type === 'button') { // a red plunger on a steel base; flat once it has been pressed
         const up = h.down ? 2 : 9, x = h.bx, y = h.y * T, bi = TEX[h.down ? 'button_down' : 'button'];
-        if (texOk(bi)) { ctx.drawImage(bi, x - 16, y - (h.down ? 7 : 14), 32, h.down ? 7 : 14); continue; }
+        if (texOk(bi)) { const t = clock - h.down, bh = h.down ? 7 * (1 - 0.5 * Math.exp(-t * 14) * Math.cos(t * 34)) : 14; ctx.drawImage(bi, x - 16, y - bh, 32, bh); continue; } // pressed: it dips and rebounds once, so the press reads as a hit
         ctx.fillStyle = '#3b4048'; rr(ctx, x - 16, y - 4, 32, 5, 2); ctx.fill();
         ctx.fillStyle = h.down ? '#7a1a18' : '#e0312f'; rr(ctx, x - 11, y - 4 - up, 22, up + 1, 3); ctx.fill();
         if (!h.down) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(x - 8, y - 12, 10, 2); }
@@ -3832,14 +3836,18 @@
           for (let k = 0; k <= 8; k++) ctx.lineTo(a + (b - a) * k / 8, h.by + (k % 8 ? (k % 2 ? -8 : 8) : 0)); ctx.stroke(); ctx.fillStyle = '#3b4048'; ctx.fillRect(a - s0 * 5 - 3, h.by - 14, 6, 28);
         }
         const x = h.bx - 22, y = h.by - 13, hit = clamp(1 - (clock - (h.hit || -9)) / 0.25, 0, 1), bi = TEX[h.lethal ? 'sled' : h.pop ? 'piston' : 'bar'];
-        if (texOk(bi)) { if (h.lethal) ctx.drawImage(bi, x, y - 15, 44, 41); else ctx.drawImage(bi, x, y, 44, 26); continue; } // the sled's image includes its spikes (15 px above the bar)
+        const arm = h.pop && !h.lethal && !h.out && !(h.rest > 0), mark = () => { ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', h.bx, h.by + 1); }; // an armed piston shows its mark; a sleeping one does not
+        if (texOk(bi)) { // a picture keeps the moves: it squashes and flashes when it hits, and an armed piston trembles. The sled's picture includes its spikes (15 px above the bar)
+          const ih = h.lethal ? 41 : 26; ctx.save(); ctx.translate(h.bx + (arm ? Math.sin(clock * 50) * 0.8 : 0), y + 26); ctx.scale(1 - hit * 0.14, 1 + hit * 0.12); ctx.drawImage(bi, -22, -ih, 44, ih);
+          if (hit) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = hit * 0.5; ctx.drawImage(bi, -22, -ih, 44, ih); } ctx.restore(); if (arm) mark(); continue;
+        }
         ctx.fillStyle = 'rgba(0,0,0,0.35)'; rr(ctx, x + 2, y + 4, 44, 26, 6); ctx.fill();
         rr(ctx, x, y, 44, 26, 6); ctx.fillStyle = '#3b4048'; ctx.fill();
         ctx.save(); rr(ctx, x, y, 44, 26, 6); ctx.clip(); ctx.fillStyle = '#f2c400'; for (let k = -1; k < 5; k++) { ctx.beginPath(); ctx.moveTo(x + k * 14, y + 26); ctx.lineTo(x + k * 14 + 7, y + 26); ctx.lineTo(x + k * 14 + 20, y); ctx.lineTo(x + k * 14 + 13, y); ctx.closePath(); ctx.fill(); }
         ctx.fillStyle = `rgba(255,255,255,${0.12 + hit * 0.5})`; ctx.fillRect(x, y, 44, 9); ctx.restore();
         ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; rr(ctx, x, y, 44, 26, 6); ctx.stroke();
         if (h.lethal) { ctx.fillStyle = '#d7dbe2'; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 1; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(x + 3 + k * 13, y + 1); ctx.lineTo(x + 9.5 + k * 13, y - 15); ctx.lineTo(x + 16 + k * 13, y + 1); ctx.closePath(); ctx.fill(); ctx.stroke(); } } // the spike sled wears its spikes on top
-        else if (h.pop && !h.out && !(h.rest > 0)) { ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', h.bx, h.by + 1); } // an armed piston shows its mark; a sleeping one does not
+        else if (arm) mark();
       } else if (h.type === 'saw') {
         ctx.save(); ctx.translate(h.bx, h.by);
         ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(2, 30, 24, 4, 0, 0, Math.PI * 2); ctx.fill();
@@ -3889,6 +3897,7 @@
     for (const b of bullets) {
       drawWarn(b.x, b.y, b.r, b.warn, b.fear);
       ctx.fillStyle = 'rgba(90,90,90,0.25)'; ctx.beginPath(); ctx.arc(b.x - Math.sign(b.vx) * 14, b.y, 6, 0, Math.PI * 2); ctx.fill();
+      if (texOk(TEX.bullet)) { ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.x / 12); ctx.drawImage(TEX.bullet, -b.r, -b.r, b.r * 2, b.r * 2); ctx.restore(); continue; }
       const g = ctx.createRadialGradient(b.x - 3, b.y - 3, 1, b.x, b.y, b.r); g.addColorStop(0, '#8a8f98'); g.addColorStop(1, '#1b1e23');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
     }
@@ -3930,8 +3939,9 @@
   }
 
   function drawSpring(tx, ty) {
-    const a = springAnim.get(ty * COLS + tx), sq = a === undefined ? 0 : Math.max(0, 1 - (clock - a) / 0.25);
+    const a = springAnim.get(ty * COLS + tx), t = a === undefined ? 9 : clock - a, sq = t < 0.8 ? Math.exp(-t * 5) * Math.cos(t * 26) : 0; // squashed, then up past its rest height, then it rings down
     const x = tx * T, base = ty * T + T, top = base - 16 + sq * 8;
+    if (texOk(TEX.spring)) { ctx.drawImage(TEX.spring, x + 3, top, T - 6, base - top); return; } // the picture is stretched between pad and floor, so it squashes with the spring
     ctx.fillStyle = '#2b2e34'; ctx.fillRect(x + 4, base - 4, T - 8, 4);
     ctx.strokeStyle = '#9aa0aa'; ctx.lineWidth = 2.5; ctx.beginPath();
     for (let i = 0; i <= 5; i++) { const yy = lerp(base - 4, top + 3, i / 5); ctx.lineTo(x + (i % 2 ? 11 : 29), yy); }
@@ -3996,12 +4006,13 @@
   }
 
   function drawMover(m) { // the platform never changes: render it once per size, then it is one drawImage per frame
-    const key = m.w + ':' + m.h + ':' + k + ':' + texOk(TEX.metal);
+    const key = m.w + ':' + m.h + ':' + k + ':' + texOk(TEX.metal) + texOk(TEX.mover);
     if (m.sk !== key) { m.sk = key; const R = k, c = mk((m.w + 2) * R, (m.h + 6) * R), x = c.getContext('2d'); x.scale(R, R); drawMoverBody(x, { x: 0, y: 0, w: m.w, h: m.h }); m.spr = c; }
     ctx.drawImage(m.spr, m.x, m.y, m.w + 2, m.h + 6);
   }
   function drawMoverBody(c, m) {
     c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(m.x + 3, m.y + m.h, m.w - 6, 4);
+    const mi = TEX.mover; if (texOk(mi)) { const e = mi.naturalHeight, n = mi.naturalWidth; c.drawImage(mi, 0, 0, e, e, m.x, m.y, m.h, m.h); c.drawImage(mi, e, 0, n - 2 * e, e, m.x + m.h, m.y, m.w - 2 * m.h, m.h); c.drawImage(mi, n - e, 0, e, e, m.x + m.w - m.h, m.y, m.h, m.h); return; }
     const g = c.createLinearGradient(0, m.y, 0, m.y + m.h);
     g.addColorStop(0, '#8d939c'); g.addColorStop(0.5, '#5d636c'); g.addColorStop(1, '#3a3f47');
     rr(c, m.x, m.y, m.w, m.h, 3); c.fillStyle = g; c.fill();
@@ -4040,6 +4051,7 @@
       ctx.fillText(c.label, x + c.w / 2, c.y + c.h / 2 + 1);
       return;
     }
+    if (texOk(TEX.crusher)) { ctx.drawImage(TEX.crusher, x, c.y, c.w, c.h); return; }
     const g = ctx.createLinearGradient(0, c.y, 0, c.y + c.h); g.addColorStop(0, '#8a8f98'); g.addColorStop(1, '#4a4f58');
     rr(ctx, x, c.y, c.w, c.h - 14, 3); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#2b2e34'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = 'rgba(0,0,0,0.2)'; for (let i = 0; i < 3; i++) ctx.fillRect(x + 8 + i * 30, c.y + 8, 14, 3);
