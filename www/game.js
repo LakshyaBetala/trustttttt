@@ -132,21 +132,11 @@
     troll: ['you trusted the door. rookie.', '[laughs] You trusted the door. Rookie.', 'darwaze pe bharosa? naya hai kya.', '[laughs] दरवाज़े पे भरोसा? नया है क्या.'],
     troll2: ['it said exit. i say a lot of things.', '[smug] It said exit. I say a lot of things.', 'exit likha tha. main bhi bahut kuch bolta hoon.', '[smug] Exit लिखा था. मैं भी बहुत कुछ बोलता हूँ.'],
     // clears
-    ft1: ['first try. hm. lucky.', 'First try. [suspicious] Hm. Lucky.', 'first try. hmm. tukka laga.', 'First try. [suspicious] हम्म. तुक्का लगा.'],
     ft3: ["three clean. okay, who's coaching you?", "Three clean. Okay, who's coaching you?", 'teen clean. coaching kaun de raha hai?', 'तीन clean. Coaching कौन दे रहा है?'],
     ft5: ["five in a row. chat, i'm a little scared.", "[nervous] Five in a row. Chat, I'm a little scared.", 'paanch lagataar. chat, thoda dar lag raha hai.', '[nervous] पाँच लगातार. Chat, थोड़ा डर लग रहा है.'],
-    grind: ['finally. i aged watching that.', '[long sigh] Finally. I aged watching that.', 'finally. dekhte dekhte main boodha ho gaya.', '[long sigh] Finally. देखते देखते मैं बूढ़ा हो गया.'],
-    grind2: ['you earned that door. barely.', 'You earned that door. Barely.', 'ye darwaza kamaya hai tune. mushkil se.', 'ये दरवाज़ा कमाया है तूने. मुश्किल से.'],
-    speed: ['okay, speedrunner. relax.', 'Okay, speedrunner. Relax.', 'arre speedrunner. shaant.', 'अरे speedrunner. शांत.'],
     // each world, once
-    w1: ["world one. it's a tutorial. i'm being nice.", "World one. It's a tutorial. I'm being nice.", 'world one. ye tutorial hai. abhi main sharafat se hoon.', 'World one. ये tutorial है. अभी मैं शराफ़त से हूँ.'],
-    w2: ['world two. the floor has opinions now.', 'World two. The floor has opinions now.', 'world two. ab floor ki bhi apni marzi hai.', 'World two. अब floor की भी अपनी मर्ज़ी है.'],
-    w3: ['world three. everything you learned? forget it.', 'World three. Everything you learned? Forget it.', 'world three. jo seekha, bhool ja.', 'World three. जो सीखा, भूल जा.'],
-    w4: ['world four. i stopped being nice two worlds ago.', 'World four. I stopped being nice two worlds ago.', 'world four. sharafat do world pehle khatam.', 'World four. शराफ़त दो world पहले ख़त्म.'],
-    w5: ['world five. last one. trust nothing. especially me.', '[low] World five. Last one. Trust nothing. Especially me.', 'world five. aakhri. kisi pe bharosa mat kar. mujh pe toh bilkul nahi.', '[low] World five. आख़िरी. किसी पे भरोसा मत कर. मुझ पे तो बिल्कुल नहीं.'],
     wc1: ["okay. that was clean. don't tell chat i said that.", "[reluctant] Okay. That was clean. Don't tell chat I said that.", 'theek hai. clean tha. chat ko mat batana.', '[reluctant] ठीक है. Clean था. चैट को मत बताना.'],
     wc2: ['world done. my mom is going to hear about this.', 'World done. My mom is going to hear about this.', 'world khatam. mummy ko bataunga ye.', 'World ख़त्म. मम्मी को बताऊँगा ये.'],
-    idle: ['you good, unc? blink twice.', '[concerned] You good, unc? Blink twice.', 'theek hai unc? do baar palak jhapka.', '[concerned] ठीक है अंक? दो बार पलक झपका.'],
     run: ['RUN, UNC. RUN.', '[shouting] Run, unc. RUN!', 'BHAAG UNC. BHAAG.', '[shouting] भाग unc. भाग!'],
     ko: ['no. NO. my stream— chat do NOT clip this.', '[panicking] No. NO! My stream! Chat, do NOT clip this!', 'nahi. NAHI. meri stream— chat, clip MAT karna.', '[panicking] नहीं. नहीं! मेरी stream! Chat, clip मत करना!'],
     close: ['so close. so cooked. run it back.', '[laughing] So close. So cooked. Run it back.', 'itna paas. itna cooked. phir se.', '[laughing] इतना पास. इतना cooked. फिर से.'],
@@ -154,7 +144,6 @@
     n6: ['six.', 'Six.', 'chhe.', 'छह.'],
     canon: ['first death. canon event. i cannot interfere.', '[solemn] First death. Canon event. I cannot interfere.', 'pehli death. canon event. main beech mein nahi aa sakta.', '[solemn] पहली death. Canon event. मैं बीच में नहीं आ सकता.'],
     crash: ['he is about to crash out. chat, back up.', '[whispers] He is about to crash out. Chat, back up.', 'ye crash out karne wala hai. chat, peeche hato.', '[whispers] ये crash out करने वाला है. चैट, पीछे हटो.'],
-    farm: ['stop aura farming and move.', '[deadpan] Stop aura farming and move.', 'aura farming band kar. chal aage.', '[deadpan] Aura farming बंद कर. चल आगे.'],
     // roasts: a shuffled pool for the deaths nothing more specific claims
     r1: ['that jump was chopped.', '[deadpan] That jump was chopped.', 'ye jump ekdum chopped thi.', '[deadpan] ये jump एकदम chopped थी.'],
     r2: ['he is so cooked. well done. literally.', '[amused] He is so cooked. Well done. Literally.', 'ye toh poora cooked hai. well done. sach mein.', '[amused] ये तो पूरा cooked है. Well done. सच में.'],
@@ -171,6 +160,28 @@
     st2: ["don't get comfortable.", '[low] Do not get comfortable.', 'zyada comfortable mat ho.', '[low] ज़्यादा comfortable मत हो.'],
     st3: ['who gave unc the cheat codes?', '[suspicious] Who gave unc the cheat codes?', 'unc ko cheat codes kisne diye?', '[suspicious] अंक को cheat codes किसने दिए?'],
     st4: ['this is not in my script.', '[nervous laugh] This is... not in my script.', 'ye meri script mein nahi tha.', '[nervous laugh] ये... मेरी script में नहीं था.'],
+    r13: ['skill issue. diagnosed.', '[deadpan] Skill issue. Diagnosed.', 'skill issue. pakka diagnosis.', '[deadpan] Skill issue. पक्का diagnosis.'],
+    r14: ['aura? gone. reduced to atoms.', '[amused] Aura? Gone. Reduced to atoms.', 'aura? khatam. tata. bye bye.', '[amused] Aura? ख़तम. टाटा. बाय बाय.'],
+    r15: ['you jump like you pay taxes.', '[dry] You jump like you pay taxes.', 'tu aise jump karta hai jaise EMI bharta ho.', '[dry] तू ऐसे jump करता है जैसे EMI भरता हो.'],
+    r16: ["chat's grandma cleared this. blindfolded.", "[amused] Chat's grandma cleared this. Blindfolded.", 'chat ki dadi ne ye clear kiya tha. aankh band karke.', '[amused] चैट की दादी ने ये clear किया था. आँख बंद करके.'],
+    r17: ['the floor took that personally.', '[amused] The floor took that personally.', 'floor ne dil pe le liya.', '[amused] Floor ने दिल पे ले लिया.'],
+    r18: ['certified unc moment.', '[deadpan] Certified unc moment.', 'ekdum certified unc moment.', '[deadpan] एकदम certified अंक moment.'],
+    r19: ['screenshot that. frame it. cry.', '[brisk] Screenshot that. Frame it. Cry.', 'screenshot le. frame kara. phir ro.', '[brisk] Screenshot ले. Frame करा. फिर रो.'],
+    r20: ['a loading screen plays better.', '[dry] A loading screen plays better.', 'loading screen tujhse accha khelti hai.', '[dry] Loading screen तुझसे अच्छा खेलती है.'],
+    r21: ['bold strategy. wrong, but bold.', '[mock impressed] Bold strategy. Wrong, but bold.', 'bold strategy thi. galat thi, par bold.', '[mock impressed] Bold strategy थी. ग़लत थी, पर bold.'],
+    r22: ['thirty-one years of experience. used none.', '[mock impressed] Thirty-one years of experience. Used none.', 'ikattees saal ka experience. ek bhi kaam nahi aaya.', '[mock impressed] इकत्तीस साल का experience. एक भी काम नहीं आया.'],
+    r23: ["that's not a death. that's a donation.", "[amused] That's not a death. That's a donation.", 'ye death nahi thi. ye daan tha.', '[amused] ये death नहीं थी. ये दान था.'],
+    r24: ['L. just... L.', '[flat] L. Just... L.', 'L. bas... L.', '[flat] L. बस... L.'],
+    idle: ['you good, unc? blink twice.', '[concerned] You good, unc? Blink twice.', 'theek hai unc? do baar palak jhapka.', '[concerned] ठीक है अंक? दो बार पलक झपका.'],
+    farm: ['stop aura farming and move.', '[deadpan] Stop aura farming and move.', 'aura farming band kar. chal aage.', '[deadpan] Aura farming बंद कर. चल आगे.'],
+    idle2: ['bro is buffering.', '[amused] Bro is buffering.', 'bhai buffer ho raha hai.', '[amused] भाई buffer हो रहा है.'],
+    same3: ['same spot. are you paying rent there?', '[dry chuckle] Same spot. Are you paying rent there?', 'same jagah. kiraya de raha hai kya wahan?', '[dry chuckle] Same जगह. किराया दे रहा है क्या वहाँ?'],
+    c_fall2: ['bro thought there was a floor. 💀', '[wheezing laugh] Bro thought there was a floor.', 'bhai ko laga floor hoga. 💀', '[wheezing laugh] भाई को लगा floor होगा.'],
+    c_impale2: ['congrats. you are a kebab now.', '[amused] Congrats. You are a kebab now.', 'badhai ho. seekh kebab ban gaya.', '[amused] बधाई हो. सीख़ कबाब बन गया.'],
+    c_slice2: ['sliced. diced. not even seasoned.', '[amused] Sliced. Diced. Not even seasoned.', 'kaat diya. chhaant diya. masala bhi nahi lagaya.', '[amused] काट दिया. छाँट दिया. मसाला भी नहीं लगाया.'],
+    c_bonk2: ['bonk. go to respawn jail.', '[amused] Bonk. Go to respawn jail.', 'bonk. seedha respawn jail.', '[amused] Bonk. सीधा respawn jail.'],
+    c_zap2: ['saw the laser. chose violence. against himself.', '[amused] Saw the laser. Chose violence. Against himself.', 'laser dekha. phir bhi ghus gaya. himmat hai.', '[amused] Laser देखा. फिर भी घुस गया. हिम्मत है.'],
+    c_flat2: ['new skin unlocked: paper.', '[amused] New skin unlocked. Paper.', 'naya skin unlock. kaagaz.', '[amused] नया skin unlock. काग़ज़.'],
     r6: ['negative aura. actually negative.', '[deadpan] Negative aura. Actually negative.', 'negative aura. sach mein negative.', '[deadpan] Negative aura. सच में negative.'],
     // the boss fight: he talks while he throws words (b), while he hunts (bh), and when you reach his door (bp)
     b1: ['this is MY stream, unc.', '[smug] This is MY stream, unc.', 'ye MERI stream hai, unc.', '[smug] ये मेरी stream है, अंक.'],
@@ -182,7 +193,6 @@
     bh2: ['faster, unc. chat is counting.', '[shouting] Faster, unc! Chat is counting!', 'tez bhaag, unc. chat gin rahi hai.', '[shouting] तेज़ भाग, अंक! चैट गिन रही है!'],
     bp: ['wait. wait wait wait. not the door.', '[panicking] Wait. Wait, wait, wait. Not the door!', 'ruk. ruk ruk ruk. darwaza nahi.', '[panicking] रुक. रुक रुक रुक. दरवाज़ा नहीं!'],
     // THE CLIMB: falls instead of deaths
-    k_start: ['welcome to the climb. nothing kills you here. gravity just humbles you.', '[smug] Welcome to the climb. Nothing kills you here. Gravity just humbles you.', 'climb mein swagat hai. yahan kuch nahi maarta. bas gravity aukaat dikhati hai.', '[smug] Climb में स्वागत है. यहाँ कुछ नहीं मारता. बस gravity औक़ात दिखाती है.'],
     k_fall1: ['and down he goes.', '[amused] And down he goes.', 'aur ye gaya neeche.', '[amused] और ये गया नीचे.'],
     k_fall2: ['gravity sends its regards.', '[deadpan] Gravity sends its regards.', 'gravity ne salaam bheja hai.', '[deadpan] Gravity ने सलाम भेजा है.'],
     k_fall3: ['that looked expensive. 💀', '[dry chuckle] That looked expensive.', 'ye mehnga pada. 💀', '[dry chuckle] ये महँगा पड़ा.'],
@@ -196,14 +206,12 @@
     k_warp2: ['all that climbing. for the fake one.', '[mock sympathy] All that climbing. For the fake one.', 'itni chadhai. nakli wale ke liye.', '[mock sympathy] इतनी चढ़ाई. नक़ली वाले के लिए.'],
     k_fall4: ['wow. just... wow.', '[disappointed] Wow. Just... wow.', 'waah. bas... waah.', '[disappointed] वाह. बस... वाह.'],
     k_great4: ['all that height. back to zero. love that for you.', '[fake sweet] All that height. Back to zero. Love that for you.', 'itni unchai. wapas zero. bahut badhiya.', '[fake sweet] इतनी ऊँचाई. वापस zero. बहुत बढ़िया.'],
-    k_half: ["halfway. don't look down. actually, look down.", "[teasing] Halfway. Don't look down. Actually, look down.", 'aadha ho gaya. neeche mat dekh. accha, dekh le.', '[teasing] आधा हो गया. नीचे मत देख. अच्छा, देख ले.'],
-    k_near: ['almost there. no pressure. lots of pressure.', '[whispers] Almost there. No pressure. Lots of pressure.', 'bas pahunch gaya. tension mat le. bahut tension le.', '[whispers] बस पहुँच गया. Tension मत ले. बहुत tension ले.'],
     k_top: ['he actually did it. chat, i need a minute.', '[stunned] He actually did it. Chat, I need a minute.', 'isne sach mein kar diya. chat, ek minute do mujhe.', '[stunned] इसने सच में कर दिया. चैट, एक मिनट दो मुझे.'],
   };
   // English packs with their own slang: [bubble, performance] per key. A key that is missing uses the LINES words in that pack's voice.
   const PACKS = {
     hi: { // Hinglish / Hindi lines that replace the plain ones in LINES (memes, and wording that read as a translation): [roman bubble, Devanagari performance]
-      k_start: ["welcome to the climb. yahan koi marta nahi. bas gravity aukaat dikha deti hai.", "[smug] Welcome to the climb. यहाँ कोई मरता नहीं. बस gravity औक़ात दिखा देती है."],
+      idle: ["itna sannata kyun hai bhai? unc, zinda hai?", "[concerned] इतना सन्नाटा क्यों है भाई? अंक, ज़िंदा है?"],
       k_fall2: ["gravity ne yaad kiya tha.", "[deadpan] Gravity ने याद किया था."],
       k_great3: ["das minute ki mehnat. paani mein.", "[mock sympathy] दस मिनट की मेहनत. पानी में."],
       canon: ["pehli death. canon event hai. main rok nahi sakta.", "[solemn] पहली death. Canon event है. मैं रोक नहीं सकता."],
@@ -219,17 +227,17 @@
       far: ["bas unnees-bees ka fark tha. tu unnees.", "[winces] बस उन्नीस-बीस का फ़र्क़ था. तू उन्नीस."],
       n20: ["bees. tareekh pe tareekh. death pe death.", "बीस. तारीख़ पे तारीख़. Death पे death."],
       n25: ["pachees. tension mat le. waise bhi 2026 mein duniya khatam hai.", "[gently] पच्चीस. Tension मत ले. वैसे भी 2026 में दुनिया ख़त्म है."],
-      idle: ["itna sannata kyun hai bhai? unc, zinda hai?", "[concerned] इतना सन्नाटा क्यों है भाई? अंक, ज़िंदा है?"],
       crash: ["control, unc, control. chat, peeche hato.", "[whispers] Control, अंक, control. चैट, पीछे हटो."],
       ft3: ["teen clean. so beautiful. so elegant. shak ho raha hai.", "तीन clean. So beautiful. So elegant. [suspicious] शक हो रहा है."],
       ft5: ["paanch lagataar. ye toh jhukega nahi. chat, dar lag raha hai.", "[nervous] पाँच लगातार. ये तो झुकेगा नहीं. चैट, डर लग रहा है."],
-      speed: ["arre speedrunner. systumm hang kar diya.", "अरे स्पीड-रनर. सिस्टम hang कर दिया."],
       r1: ["malik, thodi si galti ho gayi. 💀", "[mock innocent] मालिक, थोड़ी सी ग़लती हो गई."],
       k_great2: ["utha le re baba. ise nahi. is tower ko.", "[laughing] उठा ले रे बाबा. इसे नहीं. इस tower को."],
       b1: ["ye MERI stream hai. baccha hai tu mera.", "[smug] ये मेरी stream है. बच्चा है तू मेरा."],
-      grind2: ["ye darwaza kamaya hai tune. mehnat ka phal. kadwa wala.", "ये दरवाज़ा कमाया है तूने. मेहनत का फल. [chuckles] कड़वा वाला."],
     },
     uk: {
+      idle: ['you alright, unc? blink twice.', '[concerned] You alright, unc? Blink twice.'],
+      r13: ['skill issue. diagnosed, mate.', '[deadpan] Skill issue. Diagnosed, mate.'],
+      r18: ['certified unc moment, that.', '[deadpan] Certified unc moment, that.'],
       r7: ['that was a choice, bruv.', '[flat] That was a choice, bruv.'],
       r10: ['unc. mate. come on.', '[sighs] Unc. Mate. Come on.'],
       r12: ["chat, be nice. he's thirty-one, bless him.", "[mock gentle] Chat, be nice. He's thirty-one, bless him."],
@@ -250,18 +258,15 @@
       same2: ['again? there? calm.', '[confused] Again? There? ...Calm.'],
       far: ["right at the door. that's proper painful.", "[winces] Right at the door. That's proper painful."],
       troll: ['you trusted the door. absolute rookie.', '[laughs] You trusted the door. Absolute rookie.'],
-      ft1: ['first try. hm. jammy.', 'First try. [suspicious] Hm. Jammy.'],
       ft3: ["three clean. who's coaching you, bruv?", "Three clean. Who's coaching you, bruv?"],
       ft5: ["five in a row. chat, i'm a bit shook.", "[nervous] Five in a row. Chat, I'm a bit shook."],
-      grind: ['finally. i aged watching that. bare long.', '[long sigh] Finally. I aged watching that. Bare long.'],
-      speed: ['alright, speedrunner. calm down.', 'Alright, speedrunner. Calm down.'],
-      w1: ["world one. it's a tutorial. i'm being sound.", "World one. It's a tutorial. I'm being sound."],
-      w4: ['world four. i stopped being sound two worlds ago.', 'World four. I stopped being sound two worlds ago.'],
       wc2: ['world done. my mum is going to hear about this.', 'World done. My mum is going to hear about this.'],
-      idle: ['you alright, unc? blink twice.', '[concerned] You alright, unc? Blink twice.'],
       close: ['so close. so cooked. run it back, bruv.', '[laughing] So close. So cooked. Run it back, bruv.'],
     },
     in: {
+      idle: ["itna sannata kyun hai bhai? unc, you alive?", "[concerned] इतना सन्नाटा क्यों है भाई? Unc, you alive?"],
+      r15: ['you jump like you are paying EMI.', '[dry] You jump like you are paying EMI.'],
+      r16: ["chat's dadi cleared this. blindfolded.", "[amused] Chat's दादी cleared this. Blindfolded."],
       r10: ['unc. boss. my guy.', '[sighs] Unc. Boss. My guy.'],
       r12: ['chat, be nice yaar. he is thirty-one.', '[mock gentle] Chat, be nice यार. He is thirty-one.'],
       st3: ['who gave unc the cheat codes, yaar?', '[suspicious] Who gave unc the cheat codes, यार?'],
@@ -271,7 +276,6 @@
       fast: ["jaldi the. late ho gaye. permanently.", "[amused] जल्दी थे. Late हो गए. Permanently."],
       far: ["just unnees-bees ka difference. you were unnees.", "[winces] Just उन्नीस-बीस का difference. You were उन्नीस."],
       n20: ["twenty. tareekh pe tareekh. death pe death.", "Twenty. तारीख़ पे तारीख़. Death पे death."],
-      idle: ["itna sannata kyun hai bhai? unc, you alive?", "[concerned] इतना सन्नाटा क्यों है भाई? Unc, you alive?"],
       crash: ["control, unc, control. chat, back up.", "[whispers] Control, unc, control. Chat, back up."],
       ft5: ["five in a row. ye toh jhukega nahi. chat, i am getting tension.", "[nervous] Five in a row. ये तो झुकेगा नहीं. Chat, I am getting tension."],
       r1: ["malik, thodi si galti ho gayi. 💀", "[mock innocent] मालिक, थोड़ी सी ग़लती हो गई."],
@@ -291,12 +295,7 @@
       n30: ['thirty. you live here now. pay the rent.', 'Thirty. You live here now. Pay the rent.'],
       same2: ['again? same place? okay, boss.', '[confused] Again? Same place? ...Okay, boss.'],
       fast2: ["he didn't even load, yaar. 😭", "[wheezing laugh] He didn't even load, yaar."],
-      ft1: ['first try. hmm. fluke.', 'First try. [suspicious] Hmm. Fluke.'],
       ft3: ['three clean. who is giving you tuition?', 'Three clean. Who is giving you tuition?'],
-      grind: ['finally. i became old watching that.', '[long sigh] Finally. I became old watching that.'],
-      speed: ['arre, speedrunner. chill.', 'Arre, speedrunner. Chill.'],
-      w1: ["world one. it's a tutorial. i'm being decent.", "World one. It's a tutorial. I'm being decent."],
-      w2: ['world two. now the floor also has opinions.', 'World two. Now the floor also has opinions.'],
       wc2: ['world done. i am telling my mummy about this.', 'World done. I am telling my mummy about this.'],
       close: ['so close. so cooked. once more, bhai.', '[laughing] So close. So cooked. Once more, bhai.'],
     },
@@ -1073,11 +1072,12 @@
   //     of trap gets you in this world > a roast from the pool (every 3rd death) > the unc (every 6th) > a laugh.
   //  4. Clean clears are worth a word at a streak of 1, 3 and 5, once each. A long grind (8+ deaths) always gets one.
   //  5. Each world gets one opening line, once. With the Menace skin he is too scared to joke.
-  let talkAt = -99, runStreak = 0, lastDie = null, worldLine = 0; const bags = {}, saidOnce = new Set(), dieTimes = [], sessDeaths = {}; // runStreak: levels cleared since the last death; sessDeaths: deaths per world this session
+  let talkAt = -99, runStreak = 0, lastDie = null, lastGrp = '', lastLine = ''; const bags = {}, saidOnce = new Set(), dieTimes = [], sessDeaths = {}; // runStreak: levels cleared since the last death; sessDeaths: deaths per world this session
   const pick = (...keys) => { let b = bags[keys[0]]; if (!b || !b.length) b = bags[keys[0]] = keys.slice().sort(() => Math.random() - 0.5); return b.pop(); };
+  const talking = () => !!ac && sndMode === 'all' && !held && ac.currentTime < voiceEnd; // he is mid-line
   function comment(k, when = 0.9, must = false) {
     if (narrGone || window.__tiBot || (!must && clock - talkAt < 8)) return false;
-    say(tx(k), true); narr.hidden = false; narr.restoreAt = clock + when + 2.6; speak(vk(k), when, must); talkAt = clock; return true;
+    say(lastLine = tx(k), true); narr.hidden = false; narr.restoreAt = clock + when + 2.6; speak(vk(k), when, must); talkAt = clock; return true;
   }
   const firstTime = (id, k, when, must) => !saidOnce.has(id) && comment(k, when, must) && !!saidOnce.add(id);
   let lastSound = 0; // performance.now() of the last sound: a silent menu lets the audio stream sleep (big battery win on Android)
@@ -1614,7 +1614,7 @@
     if (lives > 0) { lives--; perkSaves++; slowT = 0.7; resetAttempt(); const m = PK().terror; say(m ? 'the level got scared and gave you a redo. same spot. once per run.' : 'Halo spent. Same spot, no restart. New halo next run.'); floatText(m ? 'TERROR · the level flinched' : 'HALO · respawn here', m ? '#ff3b1f' : '#f2c400', false); burst(p.x + p.w / 2, p.y + p.h / 2, 30, m ? ['#ff3b1f', '#ff8c28', '#1a0a0a'] : ['#ffd76a', '#fff6d0', '#ffffff']); return; }
     state = 'continue'; stateT = 0;
   }
-  function restartRun() { const go = () => { sfx.whoosh(); if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }; if (li >= 0 && levelDeaths >= 3) afterBreak(go, true); else go(); }
+  function restartRun() { const go = () => { sfx.whoosh(); if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }; if (li >= 0 && (sessDeaths[worldOf(li)] || 0) >= 3) afterBreak(go, true); else go(); } // from the third death in a world this session, a restart may be an ad break (afterBreak decides)
   // Pause menu: resume, restart (sublevel 1 / gate / custom retry) or back to the title.
   function pause() { if (state === 'play') { state = 'pause'; stateT = 0; cardT = 9; input.l = input.r = input.j = false; sfx.pop(); } }
   function resume() { state = 'play'; stateT = 0; }
@@ -1726,8 +1726,8 @@
     'unc is locked in. allegedly.', 'respawning your dignity…', 'this one is free. (it is not.)',
   ];
 
-  let loadNext = -1, loadT = 0, loadTip = '', loadLabel = '', loadWorld = '';
-  function setLang(v) { lang = LANGS[v] ? v : 'en'; store.set('lang', v); loadLines(); setTimeout(() => voice(vk('idle'), 0.6, 0, true), 500); } // he says a line so you hear the choice
+  let loadNext = -1, loadT = 0, loadTip = '', loadLabel = '', loadWorld = '', loadHold = 0;
+  function setLang(v) { lang = LANGS[v] ? v : 'en'; store.set('lang', v); loadLines(); setTimeout(() => voice(vk('r18'), 0.6, 0, true), 500); } // he says a line so you hear the choice
   let setupBack = false; // opened from the title as SETTINGS: DONE goes back instead of starting the stream
   function drawSetup() {
     ctx.fillStyle = '#0b0c11'; fillView();
@@ -1755,7 +1755,6 @@
   let climb = null, spawnPt = { x: 0, y: 0 };
   function climbTick(dt) { // how high he stands, how far the last fall was, and what the narrator makes of it
     const C = climb.tw, h = Math.max(0, Math.round((C.FLOOR * T - (p.y + p.h)) / T));
-    if (climb.intro && clock > climb.intro) { climb.intro = 0; firstTime('k_start', 'k_start', 0, true); } // the first tower of a session gets its welcome
     if (!p.onGround) { if ((climb.air += dt) > 0.75 && p.vy > 600 && !climb.whistled) { climb.whistled = true; sample('d_fall', 0.3); } return; } // a long drop whistles
     const fell = climb.ground - h; climb.ground = h; climb.air = 0; climb.whistled = false;
     if (h > climb.top) climb.top = h;
@@ -1767,17 +1766,16 @@
       else if (pushed) comment(pick('k_push1', 'k_push2', 'k_push3'), 0.4);
       else if (fell >= 15) comment(pick('k_fall1', 'k_fall2', 'k_fall3', 'k_fall4'), 0.4);
     }
-    else if (!climb.half && h >= C.top / 2) { climb.half = true; comment('k_half', 0.2, true); }
-    else if (!climb.near && h >= C.top - 9) { climb.near = true; comment('k_near', 0.2, true); }
   }
   function startLoad(i) {
     loadNext = i; loadT = 0; loadTip = TIPS[hash(runSeed, i, deaths) % TIPS.length];
     loadLabel = `W${worldOf(i) + 1} · ${subOf(i) + 1}/${sizeAt(i)}`; loadWorld = String(WORLDS[worldOf(i)].name || '').toUpperCase().split('').join(' ');
-    state = 'load'; stateT = 0; hudHidden = false;
+    state = 'load'; stateT = 0; hudHidden = false; loadHold = 0;
   }
   function updateLoad(dt) {
     loadT += dt;
     if (loadNext >= 0 && loadT >= 0.45) { loadLevel(loadNext); loadNext = -1; state = 'load'; fade = 0; }
+    if (loadNext < 0 && loadT > 0.7 && loadT < 0.75 && talking() && (loadHold += dt) < 4.5) loadT -= dt; // he is mid-line: the card stays up
     if (loadT >= 1.05) { state = 'play'; stateT = 0; }
   }
   function drawLoad() {
@@ -1790,7 +1788,7 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `800 18px ${FONT}`; ctx.fillStyle = '#f2c400'; ctx.fillText(loadWorld, W / 2, 186);
     ctx.font = `400 120px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(loadLabel, W / 2, 270);
-    ctx.font = `italic 600 24px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.7)'; ctx.fillText(loadTip, W / 2, 338);
+    ctx.font = `italic 600 24px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.7)'; ctx.fillText(talking() && lastLine ? `“${lastLine}”` : loadTip, W / 2, 338);
     const bw = 420, bx = W / 2 - bw / 2, by = 428, prog = t < 0.6 ? Math.min(0.99, t / 0.5) : t < 0.8 ? 0.99 : 1;
     rr(ctx, bx, by, bw, 14, 7); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
     rr(ctx, bx, by, bw * prog, 14, 7); ctx.fillStyle = '#f2c400'; ctx.fill();
@@ -1865,9 +1863,9 @@
   // on the boss level, never on install day, at most one per 4 min. The game itself is never interrupted; NO ADS removes them.
   function afterBreak(next, surprise) {
     const M = MONEY(), now = Date.now(), w = li >= 0 ? worldOf(li) : -1, today = localDay(new Date()), first = store.get('firstDay', null) || (store.set('firstDay', today), today);
-    const okWorld = surprise ? w > 0 && !(li >= 0 && L.outro === 'end') && first !== today && Math.random() < 0.35 : w > 0 && w + 1 < WORLDS.length;
+    const okWorld = surprise === 'menu' ? w > 0 && first !== today : surprise ? w > 0 && !(li >= 0 && L.outro === 'end') && first !== today && Math.random() < 0.35 : w > 0 && w + 1 < WORLDS.length;
     if (!M || store.get('adsFree', false) || !okWorld || now - lastInterAt < (surprise ? 240e3 : 300e3) || now - lastRewardAt < 300e3 || !M.interstitialReady()) { next(); return; }
-    lastInterAt = now; breakT = clock; breakNext = next; breakShown = false; breakSurprise = !!surprise; sfx.notify();
+    lastInterAt = now; breakT = clock; breakNext = next; breakShown = false; breakSurprise = surprise || false; sfx.notify();
   }
   function updateBreak() { // a second after the card goes up, the ad; then the next world
     if (!breakT || breakShown || clock - breakT < 1) return;
@@ -1881,7 +1879,7 @@
     ctx.save(); ctx.globalAlpha = u; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     rr(ctx, W / 2 - 46, H / 2 - 92, 92, 30, 7); ctx.fillStyle = '#5a5f6b'; ctx.fill(); ctx.font = `800 15px ${FONT}`; ctx.fillStyle = '#e8e8ee'; ctx.fillText('● LIVE', W / 2, H / 2 - 76);
     ctx.font = `400 72px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('brb · sponsor break', W / 2, H / 2 - 8);
-    ctx.font = `600 18px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.65)'; ctx.fillText(breakSurprise ? 'one short ad, then right back. NO ADS in the shop removes these.' : 'one short ad, then the next world. NO ADS in the shop removes these.', W / 2, H / 2 + 50);
+    ctx.font = `600 18px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.65)'; ctx.fillText(breakSurprise === 'menu' ? 'one short ad, then the main menu. NO ADS in the shop removes these.' : breakSurprise ? 'one short ad, then right back. NO ADS in the shop removes these.' : 'one short ad, then the next world. NO ADS in the shop removes these.', W / 2, H / 2 + 50);
     ctx.restore();
   }
   function grantSku(sku, o = {}) { // the only place a purchase pays out (monetize.js calls it once per purchase / restore)
@@ -2102,7 +2100,7 @@
   let custom = null, customFrom = 'title';
   function loadLevel(i) {
     li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0; chatEvent('start'); bossKO = 0; trollAt = -9;
-    if (i >= 0) climb = L.tower ? { k: L.tower.k, tw: L.tower, ground: 0, top: 0, best: store.get('climbBest' + L.tower.k, 0), air: 0, whistled: false, intro: clock + 1.3, half: false, near: false } : null; if (i >= 0 && subOf(i) === 0 && !saidOnce.has('w' + worldOf(i))) worldLine = worldOf(i) + 1;
+    if (i >= 0) climb = L.tower ? { k: L.tower.k, tw: L.tower, ground: 0, top: 0, best: store.get('climbBest' + L.tower.k, 0), air: 0, whistled: false, intro: clock + 1.3, half: false, near: false } : null;
     if (resUp) { resUp = false; resScale = Math.min(resCeil, resScale / 0.85); store.set('resScale', resScale); resize(); }
     cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
     const wasRewind = rewinding;
@@ -2296,7 +2294,7 @@
     if (li >= 0 && !window.__tiBot) { // live commentary: standing around, pacing
       idleT = p.onGround && Math.abs(p.vx) < 5 ? idleT + dt : 0;
       if (idleT > 30 && state === 'play' && moved && li >= 0) unlock('afk');
-      if (idleT > 5 && !idleSaid) { idleSaid = true; say(['you good?', "the level won't solve itself. move.", "afk? the traps aren't.", 'take your time. the traps are patient.'][deaths % 4]); narr.restoreAt = clock + 3; if (!firstTime('idle', 'idle', 0.1, true)) firstTime('farm' + li, 'farm', 0.1); }
+      if (idleT > 5 && !idleSaid) { idleSaid = true; if (talking() || !comment(pick('idle', 'farm', 'idle2'), 0.1)) { say(['you good?', "the level won't solve itself. move.", "afk? the traps aren't.", 'take your time. the traps are patient.'][deaths % 4]); narr.restoreAt = clock + 3; } }
       if (p.onGround && Math.abs(p.vx) > 60 && (!flips.length || Math.sign(p.vx) !== flips[flips.length - 1].d)) { flips.push({ d: Math.sign(p.vx), t: clock }); if (flips.length > 8) flips.shift(); }
       if (!paceSaid && flips.length >= 6 && clock - flips[0].t < 5) { paceSaid = true; say(["pacing won't help. it's the other way.", 'left, right, left. the door is still there.'][deaths % 2]); narr.restoreAt = clock + 3; }
     }
@@ -2719,18 +2717,22 @@
     { // one voiced comment at most, the most specific first (comment rules, above comment())
       const cx = p.x + p.w / 2, cy = p.y + p.h / 2, same = lastDie && lastDie.li === li && Math.hypot(lastDie.x - cx, lastDie.y - cy) < 56, door = portals.some(q => !q.fake && !q.dead && Math.hypot(q.x - cx, q.y - cy) < 190);
       lastDie = { li, x: cx, y: cy }; runStreak = 0; const wn = li >= 0 ? (sessDeaths[worldOf(li)] = (sessDeaths[worldOf(li)] || 0) + 1) : levelDeaths; dieTimes.push(clock); if (dieTimes.length > 3) dieTimes.shift(); const crash = dieTimes.length === 3 && clock - dieTimes[0] < 12;
-      if (soClose) { sample('s_ooh', 0.3, 1, 0.2); if (levelDeaths % 3 === 1) comment('close', 1.2, true); }
-      else if (ft || skin === 'menace') { /* he is scared: his own lines stand */ }
-      else if (LINES['n' + wn] && firstTime('n' + wn, 'n' + wn, 0.9, true)) { /* said: each count line once per session */ }
-      else if (clock - trollAt < 6 && firstTime('troll' + li, pick('troll', 'troll2'), 0.9, true)) { /* said */ }
-      else if (crash && firstTime('crash' + li, 'crash', 0.9, true)) { /* said */ }
-      else if (firstTime('canon', 'canon', 0.9, true)) { /* said */ }
-      else if (same && comment(pick('same', 'same2'))) { /* said */ }
-      else if (door && comment(pick('far', 'far2'))) { /* said */ }
-      else if (wn > 1 && clock - attemptStart < 1.5 && comment(pick('fast', 'fast2'))) { /* said */ }
-      else if (firstTime('c_' + dk + (li >= 0 ? worldOf(li) : ''), 'c_' + dk)) { /* said */ }
-      else if (wn % 2 === 0 && comment(pick('r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r9', 'r10', 'r11', 'r12'))) { /* said: a roast on every other death that had nothing more specific */ }
-      else if (clock - talkAt > 4) { if (voice(wn % 5 === 0 ? 'u_l' : 'n_l', 0.4, 0.9)) talkAt = clock; } // the rest still get a sound, a quiet one: he laughs, or the unc has an opinion
+      // He roasts every death, in words, 0.45 s after it; the restart screen waits for him to finish (update, state 'dead'). The most
+      // specific line first; a kind of line never comes twice running (two "same spot" lines in a row is a loop), and the fallback
+      // is a bag of 24 roasts. Nothing if he is still mid-line from before.
+      const DW = 0.45, one = (g, k, id) => lastGrp !== g && (id ? firstTime(id, k, DW, true) : comment(k, DW, true)) && !!(lastGrp = g);
+      if (soClose) sample('s_ooh', 0.3, 1, 0.2);
+      if (ft || skin === 'menace' || talking()) { /* he is scared (his own lines stand), or still talking */ }
+      else if (soClose && one('close', 'close', 'close')) { /* said, once a session */ }
+      else if (LINES['n' + wn] && one('n', 'n' + wn, 'n' + wn)) { /* said: each count line once per session */ }
+      else if (clock - trollAt < 6 && one('troll', pick('troll', 'troll2'), 'troll' + li)) { /* said */ }
+      else if (crash && one('crash', 'crash', 'crash' + (li >= 0 ? worldOf(li) : ''))) { /* said: once per world */ }
+      else if (one('canon', 'canon', 'canon')) { /* said */ }
+      else if (same && one('same', pick('same', 'same2', 'same3'))) { /* said */ }
+      else if (door && one('far', pick('far', 'far2'))) { /* said */ }
+      else if (wn > 1 && clock - attemptStart < 1.5 && one('fast', pick('fast', 'fast2'))) { /* said */ }
+      else if ((cc === 1 || cc === 3 || cc % 5 === 0) && LINES['c_' + dk] && one('c', pick(...['c_' + dk, 'c_' + dk + '2'].filter(k => LINES[k])))) { /* said: what killed you, on the 1st and 3rd death by it and every 5th after */ }
+      else { comment(pick(...Array.from({ length: 24 }, (_, n) => 'r' + (n + 1))), DW, true); lastGrp = 'r'; }
     }
     chatEvent('death', reason);
   }
@@ -2739,14 +2741,10 @@
     chatEvent('win');
     state = 'win'; stateT = 0; winQ = q; winFrom = { x: p.x + p.w / 2, y: p.y + p.h / 2 }; mood('shock', 2);
     if (li >= 0) { // commentary on how it went
-      const t = clock - attemptStart;
       runStreak++;
       if (L.tower) { /* the world-clear line is his reaction to the climb (worldClear) */ }
       else if (runStreak === 3) comment(pick('ft3', 'st1', 'st2'), 0.5, true); // three levels in one go, and five: every time, never the same line twice running
       else if (runStreak === 5) comment(pick('ft5', 'st3', 'st4'), 0.5, true);
-      else if (runStreak === 1 && deaths > 0 && !cleared.includes(li)) firstTime('ft1', 'ft1', 0.5, true);
-      else if (levelDeaths >= 8) comment(pick('grind', 'grind2'), 0.5, true);
-      else if (t < 4 && subOf(li) > 0) firstTime('speed' + worldOf(li), 'speed', 0.5);
       else if (skin === 'menace') say(MENACE_WIN[(deaths + li) % MENACE_WIN.length]); // scared hype instead of silence
       narr.restoreAt = clock + 2.5;
     }
@@ -2802,7 +2800,6 @@
   }
   function updateNarr(dt) {
     if (climb && state === 'play' && li >= 0 && L.tower) climbTick(dt);
-    if (worldLine && state === 'play' && clock - attemptStart > 1.2) { const n = worldLine; worldLine = 0; if (LINES['w' + n] && comment('w' + n, 0.1, true)) saidOnce.add('w' + (n - 1)); }
     if (narr.restoreAt && clock >= narr.restoreAt && state === 'play') say(A.say);
     const before = Math.floor(narr.shown);
     if (narr.wait > 0) narr.wait -= dt; else narr.shown = Math.min(narr.text.length, narr.shown + dt * (narr.cps || 45));
@@ -2835,7 +2832,7 @@
     if (state === 'play') { updatePlay(dt); if (state === 'play' || state === 'dead') updateFx(dt); }
     else if (state === 'load') updateLoad(dt);
     else if (state === 'scene') updateScene(dt);
-    else if (state === 'dead') { updateFx(dt); if (stateT > 0.6) afterDeath(); }
+    else if (state === 'dead') { updateFx(dt); if (stateT > 0.6 && (!talking() || stateT > 5.4)) afterDeath(); } // the roast first, then the restart
     else if (state === 'win') {
       updateFx(dt);
       fade = clamp((stateT - (bossKO ? 2.25 : 0.55)) / 0.3, 0, 1);
@@ -3359,7 +3356,8 @@
       button(W / 2 - 170, 482, 340, 56, '▶ SPONSOR SAVE · retry here', () => watchAd(() => { store.set('adSaved', adSavedSet().concat(wq)); resetAttempt(); say("we're back. that sponsor was sus. anyway you're alive."); narr.restoreAt = clock + 3; mood('sus', 2); }), false);
       ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.55)'; ctx.textAlign = 'center'; ctx.fillText('watch one ad · respawn on this level · once per world', W / 2, 556);
     }
-    if (!touchMode) { ctx.font = `600 16px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.5)'; ctx.fillText('ENTER / SPACE', W / 2, adOk ? 592 : 490); }
+    if (stateT > 0.8) button(W / 2 - 110, adOk ? 580 : 486, 220, 44, 'MAIN MENU', () => afterBreak(() => { sfx.whoosh(); toTitle(); }, 'menu'), false);
+    if (!touchMode) { ctx.font = `600 16px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.5)'; ctx.fillText('ENTER / SPACE = restart', W / 2, adOk ? 648 : 556); }
   }
 
   function drawWorldClear() {

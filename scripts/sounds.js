@@ -47,9 +47,11 @@ const LIST = {
   const src = fs.readFileSync(path.join(__dirname, '..', 'www', 'game.js'), 'utf8'), i = src.indexOf('const LINES = {'), j = src.indexOf('\n  };', i);
   const LINES = new Function('return ' + src.slice(i + 'const LINES = '.length, j + 4))();
   const i2 = src.indexOf('const PACKS = {'), j2 = src.indexOf('\n  };', i2), PACKS = new Function('return ' + src.slice(i2 + 'const PACKS = '.length, j2 + 4))();
+  // India plays each line in one of his two tongues (game.js hiKey: the same rule), so only that clip is made
+  const hiKey = k => (PACKS.hi[k] && !PACKS.in[k]) || (!(PACKS.in[k] && !PACKS.hi[k]) && (k.length * 7 + k.charCodeAt(0) + k.charCodeAt(k.length - 1)) % 5 < 3);
   for (const k in LINES) {
-    LIST['en_' + k] = { voice: NARR, text: LINES[k][1], model: 'eleven_v4' }; LIST['hi_' + k] = { voice: NARR_HI, text: hiSay(PACKS.hi[k] ? PACKS.hi[k][1] : LINES[k][3]), model: 'eleven_v4', lively: true };
-    LIST['uk_' + k] = { voice: NARR_UK, text: (PACKS.uk[k] || LINES[k])[1], model: 'eleven_v4' }; LIST['in_' + k] = { voice: NARR_IN, text: (PACKS.in[k] || LINES[k])[1], model: 'eleven_v4' };
+    LIST['en_' + k] = { voice: NARR, text: LINES[k][1], model: 'eleven_v4' }; LIST['uk_' + k] = { voice: NARR_UK, text: (PACKS.uk[k] || LINES[k])[1], model: 'eleven_v4' };
+    if (hiKey(k)) LIST['hi_' + k] = { voice: NARR_HI, text: hiSay(PACKS.hi[k] ? PACKS.hi[k][1] : LINES[k][3]), model: 'eleven_v4', lively: true }; else LIST['in_' + k] = { voice: NARR_IN, text: (PACKS.in[k] || LINES[k])[1], model: 'eleven_v4' };
   }
 }
 // the story scenes, read straight from game.js so the voice always says what the screen says (v_<scene>_<line>)
