@@ -1507,7 +1507,7 @@
   // Each player gets their own trap layout per sublevel, decided once on first launch and kept forever (learnable,
   // and different from a friend's). Bots force a variant through __ti.start(i, v).
   const playerSeed = (() => { try { let s = localStorage.getItem('ti_seed'); if (!s) { s = String(1 + Math.floor(Math.random() * 1e9)); localStorage.setItem('ti_seed', s); } return +s; } catch (e) { return 7; } })();
-  let laser = null, riser = null, s = {}, mem = {}, part = 0, grav = 1, inverted = false, winQ = null, winFrom = null, invT = 0, invMax = 1, gravT = 0;
+  let laser = null, riser = null, s = {}, mem = {}, part = 0, pb = { was: -1, isNew: false }, grav = 1, inverted = false, winQ = null, winFrom = null, invT = 0, invMax = 1, gravT = 0;
   // copy of one baked tile, so a breaking tile and its fragments keep the exact concrete they were disguised as
   const tileImg = (tx, ty) => { if (!tileLayer) return null; const c = mk(T * tk, T * tk); c.getContext('2d').drawImage(tileLayer, tx * T * tk, ty * T * tk, T * tk, T * tk, 0, 0, T * tk, T * tk); return c; };
   // break a tile into n×n chunks of its own picture that tumble away, plus dust
@@ -1617,6 +1617,7 @@
       return;
     }
     if (lives > 0) { lives--; perkSaves++; slowT = 0.7; resetAttempt(); const m = PK().terror; say(m ? 'the level got scared and gave you a redo. same spot. once per run.' : 'Halo spent. Same spot, no restart. New halo next run.'); floatText(m ? 'TERROR · the level flinched' : 'HALO · respawn here', m ? '#ff3b1f' : '#f2c400', false); burst(p.x + p.w / 2, p.y + p.h / 2, 30, m ? ['#ff3b1f', '#ff8c28', '#1a0a0a'] : ['#ffd76a', '#fff6d0', '#ffffff']); return; }
+    { const far = subOf(li) * 8 + part, key = 'far' + worldOf(li), was = store.get(key, -1); pb = { was, isNew: far > was }; if (far > was) store.set(key, far); } // how far you got: beating your own best is the reason to go again
     state = 'continue'; stateT = 0;
   }
   function restartRun() { const go = () => { sfx.whoosh(); if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }; if (li >= 0 && (sessDeaths[worldOf(li)] || 0) >= 3) afterBreak(go, true); else go(); } // from the third death in a world this session, a restart may be an ad break (afterBreak decides)
@@ -2767,7 +2768,7 @@
   function win(q) {
     const more = li >= 0 && !endless && window.__tiParts !== false && LEVELS[li].more;
     if (more && part < more.length) { // the door led to the next part of the same level: the level is not over until its last door
-      part++; L = more[part - 1]; mem = {}; resetAttempt(); say(A.say); cardText = { big: `PART ${part + 1}/${more.length + 1}`, small: L.title || 'it keeps going.' }; cardT = 0; flash = 0.5; flashCol = '255,255,255'; sfx.whoosh(); return;
+      part++; L = more[part - 1]; mem = {}; resetAttempt(); say(A.say); cardText = { big: `PART ${part + 1}/${more.length + 1}`, small: L.title || 'it keeps going.' }; cardT = 0; flash = 0.5; flashCol = '255,255,255'; sfx.whoosh(); sfx.win(); return;
     }
     chatEvent('win');
     state = 'win'; stateT = 0; winQ = q; winFrom = { x: p.x + p.w / 2, y: p.y + p.h / 2 }; mood('shock', 2);
@@ -3382,6 +3383,7 @@
     }
     ctx.font = `600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.75)';
     textSk(`World ${worldOf(li) + 1} · reached ${subOf(li) + 1}/${sizeAt(li)} · ☠ ${deaths} · AURA ${aura}`, W / 2, 356);
+    if (stateT > 0.5 && (pb.isNew || pb.was >= 0)) { ctx.font = `700 17px ${FONT}`; ctx.fillStyle = pb.isNew ? '#f2c400' : 'rgba(244,236,255,0.6)'; textSk(pb.isNew ? '★ NEW BEST · further than you have ever been in this world' : `your best here: ${Math.floor(pb.was / 8) + 1}/${sizeAt(li)}${pb.was % 8 ? ' part ' + 'ABCDEF'[pb.was % 8] : ''}`, W / 2, 381); ctx.font = `600 20px ${FONT}`; }
     if (stateT > 0.8) { const pu = 1 + Math.sin(clock * 5) * 0.012; ctx.save(); ctx.translate(W / 2, 432); ctx.scale(pu, pu); ctx.translate(-W / 2, -432); button(W / 2 - 170, 400, 340, 64, soClose ? 'CRY & RETRY' : gateOf(li) ? `RESTART FROM ${gateOf(li) + 1}/${sizeAt(li)}` : 'RESTART WORLD', restartRun, true); ctx.restore(); }
     const wq = worldOf(li), adOk = !!MONEY() && !endless && !adSavedSet().includes(wq) && canReward();
     if (adOk && stateT > 0.8) {
