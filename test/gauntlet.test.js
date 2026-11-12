@@ -51,6 +51,13 @@ if (!bad.length) for (const [w, world] of W.entries()) for (const [sub, l] of wo
     bad.push(`W${w + 1}-${sub + 1} ${l.title}: stopped at ${at.toFixed(1)},${(ti.hero.y / T).toFixed(1)} after ${(n / 120).toFixed(0)} s, ${ti.state} (${at < own ? 'in its own screen' : q ? q.name + ' ' + (q.k || q.e || 0) : 'start of the run'}; ${l.long.walk ? 'walked into' : 'through the door'}; traps: ${l.long.traps.map(q => q.join('')).join(' ')} exit${l.long.e})`);
   }
 }
+{ // the boss's canvas: a runner who solves every trap but never takes shelter is shot by his eyes
+  const last = W[4].levels.length - 1, l = W[4].levels[last], run = l.long.runOf(l.map), bot = run.bot; let i = last; for (let a = 0; a < 4; a++) i += W[a].levels.length;
+  run.bot = (v, inp, s) => { (s.bot || (s.bot = {})).raw = 1; bot(v, inp, s); };
+  globalThis.__tiBot = (globalThis.BOTS[W[4].num || 5] || [])[last]; ti.start(i, 0); const d0 = ti.deaths; let n = 0; while (n++ < 120 * 120 && ti.state === 'play' && ti.li === i) ti.step(1);
+  globalThis.__tiBot = null; run.bot = bot;
+  if (!(ti.deaths > d0 && ti.cause === 'laser' && ti.hero.x / T > l.map[0].length)) bad.push(`the boss's canvas: without shelter the runner should be shot by his eyes (state ${ti.state}, cause ${ti.cause}, at ${(ti.hero.x / T).toFixed(0)})`);
+}
 if (bad.length) { console.error(bad.join('\n')); console.error(`${bad.length} problems`); process.exit(1); }
 { const of = k => W.flatMap(w => w.levels).filter(l => l.long && l.long.kind === k).length, all = W.flatMap(w => w.levels), cols = k => all.filter(l => l.long && (k === 'door' ? l.long.kind === 'door' : l.long.kind !== 'door')).map(l => l.long.runOf(l.map).map[0].length);
-  console.log(`ok: ${GA.LETHAL.length} lethal and ${GA.HONEST.length} honest trap behaviours and 4 door endings solved alone; of ${all.length} levels ${all.length - longs} are one screen, ${of('door')} have a second part behind the door, ${of('long') + of('mario')} are one continuous level (${of('mario')} of them all run); all ${longs} solved from spawn to the far door, ${Math.round(secs / longs)} s each on average; continuous levels are ${Math.min(...cols('long'))} to ${Math.max(...cols('long'))} tiles long`); }
+  console.log(`ok: ${GA.LETHAL.length} lethal and ${GA.HONEST.length} honest trap behaviours and 4 door endings solved alone; of ${all.length} levels ${all.length - longs} are one screen, ${of('door') + of('boss')} have a second part behind the door (the boss's is his canvas), ${of('long') + of('mario')} are one continuous level (${of('mario')} of them all run); all ${longs} solved from spawn to the far door, ${Math.round(secs / longs)} s each on average; continuous levels are ${Math.min(...cols('long'))} to ${Math.max(...cols('long'))} tiles long`); }

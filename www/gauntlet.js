@@ -196,13 +196,19 @@
   //      that). Given `base` (a level's own map) it is built on to the right of that map and the two are one level:
   //      walk = true   the level's door stands by its right wall: touch it and it runs to the far end, the wall opens, you walk on;
   //      walk = false  the level's door is somewhere else (or does tricks): it takes you in and lets you out at the start of the run ----
-  function stage(list, e = 0, base, walk) {
-    const x0 = base ? base[0].length : 0; let x = x0 + (base ? 6 : 8), pi = 0;
-    const parts = list.map(([name, k], n) => { const q = SEG[name](x, k || 0, t => n + ':' + t); q.x0 = x; q.n = n; q.name = name; q.k = k || 0; x += q.w + 3; return q; });
+  function stage(list, e = 0, base, walk, boss) {
+    const x0 = base ? base[0].length : 0; let x = x0 + (boss ? 11 : base ? 6 : 8), pi = 0;
+    const parts = list.map(([name, k], n) => { const q = SEG[name](x, k || 0, t => n + ':' + t); q.x0 = x; q.n = n; q.name = name; q.k = k || 0; x += q.w + (boss ? 7 : 3); return q; });
+    const covers = boss ? [x0 + 5, ...parts.map(q => q.x0 + q.w + 2)] : []; // the boss's canvas: a three-tile shelter before the first trap and after every one
+    if (boss) for (const q of parts) { // and he adds each trap's props only as you come to it
+      const hzs = q.hazards || [], t0 = q.tick; q.hazards = [];
+      q.tick = (s, v, G, dt) => { if (!s.shown && v.cx > (q.x0 - 12) * T) { s.shown = 1; for (const h of hzs) G.hazard(h); if (q.n === 3 || q.n === 7) { G.flipScreen(2); G.card(q.n === 3 ? 'HE TURNS THE STREAM OVER' : 'AND AGAIN', 'same level. other way up. two seconds.'); } } if (t0) t0(s, v, G, dt); };
+    }
     const dx = x + 8, COLS = dx + 11, ex = exit(e, dx, () => pi), all = [...parts, { ...ex, x0: dx - 6, w: 99, n: parts.length, name: 'exit' }], line = SAY[(x0 + dx) % SAY.length];
     const begin = (G, own) => { // the run wakes up: its fake doors appear, and the real door takes its place at the far end
       G.ext(); G.calm(); for (const q of parts) if (q.door) G.addPortal(q.door, 12, true);
       if (own === undefined) pi = ex.nodoor ? -1 : G.addPortal(dx, 12); else { pi = own; if (ex.nodoor) G.killPortal(own); else G.movePortal(own, dx, 12, 1.1); }
+      if (boss) { G.bossCanvas(x0, dx); G.doubleJump(true); G.card('PHASE 3 · HIS CANVAS', 'he draws it as you run. eyes every 5 s: get under a shelter.'); }
     };
     let ox = 0; if (base) base.forEach(r => { const k = r.indexOf('O'); if (k >= 0) ox = k; });
     const start = { n: parts.length + 1, name: 'start', x0: -99, w: 0, tick: (s, v, G) => {
@@ -213,8 +219,8 @@
     all.push(start);
     const route = k => (s, id, G, v) => { const n = String(id).split(':'), q = n[0] === 'x' ? all[parts.length] : all[+n[0]]; if (q && q[k]) q[k](s[q.n] || (s[q.n] = {}), n[1], G, v); };
     const roof = parts.some(q => q.ceil); // spike walls need a roof to hang from
-    let map = B(m => { if (roof && !base) m.ceiling(); if (!base) m.put(2, 12, 'P'); for (const q of parts) if (q.map) q.map(m); }, COLS, 18);
-    if (base) map = map.map((row, y) => base[y] + (y === 0 && roof ? '#'.repeat(COLS - x0) : row.slice(x0)));
+    let map = B(m => { if (roof && !base) m.ceiling(); if (!base) m.put(2, 12, 'P'); for (const q of parts) if (q.map) q.map(m); for (const c of covers) m.fill(c, c + 2, 9, 10, 'H'); }, COLS, 18);
+    if (base) map = base.map((own, y) => own + (y >= 18 ? '.'.repeat(COLS - x0 - 1) + '#' : y === 0 && roof ? '#'.repeat(COLS - x0) : map[y].slice(x0))); // a tall level: the run is in its top 18 rows, with a drop under it
     return {
       title: 'trap run', say: 'everything ahead is safe. probably.', taunt: 'that was the same trap as last time. it will be the same next time.', parts: all, map,
       hazards: all.flatMap(q => q.hazards || []),
@@ -224,6 +230,10 @@
       bot(v, i, s) {
         const st = s.bot || (s.bot = {}); i.l = false; i.r = true; i.j = true; i.jPressed = false;
         for (const q of all) if (q.bot && v.cx >= (q.x0 - 2.5) * T && v.cx < (q.x0 + q.w + 1.5) * T) q.bot(v, i, st[q.n] || (st[q.n] = {}));
+        if (boss && !st.raw) { // wait under every shelter until his eyes have fired once, then go: that leaves a full five seconds for the next trap
+          const c = covers.find(c => v.cx > (c + 0.7) * T && v.cx < (c + 2.6) * T), bz = v.hazards.find(h => h.type === 'boss');
+          if (c !== undefined && !st['c' + c]) { stop(i); i.jPressed = false; if (bz && bz.fire) st.f = c; else if (st.f === c) st['c' + c] = 1; }
+        }
       },
     };
   }
@@ -311,10 +321,12 @@
     '4:12': [[['size', 1], ['size', 2], ['size', 0], ['saw', 2], ['beam', 3], ['btn', 2]], 2],
     '4:14': [[['fakedoor', 0], ['boost', 0], ['beam', 3], ['saw', 4], ['tele', 0], ['walls', 2]], 4],
     '4:15': [[['bridge', 0], ['stones', 2]], 3], // short
+    '4:17': [[['beam', 3], ['saw', 4], ['size', 0], ['walls', 2], ['pillar', 1]], 2], // Signal lost: no narrator, so no warnings either
     '4:16': [[['crush', 0], ['saw', 4], ['btn', 4], ['spikes', 0], ['beam', 3], ['roll', 1], ['pillar', 1], ['boost', 0]], 2], // long: the last run before the boss
   };
   // The continuous levels: 8 to 10 traps in Worlds 1 and 2, 11 to 13 from World 3 on (about 300 tiles from spawn to door in World 5).
   const BIG = {
+    '4:19': [[['saw', 2], ['btn', 2], ['walls', 1], ['beam', 0], ['pillar', 1], ['stones', 2], ['saw', 3], ['collapse', 0], ['tele', 0]], 3], // the boss's canvas: nine traps he draws one by one, every one short enough to clear between two looks of his eyes
     '0:4': [[['tele', 1], ['tele', 0], ['saw', 0], ['btn', 0], ['btn', 2], ['stones', 0], ['crush', 0], ['beam', 1]], 0],
     '0:8': [[['btn', 3], ['btn', 1], ['btn', 2], ['beam', 1], ['bar', 0], ['pillar', 0], ['pillar', 1], ['saw', 3], ['collapse', 0]], 2],
     '0:9': [[['saw', 0], ['saw', 3], ['crush', 0], ['collapse', 0], ['tele', 0], ['bridge', 0], ['stones', 2], ['beam', 0], ['spikes', 0]], 4],
@@ -354,17 +366,18 @@
   //          checked in every variant: the stretch from its door to its wall can be walked.
   //   mario  one continuous level that is all run (World 3 and World 5 have too few doors by a wall to walk on from)
   //   door   the door leads to a second part of the same level
+  //   boss   the last level: after his screen, its door drops you into his canvas (see stage)
   const KIND = [
     { long: [5, 9, 10, 14], door: [3, 7, 11, 13] },
     { long: [3, 6, 9, 12, 15], door: [2, 5, 8, 11, 14] },
     { long: [1], mario: [5, 6, 11, 12], door: [2, 4, 9, 13, 16] },
     { long: [3, 6, 10, 12, 16], door: [2, 5, 9, 13, 17] },
-    { long: [3, 4, 9, 12], mario: [2], door: [5, 7, 11, 15, 17] },
+    { long: [3, 4, 9, 12], mario: [2], door: [5, 7, 11, 15, 17, 18], boss: [20] }, // 19 is the tower: 216 m in one piece already
   ];
-  function kind(w, i) { const k = KIND[w] || {}; return ['long', 'mario', 'door'].find(n => (k[n] || []).includes(i + 1)); }
+  function kind(w, i) { const k = KIND[w] || {}; return ['long', 'mario', 'door', 'boss'].find(n => (k[n] || []).includes(i + 1)); }
   if (root.WORLDS && root.WORLDS.length >= 5 && !root.WORLDS[0].levels.some(l => l.ext)) root.WORLDS.forEach((W, w) => W.levels.forEach((l, i) => {
     const mode = kind(w, i); if (!mode) return;
-    if (l.tower || l.outro || l.absent || l.props || !l.map || l.map.length !== 18 || (l.variants || []).some(v => v.map && v.map.length !== 18)) throw new Error(`gauntlet: W${w + 1}-${i + 1} cannot carry a run`);
+    if (l.tower || l.props || !l.map || l.map.length < 18 || (mode === 'long' && l.map.length !== 18)) throw new Error(`gauntlet: W${w + 1}-${i + 1} cannot carry a run`);
     const p = plan(w, i), walk = mode === 'long', runs = new Map(), own = id => !String(id).includes(':');
     if (mode === 'mario') { // the whole level is the run
       const run = stage(p.list, p.e);
@@ -372,11 +385,11 @@
       l.ext = A => ({ title: A.title, say: 'one straight line to the door. nothing in the way. trust.', taunt: run.taunt, map: run.map, hazards: run.hazards, tick: run.tick, onButton: run.onButton, onTele: run.onTele, extBot: (v, i, s) => run.bot(v, i, s) });
       return;
     }
-    const runOf = base => runs.get(base) || (runs.set(base, stage(p.list, p.e, base, walk)), runs.get(base)); // a variant with its own map gets the same run built on to that map
+    const runOf = base => runs.get(base) || (runs.set(base, stage(p.list, p.e, base, walk, mode === 'boss')), runs.get(base)); // a variant with its own map gets the same run built on to that map
     l.long = { traps: p.list, e: p.e, kind: mode, walk, runOf };
     l.ext = A => { const run = runOf(A.map); return Object.assign({}, A, {
       map: run.map, ownW: A.map[0].length * T, hazards: [...(A.hazards || []), ...run.hazards], extBot: (v, i, s) => run.bot(v, i, s), onExit: run.onExit,
-      tick(s, v, G, dt) { if (A.tick) A.tick(s, v, G, dt); run.tick(s, v, G, dt); },
+      tick(s, v, G, dt) { if (A.tick && !(s.ext && !walk)) A.tick(s, v, G, dt); run.tick(s, v, G, dt); }, // behind a door the level's own screen is sealed off: its script rests
       onButton(s, id, G, v) { if (own(id)) { if (A.onButton) A.onButton(s, id, G, v); } else run.onButton(s, id, G, v); },
       onTele(s, id, G) { if (own(id)) { if (A.onTele) A.onTele(s, id, G); } else run.onTele(s, id, G); },
     }); };

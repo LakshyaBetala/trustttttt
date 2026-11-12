@@ -866,6 +866,28 @@
     block: ['the ad blocked you. that is its whole job.', 'you got crushed by a popup. frame it.', 'skip ad in 5. you lasted 2.'],
     fake: ['that door was so fake it had a LinkedIn.', 'the real one is further. it always is.', 'fake exit. real death. classic.'],
   };
+  // The title dares you to leave (reverse psychology: the ego does the rest).
+  const DARES = [
+    ['FOR STRONG HEARTS ONLY.', 'if you quit things early, close this now. nobody will know. except me.'],
+    ["BET YOU CAN'T BEAT WORLD 1.", "the narrator lies. the floor lies. you'll rage-quit, then come back in 10 seconds."],
+    ['MOST PEOPLE QUIT AT LEVEL 3.', 'you are probably most people. that is fine. the exit is the home button.'],
+    ['DO NOT PLAY THIS.', 'it was made for people who finish things. be honest with yourself.'],
+    ['THIS GAME IS NOT FOR YOU.', 'prove me wrong or uninstall. both are valid. one is easier.'],
+    ['YOU WILL NOT FINISH THIS.', 'nobody has to know you tried. go on. leave.'],
+  ];
+  // And he has a word for the count of deaths (all of them, ever).
+  const MILE = {
+    10: 'ten deaths. this is the free trial of suffering. the full version is longer.',
+    25: '25 deaths. thinking of leaving? i would not blame you. most people do, right about now.',
+    50: '50. ok. some willpower. but this is where sensible people stop. be sensible.',
+    75: '75. damn. still here. but this has to be it. right? …right?',
+    100: '100 deaths. you are not brave. you are just too stubborn to stop. respect. sort of.',
+    150: '150. i have run out of ways to ask you to leave.',
+    200: '200. at this point the game is playing you. it is winning.',
+    300: '300. tell your family you are fine. they are asking in chat.',
+    500: '500 deaths. fine. you live here now. rent is due on the first.',
+    1000: 'one thousand. i was wrong about you. do not tell chat i said that.',
+  };
   const causeCount = {}; let lastCause = 'skill';
   const CAUSE_NAME = { bubble: 'words', boss: 'him. personally.', pit: 'fell in a hole', lava: 'lava', spikes: 'spikes', saw: 'the saw', ball: 'wrecking ball', cannon: 'cannonball', laser: 'the laser', riser: 'acid', cam: 'security camera', drop: 'icicle', crusher: 'crusher', block: 'a popup', fake: 'a fake exit', skill: 'skill issue' };
   const TAUNTS = [
@@ -1978,7 +2000,7 @@
       cx, cy, tx: Math.floor(cx / T), ty: Math.floor(cy / T), onGround: p.onGround, vx: p.vx, vy: p.vy, inv: inverted, tempo: tempo(),
       wall: p.onGround ? 0 : wallSide(0), riding: !!p.ride, movers: movers.map(m => ({ x: m.x, y: m.y, w: m.w, dir: Math.sign(m.dx) })),
       blocks: blocks.map(b => ({ x: b.x, w: b.w, top: b.y, st: b.st })),
-      hazards: hazards.map(h => ({ type: h.type, x: h.bx, y: h.by, tile: h.x !== undefined ? h.x : h.x0, pop: !!h.pop, rest: h.rest > 0, home: h.pop ? h.x0 * T : 0, lethal: h.lethal === true, id: h.id, down: !!h.down, y0: h.y0, y1: h.y1, live: !!h.live, ex: h.ex, ey: h.ey })), size: p.w, bubbles: crushers.filter(c => c.text).map(c => ({ x: c.x, w: c.w, wait: c.wait })), bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx })),
+      hazards: hazards.map(h => ({ type: h.type, x: h.bx, y: h.by, tile: h.x !== undefined ? h.x : h.x0, pop: !!h.pop, rest: h.rest > 0, home: h.pop ? h.x0 * T : 0, lethal: h.lethal === true, id: h.id, down: !!h.down, y0: h.y0, y1: h.y1, live: !!h.live, ex: h.ex, ey: h.ey, fire: h.fire === true, aim: !!h.aim })), size: p.w, bubbles: crushers.filter(c => c.text).map(c => ({ x: c.x, w: c.w, wait: c.wait })), bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx })),
     };
   };
 
@@ -2097,6 +2119,7 @@
       if (state === 'play' && Math.hypot(p.x + p.w / 2 - x, p.y + p.h / 2 - y) < r * T) die('bomb');
     },
     remove(id) { for (const h of hazards) if (h.id === id && h.type !== 'gone') { if (h.bx > -900) burst(h.bx, h.by, 10, ['#f4f1ea', '#8a8f98']); h.type = 'gone'; h.r = 0; h.bx = h.by = -999; } }, // a prop is taken away (never spliced: this may run inside the hazard loop)
+    bossCanvas(x0, x1) { const h = hazards.find(h => h.type === 'boss'); if (h) { h.canvas = 1; h.cz = 0; h.fire = false; h.cx0 = x0 * T; h.cx1 = x1 * T; } },
     ext() { s.ext = 1; runMult = 1; p.jumps = 1; if (p.w !== 26) { p.y += p.h - 26; p.w = p.h = 26; } },
     killPortal(i) { const q = portals[i]; if (q && !q.dead) { q.dead = true; burst(q.x, q.y, 24, ['#3ef2ff', '#b26bff', '#15161c']); sfx.nope(); } },
     lag(sec) { lagT = sec; lagShown = false; },
@@ -2508,6 +2531,19 @@
         const hx = p.x + p.w / 2, hy = p.y + p.h / 2;
         if (!h.flee && state === 'play' && (h.talk = (h.talk === undefined ? 7 : h.talk) - dt) <= 0) { h.talk = h.p2 ? 9 : 13; comment(h.p2 ? pick('bh1', 'bh2') : pick('b1', 'b2', 'b3', 'b4', 'b5'), 0.1); } // a taunt every 13 s, every 9 s on the hunt
         if (h.p2 && !h.flee && !h.panic && portals.some(q => !q.fake && !q.dead && Math.hypot(q.x - hx, q.y - hy) < 240)) { h.panic = 1; comment('bp', 0, true); } // you are about to win
+        if (h.canvas) { // his canvas: he flies over you; a five-second clock: quiet, 0.95 s of aiming (dotted), 0.35 s of fire
+          if (!h.cz) { h.cz = 1; h.zap = 0; h.idle = 0; h.bx = hx; h.by = camY + 88; }
+          h.lethal = false; h.bx += (hx - h.bx) * Math.min(1, dt * 2.6); h.by += (camY + 88 + Math.sin(clock * 2) * 8 - h.by) * Math.min(1, dt * 2.2);
+          h.zap += dt; const u = h.zap % 5, was = h.fire === true; h.aim = u > 3.7 && u <= 4.65; h.fire = u > 4.65;
+          let hit = null; h.zx = hx; h.zy = hy; // the ray from his eyes to you stops at the first solid tile
+          { const n = Math.ceil(Math.hypot(hx - h.bx, hy - h.by) / 10); for (let k = 2; k < n; k++) { const x = h.bx + (hx - h.bx) * k / n, y = h.by + (hy - h.by) * k / n; if (solid(Math.floor(x / T), Math.floor(y / T))) { hit = [Math.floor(x / T), Math.floor(y / T)]; h.zx = x; h.zy = y; break; } } }
+          if (h.fire && !was) { sfx.laser(); shake = Math.max(shake, 0.4); mood('laugh', 0.8); if (hit && tileAt(hit[0], hit[1]) === 'H') { const [bx, by] = hit; G.later(0.8, () => G.collapse(bx - 2, bx + 2, by - 1, by + 1)); } } // a shelter takes one hit, then it is gone
+          if (h.fire && !hit && state === 'play') { die('laser'); if (state !== 'play') return; }
+          let roof = false; for (let ty = Math.floor(p.y / T) - 1; ty >= Math.max(1, Math.floor(p.y / T) - 6); ty--) if (solid(Math.floor(hx / T), ty)) roof = true;
+          h.idle = p.onGround && Math.abs(p.vx) < 20 && !roof && state === 'play' ? h.idle + dt : 0; // what he says becomes real: it lands on whoever stands still in the open
+          if (h.idle > 1.2) { h.idle = 0; crushers.push({ x: clamp(hx - 46, 4, LW - 96), y: h.by + 34, w: 92, h: 38, wait: 0.7, vy: 0, shatter: true, text: BOSS_WORDS[(h.n = (h.n || 0) + 1) % BOSS_WORDS.length] }); h.cast = clock; sfx.pop(); }
+          continue;
+        }
         if (!s.t) {
           if (h.bx < -900) { h.bx = hx; h.by = -90; h.fire = 3.2; G.later(0.8, () => G.card(li < 0 ? 'HE IS THE TOWER' : 'PHASE 1 · HE IS THE LEVEL', li < 0 ? 'dodge his words. reach the top.' : 'dodge his words. reach the balcony.')); }
           h.bx += (clamp(hx, 120, LW - 220) - h.bx) * Math.min(1, dt * 1.3); h.by += (camY + 88 + Math.sin(clock * 2) * 8 - h.by) * Math.min(1, dt * 2.2);
@@ -2663,12 +2699,12 @@
   function drawBossBar() { // the last level: his viewers drain as you get through it (half on the way out, half on the way home)
     if (li < 0 || L.outro !== 'end' || state !== 'play') return;
     const bh = hazards.find(h => h.type === 'boss'); if (!bh) return;
-    const far = 27 * T, u = s.t ? 0.5 + 0.5 * clamp((far - p.x) / (far - 2 * T), 0, 1) : 0.5 * clamp((p.x - 2 * T) / (far - 2 * T), 0, 1), v = 1 - u;
+    const far = 27 * T, u = bh.canvas ? clamp((p.x - bh.cx0) / (bh.cx1 - bh.cx0), 0, 1) : s.t ? 0.5 + 0.5 * clamp((far - p.x) / (far - 2 * T), 0, 1) : 0.5 * clamp((p.x - 2 * T) / (far - 2 * T), 0, 1), v = bh.canvas ? 0.5 * (1 - u) : 1 - (A.extBot ? u / 2 : u); // with a canvas after it, the screen is the first half of the stream
     const w = 380, x = W / 2 - w / 2, y = 96;
     ctx.fillStyle = 'rgba(12,10,18,0.72)'; rr(ctx, x - 10, y - 8, w + 20, 34, 9); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(x, y + 14, w, 6); ctx.fillStyle = '#e0312f'; ctx.fillRect(x, y + 14, w * v, 6);
     ctx.textBaseline = 'middle'; ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = '#f4f1ea';
-    ctx.fillText(`● LIVE · ${(12.4 * v).toFixed(1)}K viewers`, x, y + 4); ctx.textAlign = 'right'; ctx.fillStyle = '#ff8f78'; ctx.fillText(s.t ? (bh.flee ? 'PHASE 2 · HE RUNS' : 'PHASE 2 · HE HUNTS') : 'PHASE 1 · WORDS', x + w, y + 4);
+    ctx.fillText(`● LIVE · ${(12.4 * v).toFixed(1)}K viewers`, x, y + 4); ctx.textAlign = 'right'; ctx.fillStyle = '#ff8f78'; ctx.fillText(bh.canvas ? `PHASE 3 · HIS CANVAS · eyes in ${Math.max(0, 4.65 - bh.zap % 5).toFixed(1)}` : s.t ? (bh.flee ? 'PHASE 2 · HE RUNS' : 'PHASE 2 · HE HUNTS') : 'PHASE 1 · WORDS', x + w, y + 4);
   }
   function drawStamp() { // screen space, over the death: the stamp slams in, tilted, then holds
     if (state === 'dead' && deathFx) {
@@ -2743,7 +2779,8 @@
     const RAGE = { 1: ['ok that one was free. the rest aren\'t.', 'tutorial over. welcome to trust issues.'][deaths % 2], 3: 'three. the level has a win streak now.', 5: ['five. you\'re doing bits now.', 'five. same trap. same you. it\'s giving loop.'][deaths % 2], 7: 'seven. your thumbs are also lying to you.', 10: ['ten. double digits. what is the plan, genuinely.', '10 deaths. the traps put you in their bio.'][deaths % 2], 12: 'fine. a hint: skill issue.', 15: 'fifteen. i flipped the screen. you earned it.', 20: 'twenty. i said i\'d make it easier. i lied. shocker.', 25: 'twenty-five. uninstalling is a strategy too. no judgement. some judgement.', 30: 'thirty. hardest game ever made says hi. it\'s me. i\'m the game.' };
     lastCause = reason || 'skill'; const cc = reason ? (causeCount[reason] = (causeCount[reason] || 0) + 1) : 0;
     const ft = Math.round(fearOf() * 4);
-    if (ft && skin !== 'menace') line = FEAR_DEATH[ft][(deaths + levelDeaths) % 3];
+    if (MILE[deaths]) line = MILE[deaths]; // a round number of deaths: he has been counting
+    else if (ft && skin !== 'menace') line = FEAR_DEATH[ft][(deaths + levelDeaths) % 3];
     else if (RAGE[levelDeaths] && skin !== 'menace' && (levelDeaths > 1 || deaths === 1)) line = RAGE[levelDeaths]; // the 'first death' line only once per game: cause lines own the first death elsewhere
     else if (reason && CAUSE[reason] && skin !== 'menace' && (cc === 1 || cc % 3 === 0)) line = CAUSE[reason][(cc + deaths) % 3];
     else if (aura < 0 && levelDeaths % 3 === 0) line = `Aura debt: ${aura}. The shop doesn't take IOUs.`;
@@ -3750,7 +3787,14 @@
     if (!sawSprite) sawSprite = renderSaw();
     for (const h of hazards) {
       ctx.globalAlpha = h.gone > clock ? 0.22 + 0.1 * Math.sin(clock * 30) : 1; // Menace terror: scared-off traps flicker as ghosts
-      if (h.type === 'boss') { drawBoss(h); continue; }
+      if (h.type === 'boss') {
+        if (h.canvas && (h.aim || h.fire)) for (const sd of [-13, 13]) { // dotted while he aims, a full beam when he fires; it ends where it hits
+          const ln = () => { ctx.beginPath(); ctx.moveTo(h.bx + sd, h.by + 2); ctx.lineTo(h.zx, h.zy); ctx.stroke(); };
+          if (h.fire) { ctx.strokeStyle = 'rgba(255,46,99,0.3)'; ctx.lineWidth = 12; ln(); ctx.strokeStyle = '#ff2e63'; ctx.lineWidth = 4.5; ln(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ln(); }
+          else { ctx.strokeStyle = 'rgba(255,46,99,0.9)'; ctx.lineWidth = 1.6; ctx.setLineDash([7, 7]); ctx.lineDashOffset = -clock * 60; ln(); ctx.setLineDash([]); }
+        }
+        drawBoss(h); continue;
+      }
       if (h.type === 'gone') continue;
       if (h.type === 'blast') { // the kill circle, drawn at its true size: a red disc that fills as the fuse burns, a dashed edge, a spark at the centre
         const k = clamp(h.t / h.fuse, 0, 1), R = h.rad * T; ctx.fillStyle = `rgba(255,46,99,${0.1 + 0.16 * k})`; ctx.beginPath(); ctx.arc(h.bx, h.by, R, 0, Math.PI * 2); ctx.fill();
@@ -4470,9 +4514,9 @@
     const uiA = clamp((tin - 0.45) / 0.45, 0, 1);
     ctx.save(); ctx.globalAlpha = uiA;
     const pulse = 1 + Math.sin(clock * 3) * 0.025; // the dare
-    ctx.save(); ctx.translate(W / 2, 422); ctx.scale(pulse, pulse); ctx.font = `400 40px ${DISPLAY}`; ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillText("BET YOU CAN'T BEAT WORLD 1.", 2, 3); ctx.fillStyle = '#f2c400'; ctx.fillText("BET YOU CAN'T BEAT WORLD 1.", 0, 0); ctx.restore();
+    ctx.save(); ctx.translate(W / 2, 422); ctx.scale(pulse, pulse); ctx.font = `400 40px ${DISPLAY}`; const dare = DARES[(deaths + new Date().getDate()) % DARES.length]; ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillText(dare[0], 2, 3); ctx.fillStyle = '#f2c400'; ctx.fillText(dare[0], 0, 0); ctx.restore(); // a different dare each day, and after each death
     ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.72)';
-    ctx.fillText("the narrator lies. the floor lies. you'll rage-quit, then come back in 10 seconds.", W / 2, 460);
+    ctx.fillText(dare[1], W / 2, 460);
     ctx.restore();
     { // the hero: picked up from the opening, lands on their spot with a squash
       const u = sm(clamp(tin / 0.8, 0, 1)), from = titleIn && introHero ? introHero : null, tx = W / 2 + 330, ty = 492 + Math.sin(clock * 3) * 3;
