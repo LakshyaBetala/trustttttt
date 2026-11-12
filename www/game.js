@@ -188,6 +188,23 @@
   };
   // English packs with their own slang: [bubble, performance] per key. A key that is missing uses the LINES words in that pack's voice.
   const PACKS = {
+    hi: { // Hinglish / Hindi meme lines that replace the plain ones in LINES: [roman bubble, Devanagari performance]
+      same: ["dekh raha hai Binod? same jagah. phir se.", "[dry chuckle] देख रहा है बिनोद? Same जगह. फिर से."],
+      troll: ["darwaze pe bharosa? bhai sahab, ye kis line mein aa gaye aap.", "[laughs] दरवाज़े पे भरोसा? भाई साहब, ये किस line में आ गए आप."],
+      fast: ["jaldi the. late ho gaye. permanently.", "[amused] जल्दी थे. Late हो गए. Permanently."],
+      far: ["bas unnees-bees ka fark tha. tu unnees.", "[winces] बस उन्नीस-बीस का फ़र्क़ था. तू उन्नीस."],
+      n20: ["bees. tareekh pe tareekh. death pe death.", "बीस. तारीख़ पे तारीख़. Death पे death."],
+      n25: ["pachees. tension mat le. waise bhi 2026 mein duniya khatam hai.", "[gently] पच्चीस. Tension मत ले. वैसे भी 2026 में दुनिया ख़त्म है."],
+      idle: ["itna sannata kyun hai bhai? unc, zinda hai?", "[concerned] इतना सन्नाटा क्यों है भाई? अंक, ज़िंदा है?"],
+      crash: ["control, unc, control. chat, peeche hato.", "[whispers] Control, अंक, control. चैट, पीछे हटो."],
+      ft3: ["teen clean. so beautiful. so elegant. shak ho raha hai.", "तीन clean. So beautiful. So elegant. [suspicious] शक हो रहा है."],
+      ft5: ["paanch lagataar. ye toh jhukega nahi. chat, dar lag raha hai.", "[nervous] पाँच लगातार. ये तो झुकेगा नहीं. चैट, डर लग रहा है."],
+      speed: ["arre speedrunner. systumm hang kar diya.", "अरे स्पीड-रनर. सिस्टम hang कर दिया."],
+      r1: ["malik, thodi si galti ho gayi. 💀", "[mock innocent] मालिक, थोड़ी सी ग़लती हो गई."],
+      k_great2: ["utha le re baba. ise nahi. is tower ko.", "[laughing] उठा ले रे बाबा. इसे नहीं. इस tower को."],
+      b1: ["ye MERI stream hai. baccha hai tu mera.", "[smug] ये मेरी stream है. बच्चा है तू मेरा."],
+      grind2: ["ye darwaza kamaya hai tune. mehnat ka phal. kadwa wala.", "ये दरवाज़ा कमाया है तूने. मेहनत का फल. [chuckles] कड़वा वाला."],
+    },
     uk: {
       c_slice: ['the saw was right there, bruv. spinning. loudly. 💀', '[dry chuckle] The saw was right there, bruv. Spinning. Loudly.'],
       c_bonk: ['bonked. by a ball. on a rope. peak.', '[amused] Bonked. By a ball. On a rope. Peak.'],
@@ -217,6 +234,18 @@
       close: ['so close. so cooked. run it back, bruv.', '[laughing] So close. So cooked. Run it back, bruv.'],
     },
     in: {
+      // memes India actually says, each tied to its moment (Hindi words are in Devanagari for the voice)
+      same: ["dekh raha hai Binod? same spot. again.", "[dry chuckle] देख रहा है बिनोद? Same spot. Again."],
+      troll: ["you trusted the door? bhai sahab, ye kis line mein aa gaye aap.", "[laughs] You trusted the door? भाई साहब, ये किस line में आ गए आप."],
+      fast: ["jaldi the. late ho gaye. permanently.", "[amused] जल्दी थे. Late हो गए. Permanently."],
+      far: ["just unnees-bees ka difference. you were unnees.", "[winces] Just उन्नीस-बीस का difference. You were उन्नीस."],
+      n20: ["twenty. tareekh pe tareekh. death pe death.", "Twenty. तारीख़ पे तारीख़. Death पे death."],
+      idle: ["itna sannata kyun hai bhai? unc, you alive?", "[concerned] इतना सन्नाटा क्यों है भाई? Unc, you alive?"],
+      crash: ["control, unc, control. chat, back up.", "[whispers] Control, unc, control. Chat, back up."],
+      ft5: ["five in a row. ye toh jhukega nahi. chat, i am getting tension.", "[nervous] Five in a row. ये तो झुकेगा नहीं. Chat, I am getting tension."],
+      r1: ["malik, thodi si galti ho gayi. 💀", "[mock innocent] मालिक, थोड़ी सी ग़लती हो गई."],
+      k_great2: ["utha le re baba. not him. this tower.", "[laughing] उठा ले रे बाबा. Not him. This tower."],
+      b1: ["this is MY stream. baccha hai tu mera.", "[smug] This is MY stream. बच्चा है तू मेरा."],
       c_slice: ['arre, the saw was right there only. spinning. loudly. 💀', '[dry chuckle] Arre, the saw was right there only. Spinning. Loudly.'],
       c_bonk: ['bonked. by a ball. on a rope. full comedy.', '[amused] Bonked. By a ball. On a rope. Full comedy.'],
       c_impale: ['spikes. pointy side up. basic, yaar.', '[deadpan] Spikes. Pointy side up. Basic, yaar.'],
@@ -229,27 +258,96 @@
       n12: ["twelve. one hint i'll give: skill issue.", "[deadpan] Twelve. One hint I'll give: skill issue."],
       n25: ['twenty-five. uninstalling is also an option, no?', '[gently] Twenty-five. Uninstalling is also an option, no?'],
       n30: ['thirty. you live here now. pay the rent.', 'Thirty. You live here now. Pay the rent.'],
-      same: ["same spot. it didn't move. you only moved.", "[dry chuckle] Same spot. It didn't move. You only moved."],
       same2: ['again? same place? okay, boss.', '[confused] Again? Same place? ...Okay, boss.'],
       fast2: ["he didn't even load, yaar. 😭", "[wheezing laugh] He didn't even load, yaar."],
-      far: ['right at the door. this one hurts, bhai.', '[winces] Right at the door. This one hurts, bhai.'],
-      troll: ['you trusted the door. first day?', '[laughs] You trusted the door. First day?'],
       ft1: ['first try. hmm. fluke.', 'First try. [suspicious] Hmm. Fluke.'],
       ft3: ['three clean. who is giving you tuition?', 'Three clean. Who is giving you tuition?'],
-      ft5: ["five in a row. chat, i'm getting tension.", "[nervous] Five in a row. Chat, I'm getting tension."],
       grind: ['finally. i became old watching that.', '[long sigh] Finally. I became old watching that.'],
       speed: ['arre, speedrunner. chill.', 'Arre, speedrunner. Chill.'],
       w1: ["world one. it's a tutorial. i'm being decent.", "World one. It's a tutorial. I'm being decent."],
       w2: ['world two. now the floor also has opinions.', 'World two. Now the floor also has opinions.'],
       wc2: ['world done. i am telling my mummy about this.', 'World done. I am telling my mummy about this.'],
-      idle: ['all okay, unc? blink two times.', '[concerned] All okay, unc? Blink two times.'],
       close: ['so close. so cooked. once more, bhai.', '[laughing] So close. So cooked. Once more, bhai.'],
     },
+  };
+  // The story in Hinglish and Hindi, line for line with SCENES: [Hinglish bubble (roman), Hindi performance (Devanagari, also the हिंदी
+  // bubble without its tags)]. null = the line stays as it is (system cards). Jokes are localised, not translated word for word:
+  // "no cap" becomes a topi, the credit score becomes a CIBIL score, 1.2 million becomes 12 lakh. Voice: sfx/hi_v_<scene>_<line>.ogg.
+  const STORY_HI = {
+    intro: [
+      ["makaan maalik ne wi-fi ka password phir badal diya. \"kiraya\" ke chakkar mein. aisa wo kehta hai.", "मकान मालिक ने wi-fi का password फिर बदल दिया. किराये के चक्कर में. ऐसा वो कहता है."],
+      ["raat ke do baje. dukaan ka free wi-fi. teesri energy drink. kamar dukh rahi hai aur main bas KHADA hoon.", "रात के दो बजे. दुकान का free wi-fi. तीसरी energy drink. कमर दुख रही है और मैं बस खड़ा हूँ."],
+      ["ooh. \"FREE FLASH GAMES. 2009 jaise.\" meri zindagi ka best saal. *tap*", "ओह. Free flash games. 2009 जैसे. मेरी ज़िंदगी का best साल."],
+      null,
+      ["chat. CHAT. kisi ne sach mein ad pe tap kar diya. hum wapas aa gaye.", "चैट. चैट! किसी ने सच में ad पे tap कर दिया. हम वापस आ गए."],
+      ["ruk, isko padhne de. 2014 ki hoodie. kamar pakad ke khada hai. KHADE khade.", "रुक, इसको पढ़ने दे. 2014 की hoodie. कमर पकड़ के खड़ा है. खड़े खड़े."],
+      ["AGE SCAN. abhi bol raha hoon, chat: ye aadmi CHAALIS ka hai. kam se kam.", "एज स्कैन. अभी बोल रहा हूँ, चैट: ये आदमी चालीस का है. कम से कम."],
+      ["CHAALIS?? main 31 ka hoon. IKATTIS. mera skincare routine hai. paani.", "[indignant] चालीस?? मैं इकत्तीस का हूँ. इकत्तीस. मेरा skincare routine है. पानी."],
+      ["31?? aur aisa dikhta hai? baap re. chaalis nahi, chat. usse bura. ye UNCLE hai.", "[laughing] इकत्तीस?? और ऐसा दिखता है? बाप रे. चालीस नहीं, चैट. उससे बुरा. ये uncle है."],
+      ["kaun bola ye. mera phone kyun bol raha hai. ye insta live hai kya?", "कौन बोला ये. मेरा phone क्यों बोल रहा है. ये insta live है क्या?"],
+      ["stream hai, unc. teen viewers. do bot aur meri mummy. hi bol.", "Stream है, अंक. तीन viewers. दो bot और मेरी मम्मी. Hi बोल."],
+      ["aaj raat viral nahi hua toh mummy ring light wapas le legi. toh. pehle se sorry.", "आज रात viral नहीं हुआ तो मम्मी ring light वापस ले लेगी. तो. पहले से sorry."],
+      ["ye floor TILES ka kyun hai. meri body dandi kyun ban gayi.", "ये floor tiles का क्यों है. मेरी body डंडी क्यों बन गई."],
+      ["mere game mein swagat hai. paanch world. koi checkpoint nahi. main tips dunga. tu bharosa karega.", "मेरे game में स्वागत है. पाँच world. कोई checkpoint नहीं. मैं tips दूँगा. तू भरोसा करेगा."],
+      ["pichhli baar kisi ne \"bharosa kar\" bola tha, maine crypto le liya. sabse upar ke daam pe.", "पिछली बार किसी ने भरोसा कर बोला था, मैंने crypto ले लिया. सबसे ऊपर के दाम पे."],
+      ["ek hi chaal mein paisa bhi gaya, aura bhi. iconic. pure uncle harkat.", "[laughing] एक ही चाल में पैसा भी गया, aura भी. Iconic. Pure uncle हरकत."],
+      ["par ye game fair hai. no cap.", "पर ये game fair है. No cap."],
+      ["no cap? ye no cap kya hota hai. topi wali baat hai? mujhe topi pehenni chahiye kya?", "No cap? ये no cap क्या होता है. टोपी वाली बात है? मुझे टोपी पहननी चाहिए क्या?"],
+      ["hey bhagwan, ye UNCLE!!! 😭😭", "[shocked] हे भगवान, ये uncle!"],
+      ["no cap matlab jhooth nahi. JHOOTH. NAHI. topi nahi hai ye. bhai. BHAI. 2026 chal raha hai.", "[exasperated] No cap मतलब झूठ नहीं. झूठ. नहीं. टोपी नहीं है ये. भाई. भाई! 2026 चल रहा है."],
+      ["theek hai. jhooth nahi. chalo. maine 2009 mein har flash game khatam kiya tha. kisi se bhi pooch lo. 2009 wale se.", "ठीक है. झूठ नहीं. चलो. मैंने 2009 में हर flash game ख़त्म किया था. किसी से भी पूछ लो. 2009 वाले से."],
+      ["isne 2009 bola. chat, clip kar lo. aakhri shabd jaisa lag raha hai.", "इसने 2009 बोला. चैट, clip कर लो. आख़िरी शब्द जैसा लग रहा है."],
+      ["deal ye hai, unc: paanchon world clear kar, main chhod dunga. mara, toh wo world phir se shuru.", "Deal ये है, अंक: पाँचों world clear कर, मैं छोड़ दूँगा. मरा, तो वो world फिर से शुरू."],
+      ["aur haan. kone mein wo number dikh raha hai? wo tera aura hai. 20 se shuru.", "और हाँ. कोने में वो number दिख रहा है? वो तेरा aura है. बीस से शुरू."],
+      ["aura. matlab… vibe ka score?", "Aura. मतलब... vibe का score?"],
+      ["har death pe ek kam. level clear kar toh wapas milta hai. skins aura se milti hain.", "हर death पे एक कम. Level clear कर तो वापस मिलता है. Skins aura से मिलती हैं."],
+      ["zero se neeche gaya toh shop baat karna band kar degi.", "[laughing] Zero से नीचे गया तो shop बात करना बंद कर देगी."],
+      ["matlab ye CIBIL score hai.", "मतलब ये सिबिल score है."],
+      ["…haan. CIBIL score hi hai, unc.", "[exasperated] ...हाँ. सिबिल score ही है, अंक."],
+      null,
+    ],
+    gone: [
+      ["…hello?", "...Hello?"],
+      ["na \"skill issue\". na \"no cap\". abhi toh mujhe inka matlab samajh aaya tha.", "[quiet, uneasy] ना skill issue. ना no cap. अभी तो मुझे इनका मतलब समझ आया था."],
+      ["wo mujhse dar gaya tha. aur ab bas… chala gaya.", "[quiet, uneasy] वो मुझसे डर गया था. और अब बस... चला गया."],
+      ["kitni shaanti hai. shaanti zyada buri kyun lag rahi hai.", "[quiet, uneasy] कितनी शांति है. शांति ज़्यादा बुरी क्यों लग रही है."],
+      null,
+    ],
+    enter: [
+      ["aakhri darwaza. koi awaaz nahi. koi chaal nahi. bas chalna hai.", "आख़िरी दरवाज़ा. कोई आवाज़ नहीं. कोई चाल नहीं. बस चलना है."],
+      null,
+      ["yaad aayi meri?", "याद आई मेरी?"],
+      ["tu bhaag gaya tha.", "तू भाग गया था."],
+      ["main REGROUP kar raha tha, unc. bilkul alag cheez hai.", "मैं regroup कर रहा था, अंक. बिल्कुल अलग चीज़ है."],
+      ["yahan tak kisi ko nahi pahunchna tha. ek bhi player ko nahi. meri mummy ko bhi nahi.", "यहाँ तक किसी को नहीं पहुँचना था. एक भी player को नहीं. मेरी मम्मी को भी नहीं."],
+      ["toh bakwaas band kar aur hat.", "तो बकवास बंद कर और हट."],
+      ["bas itna hi. ab level main hoon.", "बस इतना ही. अब level मैं हूँ."],
+    ],
+    end: [
+      ["ruk. ruk ruk ruk. tune asli wala chhoo liya.", "रुक. रुक रुक रुक. तूने असली वाला छू लिया."],
+      ["wo mera aakhri trap tha. mere paas aur nahi hai.", "वो मेरा आख़िरी trap था. मेरे पास और नहीं है."],
+      ["toh darwaza khol.", "तो दरवाज़ा खोल."],
+      null,
+      ["concrete. ASLI concrete. ab zindagi mein tile nahi chhoonga.", "Concrete. असली concrete. अब ज़िंदगी में tile नहीं छूऊँगा."],
+      ["chat. ye viewer count ko kya ho raha hai.", "चैट. ये viewer count को क्या हो रहा है."],
+      null,
+      ["12 LAKH?? mummy. MUMMY. ring light yahin rahegi!!", "[laughing] बारह लाख?? मम्मी. मम्मी! Ring light यहीं रहेगी!"],
+      ["uske baare mein.", "उसके बारे में."],
+      ["tune mujhe paanch world tak stream kiya. ab teri baari, narr8r.", "तूने मुझे पाँच world तक stream किया. अब तेरी बारी, narrator."],
+      ["ye floor TILES ka kyun hai. meri body dandi kyun ban gayi.", "ये floor tiles का क्यों है. मेरी body डंडी क्यों बन गई."],
+      ["tere game mein swagat hai. paanch world. koi checkpoint nahi. main tips dunga. tu bharosa karega.", "तेरे game में स्वागत है. पाँच world. कोई checkpoint नहीं. मैं tips दूँगा. तू भरोसा करेगा."],
+      ["accha accha. us darwaze pe EXIT likha hai. EXIT matlab exit. hai na??", "अच्छा अच्छा. उस दरवाज़े पे exit लिखा है. Exit मतलब exit. है ना??"],
+      null,
+      ["skill issue. …ek minute. maine ye sahi bola kya?", "Skill issue. ...एक मिनट. मैंने ये सही बोला क्या?"],
+      ["EKDUM sahi. ye seekh gaya. paanch world mein SEEKH gaya. ab mujhe NIKAAL.", "एकदम सही. ये सीख गया. पाँच world में सीख गया. अब मुझे निकाल!"],
+      ["no cap. stream khatam.", "No cap. Stream ख़त्म."],
+    ],
   };
   let scene = null, narrGone = false;
   function playScene(id, after) {
     if (window.__tiBot) { after(); return; } // solver bots verify levels, not cutscenes
-    scene = { id, lines: SCENES[id], i: 0, shown: 0, t: 0, t0: clock, chat: [], cam: id === 'end' ? { x: MAIN_W / 2, y: 360, z: 1 } : { x: W * 0.22, y: 380, z: 1.12 }, after, skip: id === 'intro' || !!store.get('seen_' + id, false), head: id === 'end' ? 3.4 : 0, headV: 0, headTo: id === 'end' ? 3.4 : 0, glitch: 0, crt: 0 };
+    const hiS = (lang === 'hi' || lang === 'hd') && STORY_HI[id], lines = hiS ? SCENES[id].map((l, k) => (hiS[k] ? { ...l, t: lang === 'hi' ? hiS[k][0] : hiS[k][1].replace(/\[[^\]]*\]\s*/g, '') } : l)) : SCENES[id];
+    scene = { id, lines, i: 0, shown: 0, t: 0, t0: clock, chat: [], cam: id === 'end' ? { x: MAIN_W / 2, y: 360, z: 1 } : { x: W * 0.22, y: 380, z: 1.12 }, after, skip: id === 'intro' || !!store.get('seen_' + id, false), head: id === 'end' ? 3.4 : 0, headV: 0, headTo: id === 'end' ? 3.4 : 0, glitch: 0, crt: 0 };
     state = 'scene'; stateT = 0; input.l = input.r = input.j = false; flipT = darkT = lagT = 0;
     if (id === 'end') Object.assign(scene, { live: clock - 9, upBase: 3 * 3600 + 1340, dry: true, v0: Math.max(4, Math.round(chatBase * chatBoost)) }); // the stream has been up all night
     sceneFx(scene.lines[0]);
@@ -915,10 +1013,11 @@
   sndMode = store.get('snd', 'all'); const SND = { all: 'ALL', novoice: 'NO VOICE', off: 'OFF' };
   function setSnd(v) { sndMode = SND[v] ? v : 'all'; store.set('snd', sndMode); try { if (ac) { if (sndMode === 'off') ac.suspend(); else if (!held) ac.resume(); } } catch (e) { /* audio is optional */ } if (sndMode !== 'off') sfx.tick(); }
   const LANGS = { en: 'ENGLISH · US', uk: 'ENGLISH · UK', in: 'ENGLISH · INDIA', hi: 'HINGLISH', hd: 'हिंदी' };
-  const vx = () => (lang === 'hd' ? 'hi' : lang), tx = k => (lang === 'hd' ? LINES[k][3].replace(/\[[^\]]*\]\s*/g, '') : lang === 'hi' ? LINES[k][2] : ((PACKS[lang] || {})[k] || LINES[k])[0]);
+  const vx = () => (lang === 'hd' ? 'hi' : lang), tx = k => (lang === 'hd' ? (PACKS.hi[k] ? PACKS.hi[k][1] : LINES[k][3]).replace(/\[[^\]]*\]\s*/g, '') : lang === 'hi' ? (PACKS.hi[k] ? PACKS.hi[k][0] : LINES[k][2]) : ((PACKS[lang] || {})[k] || LINES[k])[0]);
   function loadLines() { // only the chosen language's voice is loaded
     if (!ac || typeof fetch !== 'function') return;
     const names = Object.keys(LINES).map(k => vx() + '_' + k); if (lang === 'uk' || lang === 'in') for (const id in SCENES) SCENES[id].forEach((l, k) => { if (l.who === 'narr') names.push(`${lang}_v_${id}_${k}`); });
+    else if (vx() === 'hi') for (const id in STORY_HI) STORY_HI[id].forEach((r, k) => { if (r && SCENES[id][k].who !== 'sys') names.push(`hi_v_${id}_${k}`); }); // the whole story, both voices
     for (const n of names) { if (sbuf[n]) continue; sbuf[n] = []; fetch('sfx/' + n + '.ogg').then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(buf => sbuf[n].push(buf)).catch(() => { /* the bubble and its typing tick still carry the line */ }); }
   }
   // Comment rules (so he is funny, never a loop):

@@ -9,6 +9,7 @@
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync, spawnSync } = require('child_process');
 const KEY = process.env.ELEVENLABS_API_KEY, OUT = path.join(__dirname, '..', 'www', 'sfx');
 const NARR = 'TX3LPaxmHKxFdv7VOQHJ', UNC = 'iP95p4xoKVk53GoZ742B'; // Liam (young, energetic), Chris (casual, older)
+const UNC_HI = 'zT03pEAEi0VHKciJODfn'; // Raju: a regular, warm Indian speaker (library voice) for the unc in Hinglish / Hindi
 const NARR_UK = '2mltbVQP21Fq8XgIfRQJ', NARR_IN = 'nwj0s2LU9bDWRKND5yzA', NARR_HI = '7b9mYhmnp0y2qSH1FnBL'; // library voices added to the account: Axell (young British), Bunty (Indian English), Bunty - Funny Best Friend (Hindi)
 const say = (voice, text) => ({ voice, text }), fx = (sec, text) => ({ sec, text });
 const LIST = {
@@ -41,7 +42,7 @@ const LIST = {
   const LINES = new Function('return ' + src.slice(i + 'const LINES = '.length, j + 4))();
   const i2 = src.indexOf('const PACKS = {'), j2 = src.indexOf('\n  };', i2), PACKS = new Function('return ' + src.slice(i2 + 'const PACKS = '.length, j2 + 4))();
   for (const k in LINES) {
-    LIST['en_' + k] = { voice: NARR, text: LINES[k][1], model: 'eleven_v4' }; LIST['hi_' + k] = { voice: NARR_HI, text: LINES[k][3], model: 'eleven_v4' };
+    LIST['en_' + k] = { voice: NARR, text: LINES[k][1], model: 'eleven_v4' }; LIST['hi_' + k] = { voice: NARR_HI, text: PACKS.hi[k] ? PACKS.hi[k][1] : LINES[k][3], model: 'eleven_v4' };
     LIST['uk_' + k] = { voice: NARR_UK, text: (PACKS.uk[k] || LINES[k])[1], model: 'eleven_v4' }; LIST['in_' + k] = { voice: NARR_IN, text: (PACKS.in[k] || LINES[k])[1], model: 'eleven_v4' };
   }
 }
@@ -52,6 +53,8 @@ const LIST = {
   const clean = t => t.replace(/\*tap\*/g, '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(/narr8r/g, 'narrator').replace(/24\/7/g, 'twenty-four seven').replace(/UNC{2,}!*/g, 'UNC!').replace(/OMG/g, 'Oh my GOD,').replace(/ = /g, ' means ').replace(/…/g, '...').replace(/\s+/g, ' ').trim();
   const MOOD = { laugh: '[laughing] ', shock: '[shocked] ', sus: '[exasperated] ' };
   for (const id in SCENES) SCENES[id].forEach((l, k) => { if (l.who !== 'sys') LIST[`v_${id}_${k}`] = say(l.who === 'narr' ? NARR : UNC, (l.who === 'narr' ? MOOD[l.m] || '' : /\?\?/.test(l.t) ? '[indignant] ' : id === 'gone' ? '[quiet, uneasy] ' : '') + clean(l.t)); });
+  { const i3 = src.indexOf('const STORY_HI = {'), j3 = src.indexOf('\n  };', i3), STORY_HI = new Function('return ' + src.slice(i3 + 'const STORY_HI = '.length, j3 + 4))(); // the story in Hindi: both voices
+    for (const id in STORY_HI) STORY_HI[id].forEach((r, k) => { const l = SCENES[id][k]; if (r && l.who !== 'sys') LIST[`hi_v_${id}_${k}`] = { voice: l.who === 'narr' ? NARR_HI : UNC_HI, text: r[1], model: 'eleven_v4' }; }); }
   for (const id in SCENES) SCENES[id].forEach((l, k) => { if (l.who === 'narr') { const text = (MOOD[l.m] || '') + clean(l.t); LIST[`uk_v_${id}_${k}`] = { voice: NARR_UK, text, model: 'eleven_v4' }; LIST[`in_v_${id}_${k}`] = { voice: NARR_IN, text, model: 'eleven_v4' }; } });
 }
 const post = async (url, body) => {
