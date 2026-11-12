@@ -1,8 +1,10 @@
-// The continuation parts (www/gauntlet.js).
+// The long levels (www/gauntlet.js).
 // 1. Every trap alone, in every behaviour: its solver gets through without a death, a trap marked lethal stops the trusting runner
 //    (he runs right and jumps the pits, spikes and floor hazards he can see), and an honest one lets him through.
 // 2. Every door ending, the same way.
-// 3. Every part of every level, at its world's own tempo: the solver gets through, and each part holds at least two lethal traps (2 to 5 traps a part in World 1, 6 to 9 in World 5).
+// 3. Every long level, from spawn to the far door, at its world's own tempo: the level's own bot plays its own screen, the run's
+//    solver the rest; each run holds at least one lethal trap (runs are a mixture: one or two traps, or up to eight).
+// 4. No dead ends: pressing both size buttons (the wrong way) can be put right by walking back.
 // Run: node test/gauntlet.test.js [-v]
 'use strict';
 const assert = require('assert');
@@ -14,7 +16,11 @@ const naive = L => (v, i) => {
   const thing = v.hazards.some(h => (h.type === 'saw' || h.type === 'roll' || (h.type === 'sweep' && h.lethal)) && h.y > 11.5 * T && h.x > v.cx && h.x - v.cx < 2.2 * T);
   if (pit || spike || thing) i.jPressed = true;
 };
-const play = (L, bot, secs = 60) => { let last = ''; globalThis.__tiBot = (v, i, s) => { bot(v, i, s); last = `${(v.cx / T).toFixed(1)},${(v.cy / T).toFixed(1)}`; }; const d0 = ti.deaths; ti.load(L, 'title'); let n = 0; while (n++ < 120 * secs && ti.state === 'play') ti.step(1); globalThis.__tiBot = null; return { won: ti.state === 'win' && ti.deaths === d0, last, secs: (n / 120).toFixed(1) }; };
+const play = (L, bot, secs = 60) => {
+  let last = ''; globalThis.__tiBot = (v, i, s) => { bot(v, i, s); last = `${(v.cx / T).toFixed(1)},${(v.cy / T).toFixed(1)}`; };
+  const d0 = ti.deaths; ti.load(L, 'title'); let n = 0; while (n++ < 120 * secs && ti.state === 'play') ti.step(1);
+  globalThis.__tiBot = null; return { won: ti.state === 'win' && ti.deaths === d0, last, secs: (n / 120).toFixed(1) };
+};
 const bad = [];
 for (const [name, k] of [...GA.LETHAL, ...GA.HONEST]) {
   const L = GA.stage([[name, k]]), q = L.parts[0], s = play(L, L.bot), n = play(L, naive(L), 30);
@@ -23,22 +29,28 @@ for (const [name, k] of [...GA.LETHAL, ...GA.HONEST]) {
   if (!!q.lethal === n.won) bad.push(`${name} ${k}: marked ${q.lethal ? 'lethal' : 'honest'} but the trusting runner ${n.won ? 'gets through' : 'is stopped at ' + n.last}`);
 }
 for (const e of [1, 2, 3, 4]) {
-  const L = GA.stage([['saw', 0]], e), s = play(L, L.bot), n = play(L, naive(L), 30);
-  if (verbose) console.log(`exit ${e}: solver ${s.won ? 'ok' : 'FAILS at ' + s.last} · runner ${n.won ? 'gets through' : 'stopped at ' + n.last}`);
+  const L = GA.stage([['saw', 0]], e), s = play(L, L.bot);
+  if (verbose) console.log(`exit ${e}: solver ${s.won ? 'ok' : 'FAILS at ' + s.last}`);
   if (!s.won) bad.push(`exit ${e}: the solver does not get through (stopped at ${s.last})`);
 }
+{ // the size buttons: press both (small, then back to normal), walk back, press the first again, jump the second, walk under the laser
+  const L = GA.stage([['size', 0]]); let ph = 0;
+  const r = play(L, (v, i) => { i.l = false; i.r = true; i.j = true; i.jPressed = false; const x = v.cx / T - 8; if (ph === 0 && x > 6) ph = 1; if (ph === 1) { i.r = false; i.l = true; if (x < 0.5) ph = 2; } if (ph === 2 && v.onGround && x >= 2.6 && x < 2.95) i.jPressed = true; });
+  if (!r.won) bad.push(`size 0: pressing both buttons is a dead end (stopped at ${r.last})`);
+}
 assert.deepStrictEqual(W.map(w => w.levels.length), [15, 16, 17, 18, 20], 'world sizes');
-let parts = 0, secs = 0, traps = 0, g = 0;
-if (!bad.length) for (const [w, world] of W.entries()) for (const l of world.levels) {
-  const i = g++; if (!l.more) continue;
-  l.more.forEach((L, k) => {
-    const lethal = L.parts.filter(q => q.lethal).length; traps += lethal; assert(lethal >= 2, `W${w + 1}-${ti.subOf(i) + 1} part ${k + 2}: only ${lethal} lethal traps`);
-    let last = ''; globalThis.__tiBot = v => { last = `${(v.cx / T).toFixed(1)},${(v.cy / T).toFixed(1)}`; }; ti.startPart(i, k + 1, 0); const d0 = ti.deaths; let n = 0;
-    while (n++ < 120 * 120 && ti.state === 'play' && ti.li === i && ti.part === k + 1) ti.step(1);
-    globalThis.__tiBot = null; parts++; secs += n / 120; last = (ti.hero.x / T).toFixed(1) + ',' + (ti.hero.y / T).toFixed(1) + ' after ' + (n / 120).toFixed(0) + ' s, ' + ti.state;
-    const ok = ti.deaths === d0 && (ti.part === k + 2 || ti.state === 'win' || ti.state === 'worldclear');
-    if (!ok) { const at = +last.split(',')[0], q = L.parts.filter(q => q.x0 - 3 <= at).pop(); bad.push(`W${w + 1}-${ti.subOf(i) + 1} part ${k + 2}: the solver stopped at ${last} (${q ? q.name + ' ' + (q.k || q.e || 0) : '?'}; traps: ${L.parts.map(q => q.name + (q.k || q.e || 0)).join(' ')})`); }
-  });
+let longs = 0, walked = 0, secs = 0, traps = 0, g = 0; const per = W.map(() => []);
+if (!bad.length) for (const [w, world] of W.entries()) for (const [sub, l] of world.levels.entries()) {
+  const i = g++; if (!l.long) continue;
+  const lethal = l.long.traps.filter(q => GA.LETHAL.includes(q)).length; traps += lethal; per[w].push(l.long.traps.length);
+  assert(lethal >= 1, `W${w + 1}-${sub + 1}: no lethal trap`);
+  globalThis.__tiBot = (globalThis.BOTS[world.num || w + 1] || [])[sub]; ti.start(i, 0); const d0 = ti.deaths; let n = 0;
+  while (n++ < 120 * 200 && ti.state === 'play' && ti.li === i) ti.step(1);
+  globalThis.__tiBot = null; longs++; walked += l.long.walk ? 1 : 0; secs += n / 120;
+  if (!(ti.deaths === d0 && (ti.state === 'win' || ti.state === 'worldclear' || ti.state === 'end'))) {
+    const at = ti.hero.x / T, own = l.map[0].length, q = l.long.runOf(l.map).parts.filter(q => q.x0 > 0 && q.x0 - 3 <= at).pop();
+    bad.push(`W${w + 1}-${sub + 1} ${l.title}: stopped at ${at.toFixed(1)},${(ti.hero.y / T).toFixed(1)} after ${(n / 120).toFixed(0)} s, ${ti.state} (${at < own ? 'in its own screen' : q ? q.name + ' ' + (q.k || q.e || 0) : 'start of the run'}; ${l.long.walk ? 'walked into' : 'through the door'}; traps: ${l.long.traps.map(q => q.join('')).join(' ')} exit${l.long.e})`);
+  }
 }
 if (bad.length) { console.error(bad.join('\n')); console.error(`${bad.length} problems`); process.exit(1); }
-console.log(`ok: ${GA.LETHAL.length} lethal and ${GA.HONEST.length} honest trap behaviours and 4 door endings solved alone; ${parts} continuation parts solved (${Math.round(secs / parts)} s each on average, ${(traps / parts).toFixed(1)} lethal traps per part)`);
+console.log(`ok: ${GA.LETHAL.length} lethal and ${GA.HONEST.length} honest trap behaviours and 4 door endings solved alone; ${longs} long levels solved from spawn to the far door (${walked} walked straight into, ${Math.round(secs / longs)} s each on average, ${(traps / longs).toFixed(1)} lethal traps each; traps per level by world: ${per.map(a => (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1)).join(' < ')})`);
