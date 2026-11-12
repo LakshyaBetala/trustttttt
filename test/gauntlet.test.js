@@ -2,7 +2,7 @@
 // 1. Every trap alone, in every behaviour: its solver gets through without a death, a trap marked lethal stops the trusting runner
 //    (he runs right and jumps the pits, spikes and floor hazards he can see), and an honest one lets him through.
 // 2. Every door ending, the same way.
-// 3. Every part of every level, at its world's own tempo: the solver gets through, and each part holds at least three lethal traps.
+// 3. Every part of every level, at its world's own tempo: the solver gets through, and each part holds at least two lethal traps (2 to 5 traps a part in World 1, 6 to 9 in World 5).
 // Run: node test/gauntlet.test.js [-v]
 'use strict';
 const assert = require('assert');
@@ -32,7 +32,7 @@ let parts = 0, secs = 0, traps = 0, g = 0;
 if (!bad.length) for (const [w, world] of W.entries()) for (const l of world.levels) {
   const i = g++; if (!l.more) continue;
   l.more.forEach((L, k) => {
-    const lethal = L.parts.filter(q => q.lethal).length; traps += lethal; assert(lethal >= 3, `W${w + 1}-${ti.subOf(i) + 1} part ${k + 2}: only ${lethal} lethal traps`);
+    const lethal = L.parts.filter(q => q.lethal).length; traps += lethal; assert(lethal >= 2, `W${w + 1}-${ti.subOf(i) + 1} part ${k + 2}: only ${lethal} lethal traps`);
     let last = ''; globalThis.__tiBot = v => { last = `${(v.cx / T).toFixed(1)},${(v.cy / T).toFixed(1)}`; }; ti.startPart(i, k + 1, 0); const d0 = ti.deaths; let n = 0;
     while (n++ < 120 * 120 && ti.state === 'play' && ti.li === i && ti.part === k + 1) ti.step(1);
     globalThis.__tiBot = null; parts++; secs += n / 120; last = (ti.hero.x / T).toFixed(1) + ',' + (ti.hero.y / T).toFixed(1) + ' after ' + (n / 120).toFixed(0) + ' s, ' + ti.state;

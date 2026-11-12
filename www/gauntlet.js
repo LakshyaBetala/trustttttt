@@ -131,6 +131,12 @@
         tick: (s, v, G) => { if (s.f && v.cx > (x + 19.5) * T) { s.f = 0; G.speed(1); } },
         bot: (v, i) => { J(v, i, x + 0.5, x + 1.2); J(v, i, x + 8, x + 8.9); J(v, i, x + 14.6, x + 15.4); } };
     },
+    // The land moves. A pit too wide to jump: stand at its edge and the floor comes out to you. Jump, and it does not.
+    bridge(x) {
+      return { w: 14, lethal: 1, map: m => m.pit(x + 5, x + 11),
+        tick: (s, v, G, dt) => { if (s.n >= 7) return; if (!s.go) { s.t = v.onGround && v.tx >= x + 3 && v.tx <= x + 4 ? (s.t || 0) + dt : 0; if (s.t > 0.8) { s.go = 1; s.t = 0; s.n = 0; } } else if ((s.t += dt) > 0.09) { s.t = 0; G.set(x + 5 + s.n, x + 5 + s.n, 13, '#'); s.n++; } },
+        bot: (v, i, s) => { if (v.cx >= (x + 4.2) * T && !s.go) { stop(i); s.n = (s.n || 0) + 1; if (s.n > 200) s.go = 1; } } };
+    },
     // A door that is not the door.
     fakedoor(x) { return { w: 8, lethal: 1, door: x + 4, bot: (v, i) => J(v, i, x + 1.6, x + 2.4) }; },
     // Something falls where you are about to be: stop, let it land, climb over it.
@@ -193,13 +199,13 @@
   }
 
   // ---- which traps go where. Fixed lists, written by a seeded shuffle: the same for every player, every time ----
-  const LETHAL = [['btn', 1], ['btn', 2], ['btn', 4], ['beam', 0], ['beam', 1], ['beam', 2], ['beam', 3], ['size', 0], ['size', 2], ['pillar', 1], ['saw', 2], ['saw', 3], ['saw', 4], ['boost', 0], ['roll', 1], ['tele', 0], ['fakedoor', 0], ['crush', 0], ['collapse', 0], ['spikes', 0], ['walls', 1], ['walls', 2]];
+  const LETHAL = [['btn', 1], ['btn', 2], ['btn', 4], ['beam', 0], ['beam', 1], ['beam', 2], ['beam', 3], ['size', 0], ['size', 2], ['pillar', 1], ['saw', 2], ['saw', 3], ['saw', 4], ['boost', 0], ['bridge', 0], ['roll', 1], ['tele', 0], ['fakedoor', 0], ['crush', 0], ['collapse', 0], ['spikes', 0], ['walls', 1], ['walls', 2]];
   const HONEST = [['btn', 0], ['btn', 3], ['size', 1], ['pillar', 0], ['saw', 0], ['saw', 1], ['roll', 0], ['tele', 1], ['walls', 0]];
   const SAY = ['oh. you thought that was the level.', 'part two. same rules. i mean it this time.', 'still here? ok. everything ahead is safe. probably.', 'the door was a checkpoint. psych. there are no checkpoints.', 'keep going. press every button. buttons are friends.', 'nothing in this part does anything. walk.', 'last stretch. the lasers are decorative.', 'you are doing great. that is why i added more.'];
   const rng = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   function plan(w, i, part) {
-    const r = rng((w + 1) * 7919 + i * 104729 + part * 1299709), n = 4 + w + (part > 1 ? 1 : 0), list = [], pick = pool => pool[Math.floor(r() * pool.length)];
-    while (list.length < n) { const c = pick(r() < 0.24 && list.filter(q => HONEST.includes(q)).length < (n >= 6 ? 2 : 1) ? HONEST : LETHAL), prev = list[list.length - 1]; if (prev && prev[0] === c[0]) continue; if (c[0] === 'fakedoor' && list.some(q => q[0] === 'fakedoor')) continue; list.push(c); }
+    const r = rng((w + 1) * 7919 + i * 104729 + part * 1299709), n = 2 + w + Math.floor(r() * 4), list = [], pick = pool => pool[Math.floor(r() * pool.length)];
+    while (list.length < n) { const c = pick(r() < 0.24 && list.filter(q => HONEST.includes(q)).length < (n >= 6 ? 2 : n >= 4 ? 1 : 0) ? HONEST : LETHAL), prev = list[list.length - 1]; if (prev && prev[0] === c[0]) continue; if (c[0] === 'fakedoor' && list.some(q => q[0] === 'fakedoor')) continue; list.push(c); }
     return { list, e: Math.floor(r() * 5), say: SAY[Math.floor(r() * SAY.length)] };
   }
   const PARTS = 2; // continuation parts per level
