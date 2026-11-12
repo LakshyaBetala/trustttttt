@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#07021a">
   <title>Trust Issues</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/png" href="icon.png">
   <link rel="preload" href="fonts/BebasNeue-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fonts/BarlowSemiCondensed-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
   <style>
@@ -42,7 +42,7 @@
     // launch (progress, aura, skins, settings, the first-launch setup), so installing over an old copy starts clean. Purchases
     // come back from Play on their own; the list of already-paid transactions is kept so nothing is paid twice.
     // Bump SAVE_VER only when a wipe is wanted: every bump resets every player once.
-    (function () { var SAVE_VER = '2.17'; try { if (localStorage.getItem('ti_saveVer') !== SAVE_VER) { Object.keys(localStorage).filter(function (k) { return k.indexOf('ti_') === 0 && k !== 'ti_money_paid'; }).forEach(function (k) { localStorage.removeItem(k); }); localStorage.setItem('ti_saveVer', SAVE_VER); } } catch (e) { /* storage blocked: nothing to wipe */ } })();
+    (function () { var SAVE_VER = '2.17'; try { if (localStorage.getItem('ti_saveVer') !== SAVE_VER) { var paid = localStorage.getItem('ti_money_paid'); Object.keys(localStorage).filter(function (k) { return k.indexOf('ti_') === 0 && k !== 'ti_money_paid' && !(paid && k === 'ti_aura'); }).forEach(function (k) { localStorage.removeItem(k); }); localStorage.setItem('ti_saveVer', SAVE_VER); } } catch (e) { /* storage blocked: nothing to wipe */ } })();
   </script>
   <script>window.__TI_RELEASE = false; /* npm run release flips this for the store build: no test codes, no unwired store buttons */</script>
   <script src="levels/core.js"></script>

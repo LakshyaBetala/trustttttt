@@ -62,7 +62,7 @@ const LIST = {
   for (const id in SCENES) SCENES[id].forEach((l, k) => { if (l.who !== 'sys') LIST[`v_${id}_${k}`] = { voice: l.who === 'narr' ? NARR : UNC, text: dirOf(id, k, l) + clean(l.t), model: 'eleven_v4', lively: true }; });
   { const i3 = src.indexOf('const STORY_HI = {'), j3 = src.indexOf('\n  };', i3), STORY_HI = new Function('return ' + src.slice(i3 + 'const STORY_HI = '.length, j3 + 4))(); // the story in Hindi: both voices
     for (const id in STORY_HI) STORY_HI[id].forEach((r, k) => { const l = SCENES[id][k]; if (r && l.who !== 'sys') LIST[`hi_v_${id}_${k}`] = { voice: l.who === 'narr' ? NARR_HI : UNC_HI, text: (DIR[id] && DIR[id][k] ? '[' + DIR[id][k] + '] ' : '') + hiSay(r[1].replace(/^\[[^\]]*\]\s*/, '')), model: 'eleven_v4', lively: true }; }); }
-  for (const id in SCENES) SCENES[id].forEach((l, k) => { if (l.who === 'narr') { const text = dirOf(id, k, l) + clean(l.t); LIST[`uk_v_${id}_${k}`] = { voice: NARR_UK, text, model: 'eleven_v4', lively: true }; LIST[`in_v_${id}_${k}`] = { voice: NARR_IN, text, model: 'eleven_v4', lively: true }; } });
+  for (const id in SCENES) SCENES[id].forEach((l, k) => { if (l.who === 'narr') { const text = dirOf(id, k, l) + clean(l.t); LIST[`uk_v_${id}_${k}`] = { voice: NARR_UK, text, model: 'eleven_v4', lively: true }; } });
 }
 const post = async (url, body) => {
   const r = await fetch(url, { method: 'POST', headers: { 'xi-api-key': KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });

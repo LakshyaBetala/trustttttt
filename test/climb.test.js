@@ -33,9 +33,11 @@ globalThis.__tiBot = null;
 const props = W.flatMap(w => w.levels.filter(l => l.i0 === undefined && !l.tower));
 assert.strictEqual(props.length, 8, 'eight prop levels');
 for (const l of props) { const r = run(at(l), (v, input) => { input.r = true; input.l = input.j = false; }, 14); assert(r.deaths === 1 && !r.won, `"${l.title}" must kill the player who just runs right`); }
+// and nothing in them depends on when you start: the bot still wins after standing at the spawn for 0.75, 2.8 and 5.8 s
+for (const l of props) for (const wait of [90, 333, 700]) { const i = at(l), real = globalThis.BOTS[W[ti.worldOf(i)].num || ti.worldOf(i) + 1][ti.subOf(i)]; let n = 0; const r = run(i, (v, input, s) => { if (n++ > wait) real(v, input, s); else input.l = input.r = input.j = input.jPressed = false; }, 40); assert(r.won && !r.deaths, `"${l.title}" must be beatable after waiting ${wait} steps at the start`); }
 // a rolling ball presses the button the player jumped over
 { let pressed = ''; globalThis.__tiBot = still;
   ti.load({ title: 't', say: '', map: globalThis.build(m => { m.put(2, 12, 'P'); m.put(29, 12, 'O'); }), hazards: [{ type: 'roll', lethal: false, x0: 20, x1: 8, y: 13, speed: 6 }, { type: 'button', x: 12, y: 13, id: 'x' }], onButton(s, id) { pressed = id; } }, 'title');
   for (let k = 0; k < 120 * 3; k++) ti.step(1); globalThis.__tiBot = null;
   assert.strictEqual(pressed, 'x', 'a ball rolling over a button presses it'); }
-console.log('ok: towers climbable on 3 extra layouts each (' + out.join(', ') + '); falls and fake doors never kill; all 8 prop levels kill a naive runner; balls press buttons');
+console.log('ok: towers climbable on 3 extra layouts each (' + out.join(', ') + '); falls and fake doors never kill; all 8 prop levels kill a naive runner and are beatable from a late start; balls press buttons');

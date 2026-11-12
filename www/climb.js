@@ -25,13 +25,14 @@
   const COLS = 32, XS = [2, 7, 12, 17, 22, 27], RISE = 3;
   const pick = (rng, arr, k) => arr.map(v => [rng(), v]).sort((a, b) => a[0] - b[0]).slice(0, k).map(a => a[1]);
   // Placement gets denser with height: a sixth of a prop's share goes in the bottom third of the tower, a third in the middle,
-  // half at the top (where a fall costs most). Never two props within three ledges of each other, and one prop per floor.
+  // half at the top (where a fall costs most). Never two props of one kind within three ledges of each other, never two of any
+  // kind on neighbouring floors, and one prop per floor.
   const choose = (rng, t, cand, k) => {
     const n = t.steps.length, q = [Math.round(k / 6), Math.round(k / 3)], out = []; q.push(k - q[0] - q[1]);
     q.forEach((want, tier) => { let got = 0; for (const f of pick(rng, cand.filter(c => Math.min(2, Math.floor(3 * c.i / n)) === tier), 99)) if (got < want && out.every(o => Math.abs(o.i - f.i) >= 3)) { out.push(f); got++; } });
     return out;
   };
-  const free = (f, skip) => !skip.some(h => h.y === f.row);
+  const free = (f, skip) => !skip.some(h => Math.abs(h.y - f.row) < 2 * RISE); // not on, or next to, a floor that already has a prop
   const sweeps = (rng, t, k) => choose(rng, t, t.floors.filter(f => f.i > 3), k).map(f => ({ type: 'sweep', x0: f.x0 + 0.6, x1: f.x1 - 0.6, y: f.row, speed: 1.2 + rng() * 0.6, phase: rng() * 6 }));
   // pistons wait at the far end of a floor (where you are headed) and punch out towards you: only where there is solid floor to wait on, just out of reach
   const pistons = (rng, t, k, skip) => choose(rng, t, t.floors.filter(f => f.i > 3 && f.wait && free(f, skip)), k).map(f => { const far = f.dir > 0 ? f.x1 - 0.6 : f.x0 + 0.6; return { type: 'sweep', pop: true, x0: far, x1: far - f.dir * 1.3, y: f.row }; });

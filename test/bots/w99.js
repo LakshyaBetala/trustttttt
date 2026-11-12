@@ -11,6 +11,8 @@
     input.l = input.r = input.j = false;
     if (v.onGround) st.at = C.steps.findIndex(q => q.row === Math.round((v.cy + 13) / T)); // every ledge (and its bridge) has a row of its own
     const at = st.at, last = C.steps.length - 1, next = C.steps[Math.min(at + 1, last)], cur = at >= 0 ? C.steps[at] : null;
+    // a breather on solid ground after every fall, a different length each time: a climb-fall-climb loop cannot fall into step with a sweeper
+    if (v.onGround) { if (st.seen !== undefined && at < st.seen) { st.falls = (st.falls || 0) + 1; st.wait = (st.falls % 6) * 20; } st.seen = at; if (st.wait > 0 && !(cur && cur.crumble)) { st.wait--; return; } }
     if (at === last) { const px = (next.x + (next.w > 2 ? 1.5 : 0.5)) * T; input.r = v.cx < px - 4; input.l = v.cx > px + 4; return; } // on the top ledge: walk into the portal
     if (at < 0 && v.onGround && !st.runUp) { if (v.cx > 150) { input.l = true; return; } st.runUp = true; } // fell to the floor: back to the left wall for the run-up
     if (at >= 0) st.runUp = false;
