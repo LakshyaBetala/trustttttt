@@ -1796,8 +1796,8 @@
     ctx.font = `400 120px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(loadLabel, W / 2, 270);
     ctx.font = `italic 600 24px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.7)'; ctx.fillText(talking() && lastLine ? `“${lastLine}”` : loadTip, W / 2, 338);
     const bw = 420, bx = W / 2 - bw / 2, by = 428, prog = t < 0.6 ? Math.min(0.99, t / 0.5) : t < 0.8 ? 0.99 : 1;
-    rr(ctx, bx, by, bw, 14, 7); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
-    rr(ctx, bx, by, bw * prog, 14, 7); ctx.fillStyle = '#f2c400'; ctx.fill();
+    rr(ctx, bx - 3, by - 3, bw + 6, 20, 10); ctx.fillStyle = '#15161c'; ctx.fill(); rr(ctx, bx, by, bw, 14, 7); ctx.fillStyle = '#3d4350'; ctx.fill();
+    ctx.save(); rr(ctx, bx, by, Math.max(14, bw * prog), 14, 7); ctx.clip(); ctx.fillStyle = '#f2c400'; ctx.fillRect(bx, by, bw, 14); ctx.fillStyle = '#15161c'; for (let k = -1; k < bw / 20 + 1; k++) { ctx.beginPath(); ctx.moveTo(bx + k * 20 + 2, by + 14); ctx.lineTo(bx + k * 20 + 11, by + 14); ctx.lineTo(bx + k * 20 + 21, by); ctx.lineTo(bx + k * 20 + 12, by); ctx.fill(); } ctx.restore(); // hazard tape, the way the sweeper bar is painted
     { const hx = bx + bw * prog, hg = ctx.createRadialGradient(hx, by - 20, 2, hx, by - 20, 34); hg.addColorStop(0, 'rgba(244,241,234,0.22)'); hg.addColorStop(1, 'rgba(244,241,234,0)'); ctx.fillStyle = hg; ctx.fillRect(hx - 34, by - 54, 68, 68); // a soft backlight: he is dark on a dark card
       drawPlayer(hx, by - 15 - Math.abs(Math.sin(clock * 14)) * 2, 1, 0, undefined, prog < 1 ? 'walk' : 'idle'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; } // the unc jogs the bar himself
     ctx.font = `700 16px ${FONT}`; ctx.fillStyle = '#f2c400'; ctx.fillText(`${Math.round(prog * 100)}%${prog === 0.99 ? '  (stuck. relatable.)' : ''}`, W / 2, 464);
@@ -3211,13 +3211,10 @@
   function button(x, y, w, h, label, fn, primary) {
     const pressed = pressFx && pressFx.x === x && pressFx.y === y && clock - pressFx.t < 0.14;
     ctx.save(); if (pressed) { ctx.translate(x + w / 2, y + h / 2); ctx.scale(0.96, 0.96); ctx.translate(-x - w / 2, -y - h / 2 + 2); }
-    ctx.fillStyle = 'rgba(0,0,0,0.45)'; rr(ctx, x + 2, y + 5, w, h, 8); ctx.fill();
-    rr(ctx, x, y, w, h, 8); ctx.fillStyle = primary ? '#e3b400' : '#30343c'; ctx.fill();
-    if (texOk(TEX.metal)) { ctx.save(); rr(ctx, x, y, w, h, 8); ctx.clip(); ctx.globalAlpha = primary ? 0.22 : 0.5; ctx.drawImage(TEX.metal, 0, 0, 512, Math.max(32, Math.round(512 * h / w)), x, y, w, h); ctx.globalAlpha = 1; ctx.restore(); }
-    const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(255,255,255,0.22)'); g.addColorStop(0.5, 'rgba(255,255,255,0.02)'); g.addColorStop(1, 'rgba(0,0,0,0.28)');
-    rr(ctx, x, y, w, h, 8); ctx.fillStyle = g; ctx.fill();
-    ctx.lineWidth = 1.2; ctx.strokeStyle = primary ? 'rgba(90,60,0,0.8)' : 'rgba(0,0,0,0.7)'; ctx.stroke();
-    ctx.fillStyle = 'rgba(0,0,0,0.45)'; for (const [sx, sy] of [[x + 9, y + 9], [x + w - 9, y + 9], [x + 9, y + h - 9], [x + w - 9, y + h - 9]]) { ctx.beginPath(); ctx.arc(sx, sy, 2.2, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'; rr(ctx, x, y + 6, w, h, 9); ctx.fill(); // flat, like the props: one colour, a darker foot, one hard highlight, a thick dark outline
+    rr(ctx, x, y, w, h, 9); ctx.fillStyle = primary ? '#f2c400' : '#3d4350'; ctx.fill();
+    ctx.save(); rr(ctx, x, y, w, h, 9); ctx.clip(); ctx.fillStyle = primary ? '#c79f00' : '#2c313b'; ctx.fillRect(x, y + h - Math.max(5, h * 0.16), w, h); ctx.fillStyle = primary ? '#fff3b0' : 'rgba(255,255,255,0.2)'; rr(ctx, x + 9, y + 5, w - 18, 3, 1.5); ctx.fill(); ctx.restore();
+    rr(ctx, x, y, w, h, 9); ctx.lineWidth = 3; ctx.strokeStyle = '#15161c'; ctx.stroke();
     let fs = Math.min(26, h * 0.5); ctx.font = `800 ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     while (ctx.measureText(label).width > w - 24 && fs > 11) { fs -= 1; ctx.font = `800 ${fs}px ${FONT}`; } // never spill out of the plate
     ctx.fillStyle = 'rgba(0,0,0,0.35)'; textSk(label, x + w / 2 + 1, y + h / 2 + 2);
