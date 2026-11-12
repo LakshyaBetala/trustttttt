@@ -1,4 +1,4 @@
-// The long levels (www/gauntlet.js).
+// The trap runs (www/gauntlet.js): levels with a second part behind the door, and continuous levels.
 // 1. Every trap alone, in every behaviour: its solver gets through without a death, a trap marked lethal stops the trusting runner
 //    (he runs right and jumps the pits, spikes and floor hazards he can see), and an honest one lets him through.
 // 2. Every door ending, the same way.
@@ -52,4 +52,5 @@ if (!bad.length) for (const [w, world] of W.entries()) for (const [sub, l] of wo
   }
 }
 if (bad.length) { console.error(bad.join('\n')); console.error(`${bad.length} problems`); process.exit(1); }
-console.log(`ok: ${GA.LETHAL.length} lethal and ${GA.HONEST.length} honest trap behaviours and 4 door endings solved alone; ${longs} long levels solved from spawn to the far door (${walked} walked straight into, ${Math.round(secs / longs)} s each on average, ${(traps / longs).toFixed(1)} lethal traps each; traps per level by world: ${per.map(a => (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1)).join(' < ')})`);
+{ const of = k => W.flatMap(w => w.levels).filter(l => l.long && l.long.kind === k).length, all = W.flatMap(w => w.levels), cols = k => all.filter(l => l.long && (k === 'door' ? l.long.kind === 'door' : l.long.kind !== 'door')).map(l => l.long.runOf(l.map).map[0].length);
+  console.log(`ok: ${GA.LETHAL.length} lethal and ${GA.HONEST.length} honest trap behaviours and 4 door endings solved alone; of ${all.length} levels ${all.length - longs} are one screen, ${of('door')} have a second part behind the door, ${of('long') + of('mario')} are one continuous level (${of('mario')} of them all run); all ${longs} solved from spawn to the far door, ${Math.round(secs / longs)} s each on average; continuous levels are ${Math.min(...cols('long'))} to ${Math.max(...cols('long'))} tiles long`); }

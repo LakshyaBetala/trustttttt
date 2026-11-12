@@ -1,9 +1,10 @@
-// Long levels. A level whose own screen is a plain room keeps that screen and then simply goes on: when you reach its door the door
-// runs to the far end, the wall behind it opens, and a long run of traps lies between you and it. One level, one map, one door.
+// Trap runs. Levels come in three kinds, chosen level by level (KIND, near the end): most are one screen, as they always were; in some
+// the door leads to a short second part of the same level; and some are one continuous level, walked from spawn to a far door: the
+// level's own screen, then, through the wall its door stood by, a long run of traps (or, where no door stands by a wall, all run).
 // The traps come from a library where the same prop means different things in different places: one button builds the bridge, the
 // next one is a bomb, the next one runs away. Nothing is rolled at play time: a level is the same for everyone, every time, so each
-// trap is unfair once and learnable after. Each trap carries its own solver (`bot`), and test/gauntlet.test.js proves every long
-// level can be beaten and that the traps marked lethal do kill a player who just runs right and jumps what he can see.
+// trap is unfair once and learnable after. Each trap carries its own solver (`bot`), and test/gauntlet.test.js proves every run
+// can be beaten and that the traps marked lethal do kill a player who just runs right and jumps what he can see.
 // Loaded after climb.js. Floor is row 13, the hero walks in row 12. Tile = 40 px; a full jump is 3.5 tiles high and 5.6 tiles long.
 (function (root) {
   'use strict';
@@ -312,32 +313,67 @@
     '4:15': [[['bridge', 0], ['stones', 2]], 3], // short
     '4:16': [[['crush', 0], ['saw', 4], ['btn', 4], ['spikes', 0], ['beam', 3], ['roll', 1], ['pillar', 1], ['boost', 0]], 2], // long: the last run before the boss
   };
+  // The continuous levels: 8 to 10 traps in Worlds 1 and 2, 11 to 13 from World 3 on (about 300 tiles from spawn to door in World 5).
+  const BIG = {
+    '0:4': [[['tele', 1], ['tele', 0], ['saw', 0], ['btn', 0], ['btn', 2], ['stones', 0], ['crush', 0], ['beam', 1]], 0],
+    '0:8': [[['btn', 3], ['btn', 1], ['btn', 2], ['beam', 1], ['bar', 0], ['pillar', 0], ['pillar', 1], ['saw', 3], ['collapse', 0]], 2],
+    '0:9': [[['saw', 0], ['saw', 3], ['crush', 0], ['collapse', 0], ['tele', 0], ['bridge', 0], ['stones', 2], ['beam', 0], ['spikes', 0]], 4],
+    '0:13': [[['btn', 0], ['beam', 0], ['crush', 0], ['pillar', 1], ['saw', 3], ['btn', 2], ['tele', 0], ['stones', 2], ['bar', 0], ['fakedoor', 0]], 1],
+    '1:2': [[['btn', 0], ['size', 1], ['size', 2], ['bar', 0], ['walls', 0], ['walls', 1], ['spikes', 0], ['saw', 0], ['saw', 2]], 2],
+    '1:5': [[['bridge', 0], ['stones', 0], ['stones', 2], ['crush', 0], ['roll', 1], ['beam', 1], ['size', 0], ['pillar', 1], ['tele', 0]], 4],
+    '1:8': [[['walls', 1], ['crush', 0], ['fakedoor', 0], ['beam', 0], ['saw', 2], ['saw', 3], ['btn', 2], ['size', 2], ['collapse', 0], ['roll', 1]], 0],
+    '1:11': [[['saw', 2], ['saw', 3], ['pillar', 0], ['pillar', 1], ['size', 1], ['size', 0], ['walls', 1], ['btn', 1], ['bridge', 0], ['tele', 0]], 3],
+    '1:14': [[['size', 1], ['size', 0], ['walls', 1], ['crush', 0], ['saw', 2], ['spikes', 0], ['tele', 1], ['tele', 0], ['stones', 2], ['roll', 1]], 2],
+    '2:0': [[['btn', 4], ['beam', 0], ['beam', 3], ['beam', 2], ['saw', 0], ['saw', 2], ['saw', 4], ['bar', 0], ['stones', 2], ['collapse', 0], ['walls', 2]], 1],
+    '2:4': [[['tele', 0], ['tele', 1], ['size', 0], ['beam', 2], ['boost', 0], ['btn', 0], ['btn', 4], ['pillar', 1], ['crush', 0], ['saw', 4], ['roll', 1]], 0],
+    '2:5': [[['stones', 0], ['stones', 2], ['bridge', 0], ['collapse', 0], ['crush', 0], ['saw', 4], ['walls', 0], ['walls', 1], ['walls', 2], ['btn', 2], ['beam', 3]], 4],
+    '2:10': [[['saw', 2], ['saw', 4], ['saw', 3], ['bar', 0], ['size', 1], ['size', 2], ['spikes', 0], ['fakedoor', 0], ['beam', 2], ['boost', 0], ['tele', 0]], 3],
+    '2:11': [[['size', 0], ['size', 2], ['pillar', 0], ['pillar', 1], ['beam', 3], ['roll', 1], ['btn', 3], ['btn', 2], ['btn', 4], ['bridge', 0], ['walls', 2]], 2],
+    '3:2': [[['btn', 4], ['btn', 2], ['boost', 0], ['beam', 2], ['size', 2], ['saw', 3], ['spikes', 0], ['stones', 2], ['walls', 2], ['crush', 0], ['tele', 0], ['saw', 4]], 4],
+    '3:5': [[['tele', 1], ['tele', 0], ['size', 0], ['beam', 3], ['roll', 1], ['pillar', 1], ['saw', 2], ['bridge', 0], ['collapse', 0], ['walls', 1], ['btn', 4], ['beam', 0]], 1],
+    '3:9': [[['beam', 3], ['size', 0], ['saw', 4], ['boost', 0], ['fakedoor', 0], ['stones', 2], ['crush', 0], ['walls', 2], ['beam', 2], ['pillar', 1], ['btn', 2], ['roll', 1]], 0],
+    '3:11': [[['size', 1], ['size', 2], ['size', 0], ['walls', 1], ['saw', 4], ['saw', 2], ['bridge', 0], ['beam', 3], ['tele', 0], ['collapse', 0], ['btn', 4], ['spikes', 0]], 2],
+    '3:15': [[['crush', 0], ['saw', 4], ['btn', 4], ['spikes', 0], ['beam', 3], ['boost', 0], ['walls', 2], ['pillar', 1], ['size', 2], ['roll', 1], ['tele', 0], ['beam', 2]], 3],
+    '4:1': [[['fakedoor', 0], ['stones', 2], ['bridge', 0], ['saw', 4], ['crush', 0], ['walls', 1], ['beam', 3], ['btn', 4], ['boost', 0], ['size', 0], ['pillar', 1], ['roll', 1], ['tele', 0]], 2],
+    '4:2': [[['boost', 0], ['beam', 3], ['saw', 4], ['btn', 4], ['walls', 2], ['size', 0], ['collapse', 0], ['pillar', 1], ['roll', 1], ['tele', 0], ['stones', 2], ['beam', 2], ['crush', 0]], 2],
+    '4:3': [[['btn', 4], ['btn', 2], ['boost', 0], ['beam', 2], ['size', 0], ['saw', 3], ['spikes', 0], ['walls', 2], ['saw', 2], ['bridge', 0], ['fakedoor', 0], ['beam', 3], ['roll', 1]], 1],
+    '4:8': [[['saw', 2], ['saw', 4], ['walls', 2], ['crush', 0], ['size', 2], ['beam', 3], ['tele', 0], ['boost', 0], ['pillar', 1], ['btn', 4], ['collapse', 0], ['stones', 2], ['beam', 0]], 3],
+    '4:11': [[['size', 1], ['size', 2], ['size', 0], ['saw', 2], ['beam', 3], ['btn', 2], ['walls', 1], ['walls', 2], ['saw', 4], ['bridge', 0], ['roll', 1], ['tele', 0], ['beam', 2]], 4],
+  };
   function plan(w, i) {
-    if (HAND[w + ':' + i]) return { list: HAND[w + ':' + i][0], e: HAND[w + ':' + i][1] };
-    const r = rng((w + 1) * 7919 + i * 104729 + 1299709), kind = r(), base = 4 + Math.floor(w / 2), n = kind < 0.2 ? 1 + Math.floor(r() * 2) : kind > 0.75 ? base + 2 : base, list = [], pick = pool => pool[Math.floor(r() * pool.length)];
+    const k = w + ':' + i, long = kind(w, i) !== 'door';
+    if (long && BIG[k]) return { list: BIG[k][0], e: BIG[k][1] };
+    if (HAND[k]) return { list: HAND[k][0].slice(0, 5), e: HAND[k][1] }; // a second part is short: five traps at most
+    const r = rng((w + 1) * 7919 + i * 104729 + 1299709), mix = r(), base = 4 + Math.floor(w / 2), n = mix < 0.2 ? 1 + Math.floor(r() * 2) : mix > 0.75 ? base + 2 : base, list = [], pick = pool => pool[Math.floor(r() * pool.length)];
     const lethal = LETHAL.filter(([name, k]) => (FROM[name][k] || 0) <= w);
     while (list.length < n) { const c = pick(r() < 0.28 && list.length > 0 && list.filter(q => HONEST.includes(q)).length < (n >= 5 ? 2 : 1) ? HONEST : lethal), prev = list[list.length - 1]; if (prev && prev[0] === c[0]) continue; if (c[0] === 'fakedoor' && list.some(q => q[0] === 'fakedoor')) continue; list.push(c); }
     return { list, e: Math.floor(r() * 5) };
   }
-  // Every level with an 18-row map gets a run (towers, the boss, the tutorial, the silent level and the tall levels stay as they are).
-  // Its door is walked through when the level's own screen is a plain room: one door on the floor by the right wall, no door tricks.
-  const src = l => JSON.stringify([l.tick, l.onJump, l.onTroll, l.onButton, l.onTele, l.onDoor, l.hazards, l.variants || []], (k, v) => (typeof v === 'function' ? String(v) : v));
-  const rows18 = l => l.map && l.map.length === 18 && (l.variants || []).every(v => !v.map || v.map.length === 18);
-  const plain = l => {
-    if ((l.variants || []).some(v => v.map || v.fake || v.troll) || (l.fake && l.fake.length) || (l.troll && l.troll.length)) return false;
-    if (/movePortal|addPortal|killPortal|portalIdle|"type":"door"|G\.back\(|gravity\(/.test(src(l))) return false;
-    const doors = []; l.map.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === 'O') doors.push([x, y]); });
-    if (doors.length !== 1 || doors[0][1] !== 12 || doors[0][0] < l.map[0].length - 8) return false;
-    for (let x = doors[0][0]; x < l.map[0].length - 1; x++) if (l.map[13][x] !== '#' || !'.O'.includes(l.map[12][x]) || l.map[11][x] !== '.') return false; // clear floor from the door to the wall
-    const hz = [...(l.hazards || []), ...(l.variants || []).flatMap(v => v.hazards || [])];
-    if (hz.some(h => Math.max(h.x === undefined ? -1 : h.x, h.x0 === undefined ? -1 : h.x0, h.x1 === undefined ? -1 : h.x1) >= doors[0][0] - 1)) return false; // no hazard of the level's own reaches that stretch
-    return !/G\.(laser|riser|popup|dropBubble|dropHud|crusher|hazard|shoot)\(/.test(src(l)); // and nothing it spawns, chases with or drops
-  };
+  // Which level is which kind (numbers as the player sees them). Not listed = one screen, as the level always was.
+  //   long   one continuous level: the level's own screen, then, through the wall its door stood by, the run. Every one of these was
+  //          checked in every variant: the stretch from its door to its wall can be walked.
+  //   mario  one continuous level that is all run (World 3 and World 5 have too few doors by a wall to walk on from)
+  //   door   the door leads to a second part of the same level
+  const KIND = [
+    { long: [5, 9, 10, 14], door: [3, 7, 11, 13] },
+    { long: [3, 6, 9, 12, 15], door: [2, 5, 8, 11, 14] },
+    { long: [1], mario: [5, 6, 11, 12], door: [2, 4, 9, 13, 16] },
+    { long: [3, 6, 10, 12, 16], door: [2, 5, 9, 13, 17] },
+    { long: [3, 4, 9, 12], mario: [2], door: [5, 7, 11, 15, 17] },
+  ];
+  function kind(w, i) { const k = KIND[w] || {}; return ['long', 'mario', 'door'].find(n => (k[n] || []).includes(i + 1)); }
   if (root.WORLDS && root.WORLDS.length >= 5 && !root.WORLDS[0].levels.some(l => l.ext)) root.WORLDS.forEach((W, w) => W.levels.forEach((l, i) => {
-    if (l.tower || l.outro || l.intro || l.absent || l.props || !rows18(l)) return;
-    const p = plan(w, i), walk = plain(l), runs = new Map(), own = id => !String(id).includes(':');
+    const mode = kind(w, i); if (!mode) return;
+    if (l.tower || l.outro || l.absent || l.props || !l.map || l.map.length !== 18 || (l.variants || []).some(v => v.map && v.map.length !== 18)) throw new Error(`gauntlet: W${w + 1}-${i + 1} cannot carry a run`);
+    const p = plan(w, i), walk = mode === 'long', runs = new Map(), own = id => !String(id).includes(':');
+    if (mode === 'mario') { // the whole level is the run
+      const run = stage(p.list, p.e);
+      l.long = { traps: p.list, e: p.e, kind: mode, walk: true, runOf: () => run };
+      l.ext = A => ({ title: A.title, say: 'one straight line to the door. nothing in the way. trust.', taunt: run.taunt, map: run.map, hazards: run.hazards, tick: run.tick, onButton: run.onButton, onTele: run.onTele, extBot: (v, i, s) => run.bot(v, i, s) });
+      return;
+    }
     const runOf = base => runs.get(base) || (runs.set(base, stage(p.list, p.e, base, walk)), runs.get(base)); // a variant with its own map gets the same run built on to that map
-    l.long = { traps: p.list, e: p.e, walk, runOf };
+    l.long = { traps: p.list, e: p.e, kind: mode, walk, runOf };
     l.ext = A => { const run = runOf(A.map); return Object.assign({}, A, {
       map: run.map, ownW: A.map[0].length * T, hazards: [...(A.hazards || []), ...run.hazards], extBot: (v, i, s) => run.bot(v, i, s), onExit: run.onExit,
       tick(s, v, G, dt) { if (A.tick) A.tick(s, v, G, dt); run.tick(s, v, G, dt); },
@@ -345,5 +381,5 @@
       onTele(s, id, G) { if (own(id)) { if (A.onTele) A.onTele(s, id, G); } else run.onTele(s, id, G); },
     }); };
   }));
-  root.GAUNTLET = { SEG, stage, plan, plain, LETHAL, HONEST };
+  root.GAUNTLET = { SEG, stage, plan, kind, LETHAL, HONEST };
 })(typeof window !== 'undefined' ? window : globalThis);
