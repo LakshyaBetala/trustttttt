@@ -1507,7 +1507,7 @@
   // Each player gets their own trap layout per sublevel, decided once on first launch and kept forever (learnable,
   // and different from a friend's). Bots force a variant through __ti.start(i, v).
   const playerSeed = (() => { try { let s = localStorage.getItem('ti_seed'); if (!s) { s = String(1 + Math.floor(Math.random() * 1e9)); localStorage.setItem('ti_seed', s); } return +s; } catch (e) { return 7; } })();
-  let laser = null, riser = null, s = {}, mem = {}, grav = 1, inverted = false, winQ = null, winFrom = null, invT = 0, invMax = 1, gravT = 0;
+  let laser = null, riser = null, s = {}, mem = {}, part = 0, grav = 1, inverted = false, winQ = null, winFrom = null, invT = 0, invMax = 1, gravT = 0;
   // copy of one baked tile, so a breaking tile and its fragments keep the exact concrete they were disguised as
   const tileImg = (tx, ty) => { if (!tileLayer) return null; const c = mk(T * tk, T * tk); c.getContext('2d').drawImage(tileLayer, tx * T * tk, ty * T * tk, T * tk, T * tk, 0, 0, T * tk, T * tk); return c; };
   // break a tile into n×n chunks of its own picture that tumble away, plus dust
@@ -1977,7 +1977,7 @@
       cx, cy, tx: Math.floor(cx / T), ty: Math.floor(cy / T), onGround: p.onGround, vx: p.vx, vy: p.vy, inv: inverted, tempo: tempo(),
       wall: p.onGround ? 0 : wallSide(0), riding: !!p.ride, movers: movers.map(m => ({ x: m.x, y: m.y, w: m.w, dir: Math.sign(m.dx) })),
       blocks: blocks.map(b => ({ x: b.x, w: b.w, top: b.y, st: b.st })),
-      hazards: hazards.map(h => ({ type: h.type, x: h.bx, y: h.by, tile: h.x !== undefined ? h.x : h.x0, pop: !!h.pop, rest: h.rest > 0, home: h.pop ? h.x0 * T : 0, lethal: h.lethal === true, id: h.id, down: !!h.down, y0: h.y0, y1: h.y1 })), bubbles: crushers.filter(c => c.text).map(c => ({ x: c.x, w: c.w, wait: c.wait })), bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx })),
+      hazards: hazards.map(h => ({ type: h.type, x: h.bx, y: h.by, tile: h.x !== undefined ? h.x : h.x0, pop: !!h.pop, rest: h.rest > 0, home: h.pop ? h.x0 * T : 0, lethal: h.lethal === true, id: h.id, down: !!h.down, y0: h.y0, y1: h.y1, live: !!h.live, ex: h.ex, ey: h.ey })), size: p.w, part, bubbles: crushers.filter(c => c.text).map(c => ({ x: c.x, w: c.w, wait: c.wait })), bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx })),
     };
   };
 
@@ -2067,7 +2067,7 @@
     gravity(g) { grav = g; p.onGround = false; p.coyote = 0; p.ride = null; sfx.flip(); chatEvent('flip'); },
     invert(v) { inverted = v; invT = 0; sfx.flip(); if (v) chatEvent('invert'); },
     invertFor(sec) { inverted = true; invT = invMax = sec; sfx.flip(); buzz(40); chatEvent('invert'); }, // flips back by itself (the ⇄ tag counts down)
-    crusher(cx) { const w = 90; crushers.push({ x: clamp(cx - w / 2, T, W - T - w), y: -100, w, h: 70, vy: 1200, wait: 0, landed: false }); },
+    crusher(cx) { const w = 90; crushers.push({ x: clamp(cx - w / 2, T, LW - T - w), y: camY - 100, w, h: 70, vy: 1200, wait: 0, landed: false }); },
     // chasers arm on the player's first input of the attempt, never while they are still reading the level
     laser(speed, delay = 0.5) { onMove(() => { laser = { x: speed > 0 ? -40 : LW + 40, speed, delay: delay + charm() }; }); },
     riser(speed, delay = 0.5) { onMove(() => { riser = { y: LH + 10, speed, delay: delay + charm() }; }); },
@@ -2085,6 +2085,13 @@
     },
     speed(m) { runMult = m; sfx.flip(); },
     size(n) { p.y += p.h - n; p.w = p.h = n; p.sx = 1.5; p.sy = 0.6; sfx.pop(); },
+    boom(tx, ty, r = 2.2) { // a blast centred on a cell: kills inside r tiles
+      const x = (tx + 0.5) * T, y = (ty + 0.5) * T; burst(x, y, 40, ['#ff8a3d', '#ffd76a', '#ffffff', '#3a3f4b']); shake = Math.max(shake, 0.7); flash = 0.5; flashCol = '255,180,80'; sfx.collapse(); buzz(80);
+      if (state === 'play' && Math.hypot(p.x + p.w / 2 - x, p.y + p.h / 2 - y) < r * T) die('bomb');
+    },
+    remove(id) { for (const h of hazards) if (h.id === id && h.type !== 'gone') { if (h.bx > -900) burst(h.bx, h.by, 10, ['#f4f1ea', '#8a8f98']); h.type = 'gone'; h.r = 0; h.bx = h.by = -999; } }, // a prop is taken away (never spliced: this may run inside the hazard loop)
+    killPortal(i) { const q = portals[i]; if (q && !q.dead) { q.dead = true; burst(q.x, q.y, 24, ['#3ef2ff', '#b26bff', '#15161c']); sfx.nope(); } },
+    get part() { return part; },
     lag(sec) { lagT = sec; lagShown = false; },
     flipScreen(sec) { flipT = sec; sfx.flip(); },
     calm() { if (grav < 0) { grav = 1; p.onGround = false; } inverted = false; flipT = 0; darkT = 0; laser = null; riser = null; },
@@ -2104,7 +2111,7 @@
 
   let custom = null, customFrom = 'title';
   function loadLevel(i) {
-    li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0; chatEvent('start'); bossKO = 0; trollAt = -9;
+    li = i; L = i < 0 ? custom : LEVELS[i]; part = 0; levelDeaths = 0; chatEvent('start'); bossKO = 0; trollAt = -9;
     if (i >= 0) climb = L.tower ? { k: L.tower.k, tw: L.tower, ground: 0, top: 0, best: store.get('climbBest' + L.tower.k, 0), air: 0, whistled: false, intro: clock + 1.3, half: false, near: false } : null;
     if (resUp) { resUp = false; resScale = Math.min(resCeil, resScale / 0.85); store.set('resScale', resScale); resize(); }
     cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
@@ -2228,7 +2235,7 @@
 
   function updatePlay(dt) {
     p.px = p.x; p.py = p.y;
-    if (window.__tiBot) window.__tiBot(view(), input, s);
+    if (window.__tiBot) (part > 0 && L.bot ? L.bot : window.__tiBot)(view(), input, s); // a continuation part brings its own solver
     if (!moved && (input.l || input.r || input.jPressed)) { moved = true; moveStart = clock; for (const f of pendingChasers) f(); pendingChasers = []; }
     for (const m of movers) moveMover(m, dt);
     if (p.ride) { moveX(p.ride.dx); p.y = p.ride.y - p.h; }
@@ -2406,6 +2413,11 @@
           if (clock - (h.hit || -9) > 0.6) { h.hit = clock; sfx.wall(); buzz(20); } if (climb) climb.pushT = clock;
         }
       }
+      else if (h.type === 'beam') { // a laser between two points (tiles): steady, or on for `on` seconds then off for `off`; amp / ampx slide it
+        const u = h.on ? h.t % (h.on + h.off) : 0, k = Math.sin(h.t * (h.speed || 2)), oy = h.amp ? k * h.amp * T : 0, ox = h.ampx ? k * h.ampx * T : 0;
+        if (h.wake && !h.woke) { if (Math.abs(p.x + p.w / 2 - h.x0 * T) < h.wake * T) h.woke = 1; h.t = 0; } // `wake`: off until the hero is that many tiles away, then it starts its cycle live
+        h.live = (!h.wake || !!h.woke) && (!h.on || u < h.on); h.pre = !h.live && !!h.on && (!h.wake || !!h.woke) && h.on + h.off - u < 0.45; h.bx = h.x0 * T + ox; h.by = h.y0 * T + oy; h.ex = h.x1 * T + ox; h.ey = h.y1 * T + oy;
+      }
       else if (h.type === 'button') { // a floor plunger (tile x, on top of floor row y): the level answers through onButton(s, id, G)
         h.bx = (h.x + 0.5) * T; h.by = h.y * T - 5;
         if (!h.down && state === 'play' && p.onGround && Math.abs(p.x + p.w / 2 - h.bx) < 18 && Math.abs(p.y + p.h - h.y * T) < 4) press(h);
@@ -2539,11 +2551,11 @@
     for (const h of hazards) if (h.r && !(h.gone > clock) && h.lethal !== false) { if (circleG(h.bx, h.by, h.r, 'swing')) return die(h.type === 'roll' ? 'ball' : h.type); if (gOn('swing') && grazed(h.bx, h.by, h.r)) perkSave('LOCK IN'); nearMiss(h.bx, h.by, h.r, 'h' + hazards.indexOf(h)); }
     for (const h of hazards) {
       if (h.type === 'drop' && h.st === 1) { const hx = (h.x + 0.5) * T; if (hit(hx - 7, h.py - 30, hx + 7, h.py + 2)) return die('drop'); }
-      else if (h.type === 'cam' && h.ex !== undefined) {
+      else if ((h.type === 'cam' || (h.type === 'beam' && h.live)) && h.ex !== undefined) {
         // distance from the hero box's centre to the beam segment, against half the box plus the beam's width
         const cx = (ax + bx) / 2, cy = (ay + by) / 2, vx = h.ex - h.bx, vy = h.ey - h.by, L2 = vx * vx + vy * vy || 1, u = clamp(((cx - h.bx) * vx + (cy - h.by) * vy) / L2, 0, 1);
         const qx = h.bx + vx * u, qy = h.by + vy * u;
-        if (Math.abs(qx - cx) < (bx - ax) / 2 + 3 && Math.abs(qy - cy) < (by - ay) / 2 + 3) return die('cam');
+        if (Math.abs(qx - cx) < (bx - ax) / 2 + 3 && Math.abs(qy - cy) < (by - ay) / 2 + 3) return die(h.type === 'beam' ? 'laser' : 'cam');
       }
     }
     for (const b of bullets) { if (circleG(b.x, b.y, b.r, 'bullets')) return die('cannon'); if (gOn('bullets') && grazed(b.x, b.y, b.r)) perkSave('LOCK IN'); if (b.fear && clock - b.fear < 0.1 && circle(b.x, b.y, b.r + 9)) perkSave('FEAR'); nearMiss(b.x, b.y, b.r, 'b' + bullets.indexOf(b)); }
@@ -2625,7 +2637,7 @@
     texts.push({ t: 'TERROR · it died of fright', x: cx, y: p.y - 30, life: 1.6, col: '#ff3b1f', size: 26, vy: -30 });
     say(['IT RAN. it saw you and it RAN. new rule: nobody touches menace.', 'that trap just quit. on the spot. i am also considering quitting.', 'did that trap just faint??'][deaths % 3]); mood('shock', 2); narr.restoreAt = clock + 2.6;
   }
-  const STAMP = { spikes: 'SPIKED', pit: 'FELL OFF', saw: 'SLICED', ball: 'BONKED', cannon: 'SNIPED', laser: 'ZAPPED', cam: 'SPOTTED', riser: 'MELTED', lava: 'MELTED', drop: 'ICED', block: 'FLATTENED', fake: 'FINESSED', boss: "RATIO'D", bubble: 'WORDED' };
+  const STAMP = { spikes: 'SPIKED', pit: 'FELL OFF', saw: 'SLICED', ball: 'BONKED', cannon: 'SNIPED', laser: 'ZAPPED', cam: 'SPOTTED', riser: 'MELTED', lava: 'MELTED', drop: 'ICED', block: 'FLATTENED', bomb: 'BLOWN UP', fake: 'FINESSED', boss: "RATIO'D", bubble: 'WORDED' };
   function drawBossBar() { // the last level: his viewers drain as you get through it (half on the way out, half on the way home)
     if (li < 0 || L.outro !== 'end' || state !== 'play') return;
     const bh = hazards.find(h => h.type === 'boss'); if (!bh) return;
@@ -2743,6 +2755,10 @@
   }
 
   function win(q) {
+    const more = li >= 0 && !endless && window.__tiParts !== false && LEVELS[li].more;
+    if (more && part < more.length) { // the door led to the next part of the same level: the level is not over until its last door
+      part++; L = more[part - 1]; mem = {}; resetAttempt(); say(A.say); cardText = { big: `PART ${part + 1}/${more.length + 1}`, small: L.title || 'it keeps going.' }; cardT = 0; flash = 0.5; flashCol = '255,255,255'; sfx.whoosh(); return;
+    }
     chatEvent('win');
     state = 'win'; stateT = 0; winQ = q; winFrom = { x: p.x + p.w / 2, y: p.y + p.h / 2 }; mood('shock', 2);
     if (li >= 0) { // commentary on how it went
@@ -3718,6 +3734,14 @@
     for (const h of hazards) {
       ctx.globalAlpha = h.gone > clock ? 0.22 + 0.1 * Math.sin(clock * 30) : 1; // Menace terror: scared-off traps flicker as ghosts
       if (h.type === 'boss') { drawBoss(h); continue; }
+      if (h.type === 'gone') continue;
+      if (h.type === 'beam') { // two emitters; the beam itself when live, a faint dotted line when off, a bright one just before it fires
+        const ln = () => { ctx.beginPath(); ctx.moveTo(h.bx, h.by); ctx.lineTo(h.ex, h.ey); ctx.stroke(); };
+        if (h.live) { ctx.strokeStyle = 'rgba(255,46,99,0.3)'; ctx.lineWidth = 10 + Math.sin(clock * 40) * 2; ln(); ctx.strokeStyle = '#ff2e63'; ctx.lineWidth = 4; ln(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ln(); }
+        else { ctx.strokeStyle = h.pre ? 'rgba(255,46,99,0.85)' : 'rgba(255,46,99,0.2)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 8]); ln(); ctx.setLineDash([]); }
+        for (const [x, y] of [[h.bx, h.by], [h.ex, h.ey]]) { ctx.fillStyle = '#15161c'; ctx.beginPath(); ctx.arc(x, y, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = h.live || h.pre ? '#ff2e63' : '#5b6069'; ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill(); }
+        continue;
+      }
       if (h.type === 'npc') { // a grey bystander: idle sway, waves when talking, looks at you
         const nx = (h.x + 0.5) * T + (h.px || 0), ny = (h.y + 1) * T, wave = h.said && clock - (h.wt || (h.wt = clock)) < 1.5, step = Math.sin(clock * 7) * 3;
         ctx.save(); ctx.translate(nx, ny); if ((h.face || 1) < 0) ctx.scale(-1, 1);
@@ -4310,7 +4334,7 @@
       hits.push({ x: 36, y: 22, w: 56, h: 52, fn: pause });
     }
     // one HUD strip: level label, chaos tag and the death streak share a panel
-    const label = li < 0 ? (customFrom === 'daily' ? `DAILY #${custom.daily}` : 'CUSTOM') : endless ? `∞ ROOM ${endless.depth + 1} · CP ${Math.floor(endless.depth / 5) * 5 + 1}` : `W${worldOf(li) + 1} · ${subOf(li) + 1}/${sizeAt(li)}`;
+    const label = li < 0 ? (customFrom === 'daily' ? `DAILY #${custom.daily}` : 'CUSTOM') : endless ? `∞ ROOM ${endless.depth + 1} · CP ${Math.floor(endless.depth / 5) * 5 + 1}` : `W${worldOf(li) + 1} · ${subOf(li) + 1}/${sizeAt(li)}${LEVELS[li].more && window.__tiParts !== false ? ` · ${'ABCDEF'[part]}` : ''}`;
     ctx.font = `400 26px ${DISPLAY}`; let hw = ctx.measureText(label).width + 24; const parts2 = [];
     if (endless) parts2.push([`BEST ${endless.best}`, '#f2c400']); else if (chaos && li >= 0) parts2.push(['CHAOS', '#ff4a3c']);
     if (inverted && state === 'play') parts2.push(['⇄ CONTROLS FLIPPED', '#b26bff']);
@@ -4645,7 +4669,8 @@
 
   // shortcut: test hook for test/bot.js level-solver; harmless in release, remove if you want zero globals.
   window.__ti = {
-    start: (i, v = -1) => { forcedVariant = v; loadLevel(i); }, step: n => { for (let i = 0; i < n; i++) update(STEP); },
+    start: (i, v = -1) => { forcedVariant = v; loadLevel(i); }, get part() { return part; },
+    startPart: (i, k, v = -1) => { forcedVariant = v; loadLevel(i); if (k > 0) { part = k; L = LEVELS[i].more[k - 1]; mem = {}; resetAttempt(); } }, /* tests: straight into part k of level i */ step: n => { for (let i = 0; i < n; i++) update(STEP); },
     load: (level, from) => loadCustom(level, from), worldClear: i => { li = i; worldClear(); }, buy: id => buySkin(id), place: (x, y) => { p.x = x; p.y = y; }, get inverted() { return inverted; }, get audio() { return ac ? ac.state : 'none'; },
     // offline audio check: render sound effects (one at a time, or several at once) and report peak / loudness
     renderSfx: async (names, together = false) => {

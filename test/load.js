@@ -2,7 +2,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 
-module.exports = function load({ storage = new Map() } = {}) {
+module.exports = function load({ storage = new Map(), parts = false } = {}) {
   const absorb = new Proxy(function () {}, {
     get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'then' ? undefined : absorb),
     apply: () => absorb, construct: () => absorb, set: () => true,
@@ -27,6 +27,7 @@ module.exports = function load({ storage = new Map() } = {}) {
   run(path.join(www, 'custom.js'));
   run(path.join(www, 'daily.js'));
   run(path.join(www, 'climb.js'));
+  run(path.join(www, 'gauntlet.js')); globalThis.__tiParts = parts; // continuation parts are off unless a test asks: the older tests are about the first part
   run(path.join(www, 'game.js'));
   run(path.join(__dirname, 'harness.js'));
   const botsDir = path.join(__dirname, 'bots');
