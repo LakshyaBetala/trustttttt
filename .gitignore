@@ -8,3 +8,4 @@ android/local.properties
 dist/
 
 .env
+scripts/orig/

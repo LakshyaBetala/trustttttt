@@ -41,7 +41,7 @@ const ff = args => spawnSync('ffmpeg', ['-hide_banner', '-y', ...args], { encodi
 // Key the green out, then shrink the cut-out by two source pixels to drop the green fringe. No despill filter: it takes the green
 // out of yellow too, and hazard yellow came out orange.
 const KEY = 'chromakey=0x00FF00:0.16:0.03', TRIM = 'split[c][a];[a]alphaextract,erosion,erosion[m];[c][m]alphamerge';
-const KEEP = process.argv.includes('--keep-corner');
+const KEEP = process.argv.includes('--keep-corner'); const E = 6, HAZE = 0.22;
 const BUILTIN = ['saw', 'cannon'], ORIG = path.join(__dirname, 'orig'); // these two replace pictures the game ships with: the originals are kept so --clear can put them back
 // The mark is 48 px with a 32 px margin, or 96 px with 64 px when both sides are over 1024 (sizes as reported for the app, not measured here; 10% spare).
 const markSize = (iw, ih) => (KEEP ? 0 : iw > 1024 && ih > 1024 ? 176 : 88);
@@ -56,13 +56,16 @@ function importOne(file) {
     return r.status ? { name, skip: 'ffmpeg failed' } : { name, file: name + '.png', manifest: true };
   }
   if (kind !== 'key') { // textures and backdrops: cover the target size, no keying
-    const out = path.join(TEX, name + '.jpg'), cut = S ? `crop=${2 * Math.floor(iw * (ih - S) / ih / 2)}:${ih - S}:0:0,` : '', r = ff(['-i', src, '-vf', `${cut}scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h}`, '-q:v', '3', out]); // the corner with the mark is cut off, keeping the shape
+    const out = path.join(TEX, name + '.jpg'), marked = S && (ih + Math.min(ih, iw * h / w)) / 2 > ih - S, cut = marked ? `crop=${2 * Math.floor(iw * (ih - S) / ih / 2)}:${ih - S}:0:0,` : '', // a square picture cut to 16:9 loses its bottom, and the mark with it
+      haze = kind === 'bg' ? `,split[a][b];[b]scale=1:1:flags=area,scale=${w}:${h}:flags=neighbor[c];[a][c]blend=all_mode=normal:all_opacity=${1 - HAZE}` : '', // a backdrop is pulled a little toward its own average colour, so dark props and the black hero stand out in front of dark buildings
+      r = ff(['-i', src, '-vf', `${cut}scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h}${haze}`, '-q:v', '3', out]); // the corner with the mark is cut off, keeping the shape
     return r.status ? { name, skip: 'ffmpeg failed: ' + (r.stderr || '').split('\n').slice(-3).join(' ') } : { name, file: name + '.jpg', manifest: kind === 'bg' };
   }
   // where is the object? key the green out, then find the box of what is left
-  const probe = ff(['-loop', '1', '-t', '0.4', '-r', '10', '-i', src, '-vf', `${MASK}${KEY},${TRIM},alphaextract,bbox=min_val=24`, '-f', 'null', '-']);
+  const probe = ff(['-loop', '1', '-t', '0.4', '-r', '10', '-i', src, '-vf', `${MASK}${KEY},${TRIM},alphaextract,${'erosion,'.repeat(E)}bbox=min_val=24`, '-f', 'null', '-']); // eroded first so stray specks do not stretch the box; the box is grown back below
   const m = [...(probe.stderr || '').matchAll(/crop=(\d+):(\d+):(\d+):(\d+)/g)].pop();
   if (!m) return { name, skip: 'no object found on the green background' };
+  m[3] = Math.max(0, +m[3] - E); m[4] = Math.max(0, +m[4] - E); m[1] = Math.min(iw - m[3], +m[1] + 2 * E); m[2] = Math.min(ih - m[4], +m[2] + 2 * E);
   const [bw, bh] = [+m[1], +m[2]], want = w / h, got = bw / bh, warn = [Math.abs(got / want - 1) > 0.2 ? `shape is ${got.toFixed(2)} wide per tall, the game wants ${want.toFixed(2)}: it will look stretched` : '',
     S && +m[3] + bw > iw - S && +m[4] + bh > ih - S ? 'the object reaches the bottom-right corner, which is painted out to remove the Gemini mark: part of it may be cut. Leave more green round it, or run with --keep-corner if the image has no mark' : ''].filter(Boolean).join('; ');
   const out = path.join(TEX, name + '.png');

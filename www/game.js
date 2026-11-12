@@ -3806,7 +3806,7 @@
         ctx.fillStyle = '#3a3e45'; ctx.beginPath(); ctx.arc(0, -24, 4, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       } else if (h.type === 'button') { // a red plunger on a steel base; flat once it has been pressed
-        const up = h.down ? 2 : 9, x = h.bx, y = h.y * T, bi = TEX[h.down ? 'button_down' : 'button'];
+        const up = h.down ? 2 : 9, x = h.bx, y = h.y * T, bi = h.down && texOk(TEX.button_down) ? TEX.button_down : TEX.button; // no pressed picture: the button itself, drawn flat
         if (texOk(bi)) { const t = clock - h.down, bh = h.down ? 7 * (1 - 0.5 * Math.exp(-t * 14) * Math.cos(t * 34)) : 14; ctx.drawImage(bi, x - 16, y - bh, 32, bh); continue; } // pressed: it dips and rebounds once, so the press reads as a hit
         ctx.fillStyle = '#3b4048'; rr(ctx, x - 16, y - 4, 32, 5, 2); ctx.fill();
         ctx.fillStyle = h.down ? '#7a1a18' : '#e0312f'; rr(ctx, x - 11, y - 4 - up, 22, up + 1, 3); ctx.fill();
@@ -3897,7 +3897,8 @@
     for (const b of bullets) {
       drawWarn(b.x, b.y, b.r, b.warn, b.fear);
       ctx.fillStyle = 'rgba(90,90,90,0.25)'; ctx.beginPath(); ctx.arc(b.x - Math.sign(b.vx) * 14, b.y, 6, 0, Math.PI * 2); ctx.fill();
-      if (texOk(TEX.bullet)) { ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.x / 12); ctx.drawImage(TEX.bullet, -b.r, -b.r, b.r * 2, b.r * 2); ctx.restore(); continue; }
+      if (texOk(TEX.bullet)) { ctx.fillStyle = 'rgba(255,255,255,0.38)'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 2, 0, Math.PI * 2); ctx.fill(); // a pale rim: the dark ball must show in front of dark buildings
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.x / 12); ctx.drawImage(TEX.bullet, -b.r, -b.r, b.r * 2, b.r * 2); ctx.restore(); continue; }
       const g = ctx.createRadialGradient(b.x - 3, b.y - 3, 1, b.x, b.y, b.r); g.addColorStop(0, '#8a8f98'); g.addColorStop(1, '#1b1e23');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
     }
@@ -4012,7 +4013,8 @@
   }
   function drawMoverBody(c, m) {
     c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(m.x + 3, m.y + m.h, m.w - 6, 4);
-    const mi = TEX.mover; if (texOk(mi)) { const e = mi.naturalHeight, n = mi.naturalWidth; c.drawImage(mi, 0, 0, e, e, m.x, m.y, m.h, m.h); c.drawImage(mi, e, 0, n - 2 * e, e, m.x + m.h, m.y, m.w - 2 * m.h, m.h); c.drawImage(mi, n - e, 0, e, e, m.x + m.w - m.h, m.y, m.h, m.h); return; }
+    const mi = TEX.mover; if (texOk(mi)) { const n = mi.naturalWidth, nh = mi.naturalHeight, e = Math.round(n * 0.21), cw = Math.min(m.w / 2, e * m.h / nh); // each end cap is 21% of the picture
+      c.drawImage(mi, 0, 0, e, nh, m.x, m.y, cw, m.h); c.drawImage(mi, e, 0, n - 2 * e, nh, m.x + cw, m.y, m.w - 2 * cw, m.h); c.drawImage(mi, n - e, 0, e, nh, m.x + m.w - cw, m.y, cw, m.h); return; }
     const g = c.createLinearGradient(0, m.y, 0, m.y + m.h);
     g.addColorStop(0, '#8d939c'); g.addColorStop(0.5, '#5d636c'); g.addColorStop(1, '#3a3f47');
     rr(c, m.x, m.y, m.w, m.h, 3); c.fillStyle = g; c.fill();
