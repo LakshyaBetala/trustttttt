@@ -208,6 +208,8 @@
       if (s.t) { go(v.cx > 112 ? -1 : 1); jumpAt(v, i, [945, 975], [465, 490]); return; }
       const bub = (v.bubbles || []).find(q => v.cx > q.x - 18 && v.cx < q.x + q.w + 18); // the narrator's words: never stand under one
       if (bub && v.onGround && v.cy > 300) { go(v.cx < 120 ? 1 : -1); i.j = false; s.go = 0; return; } // step back the way you came
+      const zap = v.hazards.filter(h => h.type === 'beam' && h.ex !== undefined); // his eye lasers: on you = step away, either side of you = stand still
+      if (zap.length && v.onGround && v.cy > 300) { if (zap.some(h => Math.abs(h.ex - v.cx) < 40)) { go(v.cx < 120 ? 1 : -1); i.j = false; s.go = 0; return; } if (zap.some(h => Math.abs(h.ex - v.cx) < 115)) { go(0); return; } }
       if (v.cy < 125 && v.cx > 1100) { go(-1); return; }
       if (v.cx > 1150) { go(1); jumpAt(v, i, [1150, 1195]); wallClimb(v, i, 1); return; }
       const ball = v.hazards.find(h => h.type === 'ball'), bx = ball.x, pb = s.pb === undefined ? bx : s.pb; s.pb = bx;

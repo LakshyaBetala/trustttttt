@@ -96,6 +96,10 @@
         q.hazards = [saw(x + 9, 12.3, x + 9, 12.3, 1, a)];
         q.tick = (s, v, G) => { if (!s.a && v.cx >= (x + 4) * T) { s.a = 1; G.remove(a); G.hazard(saw(x + 9, 12.3, x + 1, 12.3, 7, b)); } };
         q.bot = (v, i) => J(v, i, x + 4, x + 4.7);
+      } else if (k === 4) { // it looks like the one that charges. It charges half way and blows up: stop the moment it moves, let it go off
+        q.hazards = [saw(x + 9, 12.3, x + 9, 12.3, 1, a)];
+        q.tick = (s, v, G) => { if (!s.a && v.cx >= (x + 2) * T) { s.a = 1; G.remove(a); G.hazard(saw(x + 9, 12.3, x + 6, 12.3, 7, b)); G.later(0.45, () => { G.remove(b); G.boom(x + 6, 12, 3.6); }); } };
+        q.bot = (v, i, s) => { if (v.cx >= (x + 2.05) * T && !s.go) { stop(i); s.n = (s.n || 0) + 1; if (s.n > 80) s.go = 1; } };
       } else { // it hangs high and slams down where you will be: stop, let it hit the floor, then go under it on the way up
         q.hazards = [saw(x + 6, 4, x + 6, 4, 1, a)];
         q.tick = (s, v, G) => { if (!s.a && v.cx >= (x + 2.5) * T) { s.a = 1; G.remove(a); G.hazard(saw(x + 6, 4, x + 6, 12.5, 7, b)); } };
@@ -119,6 +123,13 @@
       if (k === 0) { q.map = m => m.spikes(x + 10, x + 11); q.hazards = [{ type: 'tele', x: x + 5, y: 12, to: [x + 10, 12], id: id('a') }]; q.bot = (v, i) => { J(v, i, x + 3.2, x + 4); J(v, i, x + 8.4, x + 9.7); }; } // it drops you onto the spikes: jump the pad, then the spikes
       else { q.map = m => m.fill(x + 8, x + 8, 6, 12, '#'); q.hazards = [{ type: 'tele', x: x + 5, y: 12, to: [x + 10, 12], id: id('a') }]; q.bot = () => {}; } // it is the only way past the wall: take it
       return q;
+    },
+    // A power-up button: it makes you fast. Fast clears the pit and lands on the spikes after it. Jump the button, keep your own legs.
+    boost(x, k, id) {
+      return { w: 22, lethal: 1, hazards: [btn(x + 2, id('a'))], map: m => { m.pit(x + 9, x + 12); m.spikes(x + 16, x + 18); },
+        onButton: (s, n, G) => { s.f = 1; G.speed(1.6); G.say('speed boost. you are welcome.'); },
+        tick: (s, v, G) => { if (s.f && v.cx > (x + 19.5) * T) { s.f = 0; G.speed(1); } },
+        bot: (v, i) => { J(v, i, x + 0.5, x + 1.2); J(v, i, x + 8, x + 8.9); J(v, i, x + 14.6, x + 15.4); } };
     },
     // A door that is not the door.
     fakedoor(x) { return { w: 8, lethal: 1, door: x + 4, bot: (v, i) => J(v, i, x + 1.6, x + 2.4) }; },
@@ -182,7 +193,7 @@
   }
 
   // ---- which traps go where. Fixed lists, written by a seeded shuffle: the same for every player, every time ----
-  const LETHAL = [['btn', 1], ['btn', 2], ['btn', 4], ['beam', 0], ['beam', 1], ['beam', 2], ['beam', 3], ['size', 0], ['size', 2], ['pillar', 1], ['saw', 2], ['saw', 3], ['roll', 1], ['tele', 0], ['fakedoor', 0], ['crush', 0], ['collapse', 0], ['spikes', 0], ['walls', 1], ['walls', 2]];
+  const LETHAL = [['btn', 1], ['btn', 2], ['btn', 4], ['beam', 0], ['beam', 1], ['beam', 2], ['beam', 3], ['size', 0], ['size', 2], ['pillar', 1], ['saw', 2], ['saw', 3], ['saw', 4], ['boost', 0], ['roll', 1], ['tele', 0], ['fakedoor', 0], ['crush', 0], ['collapse', 0], ['spikes', 0], ['walls', 1], ['walls', 2]];
   const HONEST = [['btn', 0], ['btn', 3], ['size', 1], ['pillar', 0], ['saw', 0], ['saw', 1], ['roll', 0], ['tele', 1], ['walls', 0]];
   const SAY = ['oh. you thought that was the level.', 'part two. same rules. i mean it this time.', 'still here? ok. everything ahead is safe. probably.', 'the door was a checkpoint. psych. there are no checkpoints.', 'keep going. press every button. buttons are friends.', 'nothing in this part does anything. walk.', 'last stretch. the lasers are decorative.', 'you are doing great. that is why i added more.'];
   const rng = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };

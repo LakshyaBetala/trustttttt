@@ -2414,9 +2414,11 @@
         }
       }
       else if (h.type === 'beam') { // a laser between two points (tiles): steady, or on for `on` seconds then off for `off`; amp / ampx slide it
-        const u = h.on ? h.t % (h.on + h.off) : 0, k = Math.sin(h.t * (h.speed || 2)), oy = h.amp ? k * h.amp * T : 0, ox = h.ampx ? k * h.ampx * T : 0;
+        if (h.from) { h.x0 = (h.from.bx + h.eye * 13) / T; h.y0 = (h.from.by + 2) / T; } // a beam from the boss's eye follows his face
+        const tt = h.t - (h.wait || 0), u = h.on ? Math.max(0, tt) % (h.on + h.off) : 0, k = Math.sin(h.t * (h.speed || 2)), oy = h.amp ? k * h.amp * T : 0, ox = h.ampx ? k * h.ampx * T : 0;
         if (h.wake && !h.woke) { if (Math.abs(p.x + p.w / 2 - h.x0 * T) < h.wake * T) h.woke = 1; h.t = 0; } // `wake`: off until the hero is that many tiles away, then it starts its cycle live
-        h.live = (!h.wake || !!h.woke) && (!h.on || u < h.on); h.pre = !h.live && !!h.on && (!h.wake || !!h.woke) && h.on + h.off - u < 0.45; h.bx = h.x0 * T + ox; h.by = h.y0 * T + oy; h.ex = h.x1 * T + ox; h.ey = h.y1 * T + oy;
+        h.live = tt >= 0 && (!h.wake || !!h.woke) && (!h.on || u < h.on); h.pre = tt < 0 || (!h.live && !!h.on && (!h.wake || !!h.woke) && h.on + h.off - u < 0.45);
+        if (h.once && tt > h.on) { h.type = 'gone'; h.live = false; h.ex = undefined; } h.bx = h.x0 * T + ox; h.by = h.y0 * T + oy; h.ex = h.x1 * T + ox; h.ey = h.y1 * T + oy;
       }
       else if (h.type === 'button') { // a floor plunger (tile x, on top of floor row y): the level answers through onButton(s, id, G)
         h.bx = (h.x + 0.5) * T; h.by = h.y * T - 5;
@@ -2502,7 +2504,15 @@
           if (h.fire <= 0 && p.onGround) { // WORDS HURT: a speech bubble hangs over where you stand, then slams down
             h.fire = h.every || 2.3;
             let roof = false; for (let ty = Math.floor(p.y / T) - 1; ty >= Math.max(1, Math.floor(p.y / T) - 6); ty--) if (solid(Math.floor(hx / T), ty)) roof = true;
-            if (!roof) { crushers.push({ x: clamp(hx - 46, 4, LW - 96), y: h.by + 34, w: 92, h: 38, wait: 0.9, vy: 0, shatter: true, text: BOSS_WORDS[(h.n = (h.n || 0) + 1) % BOSS_WORDS.length] }); h.cast = clock; mood('laugh', 0.6); sfx.pop(); }
+            if (!roof) {
+              const n = (h.n = (h.n || 0) + 1);
+              if (n % 3 === 0) { // LOOK AT ME: a laser from each eye. Every other time they land either side of you instead of on you
+                const wide = n % 2 ? 0 : 2.4 * T;
+                for (const sd of [-1, 1]) hazards.push(makeHazard({ type: 'beam', from: h, eye: sd, x0: 0, y0: 0, x1: (hx + sd * wide) / T, y1: (p.y + p.h) / T, on: 0.45, off: 99, wait: 0.9, once: 1 }));
+                sfx.laser();
+              } else { crushers.push({ x: clamp(hx - 46, 4, LW - 96), y: h.by + 34, w: 92, h: 38, wait: 0.9, vy: 0, shatter: true, text: BOSS_WORDS[n % BOSS_WORDS.length] }); sfx.pop(); }
+              h.cast = clock; mood('laugh', 0.6);
+            }
           }
         } else {
           if (!h.p2) { h.p2 = clock; h.bx = LW - 60; h.by = hy; shake = Math.max(shake, 0.8); sfx.slam(); buzz(90); mood('shock', 99); burst(h.bx, h.by, 40, ['#e0312f', '#ff8f78', '#1a0a0a']); h.flee = !!PK().fear; if (!h.flee) voice(vk('run'), 0.65, 0.3, true); chatEvent(h.flee ? 'flee' : 'boss'); G.later(1.3, () => G.card(h.flee ? 'PHASE 2 · HE RUNS' : 'PHASE 2 · HE HUNTS', h.flee ? 'touch him. he faints.' : 'ceiling. spawn. do not look back.')); if (h.flee) G.later(1.0, () => { say('NOPE. nope nope nope. YOU chase ME now?? i did not sign up for this.'); narr.restoreAt = clock + 3; }); }
