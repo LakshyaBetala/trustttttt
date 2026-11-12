@@ -236,7 +236,8 @@
   const FROM = { btn: [0, 0, 0, 0, 2], beam: [0, 0, 2, 2], size: [1, 9, 1], pillar: [9, 0], saw: [9, 9, 1, 0, 2], boost: [2], bridge: [0], roll: [9, 1], bar: [0], tele: [0], fakedoor: [0], crush: [0], collapse: [0], spikes: [0], walls: [9, 1, 2], stones: [0, 0, 0] }; // FROM[name][k] = first world (0-4) it appears in
   // A mixture, fixed per level: one in five is short (one or two traps), one in four is long (two more than usual), the rest are
   // 4 traps in World 1 rising to 6 in World 5. At most two honest ones, never two of a kind in a row.
-  // World 1 by hand. A new idea in each of the first levels, then they are combined; short and long mixed; the door endings get meaner.
+  // Every world by hand. A new idea in each of a world's first levels, then they are combined; short and long mixed; the same prop with a
+  // different answer sits near its twin; the door endings get meaner. A level not listed here falls back to the seeded shuffle below.
   const HAND = {
     '0:0': [[['saw', 0]], 1],                                                                             // a saw that does nothing, a door that takes one step back
     '0:1': [[['btn', 0], ['btn', 2]], 0],                                                                 // the first button is your friend. the second is not
@@ -252,6 +253,64 @@
     '0:11': [[['bar', 0], ['spikes', 0], ['fakedoor', 0], ['tele', 1]], 2],
     '0:12': [[['bridge', 0], ['stones', 2]], 0],                                                          // short: do not jump; then jump late
     '0:13': [[['btn', 0], ['beam', 0], ['crush', 0], ['pillar', 1], ['saw', 3], ['btn', 2], ['tele', 0]], 1], // long: the exam before the tower
+    '1:0': [[['size', 1]], 0], // short: the button makes you big. walk through the wall
+    '1:1': [[['size', 1], ['size', 2], ['saw', 0]], 1], // big again. this time the bridge will not hold you
+    '1:2': [[['saw', 0], ['saw', 2]], 0], // the saw that sleeps; the saw that charges
+    '1:3': [[['btn', 0], ['size', 0], ['bar', 0], ['walls', 0], ['walls', 1], ['spikes', 0]], 2], // long: shrink, a bar that only shoves, a wall you walk under, a wall you jump through
+    '1:4': [[['roll', 1], ['collapse', 0], ['tele', 0]], 0],
+    '1:5': [[['bridge', 0]], 4], // short: wait for the land, wait for the door
+    '1:7': [[['stones', 0], ['stones', 2], ['saw', 3]], 0],
+    '1:8': [[['size', 2], ['beam', 0], ['saw', 2], ['pillar', 1], ['btn', 2], ['roll', 1]], 3], // long
+    '1:9': [[['walls', 1], ['crush', 0], ['fakedoor', 0], ['beam', 1]], 0],
+    '1:10': [[['tele', 1], ['size', 0], ['saw', 1], ['saw', 2], ['bridge', 0], ['walls', 1], ['btn', 1]], 1], // long
+    '1:11': [[['pillar', 0], ['pillar', 1], ['stones', 2], ['collapse', 0]], 2],
+    '1:12': [[['saw', 2], ['saw', 3]], 0], // short
+    '1:13': [[['btn', 3], ['btn', 2], ['size', 2], ['roll', 1]], 4],
+    '1:14': [[['size', 1], ['size', 0], ['walls', 1], ['crush', 0], ['saw', 2], ['spikes', 0], ['tele', 0]], 2], // long: the exam before the tower
+    '2:0': [[['btn', 4]], 0], // short: the button runs away
+    '2:1': [[['beam', 0], ['beam', 3], ['beam', 2]], 1], // three lasers, three rhythms
+    '2:2': [[['saw', 2], ['saw', 4], ['saw', 0]], 0], // it charges; it blows up; it sleeps
+    '2:3': [[['boost', 0], ['btn', 0], ['btn', 4], ['walls', 2], ['beam', 1], ['pillar', 1], ['saw', 3]], 2], // long
+    '2:4': [[['tele', 0], ['tele', 1], ['size', 0], ['beam', 2]], 0],
+    '2:5': [[['walls', 2]], 3], // short
+    '2:6': [[['stones', 2], ['bridge', 0], ['collapse', 0], ['crush', 0], ['saw', 4]], 4],
+    '2:8': [[['beam', 3], ['size', 2], ['saw', 2], ['roll', 1], ['btn', 2], ['walls', 1], ['boost', 0]], 1], // long
+    '2:9': [[['fakedoor', 0], ['btn', 4], ['spikes', 0], ['saw', 4], ['beam', 0]], 2],
+    '2:10': [[['boost', 0], ['beam', 2]], 0], // short
+    '2:11': [[['walls', 0], ['walls', 1], ['walls', 2], ['bar', 0], ['saw', 2]], 3], // three walls, three answers
+    '2:12': [[['size', 0], ['size', 2], ['pillar', 1], ['beam', 3], ['roll', 1]], 4],
+    '2:13': [[['btn', 3], ['btn', 2], ['btn', 4], ['saw', 4], ['tele', 0], ['bridge', 0], ['beam', 2]], 2], // long
+    '2:15': [[['crush', 0], ['saw', 3], ['collapse', 0], ['stones', 2], ['walls', 2]], 1],
+    '3:0': [[['saw', 4], ['beam', 2], ['btn', 4], ['walls', 2], ['boost', 0]], 1],
+    '3:1': [[['size', 0], ['beam', 3], ['saw', 2], ['roll', 1], ['collapse', 0], ['pillar', 1], ['tele', 0]], 2], // long
+    '3:2': [[['stones', 2], ['bridge', 0], ['saw', 4], ['crush', 0], ['walls', 1]], 3],
+    '3:3': [[['btn', 4], ['btn', 2], ['boost', 0], ['beam', 2], ['size', 2], ['saw', 3], ['spikes', 0]], 4], // long
+    '3:4': [[['walls', 2], ['walls', 1], ['beam', 0], ['saw', 2], ['fakedoor', 0]], 2],
+    '3:5': [[['saw', 4]], 3], // short
+    '3:6': [[['tele', 1], ['tele', 0], ['size', 0], ['beam', 3], ['roll', 1]], 1],
+    '3:8': [[['pillar', 0], ['pillar', 1], ['stones', 2], ['bridge', 0], ['collapse', 0], ['btn', 4], ['beam', 2]], 4], // long
+    '3:9': [[['boost', 0], ['saw', 2], ['saw', 4], ['walls', 2], ['crush', 0]], 2],
+    '3:10': [[['beam', 3], ['size', 0]], 0], // short
+    '3:11': [[['btn', 3], ['btn', 4], ['saw', 3], ['roll', 1], ['beam', 2]], 3],
+    '3:12': [[['size', 1], ['size', 2], ['size', 0], ['walls', 1], ['saw', 4]], 1], // three size buttons, three answers
+    '3:13': [[['fakedoor', 0], ['boost', 0], ['beam', 3], ['saw', 2], ['tele', 0], ['collapse', 0], ['walls', 2]], 2], // long
+    '3:15': [[['bridge', 0], ['stones', 2], ['btn', 2], ['beam', 2], ['roll', 1]], 4],
+    '3:16': [[['crush', 0], ['saw', 4], ['btn', 4], ['spikes', 0], ['beam', 3]], 3],
+    '4:0': [[['beam', 3], ['saw', 4], ['btn', 4], ['walls', 2], ['size', 0], ['boost', 0]], 2],
+    '4:1': [[['size', 2], ['beam', 2], ['saw', 2], ['roll', 1], ['collapse', 0], ['pillar', 1], ['tele', 0], ['btn', 2]], 3], // long
+    '4:2': [[['stones', 2], ['bridge', 0], ['saw', 4], ['crush', 0], ['walls', 1], ['beam', 3]], 4],
+    '4:3': [[['boost', 0]], 2], // short
+    '4:4': [[['btn', 4], ['btn', 2], ['boost', 0], ['beam', 2], ['size', 0], ['saw', 3], ['spikes', 0], ['walls', 2]], 1], // long
+    '4:5': [[['walls', 2], ['walls', 1], ['beam', 0], ['saw', 2], ['fakedoor', 0], ['roll', 1]], 3],
+    '4:6': [[['tele', 1], ['tele', 0], ['size', 0], ['beam', 3], ['roll', 1], ['saw', 4], ['bridge', 0], ['pillar', 1]], 4], // long
+    '4:8': [[['pillar', 0], ['pillar', 1], ['stones', 2], ['collapse', 0], ['btn', 4], ['beam', 2]], 2],
+    '4:9': [[['boost', 0], ['saw', 2], ['saw', 4], ['walls', 2], ['crush', 0], ['size', 2], ['beam', 3], ['tele', 0]], 3], // long
+    '4:10': [[['saw', 4], ['beam', 2]], 4], // short
+    '4:11': [[['btn', 3], ['btn', 4], ['saw', 3], ['roll', 1], ['beam', 2], ['walls', 1], ['size', 0], ['collapse', 0]], 1], // long
+    '4:12': [[['size', 1], ['size', 2], ['size', 0], ['saw', 2], ['beam', 3], ['btn', 2]], 2],
+    '4:14': [[['fakedoor', 0], ['boost', 0], ['beam', 3], ['saw', 4], ['tele', 0], ['walls', 2]], 4],
+    '4:15': [[['bridge', 0], ['stones', 2]], 3], // short
+    '4:16': [[['crush', 0], ['saw', 4], ['btn', 4], ['spikes', 0], ['beam', 3], ['roll', 1], ['pillar', 1], ['boost', 0]], 2], // long: the last run before the boss
   };
   function plan(w, i) {
     if (HAND[w + ':' + i]) return { list: HAND[w + ':' + i][0], e: HAND[w + ':' + i][1] };
