@@ -185,6 +185,8 @@
     k_push1: ['shoved. by a bar. embarrassing.', '[amused] Shoved. By a bar. Embarrassing.', 'ek dande ne dhakka de diya. sharam kar.', '[amused] एक डंडे ने धक्का दे दिया. शर्म कर.'],
     k_push2: ['that bar has more aura than you.', '[deadpan] That bar has more aura than you.', 'us dande ka aura tujhse zyada hai.', '[deadpan] उस डंडे का aura तुझसे ज़्यादा है.'],
     k_push3: ['it pushed. you went. simple.', '[dry chuckle] It pushed. You went. Simple.', 'usne dhakka diya. tu chala gaya. simple.', '[dry chuckle] उसने धक्का दिया. तू चला गया. Simple.'],
+    k_warp1: ['wrong door. all the way back. 💀', '[wheezing laugh] Wrong door. All the way back.', 'galat darwaza. poora wapas neeche. 💀', '[wheezing laugh] ग़लत दरवाज़ा. पूरा वापस नीचे.'],
+    k_warp2: ['all that climbing. for the fake one.', '[mock sympathy] All that climbing. For the fake one.', 'itni chadhai. nakli wale ke liye.', '[mock sympathy] इतनी चढ़ाई. नक़ली वाले के लिए.'],
     k_fall4: ['wow. just... wow.', '[disappointed] Wow. Just... wow.', 'waah. bas... waah.', '[disappointed] वाह. बस... वाह.'],
     k_great4: ['all that height. back to zero. love that for you.', '[fake sweet] All that height. Back to zero. Love that for you.', 'itni unchai. wapas zero. bahut badhiya.', '[fake sweet] इतनी ऊँचाई. वापस zero. बहुत बढ़िया.'],
     k_half: ["halfway. don't look down. actually, look down.", "[teasing] Halfway. Don't look down. Actually, look down.", 'aadha ho gaya. neeche mat dekh. accha, dekh le.', '[teasing] आधा हो गया. नीचे मत देख. अच्छा, देख ले.'],
@@ -1725,7 +1727,7 @@
     ctx.restore();
   }
   // THE CLIMB (www/climb.js): one tall tower where a miss is a fall, never a death. Height is in tiles ("m") above the floor.
-  let climb = null, climbMenu = false;
+  let climb = null, climbMenu = false, spawnPt = { x: 0, y: 0 };
   function startClimb(k) { // a fresh tower every time you enter: RANDOM ACCESS re-places its props
     unlockAudio(); const tw = window.CLIMB.make(k, Math.random); climbMenu = false;
     climb = { k, tw, ground: 0, top: 0, best: store.get('climbBest' + k, 0), air: 0, whistled: false, intro: clock + 1.3, half: false, near: false };
@@ -2139,7 +2141,7 @@
     portals = [];
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
       const c = grid[y][x];
-      if (c === 'P') { grid[y][x] = '.'; p.x = x * T + (T - p.w) / 2; p.y = (y + 1) * T - p.h; }
+      if (c === 'P') { grid[y][x] = '.'; p.x = x * T + (T - p.w) / 2; p.y = (y + 1) * T - p.h; spawnPt = { x: p.x, y: p.y }; }
       else if (c === 'O') {
         grid[y][x] = '.';
         const n = portals.length;
@@ -2531,6 +2533,11 @@
       if (q.fake) {
         q.dead = true; texts.push({ t: 'FAKE!', x: q.x, y: q.y - 40, life: 1.2 }); if (li >= 0 && bump('fake') >= 5) unlock('gullible');
         burst(q.x, q.y, 30, ['#ff2e63', '#ff8fab', '#ffffff']); sfx.nope();
+        if (A.warpFake) { // a tower's fake door does not kill: it puts you back on the floor, every metre of the climb gone
+          const lost = Math.max(0, Math.round((spawnPt.y - p.y) / T)); p.x = spawnPt.x; p.y = spawnPt.y; p.vx = p.vy = 0; p.onGround = false;
+          flash = 0.9; flashCol = '255,46,99'; shake = 1; buzz(120); sample('s_ooh', 0.3, 1, 0.1); chatEvent('death', 'fake'); floatText(`−${lost} m · wrong door`, '#e0312f', false);
+          if (climb) { climb.ground = 0; climb.air = 0; } comment(pick('k_warp1', 'k_warp2'), 0.7, true); continue;
+        }
         return die('fake');
       }
       return win(q);

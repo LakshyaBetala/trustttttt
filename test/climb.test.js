@@ -27,4 +27,9 @@ for (const k of [0, 1, 2, 3]) for (const seed of [1, 2, 3]) {
   ti.load(C.level, 'climb'); const d1 = ti.deaths; ti.place(15.5 * T - 13, (C.FLOOR - 150) * T);
   for (let k = 0; k < 120 * 12; k++) ti.step(1);
   assert.strictEqual(ti.deaths, d1, 'a great fall never kills'); assert(ti.hero.y > (C.FLOOR - 2) * T, 'the centre shaft drops you all the way to the floor'); globalThis.__tiBot = null; }
+// the wrong door at the top: no death, back on the floor
+{ const C = CL.make(0, CL.seeded(5)); assert(C.fakeAt, 'THE CLIMB ends in two doors'); globalThis.__tiBot = (v, input) => { input.l = input.r = input.j = false; };
+  ti.load(C.level, 'climb'); const d2 = ti.deaths; ti.place(C.fakeAt.tx * T + 7, (C.fakeAt.ty + 1) * T - 27);
+  for (let k = 0; k < 120 * 3; k++) ti.step(1);
+  assert.strictEqual(ti.deaths, d2, 'a fake door in a tower never kills'); assert.strictEqual(ti.state, 'play', 'and the climb goes on'); assert(ti.hero.y > (C.FLOOR - 2) * T, 'it puts you back on the floor'); globalThis.__tiBot = null; }
 console.log('ok: towers climbable (201 m): ' + out.join(', ') + '; a 150 m drop down the centre shaft lands alive');
