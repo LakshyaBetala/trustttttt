@@ -40,4 +40,10 @@ for (const l of props) for (const wait of [90, 333, 700]) { const i = at(l), rea
   ti.load({ title: 't', say: '', map: globalThis.build(m => { m.put(2, 12, 'P'); m.put(29, 12, 'O'); }), hazards: [{ type: 'roll', lethal: false, x0: 20, x1: 8, y: 13, speed: 6 }, { type: 'button', x: 12, y: 13, id: 'x' }], onButton(s, id) { pressed = id; } }, 'title');
   for (let k = 0; k < 120 * 3; k++) ti.step(1); globalThis.__tiBot = null;
   assert.strictEqual(pressed, 'x', 'a ball rolling over a button presses it'); }
+// the outreach level (scripts/creator-level.js): any name gives a valid code, the route clears it, and trusting the first door kills
+{ const C = globalThis.CUSTOM, cu = require('../scripts/creator-level.js')('Some Creator With A Long Name'), back = C.decode(C.encode(cu)); assert(back && back.title.length <= 24 && C.validate(back.rows).ok, 'creator level: code round trip');
+  const L = C.compile(cu), play = bot => { globalThis.__tiBot = bot; const d = ti.deaths; ti.load(L, 'title'); let n = 0; while (n++ < 120 * 30 && ti.state === 'play') ti.step(1); globalThis.__tiBot = null; return { won: ti.state !== 'play' && ti.deaths === d, died: ti.deaths > d }; };
+  const route = (v, i, s) => { i.j = true; if (!s.back && v.cx > 1125) s.back = 1; const at = (a, b) => v.onGround && v.cx >= a && v.cx <= b;
+    if (!s.back) { i.r = true; i.l = false; if (at(240, 262) || at(590, 612)) i.jPressed = true; } else if (v.cx < 262 && v.onGround) { i.r = v.cx < 176; i.l = v.cx > 184; } else { i.l = true; i.r = false; if (at(966, 988) || at(732, 756) || at(338, 362)) i.jPressed = true; } };
+  assert(play(route).won, 'creator level: the route clears it'); assert(play((v, i) => { i.r = true; i.l = i.j = false; }).died, 'creator level: the first door kills whoever trusts it'); }
 console.log('ok: towers climbable on 3 extra layouts each (' + out.join(', ') + '); falls and fake doors never kill; all 8 prop levels kill a naive runner and are beatable from a late start; balls press buttons');
