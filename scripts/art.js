@@ -26,7 +26,9 @@ const SPEC = {
   bg_w1: [1280, 720, 'bg', 'World 1 backdrop'], bg_w2: [1280, 720, 'bg', 'World 2 backdrop'], bg_w3: [1280, 720, 'bg', 'World 3 backdrop'], bg_w4: [1280, 720, 'bg', 'World 4 backdrop'], bg_w5: [1280, 720, 'bg', 'World 5 backdrop'],
 };
 const ff = args => spawnSync('ffmpeg', ['-hide_banner', '-y', ...args], { encoding: 'utf8' });
-const KEY = 'chromakey=0x00FF00:0.16:0.06,despill=type=green';
+// Key the green out, then shrink the cut-out by two source pixels to drop the green fringe. No despill filter: it takes the green
+// out of yellow too, and hazard yellow came out orange.
+const KEY = 'chromakey=0x00FF00:0.16:0.03', TRIM = 'split[c][a];[a]alphaextract,erosion,erosion[m];[c][m]alphamerge';
 function importOne(file) {
   const name = path.basename(file).replace(/\.\w+$/, '').toLowerCase(), spec = SPEC[name];
   if (!spec) return { name, skip: 'not a name the game uses (see --list)' };
@@ -36,11 +38,11 @@ function importOne(file) {
     return r.status ? { name, skip: 'ffmpeg failed: ' + (r.stderr || '').split('\n').slice(-3).join(' ') } : { name, file: name + '.jpg', manifest: kind === 'bg' };
   }
   // where is the object? key the green out, then find the box of what is left
-  const probe = ff(['-loop', '1', '-t', '0.4', '-r', '10', '-i', src, '-vf', `${KEY},alphaextract,cropdetect=limit=24:round=2:skip=0:reset=1`, '-f', 'null', '-']);
+  const probe = ff(['-loop', '1', '-t', '0.4', '-r', '10', '-i', src, '-vf', `${KEY},${TRIM},alphaextract,cropdetect=limit=24:round=2:skip=0:reset=1`, '-f', 'null', '-']);
   const m = [...(probe.stderr || '').matchAll(/crop=(\d+):(\d+):(\d+):(\d+)/g)].pop();
   if (!m) return { name, skip: 'no object found on the green background' };
   const [bw, bh] = [+m[1], +m[2]], want = w / h, got = bw / bh, warn = Math.abs(got / want - 1) > 0.2 ? `shape is ${got.toFixed(2)} wide per tall, the game wants ${want.toFixed(2)}: it will look stretched` : '';
-  const out = path.join(TEX, name + '.png'), r = ff(['-i', src, '-vf', `${KEY},crop=${m[1]}:${m[2]}:${m[3]}:${m[4]},scale=${w * 4}:${h * 4}:flags=lanczos`, '-frames:v', '1', out]);
+  const out = path.join(TEX, name + '.png'), r = ff(['-i', src, '-vf', `${KEY},${TRIM},crop=${m[1]}:${m[2]}:${m[3]}:${m[4]},scale=${w * 4}:${h * 4}:flags=lanczos`, '-frames:v', '1', out]);
   return r.status ? { name, skip: 'ffmpeg failed' } : { name, file: name + '.png', manifest: !['saw', 'cannon'].includes(name), warn };
 }
 if (require.main === module) {
