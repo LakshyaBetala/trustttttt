@@ -202,13 +202,14 @@
     const covers = boss ? [x0 + 5, ...parts.map(q => q.x0 + q.w + 2)] : []; // the boss's canvas: a three-tile shelter before the first trap and after every one
     if (boss) for (const q of parts) { // and he adds each trap's props only as you come to it
       const hzs = q.hazards || [], t0 = q.tick; q.hazards = [];
-      q.tick = (s, v, G, dt) => { if (!s.shown && v.cx > (q.x0 - 12) * T) { s.shown = 1; for (const h of hzs) G.hazard(h); if (q.n === 3 || q.n === 7) { G.flipScreen(2); G.card(q.n === 3 ? 'HE TURNS THE STREAM OVER' : 'AND AGAIN', 'same level. other way up. two seconds.'); } } if (t0) t0(s, v, G, dt); };
+      q.tick = (s, v, G, dt) => { if (!s.shown && v.cx > (q.x0 - 13) * T) { s.shown = 1; hzs.forEach((h, k) => G.later(k * 0.14, () => G.hazard(h))); if (q.n % 4 === 3) { G.flipScreen(2); G.card(q.n === 3 ? 'HE TURNS THE STREAM OVER' : 'AND AGAIN', 'same level. other way up. two seconds.'); } } if (t0) t0(s, v, G, dt); };
     }
-    const dx = x + 8, COLS = dx + 11, ex = exit(e, dx, () => pi), all = [...parts, { ...ex, x0: dx - 6, w: 99, n: parts.length, name: 'exit' }], line = SAY[(x0 + dx) % SAY.length];
+    const dx = x + 8; if (boss && e === 4) covers.push(dx - 6); // the last act: the button that ends the stream sits under the last shelter
+    const COLS = dx + 11, ex = exit(e, dx, () => pi), all = [...parts, { ...ex, x0: dx - 6, w: 99, n: parts.length, name: 'exit' }], line = SAY[(x0 + dx) % SAY.length];
     const begin = (G, own) => { // the run wakes up: its fake doors appear, and the real door takes its place at the far end
       G.ext(); G.calm(); for (const q of parts) if (q.door) G.addPortal(q.door, 12, true);
       if (own === undefined) pi = ex.nodoor ? -1 : G.addPortal(dx, 12); else { pi = own; if (ex.nodoor) G.killPortal(own); else G.movePortal(own, dx, 12, 1.1); }
-      if (boss) { G.bossCanvas(x0, dx); G.doubleJump(true); G.card('PHASE 3 · HIS CANVAS', 'he draws it as you run. eyes every 5 s: get under a shelter.'); }
+      if (boss) { G.bossCanvas(x0, dx); G.card('PHASE 3 · HIS CANVAS', 'he plants it as you run. eyes every 5 s: get under a shelter.'); }
     };
     let ox = 0; if (base) base.forEach(r => { const k = r.indexOf('O'); if (k >= 0) ox = k; });
     const start = { n: parts.length + 1, name: 'start', x0: -99, w: 0, tick: (s, v, G) => {
@@ -217,6 +218,7 @@
       else if (walk && Math.abs(v.cx - (ox + 0.5) * T) < 70 && v.cy > 8.5 * T && v.cy < 13 * T) { s.a = 1; begin(G, 0); G.collapse(x0 - 1, x0 - 1, 9, 12); G.say(line); }
     } };
     all.push(start);
+    if (boss) all.push({ n: parts.length + 2, name: 'finale', x0: -99, w: 0, tick: (s, v, G) => { if (!s.a && v.cx > (dx - 12) * T) { s.a = 1; G.card('END THE STREAM', 'the button. stand on it. hold. he will look at you once more.'); } } });
     const route = k => (s, id, G, v) => { const n = String(id).split(':'), q = n[0] === 'x' ? all[parts.length] : all[+n[0]]; if (q && q[k]) q[k](s[q.n] || (s[q.n] = {}), n[1], G, v); };
     const roof = parts.some(q => q.ceil); // spike walls need a roof to hang from
     let map = B(m => { if (roof && !base) m.ceiling(); if (!base) m.put(2, 12, 'P'); for (const q of parts) if (q.map) q.map(m); for (const c of covers) m.fill(c, c + 2, 9, 10, 'H'); }, COLS, 18);
@@ -326,7 +328,7 @@
   };
   // The continuous levels: 8 to 10 traps in Worlds 1 and 2, 11 to 13 from World 3 on (about 300 tiles from spawn to door in World 5).
   const BIG = {
-    '4:19': [[['saw', 2], ['btn', 2], ['walls', 1], ['beam', 0], ['pillar', 1], ['stones', 2], ['saw', 3], ['collapse', 0], ['tele', 0]], 3], // the boss's canvas: nine traps he draws one by one, every one short enough to clear between two looks of his eyes
+    '4:19': [[['saw', 2], ['btn', 2], ['walls', 1], ['beam', 0], ['pillar', 1], ['stones', 2], ['saw', 3], ['collapse', 0], ['tele', 0], ['spikes', 0], ['beam', 1], ['bridge', 0], ['fakedoor', 0], ['walls', 2]], 4], // the boss's canvas: fourteen traps he plants one by one (the longest level in the game), every one short enough to clear between two looks of his eyes
     '0:4': [[['tele', 1], ['tele', 0], ['saw', 0], ['btn', 0], ['btn', 2], ['stones', 0], ['crush', 0], ['beam', 1]], 0],
     '0:8': [[['btn', 3], ['btn', 1], ['btn', 2], ['beam', 1], ['bar', 0], ['pillar', 0], ['pillar', 1], ['saw', 3], ['collapse', 0]], 2],
     '0:9': [[['saw', 0], ['saw', 3], ['crush', 0], ['collapse', 0], ['tele', 0], ['bridge', 0], ['stones', 2], ['beam', 0], ['spikes', 0]], 4],
@@ -375,10 +377,10 @@
     { long: [3, 4, 9, 12], mario: [2], door: [5, 7, 11, 15, 17, 18], boss: [20] }, // 19 is the tower: 216 m in one piece already
   ];
   function kind(w, i) { const k = KIND[w] || {}; return ['long', 'mario', 'door', 'boss'].find(n => (k[n] || []).includes(i + 1)); }
-  if (root.WORLDS && root.WORLDS.length >= 5 && !root.WORLDS[0].levels.some(l => l.ext)) root.WORLDS.forEach((W, w) => W.levels.forEach((l, i) => {
-    const mode = kind(w, i); if (!mode) return;
-    if (l.tower || l.props || !l.map || l.map.length < 18 || (mode === 'long' && l.map.length !== 18)) throw new Error(`gauntlet: W${w + 1}-${i + 1} cannot carry a run`);
-    const p = plan(w, i), walk = mode === 'long', runs = new Map(), own = id => !String(id).includes(':');
+  // Give a level a run: mode 'long' (walked into), 'door' or 'boss' (behind its door), 'mario' (the level is all run).
+  function attach(l, p, mode, where) {
+    if (l.tower || l.props || !l.map || l.map.length < 18 || (mode === 'long' && l.map.length !== 18)) throw new Error(`gauntlet: ${where} cannot carry a run`);
+    const walk = mode === 'long', runs = new Map(), own = id => !String(id).includes(':');
     if (mode === 'mario') { // the whole level is the run
       const run = stage(p.list, p.e);
       l.long = { traps: p.list, e: p.e, kind: mode, walk: true, runOf: () => run };
@@ -393,6 +395,55 @@
       onButton(s, id, G, v) { if (own(id)) { if (A.onButton) A.onButton(s, id, G, v); } else run.onButton(s, id, G, v); },
       onTele(s, id, G) { if (own(id)) { if (A.onTele) A.onTele(s, id, G); } else run.onTele(s, id, G); },
     }); };
-  }));
-  root.GAUNTLET = { SEG, stage, plan, kind, LETHAL, HONEST };
+  }
+  if (root.WORLDS && root.WORLDS.length >= 5 && !root.WORLDS[0].levels.some(l => l.ext)) root.WORLDS.forEach((W, w) => W.levels.forEach((l, i) => { const mode = kind(w, i); if (mode) attach(l, plan(w, i), mode, `W${w + 1}-${i + 1}`); }));
+
+  // ---- a run as a level of its own: the quick builder, a friend's code, Chaos ----
+  // The catalogue: every trap behaviour, in an order that never changes (codes depend on it: only ever add at the end, up to 36).
+  const CAT = [['btn', 0], ['btn', 1], ['btn', 2], ['btn', 3], ['btn', 4], ['beam', 0], ['beam', 1], ['beam', 2], ['beam', 3], ['size', 0], ['size', 1], ['size', 2], ['pillar', 0], ['pillar', 1],
+    ['saw', 0], ['saw', 1], ['saw', 2], ['saw', 3], ['saw', 4], ['boost', 0], ['bridge', 0], ['roll', 1], ['bar', 0], ['tele', 0], ['tele', 1], ['fakedoor', 0], ['crush', 0], ['collapse', 0], ['spikes', 0],
+    ['walls', 0], ['walls', 1], ['walls', 2], ['stones', 0], ['stones', 2]];
+  const NAMES = ['Bridge button', 'Bomb button', 'Trapdoor button', 'Laser switch', 'Runaway button', 'Laser gate', 'Tripwire', 'Falling laser', 'Double gate', 'Shrink buttons', 'Grow and smash', 'Heavy bridge', 'Sinking pillar', 'Fake pillar',
+    'Sleeping saw', 'Bobbing saw', 'Charging saw', 'Slam saw', 'Bomb saw', 'Speed boost', 'Shy bridge', 'Ball from behind', 'Shove bar', 'Spike pad', 'Door pad (next part)', 'Fake door', 'Crusher', 'Cracking floor', 'Moving spikes',
+    'Wall: walk under', 'Wall: jump through', 'Wall from behind', 'Stepping stones', 'Shy stone'];
+  const TIPS = ['press it: it builds the bridge.', 'lights a bomb. keep moving and you are out of the circle.', 'drops the floor. jump the button.', 'switches the laser off. press it.', 'it runs away: press it three times, the last one is behind you.',
+    'fires as you arrive. wait it out.', 'a laser at shin height. jump it.', 'a laser bar that comes down on you. wait for it to rise.', 'two gates with a safe pocket between.', 'first button shrinks you, second grows you back. you need to stay small.',
+    'the button makes you big: walk through the wall.', 'big breaks the wall, but the bridge after it will not hold you.', 'it sinks under you: do not stand on it.', 'it is not there. walk off the edge instead.',
+    'does nothing. just hop it.', 'goes up and down. pass when it is high.', 'revs, then charges the whole floor: stand in the open and jump it.', 'slams down where you were going. stop, then go.', 'revs, comes half way and blows up: back off.',
+    'makes you fast. fast lands on the spikes.', 'a gap too wide: stand at the edge and the floor comes to you.', 'an iron ball from eight tiles back. jump when it is at your heels.', 'cannot hurt you. shoves you back until you hop it.',
+    'a pad that drops you on the spikes. jump the pad.', 'a wall with a pad through it: this is how you make a level in parts.', 'looks like the exit. it is not.', 'hangs, shakes, falls where you would have been.', 'the floor cracks, then goes. jump from the last tile.',
+    'one spike becomes three, toward you. jump early.', 'a spike wall with a low window: walk.', 'a spike wall with a high window: jump.', 'a spike wall from behind: jump when it arrives.', 'honest stones. land, jump, land, jump.', 'the far stone slides away as you jump: jump late.'];
+  const ENDS = ['Plain door', 'It runs once', 'It is behind you', 'It blows up', 'Hold the button'];
+  const A32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', MAXRUN = 16, N = n => BigInt(n);
+  const idx = q => CAT.findIndex(c => c[0] === q[0] && c[1] === q[1]);
+  const digits = v => { let sum = 0n; for (let t = v; t > 0n; t /= 32n) sum += t % 32n; return sum % 8n; }; // three bits that catch a typo
+  // Ten characters for up to eight traps, twenty for up to sixteen: the traps (base 36), how many, which door, the check.
+  function encode(list, e) {
+    const long = list.length > 8; let v = 0n; for (let k = list.length - 1; k >= 0; k--) v = v * 36n + N(idx(list[k]));
+    v = (v * (long ? 17n : 9n) + N(list.length)) * 5n + N(e); v = v * 8n + digits(v);
+    let out = ''; for (let k = 0; k < (long ? 20 : 10); k++) { out = A32[Number(v % 32n)] + out; v /= 32n; } return out;
+  }
+  function decode(code) {
+    const c = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V'); if (c.length !== 10 && c.length !== 20) return null;
+    const long = c.length === 20; let v = 0n; for (const ch of c) { const d = A32.indexOf(ch); if (d < 0) return null; v = v * 32n + N(d); }
+    const chk = v % 8n; v /= 8n; if (digits(v) !== chk) return null;
+    const e = Number(v % 5n); v /= 5n; const n = Number(v % (long ? 17n : 9n)); v /= long ? 17n : 9n; if (n < 1 || n > (long ? 16 : 8) || (long && n < 9)) return null;
+    const list = []; for (let k = 0; k < n; k++) { const q = CAT[Number(v % 36n)]; if (!q) return null; list.push(q); v /= 36n; }
+    return v === 0n && list.filter(q => q[0] === 'fakedoor').length < 2 ? { list, e } : null;
+  }
+  function custom(list, e, title) { const L = stage(list, e); L.title = title || 'Trap run'; L.say = 'a friend made this. so: a trap.'; L.code = encode(list, e); L.run = { list, e }; return L; }
+  const fromCode = code => { const d = decode(code); return d ? custom(d.list, d.e) : null; };
+  const allowed = w => [...LETHAL.filter(([name, k]) => (FROM[name][k] || 0) <= w), ...HONEST];
+  const draw = (r, pool, n) => { const list = []; while (list.length < n) { const c = pool[Math.floor(r() * pool.length)], prev = list[list.length - 1]; if ((prev && prev[0] === c[0]) || (c[0] === 'fakedoor' && list.some(q => q[0] === 'fakedoor'))) continue; list.push(c); } return list; };
+  // The Daily: its two screens, and behind its door four traps picked by the day (the same for everyone that day).
+  function daily(level, n) { const r = rng(n * 2654435761 + 97); attach(level, { list: draw(r, allowed(4), 4), e: Math.floor(r() * 5) }, 'door', 'the Daily'); return level; }
+  // Chaos: a quarter of the rooms are a trap room rolled from the run's seed (two traps at first, up to six deep down), and a quarter
+  // are a world level with two or three traps behind its door (chaosDoor: null when that level cannot carry a run).
+  function chaosDoor(l, seed, depth, w) {
+    if (l.tower || l.props || l.outro || l.absent || !l.map || l.map.length !== 18 || (l.variants || []).some(v => v.map && v.map.length !== 18)) return null;
+    const r = rng(seed + depth * 104729 + 5), copy = Object.assign({}, l, { ext: undefined, long: undefined, chaosExt: true });
+    attach(copy, { list: draw(r, allowed(Math.min(4, Math.max(w, Math.floor(depth / 4)))), 2 + Math.min(1, Math.floor(depth / 8))), e: Math.floor(r() * 5) }, 'door', 'a Chaos room'); return copy;
+  }
+  function chaosRun(seed, depth, w) { const r = rng(seed + depth * 7919), L = stage(draw(r, allowed(Math.min(4, Math.max(w, Math.floor(depth / 4)))), 2 + Math.min(4, Math.floor(depth / 5))), Math.floor(r() * 5)); L.title = 'Trap room'; L.say = 'i made this one just now. for you.'; return L; }
+  root.GAUNTLET = { SEG, stage, plan, kind, LETHAL, HONEST, CAT, NAMES, TIPS, ENDS, MAXRUN, encode, decode, custom, fromCode, daily, chaosRun, chaosDoor };
 })(typeof window !== 'undefined' ? window : globalThis);

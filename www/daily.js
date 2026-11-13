@@ -40,6 +40,7 @@
     const A = TEMPLATES[pair[0]], B = TEMPLATES[pair[1]], rows = plant(stitch(A, B), n);
     const level = C.compile({ title: `Daily #${n} · ${A.title} × ${B.title}`, say: A.say, rows });
     level.rows = rows; level.daily = n; level.pair = pair;
+    if (root.GAUNTLET) root.GAUNTLET.daily(level, n); // behind its door: three traps picked by the day
     return level;
   }
   root.DAILY = { TEMPLATES, PAIRS, dayNumber, forDay, today: () => forDay(dayNumber()) };

@@ -16,6 +16,11 @@ if (!src.includes('<script src="monetize.js"></script>')) throw new Error('monet
 fs.writeFileSync(html, src.replace('window.__TI_RELEASE = false;', 'window.__TI_RELEASE = true;').replace('<script src="monetize.js"></script>', plain ? '' : `<script src="${sdk}"></script>
   <script src="portal.js"></script>`));
 fs.rmSync(path.join(out, 'monetize.js'));
+if (plain) { // a level link on an Android phone: open the app if it is installed, otherwise go to its store page (the link works again after the install)
+  const page = fs.readFileSync(html, 'utf8'), hook = `<script>(function () { var c = new URLSearchParams(location.search).get('c'); if (!c || !/Android/i.test(navigator.userAgent) || /[?&]web=1/.test(location.search)) return; location.replace('intent://play?c=' + encodeURIComponent(c) + '#Intent;scheme=trustissues;package=com.trustissues.app;S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=com.trustissues.app') + ';end'); })();</script>`;
+  if (!page.includes('<canvas id="c"')) throw new Error('canvas tag not found in www/index.html');
+  fs.writeFileSync(html, page.replace('<canvas id="c"', hook + '\n  <canvas id="c"'));
+}
 const zip = path.join(root, '..', 'releases', `trust-issues-web-${kind}-v${ver}.zip`);
 fs.rmSync(zip, { force: true });
 const tar = process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar'; // Windows' bsdtar (Git Bash's GNU tar cannot write zip)

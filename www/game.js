@@ -1639,7 +1639,8 @@
       return;
     }
     if (lives > 0) { lives--; perkSaves++; slowT = 0.7; resetAttempt(); const m = PK().terror; say(m ? 'the level got scared and gave you a redo. same spot. once per run.' : 'Halo spent. Same spot, no restart. New halo next run.'); floatText(m ? 'TERROR · the level flinched' : 'HALO · respawn here', m ? '#ff3b1f' : '#f2c400', false); burst(p.x + p.w / 2, p.y + p.h / 2, 30, m ? ['#ff3b1f', '#ff8c28', '#1a0a0a'] : ['#ffd76a', '#fff6d0', '#ffffff']); return; }
-    { const far = subOf(li), key = 'reach' + worldOf(li), was = store.get(key, -1); pb = { was, isNew: far > was }; if (far > was) store.set(key, far); } // how far you got: beating your own best is the reason to go again
+    pb.pct = Math.round(100 * clamp((p.x - 2 * T) / Math.max(T, LW - 6 * T), 0, 0.99));
+    { const far = subOf(li), key = 'reach' + worldOf(li), was = store.get(key, -1); pb = { was, isNew: far > was, pct: pb.pct }; if (far > was) store.set(key, far); } // how far you got: beating your own best is the reason to go again
     state = 'continue'; stateT = 0;
   }
   function restartRun() { const go = () => { sfx.whoosh(); if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }; if (li >= 0 && (sessDeaths[worldOf(li)] || 0) >= 3) afterBreak(go, true); else go(); } // from the third death in a world this session, a restart may be an ad break (afterBreak decides)
@@ -2104,7 +2105,7 @@
     set(x0, x1, y, c) { for (let x = x0; x <= x1; x++) { grid[y][x] = c; crumbles.delete(y * COLS + x); } markTiles(x0, y, x1, y); rebuildSpikes(); },
     // hazard specs (tiles may be fractional): {type:'ball', x, y, len, speed, amp} pendulum from pivot (x,y);
     // {type:'saw', x0, y0, x1, y1, speed} patrols between points; {type:'cannon', x, y, dir, every, speed} fires bullets.
-    hazard(h) { hazards.push(makeHazard(h)); sfx.pop(); },
+    hazard(h) { const m = makeHazard(h), b = hazards.find(x => x.type === 'boss' && x.canvas); if (b) { m.born = clock; m.fx = b.bx; m.fy = b.by; b.cast = clock; mood('laugh', 0.5); } hazards.push(m); sfx.pop(); }, // on his canvas a new prop is planted by him: it remembers where his hand was
     shoot(x, y, vx, vy = 0) { bullets.push({ x, y, vx, vy, r: 10 }); sfx.pop(); },
     dropBubble(wait = 0.6) { blocks.push({ ...narrBox(), kind: 'narr', vy: 0, st: 'wait', t: wait }); narr.hidden = true; },
     popup(kind, cx, wait = 0.8) {
@@ -2141,7 +2142,12 @@
 
   let custom = null, customFrom = 'title';
   function loadLevel(i) {
-    li = i; L = i < 0 ? custom : LEVELS[i]; levelDeaths = 0; chatEvent('start'); bossKO = 0; trollAt = -9;
+    li = i; L = i < 0 ? custom : LEVELS[i];
+    if (endless && i >= 0 && window.GAUNTLET && window.__tiParts !== false) { // Chaos, rolled per room from the run's seed: half the rooms closed (one screen), a quarter one continuous trap room, a quarter with a second part behind the door
+      const GA = window.GAUNTLET, roll = hash(endless.seed, endless.depth, 21) % 4;
+      if (roll === 2) L = GA.chaosRun(endless.seed, endless.depth, worldOf(i)); else if (roll === 3) L = GA.chaosDoor(L, endless.seed, endless.depth, worldOf(i)) || GA.chaosRun(endless.seed, endless.depth, worldOf(i));
+    }
+    levelDeaths = 0; chatEvent('start'); bossKO = 0; trollAt = -9;
     if (i >= 0) climb = L.tower ? { k: L.tower.k, tw: L.tower, ground: 0, top: 0, best: store.get('climbBest' + L.tower.k, 0), air: 0, whistled: false, intro: clock + 1.3, half: false, near: false } : null;
     if (resUp) { resUp = false; resScale = Math.min(resCeil, resScale / 0.85); store.set('resScale', resScale); resize(); }
     cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
@@ -2182,7 +2188,7 @@
     mercy = false; // removed: a level must have the same traps every time // the panic level: suddenly nothing is there
     spiceAt = (li >= 0 || customFrom === 'daily') && forcedVariant < 0 && !window.__tiBot && (chaos || w5 || customFrom === 'daily' || (li >= 0 && !endless ? cbPlan(li).on : Math.random() < 0.35)) && !L.intro && !L.absent && !L.tower ? clock + (li >= 0 && !w5 && !chaos && !endless ? cbPlan(li).at : 1 + Math.random() * 3) : 0; // humans only: bots verify the base level
     A = Object.assign({}, L, vs[variantIdx] || {});
-    if (L.ext && li >= 0 && !endless && window.__tiParts !== false) A = L.ext(A); // the long version: this level's own screen, then its trap run, on one map
+    if (L.ext && (!endless || L.chaosExt) && window.__tiParts !== false) A = L.ext(A); // the long version: this level's own screen, then its trap run, on one map
     if (mercy) { A = Object.assign({}, A, { hazards: [], tick: null, onJump: null, onTroll: L.onTroll, say: ['…this one is free. no trap. i swear.', 'nothing here. walk. yes it is suspicious.', 'free level. why are you not moving.'][deaths % 3] }); }
     grid = (A.map || L.map).map(r => r.split(''));
     const ti2 = li < 0 ? 0 : worldOf(li); if (ti2 !== themeIdx) { themeIdx = ti2; bgLayer = renderBg(); for (const e of embers) e.c = theme().ember; }
@@ -3425,7 +3431,7 @@
     }
     ctx.font = `600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.75)';
     textSk(`World ${worldOf(li) + 1} · reached ${subOf(li) + 1}/${sizeAt(li)} · ☠ ${deaths} · AURA ${aura}`, W / 2, 356);
-    if (stateT > 0.5 && (pb.isNew || pb.was >= 0)) { ctx.font = `700 17px ${FONT}`; ctx.fillStyle = pb.isNew ? '#f2c400' : 'rgba(244,236,255,0.6)'; textSk(pb.isNew ? '★ NEW BEST · further than you have ever been in this world' : `your best here: ${pb.was + 1}/${sizeAt(li)}`, W / 2, 381); ctx.font = `600 20px ${FONT}`; }
+    if (stateT > 0.5 && (pb.isNew || pb.was >= 0)) { ctx.font = `700 17px ${FONT}`; ctx.fillStyle = pb.isNew ? '#f2c400' : 'rgba(244,236,255,0.6)'; textSk(`${pb.pct}% through this level · ` + (pb.isNew ? '★ NEW BEST in this world' : `your best here: ${pb.was + 1}/${sizeAt(li)}`), W / 2, 381); ctx.font = `600 20px ${FONT}`; }
     if (stateT > 0.8) { const pu = 1 + Math.sin(clock * 5) * 0.012; ctx.save(); ctx.translate(W / 2, 432); ctx.scale(pu, pu); ctx.translate(-W / 2, -432); button(W / 2 - 170, 400, 340, 64, soClose ? 'CRY & RETRY' : gateOf(li) ? `RESTART FROM ${gateOf(li) + 1}/${sizeAt(li)}` : 'RESTART WORLD', restartRun, true); ctx.restore(); }
     const wq = worldOf(li), adOk = !!MONEY() && !endless && !adSavedSet().includes(wq) && canReward();
     if (adOk && stateT > 0.8) {
@@ -3796,6 +3802,12 @@
         drawBoss(h); continue;
       }
       if (h.type === 'gone') continue;
+      if (h.born && clock - h.born < 0.55 && h.bx > -900) { // planted: a streak from his hand to the spot, and a ring closing on it
+        const k = (clock - h.born) / 0.55, x = h.fx + (h.bx - h.fx) * Math.min(1, k * 2.2), y = h.fy + (h.by - h.fy) * Math.min(1, k * 2.2);
+        ctx.strokeStyle = `rgba(255,215,106,${0.9 * (1 - k)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(h.fx, h.fy); ctx.lineTo(x, y); ctx.stroke();
+        ctx.strokeStyle = `rgba(255,46,99,${1 - k})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(h.bx, h.by, 10 + 60 * (1 - k), 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = Math.min(1, k * 2.2); // and the prop itself fades in as the streak lands
+      }
       if (h.type === 'blast') { // the kill circle, drawn at its true size: a red disc that fills as the fuse burns, a dashed edge, a spark at the centre
         const k = clamp(h.t / h.fuse, 0, 1), R = h.rad * T; ctx.fillStyle = `rgba(255,46,99,${0.1 + 0.16 * k})`; ctx.beginPath(); ctx.arc(h.bx, h.by, R, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = 'rgba(255,46,99,0.22)'; ctx.beginPath(); ctx.arc(h.bx, h.by, R * k, 0, Math.PI * 2); ctx.fill();
@@ -4764,6 +4776,8 @@
   const levelLink = code => (LINK_HOST ? `https://${LINK_HOST}/play/?c=${encodeURIComponent(code)}` : '');
   let pendingCode = null, booted = false;
   function openCode(code) {
+    const run = window.GAUNTLET && window.GAUNTLET.fromCode(code); // ten characters: a trap run
+    if (run) { scene = null; loadCustom(run, 'code'); state = 'play'; stateT = 0; return; }
     const CU = window.CUSTOM, c = CU && CU.decode(String(code || '').trim());
     if (!c) { toast('That level link is broken. Ask for a new one.'); return; }
     const level = CU.compile(c); level.rows = c.rows; level.code = String(code).trim(); scene = null; loadCustom(level, 'code'); state = 'play'; stateT = 0;

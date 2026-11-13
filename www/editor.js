@@ -219,7 +219,8 @@
   }
 
   function draw(ed) {
-    api = ed; const { ctx, W, H, FONT } = ed, t = ed.clock, h0 = ed.hits.length, DISP = ed.DISPLAY || FONT, gv = gridVersion(), ok = isVerified();
+    api = ed; if (mode === 'run' && root.GAUNTLET) return drawRun(ed);
+    const { ctx, W, H, FONT } = ed, t = ed.clock, h0 = ed.hits.length, DISP = ed.DISPLAY || FONT, gv = gridVersion(), ok = isVerified();
     if (mMoved) hover(W, H, t);
     ctx.fillStyle = '#1b1e25'; ctx.fillRect(0, 0, W, H);
     // grid: the baked layer, then the live bits (START, tour target, stamp ghost or hover cell, stamp flash)
@@ -370,6 +371,7 @@
   }
 
   function pointer(type, wx, wy) {
+    if (mode === 'run') return; // the quick builder is all buttons
     if (press && (type === 'up' || !inside(press, wx, wy, 14))) press = null;
     if (type === 'up') { if (combo && armed && ghost >= 0) drop(ghost); armed = painting = false; ghost = lastCell = -1; return; }
     const gx = Math.floor((wx - GX) / CELL), gy = Math.floor((wy - GY) / CELL);
@@ -413,6 +415,7 @@
   function tourDid(keys) { const was = tour; while (tour >= 0 && tour < 3 && TOUR[tour].done(keys)) tour++; if (tour !== was) { tourT = api.clock; api.sfx.pop(); } }
   function tourEnd(msg) { if (tour < 0) return; tour = -1; store.set('edTour', 1); api.toast(msg); }
   function key(code) {
+    if (mode === 'run') return;
     if (review) { if (code === 'Escape') review = null; return; }
     if (code === 'Escape') { save(); api.exit(); }
     if (code === 'KeyZ') { if (undo.length) { rows = undo.pop(); verifiedHash = ''; save(); } }
@@ -439,7 +442,7 @@
     const tip = !traps ? '' : !/[CFT!]/.test(flat) ? 'tip: a fake floor hits different.' : !/[or]/.test(flat) ? "tip: add a fake exit. trust me." : '';
     return { n, line, tip, head: ['mid.', "it's giving effort.", 'lowkey evil.', 'diabolical.', 'this level ate. no crumbs.'][n - 1], rating: `TRUST ISSUES: ${n}/5`, t0: -1, fx: 0 };
   }
-  function verified(level, deaths) { if (level && level.rows) { verifiedHash = C.hashRows(level.rows); save(); api.toast('Verified. SHARE unlocked.'); review = rate(level.rows, deaths); } }
+  function verified(level, deaths) { if (level && level.run) { runVerified = level.code; store.set('runVerified', runVerified); api.toast('Beaten. SHARE unlocked.'); return; } if (level && level.rows) { verifiedHash = C.hashRows(level.rows); save(); api.toast('Verified. SHARE unlocked.'); review = rate(level.rows, deaths); } }
   function share() {
     if (!isVerified()) { api.toast('Beat your own level first (TEST). No impossible levels.'); api.sfx.die(); return; }
     const code = C.encode({ title, say: '', rows });
@@ -465,7 +468,7 @@
     const mk = (label, fn, primary) => { const b = document.createElement('button'); b.textContent = label; b.style.cssText = `padding:10px 16px;border-radius:10px;border:0;font-weight:800;cursor:pointer;background:${primary ? '#f2c400' : '#2b2e34'};color:${primary ? '#1a1a1a' : '#fff'}`; b.onclick = fn; row.appendChild(b); };
     if (kind === 'share') { mk('Copy', () => { input.select(); try { navigator.clipboard.writeText(value); } catch (e) { document.execCommand('copy'); } api.toast('Copied.'); }, true); mk('Close', hideOverlay, false); }
     else if (kind === 'promo') { mk('Redeem', () => { const v = input.value; hideOverlay(); if (promoCb) promoCb(v); }, true); mk('Cancel', hideOverlay, false); }
-    else if (kind === 'code') { mk('Play', () => { const c = C.decode(input.value); if (!c) { h.textContent = 'That code is not valid. Ask for it again.'; return; } hideOverlay(); const level = C.compile(c); level.rows = c.rows; level.code = input.value.trim(); api.playCode(level); }, true); mk('Cancel', hideOverlay, false); }
+    else if (kind === 'code') { mk('Play', () => { const run = root.GAUNTLET && root.GAUNTLET.fromCode(input.value); if (run) { hideOverlay(); api.playCode(run); return; } const c = C.decode(input.value); if (!c) { h.textContent = 'That code is not valid. Ask for it again.'; return; } hideOverlay(); const level = C.compile(c); level.rows = c.rows; level.code = input.value.trim(); api.playCode(level); }, true); mk('Cancel', hideOverlay, false); }
     else { mk('Save', () => { title = input.value.trim() || 'My trap'; save(); hideOverlay(); }, true); mk('Cancel', hideOverlay, false); }
     // Escape closes, Enter presses the primary button (the game's own key handler ignores keys typed in here)
     input.addEventListener('keydown', e => { if (e.key === 'Escape') hideOverlay(); else if (e.key === 'Enter' && kind !== 'share') { e.preventDefault(); row.firstChild.click(); } });
@@ -474,7 +477,53 @@
   function hideOverlay() { if (overlay) { overlay.remove(); overlay = null; } }
   function prompt(kind) { showOverlay(kind, title); }
 
+  // ---- the quick builder: a level is a row of traps ----
+  let mode = 'run', runList = store.get('runDraft', []), runE = store.get('runEnd', 0) | 0, runVerified = store.get('runVerified', ''), runTip = -1;
+  const saveRun = () => { store.set('runDraft', runList); store.set('runEnd', runE); };
+  function drawRun(ed) {
+    const { ctx, W, H, FONT } = ed, DISP = ed.DISPLAY || FONT, GA = root.GAUNTLET, at = q => GA.CAT.findIndex(c => c[0] === q[0] && c[1] === q[1]), door = q => q[0] === 'tele' && q[1] === 1;
+    runList = runList.filter(q => Array.isArray(q) && at(q) >= 0).slice(0, GA.MAXRUN);
+    if (!runList.length && !store.get('runSeen', 0)) { store.set('runSeen', 1); runList = [GA.CAT[0], GA.CAT[2], GA.CAT[6], GA.CAT[14], GA.CAT[16]]; saveRun(); } // the first time: a level is already there. press PLAY IT
+    const code = runList.length ? GA.encode(runList, runE) : '', ok = !!code && code === runVerified, parts = runList.some(door), shown = code.replace(/(.{5})(?=.)/g, '$1 ');
+    const add = q => { if (runList.length >= GA.MAXRUN) { ed.toast(`${GA.MAXRUN} traps is the limit. take one out.`); return false; } if (q[0] === 'fakedoor' && runList.some(c => c[0] === 'fakedoor')) { ed.toast('one fake door a level.'); return false; } runList.push(q); saveRun(); return true; };
+    ctx.fillStyle = '#1b1e25'; ctx.fillRect(0, 0, W, H); ctx.textBaseline = 'middle';
+    ed.button(24, 12, 116, 44, '← BACK', () => ed.exit(), false);
+    ctx.textAlign = 'left'; ctx.font = `400 36px ${DISP}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('BUILD A LEVEL', 160, 36);
+    ed.button(W - 652, 12, 150, 44, 'ENTER A CODE', () => showOverlay('code'), false);
+    ed.button(W - 494, 12, 150, 44, 'TILE EDITOR', () => { mode = 'tile'; }, false);
+    ed.button(W - 336, 12, 150, 44, 'PLAY IT', () => { if (!runList.length) { ed.toast('add a trap first.'); return; } saveRun(); ed.play(GA.custom(runList.slice(), runE, 'My level')); }, true);
+    ed.button(W - 178, 12, 154, 44, ok ? 'SHARE' : 'SHARE 🔒', () => {
+      if (!ok) { ed.toast(code ? 'beat it once first (PLAY IT). no impossible levels.' : 'add a trap first.'); ed.sfx.die(); return; }
+      const link = ed.link ? ed.link(code) : '', text = `Beat my Trust Issues level? ${link || `Code: ${shown} (paste it under FRIEND'S CODE)`}`;
+      if (ed.share) ed.share(text, 'Copied. Send it.'); else showOverlay('share', code);
+    }, ok);
+    // the level: up to sixteen traps in two rows, in the order the player meets them. Tap one to take it out
+    const SW = 146;
+    for (let k = 0; k < GA.MAXRUN; k++) {
+      const x = 24 + (k % 8) * (SW + 8), y = 70 + Math.floor(k / 8) * 54;
+      if (k < runList.length) ed.button(x, y, SW, 46, `${k + 1}. ${door(runList[k]) ? '▮ NEXT PART' : GA.NAMES[at(runList[k])]}`, () => { runList.splice(k, 1); saveRun(); }, !door(runList[k]));
+      else { ctx.strokeStyle = 'rgba(244,241,234,0.2)'; ctx.lineWidth = 2; ctx.setLineDash([7, 7]); ed.rr(ctx, x, y, SW, 46, 9); ctx.stroke(); ctx.setLineDash([]); ctx.textAlign = 'center'; ctx.font = `600 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.28)'; ctx.fillText(k === runList.length ? 'next trap' : String(k + 1), x + SW / 2, y + 23); }
+    }
+    // the code, the shape of the level, a random one
+    ctx.textAlign = 'left'; ctx.font = `400 ${code.length > 10 ? 25 : 32}px ${DISP}`; ctx.fillStyle = code ? '#f2c400' : 'rgba(244,241,234,0.3)'; ctx.fillText(code ? `CODE  ${shown}` : 'CODE  ·····  ·····', 24, 200);
+    ctx.font = `600 14px ${FONT}`; ctx.fillStyle = ok ? '#7bc043' : 'rgba(244,241,234,0.5)'; ctx.fillText(ok ? '✓ beaten · ready to share' : code ? 'beat it once to share it' : 'the code is the whole level.', 24, 226);
+    ed.button(560, 180, 168, 44, 'ONE LONG RUN', () => { runList = runList.filter(q => !door(q)); saveRun(); }, !parts);
+    ed.button(736, 180, 168, 44, 'TWO PARTS', () => { if (!parts && runList.length < GA.MAXRUN) { runList.splice(Math.ceil(runList.length / 2), 0, GA.CAT.find(door)); saveRun(); } }, parts);
+    ed.button(930, 180, 150, 44, '🎲 RANDOM', () => { runList = []; const n = 5 + Math.floor(Math.random() * 5); while (runList.length < n) { const q = GA.CAT[Math.floor(Math.random() * GA.CAT.length)], prev = runList[runList.length - 1]; if ((prev && prev[0] === q[0]) || (q[0] === 'fakedoor' && runList.some(c => c[0] === 'fakedoor'))) continue; runList.push(q); } runE = Math.floor(Math.random() * GA.ENDS.length); runTip = -1; saveRun(); ed.sfx.pop(); }, false);
+    ed.button(1088, 180, 168, 44, 'CLEAR', () => { runList = []; saveRun(); }, false);
+    ctx.textAlign = 'right'; ctx.font = `800 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText('THE DOOR', 122, 263);
+    GA.ENDS.forEach((name, k) => ed.button(136 + k * 225, 242, 217, 42, name, () => { runE = k; saveRun(); }, runE === k));
+    // every trap, six to a row. Tap to add
+    const kills = n => GA.LETHAL.some(c => c[0] === GA.CAT[n][0] && c[1] === GA.CAT[n][1]), order = [...GA.NAMES.keys()].filter(n => !kills(n)).concat([...GA.NAMES.keys()].filter(kills)), safe = order.findIndex(kills);
+    order.forEach((n, k) => { // the harmless ones first (a level needs some, or nobody trusts anything), then the killers
+      const col = k % 6, row = Math.floor(k / 6), x = 24 + col * 206.4, y = 300 + row * 50;
+      ed.button(x, y, 200, 42, (k < safe ? '' : '☠ ') + GA.NAMES[n], () => { runTip = n; if (add(GA.CAT[n])) ed.sfx.pop(); }, false);
+    });
+    ctx.textAlign = 'center'; ctx.font = `italic 600 21px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.85)';
+    ctx.fillText(runTip >= 0 ? `${GA.NAMES[runTip]}: ${GA.TIPS[runTip]}` : 'tap a trap to add it. tap one in the level to take it out. the same trap can go in twice.', W / 2, 632);
+    ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.fillText(`${runList.length}/${GA.MAXRUN} traps · about ${Math.round((runList.reduce((a, q) => a + 17, 0) + 30))} m long`, W / 2, 668);
+  }
   let promoCb = null;
-  root.__editor = { draw, pointer, key, verified, open: ed => { api = ed; sel = '#'; combo = null; if (!store.get('edTour', 0)) tourGo(0); }, askCode: ed => { api = ed; showOverlay('code'); }, askPromo: (ed, cb) => { api = ed; promoCb = cb; showOverlay('promo'); },
+  root.__editor = { draw, pointer, key, verified, open: ed => { api = ed; mode = 'run'; sel = '#'; combo = null; if (!store.get('edTour', 0)) tourGo(0); }, askCode: ed => { api = ed; showOverlay('code'); }, askPromo: (ed, cb) => { api = ed; promoCb = cb; showOverlay('promo'); },
     _test: { GROUPS, TIP, COMBOS, stampRows, rate } }; // for test/custom.test.js
 })(typeof window !== 'undefined' ? window : globalThis);

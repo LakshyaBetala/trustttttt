@@ -12,7 +12,7 @@
       if (!bot) { results.push({ level: `daily-${n}`, ok: false, last: 'no bot' }); return; }
       root.__tiBot = (view, input, s) => { bot(view, input, s); if (trace.length < 4000) trace.push(`${Math.round(view.cx)},${Math.round(view.cy)}${view.onGround ? 'g' : ''}${input.jPressed ? 'J' : ''}`); };
       ti.load(level, 'title');
-      let steps = 0; const max = opts.maxSteps || 120 * 50;
+      let steps = 0; const max = opts.maxSteps || 120 * 130; // two screens and the run behind the door
       while (steps < max && ti.state === 'play') { ti.step(1); steps++; }
       const ok = ti.deaths === d0 && ti.state === 'win';
       results.push({ level: `daily-${n} ${t.title}`, variant: 0, ok, simSeconds: +(steps / 120).toFixed(2), ...(ok ? {} : { last: trace.filter((_, k) => k % 6 === 0).slice(-(opts.verbose ? 60 : 12)).join(' ') }) });

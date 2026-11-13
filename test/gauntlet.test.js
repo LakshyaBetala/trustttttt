@@ -5,6 +5,7 @@
 // 3. Every long level, from spawn to the far door, at its world's own tempo: the level's own bot plays its own screen, the run's
 //    solver the rest (runs are a mixture: one or two traps, or up to eight; the very first level has only a harmless one).
 // 4. No dead ends: pressing both size buttons (the wrong way) can be put right by walking back.
+// 5. Built levels: their codes round-trip, levels made from codes and the trap rooms Chaos rolls can be beaten.
 // Run: node test/gauntlet.test.js [-v]
 'use strict';
 const assert = require('assert');
@@ -37,6 +38,17 @@ for (const e of [1, 2, 3, 4]) {
   const L = GA.stage([['size', 0]]); let ph = 0;
   const r = play(L, (v, i) => { i.l = false; i.r = true; i.j = true; i.jPressed = false; const x = v.cx / T - 8; if (ph === 0 && x > 6) ph = 1; if (ph === 1) { i.r = false; i.l = true; if (x < 0.5) ph = 2; } if (ph === 2 && v.onGround && x >= 2.6 && x < 2.95) i.jPressed = true; });
   if (!r.won) bad.push(`size 0: pressing both buttons is a dead end (stopped at ${r.last})`);
+}
+{ // a built level and its code: every length round-trips, a typo is refused, and levels made from codes can be beaten
+  for (const n of [1, 5, 8, 9, 16]) { const list = GA.CAT.slice(GA.CAT.length - n), code = GA.encode(list, n % 5), d = GA.decode(code);
+    assert(code.length === (n > 8 ? 20 : 10) && d && d.e === n % 5 && JSON.stringify(d.list) === JSON.stringify(list), `a level of ${n} traps does not survive its own code (${code})`); }
+  const code = GA.encode(GA.CAT.slice(0, 5), 4); assert.strictEqual(GA.decode(code.slice(0, 9) + (code[9] === '0' ? '1' : '0')), null, 'a mistyped code is accepted');
+  assert(GA.decode(code.toLowerCase().slice(0, 5) + '-' + code.slice(5)), 'a code typed in lower case with a dash is refused');
+  for (const cut of [[0, 8], [8, 16], [16, 24], [18, 34]]) { const L = GA.fromCode(GA.encode(GA.CAT.slice(cut[0], cut[1]), cut[0] % 5)), r = play(L, L.bot, 150); if (!r.won) bad.push(`the level made from traps ${cut[0]} to ${cut[1]} of the catalogue is not solved (stopped at ${r.last})`); }
+  // Chaos: a world level with a second part behind its door (one from each world), its own bot then the run's solver
+  { let g = 0; for (const [w, world] of W.entries()) { const sub = 1, l = world.levels[sub], c = GA.chaosDoor(l, 4242, 6, w); assert(c && c.chaosExt, 'Chaos cannot give level 2 of a world a second part'); globalThis.__tiBot = (globalThis.BOTS[world.num || w + 1] || [])[sub]; ti.load(Object.assign({}, c, { variants: undefined }, (c.variants || [])[0] || {}), 'title'); const d0 = ti.deaths; let k = 0; while (k++ < 120 * 120 && ti.state === 'play') ti.step(1); globalThis.__tiBot = null; if (!(ti.state === 'win' && ti.deaths === d0)) bad.push('Chaos two-part room from W' + (w + 1) + '-2 is not solved'); g += world.levels.length; } }
+  // Chaos: the trap rooms it rolls can be beaten, shallow and deep
+  for (const [seed, depth] of [[7, 2], [7, 8], [99, 14], [12345, 29]]) { const L = GA.chaosRun(seed, depth, 0), r = play(L, L.bot, 120); if (!r.won) bad.push(`Chaos trap room (seed ${seed}, room ${depth + 1}: ${L.parts.map(p => p.name + (p.k || p.e || 0)).join(' ')}) is not solved (stopped at ${r.last})`); }
 }
 assert.deepStrictEqual(W.map(w => w.levels.length), [15, 16, 17, 18, 20], 'world sizes');
 let longs = 0, walked = 0, secs = 0, traps = 0, g = 0; const per = W.map(() => []);
