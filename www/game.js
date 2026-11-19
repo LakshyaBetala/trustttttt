@@ -2876,6 +2876,7 @@
       return;
     }
     state = 'dead'; stateT = 0; flipT = 0; darkT = 0; lagT = 0; mood('laugh', 1.6);
+    if (camMode === 'first' && !(L && L.tower)) punchAt(p.x + p.w / 2, p.y + p.h / 2, 0.8, 0, 0.16, 0.55); // the killcam: starts close on him and pulls back
     if (li >= 0 && L.outro === 'end') soClose = { px: p.x + p.w / 2, py: p.y + p.h / 2, qx: p.x + p.w / 2, qy: p.y + p.h / 2 }; // the last level: every death is a slow-mo kill
     if (li >= 0 && !endless) { const w = worldOf(li); wDeaths[w] = (wDeaths[w] || 0) + 1; store.set('wd', wDeaths); const v = viewersNow(); if (v > store.get('pk' + w, 0)) store.set('pk' + w, v); viewDrop = { n: Math.max(0, v - Math.round(viewBase() * chatBoost)), t: clock }; } // they were watching. they have left
     deaths++; levelDeaths++; runDeaths++; store.set('deaths', deaths); if (li >= 0) lockDeaths[li] = (lockDeaths[li] || 0) + 1;
@@ -3030,7 +3031,7 @@
   // The towers stay in the side view (climbing blind is not a mode, it is a punishment). The side view rides in the top-right corner.
   const FP_F = 520, FP_CW = 150, FP_FAR = 1300, FP_NEAR = 10;
   let fpFace = 1, fpTurnT = -9;
-  const fpOn = () => camMode === 'first' && !(L && L.tower) && (state === 'play' || state === 'dead' || state === 'win' || state === 'pause' || state === 'continue');
+  const fpOn = () => camMode === 'first' && !(L && L.tower) && (state === 'play' || (state === 'dead' && stateT < 0.16) || state === 'win' || state === 'pause'); // a death holds his eyes for a beat, then the camera pulls out of his head to show it
   const hexRgb = hx => { const n = parseInt(hx.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
   const mixRgb = (c, fog, t) => `rgb(${Math.round(c[0] + (fog[0] - c[0]) * t)},${Math.round(c[1] + (fog[1] - c[1]) * t)},${Math.round(c[2] + (fog[2] - c[2]) * t)})`;
   function fpBox(e, x0, x1, y0, y1, top, front, band) {
@@ -3062,25 +3063,29 @@
     const run = state === 'play' && p.onGround && Math.abs(p.vx) > 60, sp = Math.min(1, Math.abs(p.vx) / 330), bob = run && !REDUCE ? Math.sin(clock * 13) * 4 * sp : 0;
     const e = { x: ex, y: ey, f: fw, g, h: H * 0.47 + bob, fog: th.fog.split(',').map(Number) };
     const items = [], band = hexRgb(th.band), front = hexRgb(th.ground), top = front.map((v, i) => Math.round(v + (band[i] - v) * 0.22 + 18)), LAVA_T = [255, 138, 40], LAVA_F = [190, 40, 30], c0 = Math.floor(ex / T);
+    const acid = riser && riser.y < LH ? riser.y : null;
     let open = new Map(); // runs still growing: "row0,row1,lava" → [near x, far x]. Equal neighbouring columns become one slab
-    const shut = (k, v) => { const [r0, r1, lv] = k.split(',').map(Number), xa = Math.min(v[0], v[1]), xb = Math.max(v[0], v[1]), Df = Math.max((xa - ex) * fw, (xb - ex) * fw); if (Df > FP_NEAR) items.push({ D: Df, f: () => fpBox(e, xa, xb, r0 * T, r1 * T, lv ? LAVA_T : top, lv ? LAVA_F : front, lv ? null : band) }); };
+    const shut = (k, v) => { const [r0, r1, lv] = k.split(',').map(Number), xa = Math.min(v[0], v[1]), xb = Math.max(v[0], v[1]), Df = Math.max((xa - ex) * fw, (xb - ex) * fw), y1 = acid === null ? r1 * T : Math.min(r1 * T, acid); if (Df > FP_NEAR && r0 * T < y1) items.push({ D: Df, f: () => fpBox(e, xa, xb, r0 * T, y1, lv ? LAVA_T : top, lv ? LAVA_F : front, lv ? null : band) }); };
     for (let n = -1; n * T < FP_FAR + T; n++) { // every tile column ahead, its solid runs
       const c = c0 + n * fw, now = new Map();
       if (c >= 0 && c < COLS) for (let r = 0; r < ROWS;) {
         const lava = grid[r][c] === '~'; if (!lava && !solid(c, r)) { r++; continue; }
         const r0 = r; while (r < ROWS && (lava ? grid[r][c] === '~' : solid(c, r))) r++;
-        const k = r0 + ',' + r + ',' + (lava ? 1 : 0), near = fw > 0 ? c * T : (c + 1) * T, far = fw > 0 ? (c + 1) * T : c * T, o = open.get(k);
+        const k = r0 + ',' + r + ',' + (lava ? 1 : 0) + (acid === null ? '' : ',' + c), near = fw > 0 ? c * T : (c + 1) * T, far = fw > 0 ? (c + 1) * T : c * T, o = open.get(k);
         now.set(k, o ? [o[0], far] : [near, far]); if (o) open.delete(k);
       }
       for (const [k, v] of open) shut(k, v); open = now;
+      if (acid !== null && c >= 0 && c < COLS) { const xa = c * T, xb = xa + T, Df = Math.max((xa - ex) * fw, (xb - ex) * fw); if (Df > FP_NEAR) items.push({ D: Df + 0.01, f: () => fpPlane(e, xa, xb, acid, 'rgba(130,205,55,0.9)') }); }
     }
     for (const [k, v] of open) shut(k, v);
-    const box = (x0, x1, y0, y1, t, fr) => { const Df = Math.max((x0 - ex) * fw, (x1 - ex) * fw); if (Df > FP_NEAR && Math.min((x0 - ex) * fw, (x1 - ex) * fw) < FP_FAR) items.push({ D: Df, f: () => fpBox(e, x0, x1, y0, y1, t, fr, null) }); };
+    const box = (x0, x1, y0, y1, t, fr, lip = null) => { const Df = Math.max((x0 - ex) * fw, (x1 - ex) * fw); if (Df > FP_NEAR && Math.min((x0 - ex) * fw, (x1 - ex) * fw) < FP_FAR) items.push({ D: Df, f: () => fpBox(e, x0, x1, y0, y1, t, fr, lip) }); };
     for (const m of movers) box(m.x, m.x + m.w, m.y, m.y + m.h, [150, 160, 175], [90, 96, 110]);
-    for (const b of blocks) box(b.x, b.x + b.w, b.y, b.y + b.h, b.kind === 'crate' ? [232, 184, 119] : [244, 241, 234], b.kind === 'crate' ? [211, 154, 85] : [196, 192, 206]);
-    for (const c of crushers) box(c.x, c.x + c.w, c.y, c.y + c.h, [150, 156, 168], [96, 100, 112]);
+    for (const b of blocks) { if (b.kind === 'crate') box(b.x, b.x + b.w, b.y, b.y + b.h, [232, 184, 119], [211, 154, 85]); else if (b.kind === 'narr') box(b.x, b.x + b.w, b.y, b.y + b.h, [44, 46, 58], [24, 25, 32], [90, 94, 110]); else box(b.x, b.x + b.w, b.y, b.y + b.h, [244, 241, 234], [236, 233, 226], [255, 46, 99]); } // his box like his bubble; ads white with the red bar
+    for (const c of crushers) box(c.x, c.x + c.w, c.y, c.y + c.h, [92, 96, 110], [58, 60, 72], [242, 196, 0]);
     const cut = (wx, wy, fn) => { const D = (wx - ex) * fw; if (D <= FP_NEAR * 2 || D > FP_FAR) return; items.push({ D, f: () => { const k2 = FP_F / D; ctx.save(); ctx.translate(W / 2, e.h + (wy - ey) * g * k2); ctx.scale(k2, k2 * g); ctx.translate(-wx, -wy); fn(); ctx.restore(); ctx.globalAlpha = 1; } }); };
-    for (const h of hazards) if (h.bx > -900 && h.type !== 'gone') cut(h.bx, h.by, () => { const keep = hazards; hazards = [h]; try { drawHazards(); } finally { hazards = keep; } ctx.globalAlpha = 1; if (h.r || h.type === 'drop') drawWarn(h.bx, h.by, h.r || 14, h.warn, h.fear); });
+    for (const h of hazards) if (h.type === 'beam' && h.bx > -900) { const d = Math.max((h.bx - ex) * fw, (h.ex - ex) * fw); if (d > FP_NEAR * 2) items.push({ D: d, f: () => fpBeam(e, h) }); }
+    if (laser && laser.delay <= 0) { const d = (laser.x - ex) * fw; if (d > FP_NEAR * 2 && d < FP_FAR) items.push({ D: d, f: () => fpGate(e, d) }); }
+    for (const h of hazards) if (h.bx > -900 && h.type !== 'gone' && h.type !== 'beam') cut(h.bx, h.by, () => { const keep = hazards; hazards = [h]; try { drawHazards(); } finally { hazards = keep; } ctx.globalAlpha = 1; if (h.r || h.type === 'drop') drawWarn(h.bx, h.by, h.r || 14, h.warn, h.fear); });
     for (const q of bullets) cut(q.x, q.y, () => { const keep = bullets; bullets = [q]; try { drawBullets(); } finally { bullets = keep; } });
     for (const q of portals) if (!q.dead) cut(q.x, q.y, () => drawPortal(q));
     for (const sp2 of spikes) { // a row of three across the strip: what kills you is never a thin sliver
@@ -3098,17 +3103,67 @@
       for (let q = 0; q < 14; q++) { const an = q * 2.399 + Math.floor(clock * 30) * 0.7, r0 = 120 + ((clock * 1400 + q * 97) % 520); ctx.moveTo(W / 2 + Math.cos(an) * r0, e.h + Math.sin(an) * r0 * 0.6); ctx.lineTo(W / 2 + Math.cos(an) * (r0 + 90), e.h + Math.sin(an) * (r0 + 90) * 0.6); }
       ctx.stroke();
     }
+    for (const t of texts) if (!t.hud && !t.loss) { // what pops up in the world (+0, stuck, MANIFESTED) shows where it happened
+      const D = (t.x - ex) * fw, near = D < 40, sz = clamp((t.size || 40) * (near ? 1 : FP_F / D * 0.45), 14, 54);
+      if (D > FP_FAR) continue; const tx2 = W / 2, ty2 = near ? H * 0.36 : e.h + (t.y - ey) * g * FP_F / D;
+      ctx.font = `900 ${sz}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = clamp(t.life * 2, 0, 1);
+      ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillText(t.t, tx2 + 2, ty2 + 2); ctx.fillStyle = t.col || '#ff2e63'; ctx.fillText(t.t, tx2, ty2); ctx.globalAlpha = 1;
+    }
     ctx.restore();
+    { const hud = texts.filter(t => t.hud || t.loss); if (hud.length) { const keep = texts; texts = hud; ctx.save(); ctx.scale(zm, zm); ctx.translate(-camX, -camY); try { drawTexts(); } finally { texts = keep; ctx.restore(); } } } // aura gains and losses fly to the counter as usual
+    if (state === 'play') { // anything lethal closing in from behind: the screen's bottom edge burns red
+      let dg2 = 0; const back = (x, y, k3 = 1) => { const b = (ex - x) * fw; if (b > -10 && b < 420 && Math.abs(y - ey) < 220) dg2 = Math.max(dg2, (1 - b / 420) * k3); };
+      for (const h of hazards) if (h.bx > -900 && h.lethal !== false && (h.r || h.type === 'roll')) back(h.bx, h.by);
+      for (const q of bullets) if (Math.sign(q.vx) === fw) back(q.x, q.y);
+      if (laser && laser.delay <= 0 && Math.sign(laser.speed) === fw) back(laser.x, ey);
+      if (dg2 > 0.02) { const pu = 0.65 + 0.35 * Math.sin(clock * 14), gb = ctx.createLinearGradient(0, H, 0, H - 170); gb.addColorStop(0, `rgba(255,40,70,${0.55 * dg2 * pu})`); gb.addColorStop(1, 'rgba(255,40,70,0)'); ctx.fillStyle = gb; ctx.fillRect(VX0(), H - 170, VX1() - VX0(), VY1() - H + 170);
+        ctx.font = `900 18px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = Math.min(1, dg2 * 1.6); ctx.fillStyle = '#fff'; ctx.fillText('▼ BEHIND YOU ▼', W / 2, H - 24); ctx.globalAlpha = 1; }
+    }
     if (darkT > 0) { const dg = ctx.createRadialGradient(W / 2, e.h + 60, 90, W / 2, e.h + 60, 360); dg.addColorStop(0, 'rgba(5,2,15,0)'); dg.addColorStop(1, 'rgba(5,2,15,0.985)'); ctx.fillStyle = dg; fillView(); } // lights out works here too
     { // his own arms, swinging as he runs, up when he jumps
       const sk = SKINS[skin], col = sk.limb || sk.head, cloth = sk.hoodie || sk.suit || sk.hood || col, air = state === 'play' && !p.onGround;
       for (const sd of [-1, 1]) {
         const sw = run ? Math.sin(clock * 11 + (sd > 0 ? Math.PI : 0)) * sp : 0, bx = W / 2 + sd * 360, by = H + 50, hx = W / 2 + sd * (215 + (air ? 50 : 0)), hy = H - 112 - (air ? 80 : 0) + sw * 36 + bob;
+        if (sk.spirit) ctx.globalAlpha = 0.72; // Ghost: you can see through your own arms
         ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(hx, hy); ctx.strokeStyle = OL; ctx.lineWidth = 46; ctx.stroke(); ctx.strokeStyle = cloth; ctx.lineWidth = 34; ctx.stroke();
-        ctx.beginPath(); ctx.arc(hx, hy, 22, 0, Math.PI * 2); paint(ctx, col, 5);
+        ctx.beginPath(); ctx.arc(hx, hy, 22, 0, Math.PI * 2); paint(ctx, col, 5); ctx.globalAlpha = 1;
       }
+      fpSkin(sk, run, air);
     }
     if (state === 'dead') { ctx.fillStyle = `rgba(150,10,30,${0.3 * clamp(1 - stateT, 0.4, 1)})`; fillView(); }
+  }
+  const fpQuad = (e, pts) => { ctx.beginPath(); pts.forEach(([d, y, z], i) => { const sx = W / 2 + z * FP_F / d, sy = e.h + (y - e.y) * e.g * FP_F / d; i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy); }); ctx.closePath(); };
+  function fpPlane(e, xa, xb, y, col) { // a flat surface across the track (the rising acid), one column long
+    const da = Math.max(FP_NEAR, (xa - e.x) * e.f), db = Math.max(FP_NEAR, (xb - e.x) * e.f), c = FP_CW / 2; if (e.y >= y) return;
+    fpQuad(e, [[da, y, -c], [da, y, c], [db, y, c], [db, y, -c]]); ctx.fillStyle = col; ctx.fill();
+  }
+  function fpGate(e, d) { // the sweeping laser: a wall of light across the track, floor to sky
+    const hn = FP_CW / 2 * FP_F / d, ya = e.h + (0 - e.y) * e.g * FP_F / d, yb = e.h + (LH - e.y) * e.g * FP_F / d;
+    ctx.fillStyle = 'rgba(255,30,80,0.22)'; ctx.fillRect(W / 2 - hn, Math.min(ya, yb), hn * 2, Math.abs(yb - ya));
+    ctx.strokeStyle = '#ff2e63'; ctx.lineWidth = clamp(240 / d, 1.5, 6); ctx.strokeRect(W / 2 - hn, Math.min(ya, yb), hn * 2, Math.abs(yb - ya));
+  }
+  function fpBeam(e, h) { // a laser between two emitters, stretched across the track: a gate you walk into, or a bar you clear
+    const N = FP_NEAR * 2, c = FP_CW / 2; let d1 = (h.bx - e.x) * e.f, d2 = (h.ex - e.x) * e.f, y1 = h.by, y2 = h.ey;
+    if (d1 < N && d2 < N) return; if (d1 < N) { y1 += (y2 - y1) * (N - d1) / (d2 - d1); d1 = N; } else if (d2 < N) { y2 += (y1 - y2) * (N - d2) / (d1 - d2); d2 = N; }
+    const lw = clamp(220 / Math.min(d1, d2), 1.2, 6);
+    fpQuad(e, [[d1, y1, -c], [d1, y1, c], [d2, y2, c], [d2, y2, -c]]);
+    if (h.live) { ctx.fillStyle = 'rgba(255,46,99,0.3)'; ctx.fill(); ctx.strokeStyle = '#ff2e63'; ctx.lineWidth = lw; ctx.stroke(); fpQuad(e, [[d1, y1, -c * 0.06], [d1, y1, c * 0.06], [d2, y2, c * 0.06], [d2, y2, -c * 0.06]]); ctx.fillStyle = '#fff'; ctx.fill(); }
+    else { ctx.setLineDash([8, 8]); ctx.strokeStyle = h.pre ? 'rgba(255,46,99,0.9)' : 'rgba(255,46,99,0.28)'; ctx.lineWidth = lw * 0.7; ctx.stroke(); ctx.setLineDash([]); }
+    for (const [d, y] of [[d1, y1], [d2, y2]]) for (const z of [-c, c]) { const r = clamp(700 / d, 2, 9); ctx.beginPath(); ctx.arc(W / 2 + z * FP_F / d, e.h + (y - e.y) * e.g * FP_F / d, r, 0, Math.PI * 2); ctx.fillStyle = '#15161c'; ctx.fill(); ctx.beginPath(); ctx.arc(W / 2 + z * FP_F / d, e.h + (y - e.y) * e.g * FP_F / d, r * 0.5, 0, Math.PI * 2); ctx.fillStyle = h.live || h.pre ? '#ff2e63' : '#5b6069'; ctx.fill(); }
+  }
+  // Each skin from the inside: what of it you would see from behind its eyes, never covering the track.
+  const GLOW_RGB = { gold: '255,200,60', red: '255,70,40', pink: '255,150,220', cyan: '120,230,255' };
+  function fpSkin(sk, run, air) {
+    if (sk.glow && !saverOn()) { const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, H * 0.95); v.addColorStop(0, `rgba(${GLOW_RGB[sk.glow]},0)`); v.addColorStop(1, `rgba(${GLOW_RGB[sk.glow]},${0.16 + 0.04 * Math.sin(clock * 3)})`); ctx.fillStyle = v; fillView(); } // his aura at the edge of sight
+    if (sk.acc === 'shades') { ctx.fillStyle = 'rgba(8,8,16,0.16)'; fillView(); ctx.strokeStyle = 'rgba(10,10,14,0.9)'; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(W / 2 - 70, VY0()); ctx.quadraticCurveTo(W / 2, VY0() + 46, W / 2 + 70, VY0()); ctx.stroke(); } // Sigma: the world through his shades, the bridge at the top
+    if (sk.spirit) { ctx.fillStyle = 'rgba(200,220,255,0.07)'; fillView(); }
+    if (sk.acc === 'halo') { const used = li >= 0 && lives === 0 && shieldT <= 0; ctx.save(); ctx.globalAlpha = used ? 0.3 : 0.85; ctx.strokeStyle = '#f0c43a'; ctx.lineWidth = used ? 5 : 12; if (used) ctx.setLineDash([22, 26]); ctx.beginPath(); ctx.ellipse(W / 2, VY0() - 40, 300, 92 + Math.sin(clock * 2.4) * 4, 0, 0, Math.PI); ctx.stroke(); ctx.restore(); } // GOAT: the underside of the halo
+    if (sk.acc === 'horns') for (const sd of [-1, 1]) { ctx.fillStyle = '#3a0709'; ctx.beginPath(); ctx.moveTo(W / 2 + sd * 250, VY0()); ctx.quadraticCurveTo(W / 2 + sd * 310, VY0() + 40, W / 2 + sd * 360, VY0() + 70); ctx.quadraticCurveTo(W / 2 + sd * 330, VY0() + 20, W / 2 + sd * 330, VY0()); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(255,70,50,0.55)'; ctx.lineWidth = 3; ctx.stroke(); } // Menace: horn tips at the top of sight
+    if (sk.acc === 'crown') { ctx.save(); ctx.translate(W / 2, VY0()); ctx.beginPath(); ctx.moveTo(-150, 0); for (const [x, y] of [[-150, 34], [-90, 14], [-40, 46], [0, 18], [40, 46], [90, 14], [150, 34], [150, 0]]) ctx.lineTo(x, y); ctx.closePath(); paint(ctx, '#f0c43a', 4); ctx.restore(); } // Rizz: the crown's rim
+    if (sk.acc === 'leaf') { const nod = Math.sin(clock * 4) * 0.12; ctx.save(); ctx.translate(W / 2 - 220, VY0() + 10); ctx.rotate(0.5 + nod); ctx.beginPath(); ctx.ellipse(0, 0, 90, 34, 0, 0, Math.PI * 2); paint(ctx, '#7bd04a', 5); ctx.strokeStyle = '#3f7d26'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-80, 0); ctx.lineTo(80, 0); ctx.stroke(); ctx.restore(); } // Touch Grass: the leaf nods at the edge
+    if (sk.acc === 'star') { const ready = !(li >= 0 && starUsed); ctx.save(); ctx.translate(W / 2 - 330, VY0() + 26); ctx.rotate(clock * 0.6); ctx.globalAlpha = ready ? 0.95 : 0.3; ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 18 : 42, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); paint(ctx, ready ? `hsl(${(clock * 120) % 360},90%,70%)` : '#ffd84d', 4); ctx.restore(); } // Delulu: the star clip, lit while the catch is ready
+    if (sk.glitch && Math.sin(clock * 9.3) > 0.9) { ctx.fillStyle = 'rgba(140,255,58,0.35)'; ctx.fillRect(VX0(), 140 + (clock * 997 % 400), VX1() - VX0(), 4); ctx.fillStyle = 'rgba(255,46,166,0.35)'; ctx.fillRect(VX0(), 150 + (clock * 613 % 420), VX1() - VX0(), 3); } // Ohio: the feed glitches
+    if (sk.scarf && (run || air)) { const fl = Math.sin(clock * 9) * 16, x0 = VX0() - 12; ctx.beginPath(); ctx.moveTo(x0, H - 200); ctx.quadraticCurveTo(x0 + 70, H - 232 + fl, x0 + 130, H - 205 + fl * 1.4); ctx.quadraticCurveTo(x0 + 75, H - 168 + fl, x0, H - 150); ctx.closePath(); paint(ctx, sk.scarf, 4); } // Classic: the scarf ribbon flutters at the edge
   }
   function drawInset() { // the side view, small, top right: what is above and behind you
     const iw = 320, ih = 180, x = W - iw - 16, y = 74, m = 0.42, vw = iw / m, vh = ih / m;
