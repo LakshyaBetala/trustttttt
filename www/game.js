@@ -3020,7 +3020,7 @@
     const tx = clamp(hx - VW / 2 + lookX + (state === 'play' ? p.vx * 2 / 7 : 0), x0, Math.max(x0, x1 - VW)); // + 2v/w: a spring trails a moving target by that much
     const foot = grav > 0 ? p.y + p.h : p.y;
     if (camSnap || p.onGround || state !== 'play' || (grav > 0 ? foot > camGY : foot < camGY)) camGY = foot;
-    const ty = clamp(clamp(grav > 0 ? camGY - VH * 0.7 : camGY - VH * 0.3, p.y + p.h - VH * 0.86, p.y - VH * 0.16), 0, Math.max(0, LH - VH));
+    const ty = clamp(clamp(grav > 0 ? camGY - VH * 0.76 : camGY - VH * 0.24, p.y + p.h - VH * 0.86, p.y - VH * 0.16), 0, Math.max(0, LH - VH));
     if (camSnap || Math.abs(tx - camX) > VW * 1.5 || Math.abs(ty - camY) > VH * 1.5) { camX = camPX = tx; camY = camPY = ty; camVX = camVY = 0; camSnap = false; }
     else { [camX, camVX] = sprung(camX, camVX, tx, 7, dt); [camY, camVY] = sprung(camY, camVY, ty, 5, dt); camX = clamp(camX, x0, Math.max(x0, x1 - VW)); camY = clamp(camY, 0, Math.max(0, LH - VH)); }
   }
@@ -3029,6 +3029,7 @@
   // cut-outs standing in the strip, drawn by their own drawing code, so a saw is the same saw. Far to near, painter's order.
   // The towers stay in the side view (climbing blind is not a mode, it is a punishment). The side view rides in the top-right corner.
   const FP_F = 520, FP_CW = 150, FP_FAR = 1300, FP_NEAR = 10;
+  let fpFace = 1, fpTurnT = -9;
   const fpOn = () => camMode === 'first' && !(L && L.tower) && (state === 'play' || state === 'dead' || state === 'win' || state === 'pause' || state === 'continue');
   const hexRgb = hx => { const n = parseInt(hx.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
   const mixRgb = (c, fog, t) => `rgb(${Math.round(c[0] + (fog[0] - c[0]) * t)},${Math.round(c[1] + (fog[1] - c[1]) * t)},${Math.round(c[2] + (fog[2] - c[2]) * t)})`;
@@ -3086,7 +3087,18 @@
       const a = spikeAnim.get(sp2.y * COLS + sp2.x), rise = a === undefined ? 1 : clamp((clock - a) / 0.09, 0, 1);
       cut(sp2.x * T + T / 2, sp2.y * T + T / 2, () => { for (const dz of [-FP_CW / 3, 0, FP_CW / 3]) { if (sp2.c === '^') ctx.drawImage(spikeSprite, sp2.x * T + dz, sp2.y * T + (1 - rise) * 26, T, T); else { ctx.save(); ctx.translate(sp2.x * T + dz, sp2.y * T + T); ctx.scale(1, -1); ctx.drawImage(spikeSprite, 0, (1 - rise) * 26, T, T); ctx.restore(); } } });
     }
+    if (fw !== fpFace) { fpFace = fw; fpTurnT = clock; } // he turned round: the view whips across instead of cutting
+    const tu = REDUCE ? 1 : clamp((clock - fpTurnT) / 0.16, 0, 1), dead = state === 'dead' && !REDUCE ? EASE_OUT(clamp(stateT / 0.45, 0, 1)) : 0;
+    ctx.save();
+    if (tu < 1) { ctx.translate(W / 2, 0); ctx.scale(Math.max(0.06, EASE_OUT(tu)), 1); ctx.translate(-W / 2, 0); }
+    if (dead) { ctx.translate(W / 2, H); ctx.rotate(dead * 0.32 * fw); ctx.translate(-W / 2, -H + dead * 70); } // he goes down, the view goes with him
     items.sort((a, b) => b.D - a.D); for (const it of items) it.f();
+    if (state === 'play' && Math.abs(p.vx) > 420 && !REDUCE) { // fast: streaks rush out from the vanishing point
+      const k3 = clamp((Math.abs(p.vx) - 420) / 400, 0, 1); ctx.strokeStyle = `rgba(255,255,255,${0.22 * k3})`; ctx.lineWidth = 2; ctx.beginPath();
+      for (let q = 0; q < 14; q++) { const an = q * 2.399 + Math.floor(clock * 30) * 0.7, r0 = 120 + ((clock * 1400 + q * 97) % 520); ctx.moveTo(W / 2 + Math.cos(an) * r0, e.h + Math.sin(an) * r0 * 0.6); ctx.lineTo(W / 2 + Math.cos(an) * (r0 + 90), e.h + Math.sin(an) * (r0 + 90) * 0.6); }
+      ctx.stroke();
+    }
+    ctx.restore();
     if (darkT > 0) { const dg = ctx.createRadialGradient(W / 2, e.h + 60, 90, W / 2, e.h + 60, 360); dg.addColorStop(0, 'rgba(5,2,15,0)'); dg.addColorStop(1, 'rgba(5,2,15,0.985)'); ctx.fillStyle = dg; fillView(); } // lights out works here too
     { // his own arms, swinging as he runs, up when he jumps
       const sk = SKINS[skin], col = sk.limb || sk.head, cloth = sk.hoodie || sk.suit || sk.hood || col, air = state === 'play' && !p.onGround;
@@ -3241,11 +3253,11 @@
     }
     ctx.scale(zm, zm); ctx.translate(-camX, -camY); // world space until the HUD
     { // blit only the visible part of the baked tiles (big maps are 3× a screen): less fill work on phones
-      const vx = clamp(Math.floor(camX - 80), 0, LW), vy = clamp(Math.floor(camY - 80), 0, LH), vw = Math.min(LW - vx, W / zm + 160), vh = Math.min(LH - vy, H / zm + 160);
+      const vx = clamp(Math.floor(camX + VX0() / zm - 60), 0, LW), vy = clamp(Math.floor(camY + VY0() / zm - 60), 0, LH), vw = Math.min(LW - vx, (VX1() - VX0()) / zm + 120), vh = Math.min(LH - vy, (VY1() - VY0()) / zm + 120);
       if (vw > 0 && vh > 0) ctx.drawImage(tileLayer, vx * tk, vy * tk, vw * tk, vh * tk, vx, vy, vw, vh);
     }
     const lie = PK().fear && state === 'play', hx = p.x + p.w / 2, hy = p.y + p.h / 2; // Menace lie detector
-    const tx0 = Math.max(0, Math.floor((camX - 80) / T)), tx1 = Math.min(COLS - 1, Math.ceil((camX + W / zm + 80) / T)), ty0 = Math.max(0, Math.floor((camY - 80) / T)), ty1 = Math.min(ROWS - 1, Math.ceil((camY + H / zm + 80) / T));
+    const tx0 = Math.max(0, Math.floor((camX + VX0() / zm - 80) / T)), tx1 = Math.min(COLS - 1, Math.ceil((camX + VX1() / zm + 80) / T)), ty0 = Math.max(0, Math.floor((camY + VY0() / zm - 80) / T)), ty1 = Math.min(ROWS - 1, Math.ceil((camY + VY1() / zm + 80) / T));
     for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) { // only on-screen tiles
       const c = grid[ty][tx];
       if (lie && c === 'F' && !crumbles.has(ty * COLS + tx) && Math.abs((tx + 0.5) * T - hx) < 170 && Math.abs((ty + 0.5) * T - hy) < 130) drawLie(tx * T, ty * T);
