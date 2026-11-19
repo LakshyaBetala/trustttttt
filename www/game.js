@@ -4,7 +4,7 @@
 
   const T = 40, W = 1280, H = 720, STEP = 1 / 120, GHOST_DELAY = 60;
   // level size in tiles (set per level; single-screen levels are 32×18 and the camera never moves) and the camera
-  let COLS = 32, ROWS = 18, LW = W, LH = H, camX = 0, camY = 0, camPX = 0, camPY = 0, tk = 1; // camP*: camera at the previous sim step (frames interpolate)
+  let COLS = 32, ROWS = 18, LW = W, LH = H, camX = 0, camY = 0, camPX = 0, camPY = 0, tk = 1, zm = 1, zmP = 1, camVX = 0, camVY = 0, camVZ = 0, camGY = 0, lookX = 0, camSnap = true, punch = null; // zm: camera zoom (1 = the whole 1280×720 frame) // camP*: camera at the previous sim step (frames interpolate)
   const PH = {
     g: 2400, jv: 820, run: 330, accG: 4200, accA: 2600, maxFall: 1100, coyote: 0.09, buffer: 0.12, cut: 2.2,
     hang: 0.6, hangV: 90, slide: 140, wjx: 360, wjy: 780, wjLock: 0.14, wallCoyote: 0.1, spring: 1250,
@@ -1292,7 +1292,7 @@
   }
   function drawChat() { // top-left under the level label: a slim glass card; fades when the hero runs behind it
     if (!chatEnabled()) return;
-    const x = 20, y0 = 104, w = 312, n = chatMsgs.length, h = 34 + n * 25, hx = p.x + p.w / 2 - camX, hy = p.y + p.h / 2 - camY, inside = state === 'play' && hx < x + w + 30 && hy > y0 - 30 && hy < y0 + h + 30;
+    const x = 20, y0 = 104, w = 312, n = chatMsgs.length, h = 34 + n * 25, hx = (p.x + p.w / 2 - camX) * zm, hy = (p.y + p.h / 2 - camY) * zm, inside = state === 'play' && hx < x + w + 30 && hy > y0 - 30 && hy < y0 + h + 30;
     chatA += ((inside ? 0.18 : 1) - chatA) * 0.15;
     ctx.save(); ctx.globalAlpha = chatA; ctx.textBaseline = 'middle';
     rr(ctx, x, y0, w, h, 12); ctx.fillStyle = 'rgba(12,11,20,0.46)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1; ctx.stroke();
@@ -1344,7 +1344,7 @@
 
   // ---------- canvas, scaling, pre-rendered layers ----------
   let dpr = 1, sw = 1, sh = 1, k = 1, kb = 1, ox = 0, oy = 0;
-  let bgLayer = null, tileLayer = null, spikeSprite = null, paneSprite = null, tilesDirty = true;
+  let bgLayer = null, bgNear = null, bgNearY = 0, tileLayer = null, spikeSprite = null, paneSprite = null, tilesDirty = true;
   // Photo textures (CC0 / Pixabay, see assets/third_party/LICENSES.md). Everything falls back to procedural art until loaded.
   const TEX = {};
   // Style B: flat fills, one dark outline. Red is only on things that kill, yellow on things that do something.
@@ -1361,11 +1361,11 @@
   }
   // draw a random 96px crop of a 512px texture into a tile (seeded so the layer is stable)
   const texTile = (x, im, X, Y, rnd, size = T) => { const s = 96, w = im.naturalWidth, h = im.naturalHeight; x.drawImage(im, Math.floor(rnd() * (w - s)), Math.floor(rnd() * (h - s)), s, s, X, Y, size + 0.5, size + 0.5); };
-  const glowCyan = glowSprite('62,242,255'), glowGold = glowSprite('255,200,60'), glowViolet = glowSprite('178,107,255'), glowRed = glowSprite('255,70,40'), glowPink = glowSprite('255,150,220');
+  const haloDark = glowSprite('10,8,18'), glowCyan = glowSprite('62,242,255'), glowGold = glowSprite('255,200,60'), glowViolet = glowSprite('178,107,255'), glowRed = glowSprite('255,70,40'), glowPink = glowSprite('255,150,220');
   const GLOWS = { gold: () => glowGold, red: () => glowRed, pink: () => glowPink, cyan: () => glowCyan };
 
   // Battery saver: 30 fps and a lighter canvas. AUTO turns it on at ≤ 20% battery while not charging.
-  let saverMode = 'auto', lowBatt = false;
+  let saverMode = 'auto', lowBatt = false, camMode = 'close', fdEma = 16.7; // saverMode: auto | on (30) | off (60) | max (every refresh: 120 on a 120 Hz phone)
   const saverOn = () => saverMode === 'on' || (saverMode === 'auto' && lowBatt);
   function watchBattery() {
     try {
@@ -1403,16 +1403,17 @@
   // Dusk sky, distant city, fog: grounded and quiet so the props read as real objects.
   // Each world has its own look: sky gradient, sun colour, skyline inks, window lights, fog, a tint over the tiles and an ember colour.
   const THEMES = [
-    { sky: ['#0e131c', '#2a3447', '#6a5a66', '#c4885c', '#2b2a33'], sun: ['#fff2d0', '#ffb366', '255,190,120'], far: '#1c2230', near: '#121722', win: 'rgba(255,220,150,0.7)', fog: '40,36,48', tint: 'rgba(0,0,0,0)', ember: '220,210,200', ground: '#4b4a68', band: '#ff8a3c' },
-    { sky: ['#07110c', '#0f2a1b', '#1c4a2c', '#6fbf4a', '#0d1a10'], sun: ['#eafff0', '#7fff8a', '120,255,140'], far: '#0e1f14', near: '#0a150d', win: 'rgba(190,255,180,0.6)', fog: '20,40,24', tint: 'rgba(60,200,90,0.07)', ember: '160,255,170', ground: '#2f4a45', band: '#7bd04a' },
-    { sky: ['#06060e', '#120f2a', '#2a1f55', '#5a3fb0', '#0b0818'], sun: ['#eef0ff', '#8f7bff', '150,120,255'], far: '#161230', near: '#0d0b1d', win: 'rgba(170,190,255,0.75)', fog: '24,18,46', tint: 'rgba(120,90,255,0.08)', ember: '180,170,255', ground: '#4a3238', band: '#9fb4c7' },
-    { sky: ['#120602', '#3a1206', '#7a2a0a', '#e2641c', '#1a0804'], sun: ['#fff0c8', '#ff8a2a', '255,120,40'], far: '#2a0f08', near: '#180805', win: 'rgba(255,170,90,0.75)', fog: '46,18,8', tint: 'rgba(255,90,30,0.09)', ember: '255,150,70', ground: '#3a2f5e', band: '#b06cff' },
-    { sky: ['#050507', '#15070b', '#3a0b14', '#9a1020', '#0a0407'], sun: ['#ffe0e0', '#ff2e3a', '255,50,60'], far: '#1a0a0e', near: '#0e0508', win: 'rgba(255,90,100,0.7)', fog: '30,8,12', tint: 'rgba(255,40,50,0.08)', ember: '255,80,90', ground: '#3a1c26', band: '#d9b98a' },
+    { sky: ['#0e131c', '#2a3447', '#6a5a66', '#c4885c', '#2b2a33'], sun: ['#fff2d0', '#ffb366', '255,190,120'], far: '#1c2230', near: '#121722', win: 'rgba(255,220,150,0.7)', fog: '40,36,48', tint: 'rgba(0,0,0,0)', ember: '220,210,200', ground: '#4b4a68', band: '#ff8a3c', light: [0.72, 0.62], rim: '#ffd29a' },
+    { sky: ['#07110c', '#0f2a1b', '#1c4a2c', '#6fbf4a', '#0d1a10'], sun: ['#eafff0', '#7fff8a', '120,255,140'], far: '#0e1f14', near: '#0a150d', win: 'rgba(190,255,180,0.6)', fog: '20,40,24', tint: 'rgba(60,200,90,0.07)', ember: '160,255,170', ground: '#2f4a45', band: '#7bd04a', light: [0.22, 0.34], rim: '#eaffb8' },
+    { sky: ['#06060e', '#120f2a', '#2a1f55', '#5a3fb0', '#0b0818'], sun: ['#eef0ff', '#8f7bff', '150,120,255'], far: '#161230', near: '#0d0b1d', win: 'rgba(170,190,255,0.75)', fog: '24,18,46', tint: 'rgba(120,90,255,0.08)', ember: '180,170,255', ground: '#4a3238', band: '#9fb4c7', light: [0.5, 0.98], rim: '#ffb868' },
+    { sky: ['#120602', '#3a1206', '#7a2a0a', '#e2641c', '#1a0804'], sun: ['#fff0c8', '#ff8a2a', '255,120,40'], far: '#2a0f08', near: '#180805', win: 'rgba(255,170,90,0.75)', fog: '46,18,8', tint: 'rgba(255,90,30,0.09)', ember: '255,150,70', ground: '#3a2f5e', band: '#b06cff', light: [0.74, 0.3], rim: '#d2f7a4' },
+    { sky: ['#050507', '#15070b', '#3a0b14', '#9a1020', '#0a0407'], sun: ['#ffe0e0', '#ff2e3a', '255,50,60'], far: '#1a0a0e', near: '#0e0508', win: 'rgba(255,90,100,0.7)', fog: '30,8,12', tint: 'rgba(255,40,50,0.08)', ember: '255,80,90', ground: '#3a1c26', band: '#d9b98a', light: [0.7, 0.4], rim: '#ffe8de' },
   ];
   let themeIdx = 0;
   const theme = () => THEMES[themeIdx] || THEMES[0];
   function renderBg() {
-    const c = mk(W * kb, H * kb), x = c.getContext('2d'); x.scale(kb, kb);
+    const c = mk(W * kb, H * kb); let x = c.getContext('2d'); x.scale(kb, kb); // x is swapped to the near layer's context while the near row draws
+    const nears = [], near = (top, fn) => nears.push({ top, fn, seed }); // a row that sits closer: drawn later on its own layer
     let seed = 1234567 + themeIdx * 9973; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const sky = stops => { const g = x.createLinearGradient(0, 0, 0, H); stops.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, W, H); };
     const disc = (cx, cy, r, col) => { x.fillStyle = col; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill(); };
@@ -1425,21 +1426,21 @@
       cloud(W * 0.62, H * 0.2, 46, 'rgba(255,255,255,0.14)'); cloud(W * 0.86, H * 0.32, 34, 'rgba(255,255,255,0.12)'); cloud(W * 0.4, H * 0.12, 28, 'rgba(255,255,255,0.1)');
       hills(H * 0.66, 120, '#3c8a66', 0.006, 1); hills(H * 0.76, 90, '#2a6e55', 0.009, 4);
       for (let i = 0; i < 16; i++) { const tx = rnd() * W, ty = H * 0.74 - rnd() * 50, s = 16 + rnd() * 18; x.fillStyle = '#143f37'; x.fillRect(tx - 2.5, ty, 5, s * 1.6); disc(tx, ty - s * 0.3, s, '#1c5546'); disc(tx - s * 0.5, ty + s * 0.2, s * 0.7, '#1c5546'); disc(tx + s * 0.55, ty + s * 0.15, s * 0.72, '#1c5546'); }
-      hills(H * 0.9, 70, '#123a33', 0.012, 2);
+      near(0.76, () => { x.fillStyle = '#123a33'; x.beginPath(); x.moveTo(0, H); for (let px = 0; px <= W; px += 12) x.lineTo(px, H * 0.9 - 70 * (0.5 + 0.5 * Math.sin(px * Math.PI * 6 / W + 2)) - 17 * Math.sin(px * Math.PI * 16 / W + 4)); x.lineTo(W, H); x.fill(); }); // the front hills repeat every screen width, so the strip wraps without a seam
       for (let i = 0; i < 40; i++) disc(rnd() * W, H * 0.45 + rnd() * H * 0.45, 1.6 + rnd() * 1.4, `rgba(232,255,150,${0.35 + rnd() * 0.5})`);
     } else if (themeIdx === 2) { // the works: furnace sky, chimneys, smoke, a gantry
       sky([[0, '#1d0a12'], [0.45, '#6a1f1a'], [0.8, '#d9591c'], [1, '#ffb347']]);
       disc(W * 0.5, H * 0.95, 330, 'rgba(255,190,90,0.16)'); disc(W * 0.5, H * 0.95, 210, 'rgba(255,210,120,0.2)');
-      const stack = (xx, top, w, col) => { if (rnd() < 0.55) { const cw = 12 + rnd() * 10, ch = 60 + rnd() * 90, cx = xx + w * (0.2 + rnd() * 0.5); x.fillStyle = col; x.fillRect(cx, top - ch, cw, ch + 2); x.fillStyle = 'rgba(40,14,18,0.5)'; for (let k = 0; k < 4; k++) { x.beginPath(); x.arc(cx + cw / 2 + k * 11 + rnd() * 6, top - ch - 10 - k * 15, 12 + k * 5, 0, Math.PI * 2); x.fill(); } } };
+      const stack = (xx, top, w, col) => { if (rnd() < 0.55) { const cw = 12 + rnd() * 10, ch = 60 + rnd() * 90, cx = xx + w * (0.2 + rnd() * 0.5); x.fillStyle = col; x.fillRect(cx, top - ch, cw, ch + 2); x.fillStyle = 'rgba(40,14,18,0.3)'; for (let k = 0; k < 4; k++) { x.beginPath(); x.arc(cx + cw / 2 + k * 11 + rnd() * 6, top - ch - 10 - k * 15, 12 + k * 5, 0, Math.PI * 2); x.fill(); } } };
       towers(H * 0.72, '#4a1a1c', 60, 210, null, stack);
-      x.strokeStyle = '#2a0e12'; x.lineWidth = 7; x.beginPath(); x.moveTo(0, H * 0.5); x.lineTo(W, H * 0.44); x.stroke(); x.lineWidth = 4; for (let px = 60; px < W; px += 130) { x.beginPath(); x.moveTo(px, H * 0.5 - px * 0.047); x.lineTo(px, H * 0.9); x.stroke(); } // a gantry across the yard
-      towers(H * 0.84, '#22090e', 30, 150, 'rgba(255,170,80,0.9)', stack);
+      x.strokeStyle = 'rgba(42,14,18,0.75)'; x.lineWidth = 5; x.beginPath(); x.moveTo(0, H * 0.5); x.lineTo(W, H * 0.44); x.stroke(); x.lineWidth = 3; for (let px = 60; px < W; px += 130) { x.beginPath(); x.moveTo(px, H * 0.5 - px * 0.047); x.lineTo(px, H * 0.9); x.stroke(); } // a gantry across the yard
+      near(0.28, () => towers(H * 0.84, '#22090e', 30, 150, 'rgba(255,170,80,0.9)', stack));
       for (let i = 0; i < 46; i++) { x.fillStyle = `rgba(255,${150 + Math.floor(rnd() * 80)},70,${0.3 + rnd() * 0.5})`; x.fillRect(rnd() * W, rnd() * H, 2.5, 2.5); }
     } else if (themeIdx === 3) { // Cooked: a sick green moon, aerials and dishes, acid rain
       sky([[0, '#0b0820'], [0.55, '#241a52'], [1, '#4a2c7c']]);
       disc(W * 0.74, H * 0.3, 170, 'rgba(170,255,140,0.07)'); disc(W * 0.74, H * 0.3, 112, 'rgba(170,255,140,0.12)'); disc(W * 0.74, H * 0.3, 70, '#c8f59a'); disc(W * 0.74 - 22, H * 0.3 - 14, 13, '#aee07e'); disc(W * 0.74 + 20, H * 0.3 + 20, 9, '#aee07e');
       const aerial = (xx, top, w, col) => { const r = rnd(); x.strokeStyle = col; x.fillStyle = col; x.lineWidth = 3; if (r < 0.4) { const ax = xx + w * 0.5, ah = 40 + rnd() * 70; x.beginPath(); x.moveTo(ax, top); x.lineTo(ax, top - ah); for (let k = 1; k < 4; k++) { x.moveTo(ax - 10 + k * 2, top - ah * k / 4); x.lineTo(ax + 10 - k * 2, top - ah * k / 4); } x.stroke(); disc(ax, top - ah, 3, '#ff2e63'); } else if (r < 0.7) { const ax = xx + w * 0.4; x.fillRect(ax - 2, top - 16, 4, 16); x.beginPath(); x.ellipse(ax + 4, top - 22, 15, 9, -0.6, 0, Math.PI * 2); x.fill(); x.fillStyle = col; } };
-      towers(H * 0.74, '#2c1f5e', 60, 240, null, aerial); towers(H * 0.86, '#150e33', 30, 160, 'rgba(190,255,150,0.75)', aerial);
+      towers(H * 0.74, '#2c1f5e', 60, 240, null, aerial); near(0.45, () => towers(H * 0.86, '#150e33', 30, 160, 'rgba(190,255,150,0.75)', aerial));
       x.strokeStyle = 'rgba(180,255,150,0.16)'; x.lineWidth = 1.5; x.beginPath(); for (let i = 0; i < 110; i++) { const px = rnd() * W, py = rnd() * H; x.moveTo(px, py); x.lineTo(px - 6, py + 22); } x.stroke();
     } else if (themeIdx === 4) { // his studio: curtains, the ring light, screens, the sign
       sky([[0, '#16060b'], [1, '#451320']]);
@@ -1455,10 +1456,20 @@
       cloud(W * 0.2, H * 0.2, 40, 'rgba(255,220,200,0.12)'); cloud(W * 0.52, H * 0.13, 30, 'rgba(255,220,200,0.1)');
       const tank = (xx, top, w, col) => { const r = rnd(); x.fillStyle = col; if (r < 0.28) { const tx = xx + w * 0.3; x.fillRect(tx, top - 26, 22, 18); x.fillRect(tx + 2, top - 8, 3, 8); x.fillRect(tx + 17, top - 8, 3, 8); x.beginPath(); x.moveTo(tx - 3, top - 26); x.lineTo(tx + 11, top - 36); x.lineTo(tx + 25, top - 26); x.fill(); } else if (r < 0.55) x.fillRect(xx + w * 0.6, top - 20 - rnd() * 22, 3.5, 44); };
       towers(H * 0.74, '#57486a', 60, 270, null, tank); x.fillStyle = 'rgba(226,135,90,0.18)'; x.fillRect(0, H * 0.6, W, H * 0.4);
-      towers(H * 0.84, '#2a2740', 30, 190, 'rgba(255,214,140,0.9)', tank);
+      near(0.48, () => towers(H * 0.84, '#2a2740', 30, 190, 'rgba(255,214,140,0.9)', tank));
     }
+    // depth: the far layer is softened (a touch of blur) and hazed in the world's fog colour, so it sits behind the play and never competes with it
+    let out = c;
+    if (nears.length && !saverOn()) { const b = mk(c.width, c.height), bx = b.getContext('2d'); bx.filter = `blur(${(1.3 * kb).toFixed(2)}px)`; bx.drawImage(c, 0, 0); bx.filter = 'none'; out = b; x = bx; x.setTransform(kb, 0, 0, kb, 0, 0); } // without canvas filters (old Safari) it is a plain copy
+    if (nears.length) { const hz = x.createLinearGradient(0, 0, 0, H); hz.addColorStop(0, `rgba(${theme().fog},0)`); hz.addColorStop(0.5, `rgba(${theme().fog},0.16)`); hz.addColorStop(1, `rgba(${theme().fog},0.34)`); x.fillStyle = hz; x.fillRect(0, 0, W, H); }
     const v = x.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, H * 1.0); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.4)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
-    return c;
+    bgNear = null;
+    if (nears.length) { // drawn three times, one period apart, so the strip tiles without a seam
+      const top = Math.min(...nears.map(q => q.top)) * H, n = mk(W * kb, (H - top) * kb); x = n.getContext('2d');
+      for (const q of nears) for (const off of [-W, 0, W]) { seed = q.seed; x.setTransform(kb, 0, 0, kb, off * kb, -top * kb); q.fn(); }
+      bgNear = n; bgNearY = top;
+    }
+    return out;
   }
 
   // Two steel spikes on a base plate (sprite, drawn flipped for ceiling spikes).
@@ -1747,21 +1758,26 @@
     const rx = W / 2 + 34, rw = 332;
     ctx.font = `800 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.5)'; ctx.fillText('SETTINGS', rx + 4, cy0 + 44);
     const row = (y, label, sub, on, fn, chip) => {
-      rr(ctx, rx, y, rw, 58, 14); ctx.fillStyle = 'rgba(255,255,255,0.04)'; ctx.fill();
-      ctx.textAlign = 'left'; ctx.font = `800 17px ${FONT}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(label, rx + 18, y + (sub ? 22 : 29));
-      if (sub) { ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.fillText(sub, rx + 18, y + 41); }
-      if (chip) { ctx.font = `800 13px ${FONT}`; const tw = ctx.measureText(chip).width + 22; rr(ctx, rx + rw - 16 - tw, y + 16, tw, 26, 13); ctx.fillStyle = on ? '#f2c400' : 'rgba(255,255,255,0.12)'; ctx.fill(); ctx.textAlign = 'center'; ctx.fillStyle = on ? '#14120a' : '#f4f1ea'; ctx.fillText(chip, rx + rw - 16 - tw / 2, y + 29.5); }
-      else { const sx = rx + rw - 70; rr(ctx, sx, y + 15, 52, 28, 14); ctx.fillStyle = on ? '#f2c400' : 'rgba(255,255,255,0.14)'; ctx.fill(); ctx.fillStyle = on ? '#14120a' : '#d8d6cf'; ctx.beginPath(); ctx.arc(sx + (on ? 38 : 14), y + 29, 10, 0, Math.PI * 2); ctx.fill(); }
-      hits.push({ x: rx, y, w: rw, h: 58, fn: () => { fn(); sfx.tick(); } });
+      rr(ctx, rx, y, rw, 48, 14); ctx.fillStyle = 'rgba(255,255,255,0.04)'; ctx.fill();
+      ctx.textAlign = 'left'; ctx.font = `800 16px ${FONT}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(label, rx + 18, y + (sub ? 18 : 24));
+      if (sub) { ctx.font = `600 11.5px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.fillText(sub, rx + 18, y + 35); }
+      if (chip) { ctx.font = `800 13px ${FONT}`; const tw = ctx.measureText(chip).width + 22; rr(ctx, rx + rw - 16 - tw, y + 11, tw, 26, 13); ctx.fillStyle = on ? '#f2c400' : 'rgba(255,255,255,0.12)'; ctx.fill(); ctx.textAlign = 'center'; ctx.fillStyle = on ? '#14120a' : '#f4f1ea'; ctx.fillText(chip, rx + rw - 16 - tw / 2, y + 24.5); }
+      else { const sx = rx + rw - 70; rr(ctx, sx, y + 10, 52, 28, 14); ctx.fillStyle = on ? '#f2c400' : 'rgba(255,255,255,0.14)'; ctx.fill(); ctx.fillStyle = on ? '#14120a' : '#d8d6cf'; ctx.beginPath(); ctx.arc(sx + (on ? 38 : 14), y + 24, 10, 0, Math.PI * 2); ctx.fill(); }
+      hits.push({ x: rx, y, w: rw, h: 48, fn: () => { fn(); sfx.tick(); } });
     };
     row(cy0 + 62, 'STREAM CHAT', null, chatOn, () => { chatOn = !chatOn; store.set('chatOn', chatOn); });
-    row(cy0 + 128, 'BIG BUTTONS', 'larger touch pads', padK > 1, () => { padK = padK > 1 ? 1 : 1.25; store.set('bigPads', padK > 1); });
-    row(cy0 + 194, 'BATTERY SAVER', saverOn() ? '30 fps · longer battery' : saverMode === 'auto' ? 'turns on at 20% battery' : '60 fps · full graphics', saverMode !== 'off', () => { saverMode = { auto: 'on', on: 'off', off: 'auto' }[saverMode]; store.set('saver', saverMode); resize(); }, saverMode.toUpperCase());
-    row(cy0 + 326, 'SOUND', null, sndMode !== 'off', () => setSnd({ all: 'novoice', novoice: 'off', off: 'all' }[sndMode]), SND[sndMode]);
-    row(cy0 + 260, 'NARRATOR', null, true, () => { const o = Object.keys(LANGS); setLang(o[(o.indexOf(lang) + 1) % o.length]); }, LANGS[lang] || LANGS.en);
+    row(cy0 + 116, 'BIG BUTTONS', 'larger touch pads', padK > 1, () => { padK = padK > 1 ? 1 : 1.25; store.set('bigPads', padK > 1); });
+    row(cy0 + 170, 'CAMERA', CAM_SUB[camMode], camMode !== 'wide', () => setCam({ close: 'wide', wide: 'first', first: 'close' }[camMode]), camMode.toUpperCase());
+    row(cy0 + 224, 'FRAME RATE', fpsSub(), saverMode !== 'auto', () => setFps({ auto: 'off', off: 'max', max: 'on', on: 'auto' }[saverMode]), FPS_CHIP[saverMode] || 'AUTO');
+    row(cy0 + 332, 'SOUND', null, sndMode !== 'off', () => setSnd({ all: 'novoice', novoice: 'off', off: 'all' }[sndMode]), SND[sndMode]);
+    row(cy0 + 278, 'NARRATOR', null, true, () => { const o = Object.keys(LANGS); setLang(o[(o.indexOf(lang) + 1) % o.length]); }, LANGS[lang] || LANGS.en);
     if (MONEY() && MONEY().privacyRequired()) { ctx.textAlign = 'center'; button(rx, cy0 + 396, rw, 44, 'PRIVACY CHOICES (ADS)', () => MONEY().showPrivacyOptions(), false); }
     ctx.textAlign = 'center';
   }
+  const CAM_SUB = { close: 'zooms in on runs · a bigger hero', wide: 'the whole screen, always', first: 'his eyes · the side view top right' }, FPS_CHIP = { auto: 'AUTO', on: '30', off: '60', max: '120' };
+  function setCam(v) { camMode = CAM_SUB[v] ? v : 'close'; store.set('cam', camMode); }
+  function setFps(v) { saverMode = FPS_CHIP[v] ? v : 'auto'; store.set('saver', saverMode); resize(); }
+  const fpsSub = () => (saverOn() ? '30 fps · longer battery' : saverMode === 'max' ? 'as smooth as your screen' : saverMode === 'auto' ? '60 fps · 30 at low battery' : '60 fps') + (fdEma < 40 ? ` · ${Math.round(1000 / fdEma)} now` : '');
   let lastWorldGain = 0, wcSpark = true;
   let gpOn = false;
   function worldClear() {
@@ -1817,18 +1833,20 @@
     const live = Math.sin(clock * 5) > 0; rr(ctx, W / 2 - 92, 34, 184, 28, 14); ctx.fillStyle = 'rgba(224,49,47,0.18)'; ctx.fill(); ctx.font = `800 13px ${FONT}`; ctx.fillStyle = live ? '#ff5a4d' : '#a33'; ctx.fillText('●  STREAM SETUP', W / 2, 49);
     ctx.font = `400 76px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(setupBack ? 'SETTINGS' : 'BEFORE WE GO LIVE', W / 2, 112);
     drawNarrCam(W / 2 - 56, 160, 112); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.78)'; ctx.fillText({ uk: '"quick setup, unc. how d\'you want me talking, bruv?"', in: '"jaldi setup kar le, unc. how should i talk, bata na."' }[lang] || '"quick setup, unc. how should i talk to you?"', W / 2, 300);
+    ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.78)'; ctx.fillText({ uk: '"quick setup, unc. how d\'you want me talking, bruv?"', in: '"jaldi setup kar le, unc. how should i talk, bata na."' }[lang] || '"quick setup, unc. how should i talk to you?"', W / 2, 290);
     if (chatOn === null) chatOn = store.get('chatOn', true);
     const row = (y, label, opts, wide = 460) => {
-      ctx.textAlign = 'right'; ctx.font = `800 17px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(label, W / 2 - 250, y + 26); ctx.textAlign = 'center';
-      const bw = (wide - 12 * (opts.length - 1)) / opts.length; opts.forEach(([t, on, fn], k) => button(W / 2 - 230 + k * (bw + 12), y, bw, 52, t, fn, on));
+      ctx.textAlign = 'right'; ctx.font = `800 17px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(label, W / 2 - 250, y + 22); ctx.textAlign = 'center';
+      const bw = (wide - 12 * (opts.length - 1)) / opts.length; opts.forEach(([t, on, fn], k) => button(W / 2 - 230 + k * (bw + 12), y, bw, 44, t, fn, on));
     };
-    row(326, 'NARRATOR', [['US', lang === 'en', () => setLang('en')], ['UK', lang === 'uk', () => setLang('uk')], ['INDIA', lang === 'in', () => setLang('in')]]);
-    row(388, 'SOUND', [['ALL', sndMode === 'all', () => setSnd('all')], ['NO VOICE', sndMode === 'novoice', () => setSnd('novoice')], ['OFF', sndMode === 'off', () => setSnd('off')]]);
-    row(450, 'BUTTONS', [['NORMAL', padK === 1, () => { padK = 1; store.set('bigPads', false); }], ['BIG', padK > 1, () => { padK = 1.25; store.set('bigPads', true); }]]);
-    row(512, 'STREAM CHAT', [['ON', chatOn, () => { chatOn = true; store.set('chatOn', true); }], ['OFF', !chatOn, () => { chatOn = false; store.set('chatOn', false); }]]);
-    button(W / 2 - 180, 584, 360, 70, setupBack ? 'DONE' : 'GO LIVE', () => { if (setupBack) { setupBack = false; state = 'title'; stateT = 0; return; } store.set('setup', true); sfx.win(); if (!store.get('seen_intro', false)) playScene('intro', introDone); else { state = 'title'; stateT = 0; titleIn = clock; } }, true);
-    ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.42)'; ctx.fillText('you can change these any time from the pause menu', W / 2, 682);
+    row(314, 'NARRATOR', [['US', lang === 'en', () => setLang('en')], ['UK', lang === 'uk', () => setLang('uk')], ['INDIA', lang === 'in', () => setLang('in')]]);
+    row(366, 'SOUND', [['ALL', sndMode === 'all', () => setSnd('all')], ['NO VOICE', sndMode === 'novoice', () => setSnd('novoice')], ['OFF', sndMode === 'off', () => setSnd('off')]]);
+    row(418, 'BUTTONS', [['NORMAL', padK === 1, () => { padK = 1; store.set('bigPads', false); }], ['BIG', padK > 1, () => { padK = 1.25; store.set('bigPads', true); }]]);
+    row(470, 'STREAM CHAT', [['ON', chatOn, () => { chatOn = true; store.set('chatOn', true); }], ['OFF', !chatOn, () => { chatOn = false; store.set('chatOn', false); }]]);
+    row(522, 'CAMERA', [['CLOSE', camMode === 'close', () => setCam('close')], ['WIDE', camMode === 'wide', () => setCam('wide')], ['FIRST PERSON', camMode === 'first', () => setCam('first')]]);
+    row(574, 'FRAME RATE', [['AUTO', saverMode === 'auto', () => setFps('auto')], ['30', saverMode === 'on', () => setFps('on')], ['60', saverMode === 'off', () => setFps('off')], ['120', saverMode === 'max', () => setFps('max')]]);
+    button(W / 2 - 180, 632, 360, 56, setupBack ? 'DONE' : 'GO LIVE', () => { if (setupBack) { setupBack = false; state = 'title'; stateT = 0; return; } store.set('setup', true); sfx.win(); if (!store.get('seen_intro', false)) playScene('intro', introDone); else { state = 'title'; stateT = 0; titleIn = clock; } }, true);
+    ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.42)'; ctx.fillText('you can change these any time from the pause menu', W / 2, 706);
     ctx.restore();
   }
   // The towers (www/climb.js, one per world): a miss is a fall, never a death. Height is in tiles ("m") above the floor.
@@ -2145,7 +2163,7 @@
       portals.push(q); burst(q.x, q.y, 20, ['#3ef2ff', '#b26bff', '#ffffff']); sfx.whoosh(); return portals.length - 1;
     },
     warp(tx, ty) { // the hero is put in cell (tx, ty), standing still
-      burst(p.x + p.w / 2, p.y + p.h / 2, 14, ['#3ef2ff', '#b26bff', '#ffffff']); p.x = (tx + 0.5) * T - p.w / 2; p.y = (ty + 1) * T - p.h; p.vx = p.vy = 0; p.buffer = 0; p.coyote = 0; p.px = p.x; p.py = p.y; p.trail = []; teleAt = clock + 0.35; // and a jump pressed just before the door is forgotten: you arrive standing, not jumping
+      burst(p.x + p.w / 2, p.y + p.h / 2, 14, ['#3ef2ff', '#b26bff', '#ffffff']); p.x = (tx + 0.5) * T - p.w / 2; p.y = (ty + 1) * T - p.h; p.vx = p.vy = 0; p.buffer = 0; p.coyote = 0; p.px = p.x; p.py = p.y; p.trail = []; teleAt = clock + 0.35; camSnap = true; punchAt(p.x + p.w / 2, p.y + p.h / 2, 0.16, 0, 0.08, 0.55); // and a jump pressed just before the door is forgotten: you arrive standing, not jumping. The view drops in on him
       burst(p.x + p.w / 2, p.y + p.h / 2, 14, ['#3ef2ff', '#b26bff', '#ffffff']); flash = 0.3; flashCol = '62,242,255'; sfx.whoosh();
     },
     gravity(g) { grav = g; p.onGround = false; p.coyote = 0; p.ride = null; sfx.flip(); chatEvent('flip'); },
@@ -2236,7 +2254,7 @@
   const deathMarks = new Map(); // li → [{x,y}] where you died this session (drawn as faint skulls: a map of your own mistakes)
   function resetAttempt() {
     soClose = null;
-    if (li >= 0 && levelDeaths > 0) texts.push({ t: `ATTEMPT ${levelDeaths + 1}`, x: camX + W / 2, y: camY + 150, life: 1.1, col: 'rgba(244,241,234,0.9)', size: 34, vy: -25 });
+    if (li >= 0 && levelDeaths > 0) texts.push({ t: `ATTEMPT ${levelDeaths + 1}`, x: camX + W / zm / 2, y: camY + 150 / zm, life: 1.1, col: 'rgba(244,241,234,0.9)', size: 34, vy: -25 });
     const vs = L.variants || [];
     const w5 = li >= 0 && worldOf(li) === WORLDS.length - 1; upsideRuns = 0;
     // the same traps every time you play a level (rolled once per player); only Chaos Run (opt-in) re-rolls per attempt
@@ -2249,7 +2267,7 @@
     if (mercy) { A = Object.assign({}, A, { hazards: [], tick: null, onJump: null, onTroll: L.onTroll, say: ['…this one is free. no trap. i swear.', 'nothing here. walk. yes it is suspicious.', 'free level. why are you not moving.'][deaths % 3] }); }
     grid = (A.map || L.map).map(r => r.split(''));
     const ti2 = li < 0 ? 0 : worldOf(li); if (ti2 !== themeIdx) { themeIdx = ti2; bgLayer = renderBg(); for (const e of embers) e.c = theme().ember; }
-    ROWS = grid.length; COLS = grid[0].length; LW = COLS * T; LH = ROWS * T; camX = camY = camPX = camPY = 0; tk = Math.min(k, Math.sqrt(14e6 / (LW * LH)));
+    ROWS = grid.length; COLS = grid[0].length; LW = COLS * T; LH = ROWS * T; camX = camY = camPX = camPY = 0; camSnap = true; punch = null; tk = Math.min(k, Math.sqrt(14e6 / (LW * LH)));
     portals = [];
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
       const c = grid[y][x];
@@ -2688,8 +2706,8 @@
     if (tallT > 0) tallT -= STEP;
     if (cheat.god) { if (p.y + p.h > LH) { p.y = LH - p.h; p.vy = -1600; } else if (p.y < 0 && grav < 0) { p.y = 0; p.vy = 1600; } } // invincible: the bottom of a pit throws you back up (1600 clears the deepest floor even with the jump button released)
     if (PK().star && !starUsed && grav > 0 && p.y > LH + 30 && state === 'play') { // Delulu: the first pit of a world run is not real. A star throws her back up; where she lands is up to her
-      starUsed = true; perkSaves++; p.y = LH - p.h - 2; p.vy = -1700; p.vx *= 0.5; burst(p.x + p.w / 2, LH - 6, 26, ['#ffa6e8', '#c9b6ff', '#fff6a6']);
-      texts.push({ t: 'MANIFESTED ✦', x: clamp(p.x + p.w / 2, camX + 90, camX + W - 90), y: LH - 70, life: 1.3, col: '#ffa6e8', size: 24, vy: -40 }); sfx.win(); say('she believed there was a floor. there was. once.');
+      starUsed = true; perkSaves++; p.y = LH - p.h - 2; p.vy = -1700; p.vx *= 0.5; punchAt(p.x + p.w / 2, LH - 60, 0.18, 0.08, 0.2, 0.5); burst(p.x + p.w / 2, LH - 6, 26, ['#ffa6e8', '#c9b6ff', '#fff6a6']);
+      texts.push({ t: 'MANIFESTED ✦', x: clamp(p.x + p.w / 2, camX + 90 / zm, camX + W / zm - 90 / zm), y: LH - 70, life: 1.3, col: '#ffa6e8', size: 24, vy: -40 }); sfx.win(); say('she believed there was a floor. there was. once.');
     }
     if (p.y > LH + 60 || p.y + p.h < -60) return die('pit');
     const inv = shieldT > 0; // shield: lethal checks skipped below, portals still work
@@ -2804,7 +2822,7 @@
   }
   function drawStamp() { // screen space, over the death: the stamp slams in, tilted, then holds
     if (state === 'dead' && deathFx) {
-      const u = clamp((clock - deathFx.t) / 0.14, 0, 1), sc = 1.7 - 0.7 * EASE_OUT(u), sx = clamp(deathFx.x - camX, 200, W - 200), sy = clamp(deathFx.y - camY - 90, 120, H - 200); // clear of the −1 AURA pop
+      const u = clamp((clock - deathFx.t) / 0.14, 0, 1), sc = 1.7 - 0.7 * EASE_OUT(u), sx = clamp((deathFx.x - camX) * zm, 200, W - 200), sy = clamp((deathFx.y - camY) * zm - 90, 120, H - 200); // clear of the −1 AURA pop
       ctx.save(); ctx.translate(sx, sy); ctx.rotate(-0.12); ctx.scale(sc, sc); ctx.globalAlpha = u;
       ctx.font = `400 46px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(deathFx.word).width + 34;
       ctx.strokeStyle = '#e0312f'; ctx.lineWidth = 5; rr(ctx, -w / 2, -30, w, 60, 8); ctx.stroke(); ctx.fillStyle = 'rgba(224,49,47,0.16)'; ctx.fill();
@@ -2846,7 +2864,7 @@
     if (cheat.god && state === 'play') return;
     if (shieldT > 0 && !WALL.has(reason) && state === 'play') return; // shield: nothing lethal lands, whoever asks
     if (lives > 0 && li >= 0 && subOf(li) !== gateOf(li) && !WALL.has(reason) && state === 'play') { // not on level 1: a death there is free, the halo is saved for when it matters
-      lives--; shieldT = 0.9; slowT = 0.7; sfx.win(); unlock('second_wind'); perkSaves++; flash = 0.6; flashCol = '255,215,100'; shake = Math.max(shake, 0.3);
+      lives--; shieldT = 0.9; slowT = 0.7; sfx.win(); unlock('second_wind'); punchAt(p.x + p.w / 2, p.y + p.h / 2, 0.16, 0.08, 0.25, 0.5); perkSaves++; flash = 0.6; flashCol = '255,215,100'; shake = Math.max(shake, 0.3);
       // whatever is crushing the hero right now is removed, so the shield never leaves you buried inside an ad or a crusher
       const over = (x, y, w, h) => p.x < x + w && p.x + p.w > x && p.y < y + h && p.y + p.h > y;
       for (let i = blocks.length - 1; i >= 0; i--) { const b = blocks[i]; if (over(b.x - 6, b.y - 6, b.w + 12, b.h + 12)) { burst(b.x + b.w / 2, b.y + b.h / 2, 18, ['#f4f1ff', '#ffd76a']); if (b.kind === 'narr') narr.hidden = false; blocks.splice(i, 1); } }
@@ -2960,7 +2978,7 @@
     for (let i = texts.length - 1; i >= 0; i--) {
       const t = texts[i];
       if ((t.life -= dt) <= 0) { texts.splice(i, 1); if (t.hud) auraPulse = 1; continue; }
-      if (t.hud && t.life < 0.7) { const k = Math.min(1, dt * 7); t.x += (camX + W - 120 - t.x) * k; t.y += (camY + 48 - t.y) * k; }
+      if (t.hud && t.life < 0.7) { const k = Math.min(1, dt * 7); t.x += (camX + (W - 120) / zm - t.x) * k; t.y += (camY + 48 / zm - t.y) * k; }
       else t.y += (t.vy || -40) * dt;
     }
     for (let i = gibs.length - 1; i >= 0; i--) {
@@ -2985,11 +3003,122 @@
     if (now > before && now % 2 === 0 && narr.text[now - 1] !== ' ' && !narr.voiced) sfx.tick();
   }
 
+  // The camera. CLOSE (the default) zooms in where the level scrolls anyway: the runs, and the part behind a door. A level's own
+  // first screen, the towers and the boss always show whole, so every trap there stays in view. It looks ahead the way you run,
+  // eases out a little at speed, and is sprung (critically damped), not lerped. Vertically it holds the floor you jumped from
+  // (no bobbing on every jump) and only follows when you leave the middle of the screen or fall below that floor.
+  const CLOSE_Z = 1.25;
+  const sprung = (x, v, to, w, dt) => { v += (-w * w * (x - to) - 2 * w * v) * dt; return [x + v * dt, v]; };
+  function camFollow(dt) {
+    const lv = L || {}, hx = p.x + p.w / 2, ow = A && A.ownW && A.ownW < LW ? A.ownW : 0, sealed = !!(ow && lv.long && !lv.long.walk), first = !!(ow && hx < ow);
+    const x0 = sealed && !first ? ow : 0, x1 = sealed && first ? ow : LW; // behind a door the sealed first screen is out of view, and before it the second part is
+    let zw = state === 'title' || lv.tower || (li >= 0 && lv.outro === 'end') || first || camMode !== 'close' || x1 - x0 <= W + 2 * T ? 1 : CLOSE_Z;
+    if (zw > 1 && state === 'play') zw = Math.max(1, zw - 0.15 * clamp((Math.abs(p.vx) - 380) / 400, 0, 1) - 0.1 * clamp((Math.abs(p.vy) - 1100) / 800, 0, 1)); // fast: see further
+    if (camSnap) { zm = zmP = zw; camVZ = 0; } else { [zm, camVZ] = sprung(zm, camVZ, zw, 4, dt); zm = Math.max(1, zm); }
+    const VW = W / zm, VH = H / zm;
+    const lk = p.face * (zm > 1.01 ? VW * 0.16 : 60); lookX = camSnap ? lk : lookX + (lk - lookX) * Math.min(1, dt * 3);
+    const tx = clamp(hx - VW / 2 + lookX + (state === 'play' ? p.vx * 2 / 7 : 0), x0, Math.max(x0, x1 - VW)); // + 2v/w: a spring trails a moving target by that much
+    const foot = grav > 0 ? p.y + p.h : p.y;
+    if (camSnap || p.onGround || state !== 'play' || (grav > 0 ? foot > camGY : foot < camGY)) camGY = foot;
+    const ty = clamp(clamp(grav > 0 ? camGY - VH * 0.7 : camGY - VH * 0.3, p.y + p.h - VH * 0.86, p.y - VH * 0.16), 0, Math.max(0, LH - VH));
+    if (camSnap || Math.abs(tx - camX) > VW * 1.5 || Math.abs(ty - camY) > VH * 1.5) { camX = camPX = tx; camY = camPY = ty; camVX = camVY = 0; camSnap = false; }
+    else { [camX, camVX] = sprung(camX, camVX, tx, 7, dt); [camY, camVY] = sprung(camY, camVY, ty, 5, dt); camX = clamp(camX, x0, Math.max(x0, x1 - VW)); camY = clamp(camY, 0, Math.max(0, LH - VH)); }
+  }
+  // FIRST PERSON. The side-view level is pulled out into a strip FP_CW wide and seen from his eyes, looking the way he faces.
+  // Solid things are boxes (the face that looks up, or down, and the face toward you, outlined like everything else); props are
+  // cut-outs standing in the strip, drawn by their own drawing code, so a saw is the same saw. Far to near, painter's order.
+  // The towers stay in the side view (climbing blind is not a mode, it is a punishment). The side view rides in the top-right corner.
+  const FP_F = 520, FP_CW = 150, FP_FAR = 1300, FP_NEAR = 10;
+  const fpOn = () => camMode === 'first' && !(L && L.tower) && (state === 'play' || state === 'dead' || state === 'win' || state === 'pause' || state === 'continue');
+  const hexRgb = hx => { const n = parseInt(hx.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+  const mixRgb = (c, fog, t) => `rgb(${Math.round(c[0] + (fog[0] - c[0]) * t)},${Math.round(c[1] + (fog[1] - c[1]) * t)},${Math.round(c[2] + (fog[2] - c[2]) * t)})`;
+  function fpBox(e, x0, x1, y0, y1, top, front, band) {
+    const da = (x0 - e.x) * e.f, db = (x1 - e.x) * e.f, Df = Math.max(da, db), Dn = Math.max(FP_NEAR, Math.min(da, db));
+    if (Df <= FP_NEAR) return;
+    const fz = clamp((Dn - 160) / (FP_FAR - 160), 0, 1) * 0.75, hn = FP_CW / 2 * FP_F / Dn, hf = FP_CW / 2 * FP_F / Df, Y = (D, y) => e.h + (y - e.y) * e.g * FP_F / D;
+    ctx.lineWidth = clamp(110 / Dn, 0.6, 4); ctx.strokeStyle = OL; ctx.lineJoin = 'round';
+    const lid = y => { ctx.beginPath(); ctx.moveTo(W / 2 - hn, Y(Dn, y)); ctx.lineTo(W / 2 + hn, Y(Dn, y)); ctx.lineTo(W / 2 + hf, Y(Df, y)); ctx.lineTo(W / 2 - hf, Y(Df, y)); ctx.closePath(); };
+    if (e.y < y0) { lid(y0); ctx.fillStyle = mixRgb(top, e.fog, fz); ctx.fill(); ctx.stroke(); // he is above it: its top
+      if (band) { // the world's colour runs along both edges of the track, and a faint line marks every tile: you feel the speed
+        const fzf = clamp((Df - 160) / (FP_FAR - 160), 0, 1) * 0.75; ctx.lineWidth = clamp(260 / Dn, 1, 7); ctx.strokeStyle = mixRgb(band, e.fog, (fz + fzf) / 2);
+        for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(W / 2 + sd * hn * 0.94, Y(Dn, y0)); ctx.lineTo(W / 2 + sd * hf * 0.94, Y(Df, y0)); ctx.stroke(); }
+        ctx.strokeStyle = 'rgba(0,0,0,0.13)'; ctx.lineWidth = 1.2; ctx.beginPath();
+        for (let x = Math.ceil(Math.min(x0, x1) / T) * T; x <= Math.max(x0, x1); x += T) { const D = (x - e.x) * e.f; if (D <= Dn + 0.5 || D >= Df - 0.5) continue; const hw = FP_CW / 2 * FP_F / D, yy = Y(D, y0); ctx.moveTo(W / 2 - hw, yy); ctx.lineTo(W / 2 + hw, yy); }
+        ctx.stroke(); ctx.lineWidth = clamp(110 / Dn, 0.6, 4); ctx.strokeStyle = OL;
+      }
+    }
+    if (e.y > y1) { lid(y1); ctx.fillStyle = mixRgb(front, e.fog, Math.min(1, fz + 0.25)); ctx.fill(); ctx.stroke(); } // below it: its underside
+    const ya = Y(Dn, y0), yb = Y(Dn, y1), t0 = Math.min(ya, yb), hh = Math.abs(yb - ya);
+    ctx.fillStyle = mixRgb(front, e.fog, Math.min(1, fz + 0.1)); ctx.fillRect(W / 2 - hn, t0, hn * 2, hh);
+    if (band) { const yc = Y(Dn, y0 + 7); ctx.fillStyle = mixRgb(band, e.fog, fz); ctx.fillRect(W / 2 - hn, Math.min(ya, yc), hn * 2, Math.abs(yc - ya)); } // the painted lip, like the side view
+    ctx.strokeRect(W / 2 - hn, t0, hn * 2, hh);
+  }
+  function drawFirstPerson() {
+    const th = theme(), fw = p.face || 1, g = grav > 0 ? 1 : -1, ia = renderAlpha;
+    const ix = p.px === undefined ? p.x : lerp(p.px, p.x, ia), iy = p.py === undefined ? p.y : lerp(p.py, p.y, ia);
+    let ex = ix + p.w / 2 - fw * 14, ey = g > 0 ? iy + 7 : iy + p.h - 7;
+    if (state === 'win' && winQ) { const u = EASE_OUT(clamp(stateT / 0.6, 0, 1)); ex = lerp(ex, winQ.x - fw * 16, u); ey = lerp(ey, winQ.y, u); } // the portal takes him, and you with him
+    const run = state === 'play' && p.onGround && Math.abs(p.vx) > 60, sp = Math.min(1, Math.abs(p.vx) / 330), bob = run && !REDUCE ? Math.sin(clock * 13) * 4 * sp : 0;
+    const e = { x: ex, y: ey, f: fw, g, h: H * 0.47 + bob, fog: th.fog.split(',').map(Number) };
+    const items = [], band = hexRgb(th.band), front = hexRgb(th.ground), top = front.map((v, i) => Math.round(v + (band[i] - v) * 0.22 + 18)), LAVA_T = [255, 138, 40], LAVA_F = [190, 40, 30], c0 = Math.floor(ex / T);
+    let open = new Map(); // runs still growing: "row0,row1,lava" → [near x, far x]. Equal neighbouring columns become one slab
+    const shut = (k, v) => { const [r0, r1, lv] = k.split(',').map(Number), xa = Math.min(v[0], v[1]), xb = Math.max(v[0], v[1]), Df = Math.max((xa - ex) * fw, (xb - ex) * fw); if (Df > FP_NEAR) items.push({ D: Df, f: () => fpBox(e, xa, xb, r0 * T, r1 * T, lv ? LAVA_T : top, lv ? LAVA_F : front, lv ? null : band) }); };
+    for (let n = -1; n * T < FP_FAR + T; n++) { // every tile column ahead, its solid runs
+      const c = c0 + n * fw, now = new Map();
+      if (c >= 0 && c < COLS) for (let r = 0; r < ROWS;) {
+        const lava = grid[r][c] === '~'; if (!lava && !solid(c, r)) { r++; continue; }
+        const r0 = r; while (r < ROWS && (lava ? grid[r][c] === '~' : solid(c, r))) r++;
+        const k = r0 + ',' + r + ',' + (lava ? 1 : 0), near = fw > 0 ? c * T : (c + 1) * T, far = fw > 0 ? (c + 1) * T : c * T, o = open.get(k);
+        now.set(k, o ? [o[0], far] : [near, far]); if (o) open.delete(k);
+      }
+      for (const [k, v] of open) shut(k, v); open = now;
+    }
+    for (const [k, v] of open) shut(k, v);
+    const box = (x0, x1, y0, y1, t, fr) => { const Df = Math.max((x0 - ex) * fw, (x1 - ex) * fw); if (Df > FP_NEAR && Math.min((x0 - ex) * fw, (x1 - ex) * fw) < FP_FAR) items.push({ D: Df, f: () => fpBox(e, x0, x1, y0, y1, t, fr, null) }); };
+    for (const m of movers) box(m.x, m.x + m.w, m.y, m.y + m.h, [150, 160, 175], [90, 96, 110]);
+    for (const b of blocks) box(b.x, b.x + b.w, b.y, b.y + b.h, b.kind === 'crate' ? [232, 184, 119] : [244, 241, 234], b.kind === 'crate' ? [211, 154, 85] : [196, 192, 206]);
+    for (const c of crushers) box(c.x, c.x + c.w, c.y, c.y + c.h, [150, 156, 168], [96, 100, 112]);
+    const cut = (wx, wy, fn) => { const D = (wx - ex) * fw; if (D <= FP_NEAR * 2 || D > FP_FAR) return; items.push({ D, f: () => { const k2 = FP_F / D; ctx.save(); ctx.translate(W / 2, e.h + (wy - ey) * g * k2); ctx.scale(k2, k2 * g); ctx.translate(-wx, -wy); fn(); ctx.restore(); ctx.globalAlpha = 1; } }); };
+    for (const h of hazards) if (h.bx > -900 && h.type !== 'gone') cut(h.bx, h.by, () => { const keep = hazards; hazards = [h]; try { drawHazards(); } finally { hazards = keep; } ctx.globalAlpha = 1; if (h.r || h.type === 'drop') drawWarn(h.bx, h.by, h.r || 14, h.warn, h.fear); });
+    for (const q of bullets) cut(q.x, q.y, () => { const keep = bullets; bullets = [q]; try { drawBullets(); } finally { bullets = keep; } });
+    for (const q of portals) if (!q.dead) cut(q.x, q.y, () => drawPortal(q));
+    for (const sp2 of spikes) { // a row of three across the strip: what kills you is never a thin sliver
+      const a = spikeAnim.get(sp2.y * COLS + sp2.x), rise = a === undefined ? 1 : clamp((clock - a) / 0.09, 0, 1);
+      cut(sp2.x * T + T / 2, sp2.y * T + T / 2, () => { for (const dz of [-FP_CW / 3, 0, FP_CW / 3]) { if (sp2.c === '^') ctx.drawImage(spikeSprite, sp2.x * T + dz, sp2.y * T + (1 - rise) * 26, T, T); else { ctx.save(); ctx.translate(sp2.x * T + dz, sp2.y * T + T); ctx.scale(1, -1); ctx.drawImage(spikeSprite, 0, (1 - rise) * 26, T, T); ctx.restore(); } } });
+    }
+    items.sort((a, b) => b.D - a.D); for (const it of items) it.f();
+    if (darkT > 0) { const dg = ctx.createRadialGradient(W / 2, e.h + 60, 90, W / 2, e.h + 60, 360); dg.addColorStop(0, 'rgba(5,2,15,0)'); dg.addColorStop(1, 'rgba(5,2,15,0.985)'); ctx.fillStyle = dg; fillView(); } // lights out works here too
+    { // his own arms, swinging as he runs, up when he jumps
+      const sk = SKINS[skin], col = sk.limb || sk.head, cloth = sk.hoodie || sk.suit || sk.hood || col, air = state === 'play' && !p.onGround;
+      for (const sd of [-1, 1]) {
+        const sw = run ? Math.sin(clock * 11 + (sd > 0 ? Math.PI : 0)) * sp : 0, bx = W / 2 + sd * 360, by = H + 50, hx = W / 2 + sd * (215 + (air ? 50 : 0)), hy = H - 112 - (air ? 80 : 0) + sw * 36 + bob;
+        ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(hx, hy); ctx.strokeStyle = OL; ctx.lineWidth = 46; ctx.stroke(); ctx.strokeStyle = cloth; ctx.lineWidth = 34; ctx.stroke();
+        ctx.beginPath(); ctx.arc(hx, hy, 22, 0, Math.PI * 2); paint(ctx, col, 5);
+      }
+    }
+    if (state === 'dead') { ctx.fillStyle = `rgba(150,10,30,${0.3 * clamp(1 - stateT, 0.4, 1)})`; fillView(); }
+  }
+  function drawInset() { // the side view, small, top right: what is above and behind you
+    const iw = 320, ih = 180, x = W - iw - 16, y = 74, m = 0.42, vw = iw / m, vh = ih / m;
+    const cx = clamp(p.x + p.w / 2 - vw / 2 + p.face * vw * 0.12, 0, Math.max(0, LW - vw)), cy = clamp(p.y + p.h / 2 - vh * 0.6, 0, Math.max(0, LH - vh));
+    ctx.save(); rr(ctx, x, y, iw, ih, 14); ctx.fillStyle = 'rgba(10,9,16,0.82)'; ctx.fill(); ctx.save(); ctx.clip(); ctx.translate(x, y); ctx.scale(m, m);
+    const sx = camX, sy = camY, sz = zm, pu = punch; camX = cx; camY = cy; zm = 1; punch = null;
+    try { drawWorldLayer(); } finally { camX = sx; camY = sy; zm = sz; punch = pu; }
+    ctx.restore(); rr(ctx, x, y, iw, ih, 14); ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+  }
+  // A zoom moment: the view leans in on a point, holds, lets go (arriving through a door, a save). World layer only, never the HUD.
+  function punchAt(x, y, z, rise, hold, fall) { punch = { x, y, z, t: clock, rise, hold, fall }; }
+  function punchZ() {
+    if (!punch || REDUCE) return 1;
+    const u = clock - punch.t; if (u > punch.rise + punch.hold + punch.fall) { punch = null; return 1; }
+    return 1 + punch.z * (u < punch.rise ? EASE_OUT(u / punch.rise) : u < punch.rise + punch.hold ? 1 : 1 - EASE_OUT((u - punch.rise - punch.hold) / punch.fall));
+  }
+
   // narrator box dock: 0 = top, 1 = bottom. It falls to the bottom when gravity flips or the hero climbs high, on a soft spring
   let dock = 0, dockV = 0, dockWant = 0, narrA = 1, hudA = 1;
   function update(dt) {
-    camPX = camX; camPY = camY;
-    if (state === 'play') { const hy = p.y + p.h / 2 - camY; dockWant = grav < 0 || hy < (dockWant ? 250 : 160) ? 1 : 0; } else if (state === 'load' || state === 'title') dockWant = 0;
+    camPX = camX; camPY = camY; zmP = zm;
+    if (state === 'play') { const hy = (p.y + p.h / 2 - camY) * zm; dockWant = grav < 0 || hy < (dockWant ? 250 : 160) ? 1 : 0; } else if (state === 'load' || state === 'title') dockWant = 0;
     dockV += ((dockWant - dock) * 120 - dockV * 17) * dt; dock = clamp(dock + dockV * dt, -0.03, 1.03);
     if (state === 'play') {
       if (invT > 0 && (invT -= dt) <= 0) { inverted = false; sfx.flip(); }
@@ -2999,7 +3128,7 @@
     shake = Math.max(0, shake - dt * 1.8); flash = Math.max(0, flash - dt * 2.8);
     flipT = Math.max(0, flipT - dt); darkT = Math.max(0, darkT - dt);
     p.sx += (1 - p.sx) * Math.min(1, dt * 12); p.sy += (1 - p.sy) * Math.min(1, dt * 12);
-    { const tx = clamp(p.x + p.w / 2 - W / 2 + p.face * 60, 0, Math.max(0, LW - W)), ty = clamp(p.y + p.h / 2 - H / 2, 0, Math.max(0, LH - H)); camX += (tx - camX) * Math.min(1, dt * 6); camY += (ty - camY) * Math.min(1, dt * 6); }
+    camFollow(dt);
     if ((p.blink -= dt) < 0) p.blink = 2 + Math.random() * 3;
     if ((narr.blink -= dt) < 0) narr.blink = 2.5 + Math.random() * 3;
     updateNarr(dt); updateParts(dt);
@@ -3046,14 +3175,17 @@
     if (iconMode && iconMode !== 'feature') { drawIcon(); return; }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const inMenu = state === 'title' || state === 'end';
-    const par = inMenu ? Math.sin(clock * 0.3) * 6 : -((p.x + p.w / 2 - camX) - W / 2) / (W / 2) * 8;
+    const par = inMenu ? Math.sin(clock * 0.3) * 6 : -((p.x + p.w / 2 - camX) * zm - W / 2) / (W / 2) * 8;
     ctx.drawImage(bgLayer, (cvs.width - W * kb) / 2 + par * dpr, (cvs.height - H * kb) / 2);
-    const mid = TEX['mid_w' + (themeIdx + 1)]; if (texOk(mid)) { const mw = W * kb * 1.06, mh = H * kb * 1.06; ctx.drawImage(mid, (cvs.width - mw) / 2 + (par * 3 + Math.sin(clock * 0.15) * 6) * dpr, (cvs.height - mh) / 2, mw, mh); } // drawn 6% over so its edges never show
+    if (bgNear && !inMenu) { // the near skyline: slides with the camera, slower than the ground, and wraps for ever
+      const tw = bgNear.width, off = (((camX * zm * 0.24 - par * 1.6) * kb) % tw + tw) % tw, x0 = (cvs.width - W * kb) / 2 - off, y0 = (cvs.height - H * kb) / 2 + bgNearY * kb;
+      ctx.drawImage(bgNear, x0, y0); if (x0 + tw < cvs.width) ctx.drawImage(bgNear, x0 + tw, y0);
+    }
     const tr = Math.min(1, shake), amp = shake > 0 ? (tr * tr * 0.6 + tr * 0.4) * (REDUCE ? 4 : 13) : 0, shx = amp * (Math.sin(clock * 53) + 0.5 * Math.sin(clock * 97)) / 1.5, shy = amp * (Math.cos(clock * 61) + 0.5 * Math.sin(clock * 89)) / 1.5; // smooth trauma shake: small hits barely move, big ones punch
     ctx.setTransform(k, 0, 0, k, ox + shx * k, oy + shy * k);
     // camera punch: a quick zoom toward the hero on death
-    if (state === 'dead' && soClose) { const z = 1 + 0.3 * EASE_OUT(clamp(stateT / 0.3, 0, 1)), gx = (soClose.px + soClose.qx) / 2 - camX, gy = (soClose.py + soClose.qy) / 2 - camY; ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-gx, -gy); } // zoom on the gap
-    else if (state === 'dead' && stateT < 0.35) { const z = 1 + 0.07 * Math.sin(stateT / 0.35 * Math.PI), px = p.x + p.w / 2 - camX, py = p.y + p.h / 2 - camY; ctx.translate(px, py); ctx.scale(z, z); ctx.translate(-px, -py); }
+    if (state === 'dead' && soClose) { const z = 1 + 0.3 * EASE_OUT(clamp(stateT / 0.3, 0, 1)), gx = ((soClose.px + soClose.qx) / 2 - camX) * zm, gy = ((soClose.py + soClose.qy) / 2 - camY) * zm; ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-gx, -gy); } // zoom on the gap
+    else if (state === 'dead' && stateT < 0.35) { const z = 1 + 0.07 * Math.sin(stateT / 0.35 * Math.PI), px = (p.x + p.w / 2 - camX) * zm, py = (p.y + p.h / 2 - camY) * zm; ctx.translate(px, py); ctx.scale(z, z); ctx.translate(-px, -py); }
     if (flipT > 0) { ctx.translate(W / 2, H / 2); ctx.rotate(Math.PI); ctx.translate(-W / 2, -H / 2); }
     drawEmbers();
     hits = [];
@@ -3098,13 +3230,22 @@
   function drawWorld() {
     if (tilesDirty) { tileLayer = renderTiles(); tilesDirty = false; dirtyRects = []; }
     else if (dirtyRects.length) { for (const r of dirtyRects) renderTiles(r); dirtyRects = []; }
-    ctx.save(); ctx.translate(-camX, -camY); // world space until the HUD
+    if (fpOn()) { drawFirstPerson(); drawInset(); } else drawWorldLayer();
+    drawWorldScreen();
+  }
+  function drawWorldLayer() {
+    ctx.save();
+    { // zoom moments lean in on a point: the spawn, the portal that takes him, a door, a save
+      const wz = state === 'win' && winQ && !REDUCE ? 1 + 0.3 * EASE_OUT(clamp(stateT / 0.6, 0, 1)) : 1, sz = state === 'play' && !REDUCE ? 1 + 0.12 * (1 - EASE_OUT(clamp((clock - attemptStart) / 0.6, 0, 1))) : 1, pz = punchZ() * wz * sz;
+      if (pz > 1.0005) { const f = wz > 1 ? winQ : sz > 1.0005 ? { x: spawnPt.x + p.w / 2, y: spawnPt.y + p.h / 2 } : punch, fx = (f.x - camX) * zm, fy = (f.y - camY) * zm; ctx.translate(fx, fy); ctx.scale(pz, pz); ctx.translate(-fx, -fy); }
+    }
+    ctx.scale(zm, zm); ctx.translate(-camX, -camY); // world space until the HUD
     { // blit only the visible part of the baked tiles (big maps are 3× a screen): less fill work on phones
-      const vx = clamp(Math.floor(camX - 80), 0, LW), vy = clamp(Math.floor(camY - 80), 0, LH), vw = Math.min(LW - vx, W + 160), vh = Math.min(LH - vy, H + 160);
+      const vx = clamp(Math.floor(camX - 80), 0, LW), vy = clamp(Math.floor(camY - 80), 0, LH), vw = Math.min(LW - vx, W / zm + 160), vh = Math.min(LH - vy, H / zm + 160);
       if (vw > 0 && vh > 0) ctx.drawImage(tileLayer, vx * tk, vy * tk, vw * tk, vh * tk, vx, vy, vw, vh);
     }
     const lie = PK().fear && state === 'play', hx = p.x + p.w / 2, hy = p.y + p.h / 2; // Menace lie detector
-    const tx0 = Math.max(0, Math.floor((camX - 80) / T)), tx1 = Math.min(COLS - 1, Math.ceil((camX + W + 80) / T)), ty0 = Math.max(0, Math.floor((camY - 80) / T)), ty1 = Math.min(ROWS - 1, Math.ceil((camY + H + 80) / T));
+    const tx0 = Math.max(0, Math.floor((camX - 80) / T)), tx1 = Math.min(COLS - 1, Math.ceil((camX + W / zm + 80) / T)), ty0 = Math.max(0, Math.floor((camY - 80) / T)), ty1 = Math.min(ROWS - 1, Math.ceil((camY + H / zm + 80) / T));
     for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) { // only on-screen tiles
       const c = grid[ty][tx];
       if (lie && c === 'F' && !crumbles.has(ty * COLS + tx) && Math.abs((tx + 0.5) * T - hx) < 170 && Math.abs((ty + 0.5) * T - hy) < 130) drawLie(tx * T, ty * T);
@@ -3171,7 +3312,7 @@
     if (darkT > 0) {
       const px = p.x + p.w / 2, py = p.y + p.h / 2, g = ctx.createRadialGradient(px, py, 80, px, py, 190);
       g.addColorStop(0, 'rgba(5,2,15,0)'); g.addColorStop(1, 'rgba(5,2,15,0.985)');
-      ctx.fillStyle = g; fillView();
+      ctx.fillStyle = g; ctx.fillRect(camX + VX0() / zm, camY + VY0() / zm, (VX1() - VX0()) / zm, (VY1() - VY0()) / zm); // the whole visible world, phone edges included
     }
     drawBullets();
     if (charmT > 0 && state === 'play') { // Rizz CHARM: a heart ring around the hero empties while the traps hesitate
@@ -3181,12 +3322,14 @@
     }
     drawTexts();
     ctx.restore(); // back to screen space
-    if ((LW > W || LH > H) && state === 'play') { // the level continues: chevrons on the edge the exit is beyond
+  }
+  function drawWorldScreen() {
+    if ((LW > W || LH > H) && state === 'play' && !fpOn()) { // the level continues: chevrons on the edge the exit is beyond
       // only when no door is on screen: point at the nearest off-screen one (fakes included, the cue never reveals which is real)
-      const live = portals.filter(q => !q.dead), onScreen = live.some(q => q.x - camX >= 0 && q.x - camX <= W && q.y - camY >= 0 && q.y - camY <= H);
+      const live = portals.filter(q => !q.dead), onScreen = live.some(q => (q.x - camX) * zm >= 0 && (q.x - camX) * zm <= W && (q.y - camY) * zm >= 0 && (q.y - camY) * zm <= H);
       const hx = p.x + p.w / 2, hy = p.y + p.h / 2, q = onScreen ? null : live.sort((a, b) => Math.hypot(a.x - hx, a.y - hy) - Math.hypot(b.x - hx, b.y - hy))[0] || null;
       if (q) {
-        const sx = q.x - camX, sy = q.y - camY, off = true;
+        const sx = (q.x - camX) * zm, sy = (q.y - camY) * zm, off = true;
         if (off) {
           const dx = sx < 0 ? -1 : sx > W ? 1 : 0, dy = sy < 0 ? -1 : sy > H ? 1 : 0, ang = Math.atan2(dy, dx), pulse = 0.5 + 0.5 * Math.sin(clock * 5);
           const ex = clamp(sx, 70, W - 70), ey = clamp(sy, 110, H - 110);
@@ -3198,10 +3341,10 @@
     }
     if (!narr.hidden && state !== 'load') { // the box docks top or bottom (see update) and fades when the hero is behind it
       const b = narrBox(), sc = 1 - (touchMode ? 0.38 : 0.12) * clamp(dock, 0, 1), bh = b.h * sc, ty = 14 + (H - 28 - bh) * dock;
-      const inBox = (x, y, m) => Math.abs(x - camX - W / 2) < b.w * sc / 2 + m && y - camY > ty - m && y - camY < ty + bh + m;
+      const inBox = (x, y, m) => Math.abs((x - camX) * zm - W / 2) < b.w * sc / 2 + m && (y - camY) * zm > ty - m && (y - camY) * zm < ty + bh + m;
       const behind = state === 'play' && (inBox(p.x + p.w / 2, p.y + p.h / 2, 28) || hazards.some(h => (h.r && h.type !== 'boss' && inBox(h.bx, h.by, h.r + 6)) || (h.type === 'drop' && h.st === 1 && inBox((h.x + 0.5) * T, h.py, 22))) || bullets.some(q => inBox(q.x, q.y, 12))); // only what moves and kills
       narrA += ((behind ? 0.25 : 1) - narrA) * 0.18;
-      const men = skin === 'menace' && state === 'play', hsx = p.x + p.w / 2 - camX, hsy = p.y + p.h / 2 - camY, near = men && Math.abs(hsx - W / 2) < b.w * sc / 2 + 170 && hsy > ty - 170 && hsy < ty + bh + 170;
+      const men = skin === 'menace' && state === 'play', hsx = (p.x + p.w / 2 - camX) * zm, hsy = (p.y + p.h / 2 - camY) * zm, near = men && Math.abs(hsx - W / 2) < b.w * sc / 2 + 170 && hsy > ty - 170 && hsy < ty + bh + 170;
       if (near && menHide < 0.2) chatEvent('sweat');
       menHide += ((near ? 1 : 0) - menHide) * 0.14; // Menace: the narrator ducks behind the screen edge when you come close
       const top = dock < 0.5, hideY = (bh + 18) * 0.8 * menHide * (top ? -1 : 1), jit = men ? Math.sin(clock * 70) * (0.8 + 2.2 * menHide) : 0;
@@ -3212,7 +3355,7 @@
       }
       ctx.restore();
     }
-    { const hy = p.y + p.h / 2 - camY; hudA += ((state === 'play' && hy < 120 ? 0.28 : 1) - hudA) * 0.15; }
+    { const hy = (p.y + p.h / 2 - camY) * zm; hudA += ((state === 'play' && hy < 120 ? 0.28 : 1) - hudA) * 0.15; }
     ctx.save(); ctx.globalAlpha = hudA; drawHud(); ctx.restore(); drawCard();
   }
 
@@ -3257,6 +3400,7 @@
     if (inPlay) ctx.scale(p.sx, p.sy);
     if (inPlay && tallT > 0) { const k2 = 1 + clamp(tallT / 0.15, 0, 1) * clamp((tallMax - tallT) / 0.15, 0, 1); ctx.translate(0, p.h / 2); ctx.scale(1 - 0.1 * (k2 - 1), k2); ctx.translate(0, -p.h / 2); }
     if (inPlay && p.onGround) { ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(0, foot + 1, 10 * sc, 2.5 * sc, 0, 0, Math.PI * 2); ctx.fill(); }
+    if (inPlay) { const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * 0.3; ctx.drawImage(haloDark, -h * 0.8, foot - h * 1.3, h * 1.6, h * 1.6); ctx.globalAlpha = a0; } // a soft shade behind him: he reads on the brightest sky
     if (sk.spirit) { ctx.globalAlpha *= 0.8; ctx.translate(0, (-1.2 + Math.sin(clock * 3) * 0.9) * sc); } // a ghost: you can see through him, and his feet do not quite touch
     if (sk.glow) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.drawImage(GLOWS[sk.glow](), -40 * sc, -40 * sc, 80 * sc, 80 * sc); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
     // joints (y grows downward), laid out from the figure's top: head, neck, shoulders, hips, feet on the box bottom
@@ -3275,6 +3419,7 @@
     }
     else { const b = Math.sin(t) * 0.04; L1 = [0.1 + b, -0.05]; L2 = [-0.1 - b, -0.05]; A1 = [0.18 + b, 0.55]; A2 = [-0.18 - b, 0.55]; }
     ctx.rotate(lean); ctx.translate(0, bob);
+    const lt = inPlay ? theme() : null, la = lt ? Math.atan2(lt.light[1] * H - (cy - camY) * zm, lt.light[0] * W - (cx - camX) * zm) * (grav < 0 ? -1 : 1) - lean - (rot || 0) : -2.3; // where the world's light is, seen from him
     ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = inkC;
     if (sk.fx === 'menace') { drawTail(face, hipY, sc, lw, !inPlay || lives > 0, inPlay); ctx.strokeStyle = inkC; } // behind the body, so it is drawn first
     const limb = (x0, y0, l1, l2, [a1, a2], dir) => {
@@ -3319,9 +3464,10 @@
     }
     if (sk.hood) { ctx.fillStyle = sk.hood; ctx.beginPath(); ctx.arc(0, headY, headR + 1.4 * sc, 0, Math.PI * 2); ctx.fill(); }
     ctx.fillStyle = sk.head; ctx.beginPath(); ctx.arc(0, headY, headR, 0, Math.PI * 2); ctx.fill();
-    const hs = ctx.createRadialGradient(-headR * 0.4, headY - headR * 0.45, headR * 0.1, 0, headY, headR * 1.05); hs.addColorStop(0, 'rgba(255,255,255,0.38)'); hs.addColorStop(0.55, 'rgba(255,255,255,0)'); hs.addColorStop(1, 'rgba(0,0,0,0.22)');
+    const hs = ctx.createRadialGradient(Math.cos(la) * headR * 0.6, headY + Math.sin(la) * headR * 0.6, headR * 0.1, 0, headY, headR * 1.05); hs.addColorStop(0, 'rgba(255,255,255,0.38)'); hs.addColorStop(0.55, 'rgba(255,255,255,0)'); hs.addColorStop(1, 'rgba(0,0,0,0.22)');
     ctx.fillStyle = hs; ctx.fill(); ctx.lineWidth = 0.85 * sc; ctx.strokeStyle = OL; ctx.stroke();
     if (!sk.hood) { ctx.fillStyle = sk.hoodie || sk.ink; ctx.beginPath(); ctx.arc(0, headY, headR + 0.6, Math.PI + face * 0.2, Math.PI * 2 - face * 0.6, face < 0); ctx.fill(); }
+    if (lt) { const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * 0.85; ctx.strokeStyle = lt.rim; ctx.lineWidth = 0.7 * sc; ctx.beginPath(); ctx.arc(0, headY, headR - 0.45 * sc, la - 0.9, la + 0.9); ctx.stroke(); ctx.globalAlpha = a0; ctx.strokeStyle = inkC; ctx.lineWidth = lw; } // rim light in the world's colour
     if (!sk.blank) {
       const shut = p.blink < 0.12, look = face * 0.3 * headR;
       if (sk.fx === 'menace') { // slit eyes angled down to the nose, a jagged grin
@@ -4099,7 +4245,7 @@
           const x = h.bx - 12, top = h.y0 * T, bot = (h.y1 + 1) * T, end = (h.y2 || ROWS - 5) * T, dir = Math.sign(h.x1 - h.x0);
           ctx.fillStyle = SLATE; ctx.fillRect(x, 0, 24, top); ctx.fillRect(x, bot, 24, end - bot); ctx.strokeStyle = OL; ctx.lineWidth = 3; ctx.strokeRect(x, -4, 24, top + 4); if (bot < end) ctx.strokeRect(x, bot, 24, end - bot);
           ctx.fillStyle = '#f2c400'; ctx.fillRect(x, top - 6, 24, 6); if (bot < end) ctx.fillRect(x, bot, 24, 6);
-          if (h.t < 0.7) { ctx.globalAlpha = 0.55 + 0.45 * Math.sin(clock * 28); ctx.fillStyle = '#e0312f'; ctx.font = `800 40px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', clamp(h.bx + dir * 44, camX + 30, camX + W - 30), (top + bot) / 2); ctx.globalAlpha = 1; } // a mark at the height of the gap, on screen even while the wall is not yet
+          if (h.t < 0.7) { ctx.globalAlpha = 0.55 + 0.45 * Math.sin(clock * 28); ctx.fillStyle = '#e0312f'; ctx.font = `800 40px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', clamp(h.bx + dir * 44, camX + 30, camX + W / zm - 30), (top + bot) / 2); ctx.globalAlpha = 1; } // a mark at the height of the gap, on screen even while the wall is not yet
           ctx.fillStyle = BONE; ctx.strokeStyle = OL; ctx.lineWidth = 2; ctx.lineJoin = 'round'; for (let y = 4; y < end - 12; y += 16) if (y + 16 <= top - 6 || y >= bot + 6) { ctx.beginPath(); ctx.moveTo(h.bx + dir * 12, y); ctx.lineTo(h.bx + dir * 26, y + 8); ctx.lineTo(h.bx + dir * 12, y + 16); ctx.closePath(); ctx.fill(); ctx.stroke(); }
         }
       } else if (h.type === 'sweep') { // a squat steel ram with hazard stripes, an arrow the way it is moving
@@ -4375,7 +4521,7 @@
     for (const t of texts) {
       const sz = (t.size || 40) * (t.hud && t.life < 0.7 ? 0.5 + t.life / 1.4 : 1), jx = t.loss ? Math.sin(clock * 50) * 3 * t.life : 0;
       ctx.font = `900 ${sz}px ${FONT}`; ctx.globalAlpha = clamp(t.life * 2, 0, 1);
-      { const hw = ctx.measureText(t.t).width / 2 + 16; t.x = clamp(t.x, camX + hw, camX + W - hw); t.y = clamp(t.y, camY + 60, camY + H - 30); }
+      { const hw = ctx.measureText(t.t).width / 2 + 16; t.x = clamp(t.x, camX + hw / zm, camX + (W - hw) / zm); t.y = clamp(t.y, camY + 60 / zm, camY + (H - 30) / zm); }
       if (t.hud || t.loss) {
         const w = ctx.measureText(t.t).width + 22; rr(ctx, t.x + jx - w / 2, t.y - sz * 0.72, w, sz * 1.44, sz * 0.5); ctx.fillStyle = 'rgba(12,12,16,0.75)'; ctx.fill(); ctx.strokeStyle = t.col; ctx.lineWidth = 2; ctx.stroke();
         if (t.loss) { ctx.strokeStyle = 'rgba(224,49,47,0.9)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(t.x + jx - w * 0.3, t.y - sz * 0.72); ctx.lineTo(t.x + jx - w * 0.1, t.y); ctx.lineTo(t.x + jx + w * 0.05, t.y + sz * 0.72); ctx.stroke(); }
@@ -4492,7 +4638,7 @@
     ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.beginPath(); ctx.ellipse(0, 9, 11, 6, 0, 0, Math.PI); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.32)'; ctx.beginPath(); ctx.ellipse(-6, -9.5, 4.5, 2.2, -0.6, 0, Math.PI * 2); ctx.fill();
     // eyes: whites, amber iris, pupil, glint; track the hero while playing, drift while idle
-    const dx = state === 'play' || state === 'dead' ? clamp((p.x + p.w / 2 - camX - cx) / 400, -1, 1) : Math.sin(clock * 1.3), dy = state === 'play' ? clamp((p.y - camY - cy) / 500, -0.6, 1) : 0;
+    const dx = state === 'play' || state === 'dead' ? clamp(((p.x + p.w / 2 - camX) * zm - cx) / 400, -1, 1) : Math.sin(clock * 1.3), dy = state === 'play' ? clamp(((p.y - camY) * zm - cy) / 500, -0.6, 1) : 0;
     const look = m === 'shock' ? 0 : dx * 1.8, lookY = m === 'shock' ? 0 : dy * 1.2, lid = m === 'sus' ? 1.7 : m === 'shock' ? 5 : 3.5;
     for (const ex of [-6, 6]) {
       ctx.fillStyle = '#fff6e8'; ctx.beginPath(); ctx.ellipse(ex, -3, 4.2, shut ? 0.7 : lid, 0, 0, Math.PI * 2); ctx.fill();
@@ -4917,7 +5063,7 @@
     get ach() { return ACH; }, unlock, spice: i => SPICE.concat(SPICE_DAILY)[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; }, redeem, deal: () => dailyDeal(), endless: () => startEndless(), endlessNext: () => endlessNext(), get endlessRun() { return endless && { ...endless }; }, get tempo() { return tempo(); },
     get spiceAt() { return spiceAt; }, // tests: is a curveball scheduled for this attempt
     winNow: () => win({ x: p.x + p.w / 2, y: p.y }),
-    kill: reason => die(reason), get cheat() { return cheat; }, get starUsed() { return starUsed; }, toTitle, // tests: die of a given cause (death animations) // tests: clear the current level from where the hero stands
+    kill: reason => die(reason), get cheat() { return cheat; }, get cam() { return { x: camX, y: camY, z: zm }; }, get starUsed() { return starUsed; }, toTitle, // tests: die of a given cause (death animations) // tests: clear the current level from where the hero stands
     endNow: () => { state = 'end'; stateT = 0; fade = 1; endBurst = 0; say('You beat it. All of it. I have nothing. Go outside.'); },
     get hero() { return { x: p.x, y: p.y, tx: Math.floor((p.x + p.w / 2) / T), ty: Math.floor((p.y + p.h / 2) / T) }; },
   };
@@ -4941,7 +5087,7 @@
   { const AP = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App; if (AP) { AP.addListener('appUrlOpen', e => openLink(e && e.url)); if (AP.getLaunchUrl) AP.getLaunchUrl().then(r => { if (r && r.url) openLink(r.url); }, () => {}); } } // the app: launched by a link, or a link while running
 
   // ---------- main loop ----------
-  saverMode = store.get('saver', 'auto'); resScale = clamp(+store.get('resScale', 1) || 1, 0.45, 1); resize(); watchBattery();
+  saverMode = store.get('saver', 'auto'); camMode = ['wide', 'first'].includes(store.get('cam', 'close')) ? store.get('cam', 'close') : 'close'; resScale = clamp(+store.get('resScale', 1) || 1, 0.45, 1); resize(); watchBattery();
   // boot cover (index.html): stays until the fonts are in (max 2.5 s) so the title never flashes in a fallback font
   (() => {
     const boot = document.getElementById && document.getElementById('boot'); if (!boot || !boot.querySelector) return; // real page only (the headless tests have a stub DOM)
@@ -4968,9 +5114,9 @@
     if (hidden) return; // resumed by visibilitychange
     const menu = (state === 'title' || state === 'shop' || state === 'trophies' || state === 'end' || state === 'guide' || state === 'practice' || state === 'pause' || state === 'continue' || state === 'worldclear') && !loginCard;
     const raw = now - lastRaf; lastRaf = now; if (raw > 2 && raw < 50) rafEma += (raw - rafEma) * 0.05; // the display's real refresh interval
-    const still = state === 'pause' || (state === 'trophies' && !trophyPick) || (state === 'continue' && stateT > 1.5), want = still ? 66 : saverOn() ? (menu ? 50 : 33.3) : menu ? 33.3 : 16, n = Math.max(1, Math.round(want / rafEma)), gap = (n - 0.5) * rafEma; // a whole number of refreshes per frame: even pacing, no judder
+    const still = state === 'pause' || (state === 'trophies' && !trophyPick) || (state === 'continue' && stateT > 1.5), want = still ? 66 : saverOn() ? (menu ? 50 : 33.3) : menu ? 33.3 : saverMode === 'max' ? 0 : 16, n = Math.max(1, Math.round(want / rafEma)), gap = (n - 0.5) * rafEma; // a whole number of refreshes per frame: even pacing, no judder
     if (now - last < gap) { requestAnimationFrame(frame); return; } // menus at half rate: fewer wake-ups on the GPU
-    perfSample(now - last);
+    perfSample(now - last); if (state === 'play') fdEma += (now - last - fdEma) * 0.05; // the frame rate you are actually getting, for the settings row
     let dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (hitStop > 0) { hitStop -= dt; dt = 0; } // impact freeze, then the slow-mo
@@ -4985,7 +5131,7 @@
     // fake lag: the sim keeps running, the picture freezes
     try {
       if (lagT > 0) { lagT -= dt; if (!lagShown) { render(); drawLag(); lagShown = true; } }
-      else { const cx = camX, cy = camY; camX = lerp(camPX, camX, renderAlpha); camY = lerp(camPY, camY, renderAlpha); render(); camX = cx; camY = cy; } // the camera between sim steps: smooth scrolling at any refresh rate
+      else { const cx = camX, cy = camY, z = zm; camX = lerp(camPX, camX, renderAlpha); camY = lerp(camPY, camY, renderAlpha); zm = lerp(zmP, zm, renderAlpha); render(); camX = cx; camY = cy; zm = z; } // the camera between sim steps: smooth scrolling at any refresh rate
     } catch (e) { console.error(e); } // a bad frame must never kill the loop
     requestAnimationFrame(frame);
   }
