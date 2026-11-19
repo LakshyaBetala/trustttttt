@@ -32,13 +32,6 @@ const pit = (v, i) => { i.r = true; };
   ti.start(2, 0); assert.strictEqual(ti.lives, 0, 'moving on in the same run does not re-arm it');
   ti.start(0, 0); assert.strictEqual(ti.lives, 1, 'a new world run re-arms it');
 }
-// Delulu charging: the 10th death charges MANIFEST
-{
-  const { ti } = fresh('delulu', [['ti_rwCharge', '9']]);
-  ti.start(1, 0); assert.strictEqual(ti.manifest, 0, 'Delulu: not charged yet'); dieOnce(ti);
-  assert.ok(ti.manifest === 1 && ti.charge.rewind === 0, 'Delulu: 10 deaths charge one MANIFEST');
-  const { ti: again } = fresh('delulu', [['ti_rwReady', '1']]); again.start(3, 0); assert.strictEqual(again.manifest, 1, 'a charged MANIFEST is kept across sessions and levels');
-}
 // Daily and custom-level deaths never charge a perk
 {
   const { ti } = fresh('delulu', [['ti_rwCharge', '5']]);
@@ -67,17 +60,14 @@ const pit = (v, i) => { i.r = true; };
   assert.strictEqual(ti.state, 'play', 'GOAT: the spike hit did not kill');
   assert.ok(ti.shieldT > 0.8 && ti.lives === 0, `shield running (${ti.shieldT.toFixed(2)}s) and the life spent`);
 }
-// Delulu MANIFEST charged: a death on level 3+ rewinds one level; on level 2 it would only land on 1 (a restart), so it is kept
+// Delulu MANIFEST: the first pit of a world run throws her back out without a death; one catch per run
 {
-  const { ti } = fresh('delulu', [['ti_rwReady', '1']]);
-  ti.start(0, 0); assert.strictEqual(ti.manifest, 1, 'Delulu: a charged MANIFEST is loaded with the level');
-  ti.start(1, 0); dieOnce(ti);
-  assert.ok(ti.state === 'continue' && ti.manifest === 1 && ti.charge.rewind === 0, `level 2: normal restart, MANIFEST kept (state ${ti.state}, manifest ${ti.manifest})`);
-  ti.start(4, 0); globalThis.__tiBot = pit; let n = 0; while (n++ < 3000 && ti.state === 'play') ti.step(1); n = 0; while (n++ < 400 && (ti.state === 'dead' || ti.li !== 3)) ti.step(1);
-  globalThis.__tiBot = null;
-  assert.strictEqual(ti.li, 3, 'MANIFEST: a death on level 5 rewinds to level 4 instead of restarting the world');
-  assert.strictEqual(ti.manifest, 0, 'the rewind spent the charge');
-  dieOnce(ti); ti.start(0, 0); ti.start(1, 0); dieOnce(ti); assert.strictEqual(ti.state, 'continue', 'after a rewind, the next world run behaves normally (rewind flag cleared)');
+  const { ti } = fresh('delulu');
+  ti.start(4, 0); globalThis.__tiBot = pit; const d0 = ti.deaths; let n = 0; while (n++ < 3000 && ti.state === 'play' && !ti.starUsed) ti.step(1);
+  assert.ok(ti.starUsed && ti.deaths === d0 && ti.state === 'play', `Delulu: the first pit is not a death (used ${ti.starUsed}, state ${ti.state})`);
+  globalThis.__tiBot = null; ti.start(5, 0); assert.ok(ti.starUsed, 'it stays spent on the next level of the same run'); ti.start(0, 0); assert.ok(!ti.starUsed, 'a new world run brings it back');
+  const { ti: c } = fresh('classic'); c.start(4, 0); globalThis.__tiBot = pit; const c0 = c.deaths; n = 0; while (n++ < 3000 && c.state === 'play') c.step(1); globalThis.__tiBot = null;
+  assert.ok(c.deaths > c0 && !c.starUsed, 'Classic falls in the same pit and dies');
 }
 // Menace FEAR: a bullet passing the hero is flagged as scared (orange flinch)
 {
@@ -98,16 +88,8 @@ const pit = (v, i) => { i.r = true; };
   globalThis.__tiBot = null;
   assert.strictEqual(ti.state, 'play', 'not buried in the ad afterwards: still alive after the shield ends');
 }
-// Sigma: a saw in range lights the LOCK IN rings; the smaller hit box survives a graze that kills Classic
-{
-  const { ti } = fresh('sigma');
-  globalThis.__tiBot = globalThis.BOTS[2][2]; ti.start(ti.startOf(1) + 2, 0); ti.step(5); // W2-3 Spotter on the real route: the saw sweeps the bench you cross
-  assert.ok(!ti.lockedIn, 'nothing in range at spawn: no rings');
-  let n = 0; while (n++ < 2400 && ti.state === 'play' && !ti.lockedIn) ti.step(1);
-  assert.ok(ti.hero.x > 300, `rings came on near the saw, not at spawn (x=${Math.round(ti.hero.x)})`);
-  globalThis.__tiBot = null;
-  assert.ok(ti.lockedIn, 'Sigma LOCK IN rings came on with the saw in range');
-}
+// Sigma has no ability any more: it is a look
+{ const { ti } = fresh('sigma'); ti.start(4, 0); assert.ok(!ti.lockOn && ti.lives === 0 && ti.manifest === 0, 'Sigma: no perk of any kind'); }
 // a solver bot that reacts `lag` steps late (an imprecise player); returns true when it died
 const lagged = (ti, i, lag) => {
   const bot = globalThis.BOTS[ti.worldOf(i) + 1][ti.subOf(i)], cur = { l: false, r: false, j: false, jPressed: false }, buf = [];
@@ -115,15 +97,6 @@ const lagged = (ti, i, lag) => {
   const d0 = ti.deaths; ti.start(i, 0); let n = 0; while (n++ < 120 * 30 && ti.state === 'play' && ti.li === i) ti.step(1);
   globalThis.__tiBot = null; return ti.deaths > d0;
 };
-// Sigma LOCK IN: W1-5 at a 3-step reaction delay is a graze death; after 5 deaths on that level the same run survives
-{
-  const { ti } = fresh('sigma');
-  for (let k = 1; k <= 5; k++) { assert.ok(!ti.lockOn, `not locked in after ${k - 1} deaths`); assert.ok(lagged(ti, 4, 3), `death ${k}: the graze kills before LOCK IN`); }
-  assert.ok(ti.lockOn && ti.lockDeaths[4] === 5, 'LOCKED IN after 5 deaths on W1-5');
-  assert.ok(!lagged(ti, 4, 3), 'LOCKED IN: the same graze now misses');
-  ti.start(5, 0); assert.ok(!ti.lockOn, 'lock-in is per level: W1-6 starts unlocked');
-  const { ti: c } = fresh('classic'); for (let k = 0; k < 6; k++) assert.ok(lagged(c, 4, 3), 'Classic never locks in');
-}
 // Rizz CHARM: the W1-6 chaser starts exactly half a second later; cannons fire 1.2× slower
 {
   const delayOf = id => { const { ti } = fresh(id); globalThis.__tiBot = globalThis.BOTS[1][5]; ti.start(5, 0); ti.step(1); globalThis.__tiBot = null; assert.ok(ti.chaser, `${id}: W1-6 has a chaser`); return ti.chaser.delay; };
@@ -175,11 +148,6 @@ for (const id of ['classic', 'npc', 'ohio']) {
 {
   const { ti } = require('./load.js')({ storage: new Map([['ti_aura', '2000'], ['ti_unlocked', '5']]) });
   ti.buy('goat'); ti.start(0, 0); assert.strictEqual(ti.lives, 1, 'GOAT bought: halo on the first run');
-  ti.buy('delulu'); ti.start(1, 0); assert.strictEqual(ti.manifest, 1, 'Delulu bought: MANIFEST charged right away');
-}
-// clearing a world does not hand out free charges
-{
-  const { ti } = fresh('delulu'); ti.worldClear(ti.startOf(1) - 1); ti.start(ti.startOf(1) + 2, 0); assert.strictEqual(ti.manifest, 0, 'no refill on a world clear: MANIFEST is earned by deaths');
 }
 // the premium extras draw without errors: Menace's lie detector near fake doors / floors, GOAT's slow-mo save
 {

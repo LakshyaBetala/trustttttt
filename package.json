@@ -7,7 +7,7 @@
     "test": "test"
   },
   "scripts": {
-    "test": "node test/levels.test.js && node test/custom.test.js && node test/economy.test.js && node test/run.js && node test/run.js --daily && node test/perks.test.js && node test/achievements.test.js && node test/flow.test.js && node test/money.test.js && node test/curveball.test.js && node test/climb.test.js && node test/gauntlet.test.js && node test/boss.test.js",
+    "test": "node test/levels.test.js && node test/custom.test.js && node test/economy.test.js && node test/run.js && node test/run.js --daily && node test/perks.test.js && node test/achievements.test.js && node test/flow.test.js && node test/money.test.js && node test/curveball.test.js && node test/climb.test.js && node test/gauntlet.test.js && node test/boss.test.js && node test/owner.test.js",
     "release": "node scripts/release.js",
     "web": "node scripts/web.js"
   },

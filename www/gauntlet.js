@@ -172,6 +172,141 @@
         tick: (s, v, G) => { if (!s.a && v.cx >= (x + 2.2) * T) { s.a = 1; G.spikes(x + 4, x + 5, 12); } },
         bot: (v, i) => J(v, i, x + 2.3, x + 3.2) };
     },
+    // A button wired to a crusher: the cable runs to where it will fall. 0: a wall too high to jump stands ahead, and the crusher lands
+    // between you and it. It is your step up: press, get out from under it, climb it. 1: it slams down behind you and that is all.
+    press(x, k, id) {
+      const a = id('a');
+      if (k) return { w: 10, lethal: 0, hazards: [{ ...btn(x + 5, a), cable: [x + 2.5, 0] }], onButton: (s, n, G) => G.crusher((x + 2.5) * T, 0.5), bot: () => {} };
+      return { w: 16, lethal: 1, hazards: [{ ...btn(x + 5, a), cable: [x + 9, 0] }], map: m => m.fill(x + 10, x + 10, 9, 12, '#'),
+        onButton: (s, n, G) => { G.crusher((x + 9) * T, 0.6, true); G.say('step back. or do not. your call.'); },
+        bot: (v, i, s) => { const b = hz(v, a); if (b && b.down && !s.go) { if (v.cx > (x + 6.3) * T) left(i); else stop(i); s.n = (s.n || 0) + 1; if (s.n > 170) s.go = 1; } if (s.go) { J(v, i, x + 6.2, x + 7.2); J(v, i, x + 7.7, x + 9.9); } } };
+    },
+    // A button wired to a bomb at the foot of a wall. Here the bomb is the key: it takes the wall down. Stand outside its circle.
+    blastdoor(x, k, id) {
+      const a = id('a');
+      return { w: 16, lethal: 1, hazards: [{ ...btn(x + 4, a), cable: [x + 9.6, 12.6] }], map: m => m.fill(x + 10, x + 10, 9, 12, '#'),
+        onButton: (s, n, G) => { G.boom(x + 10, 11, 2.4, 1.1); G.later(1.1, () => G.collapse(x + 10, x + 10, 9, 12)); G.say('that wall was load-bearing. stand back.'); },
+        bot: (v, i, s) => { const b = hz(v, a); if (b && b.down && !s.go) { if (v.cx > (x + 6.4) * T) left(i); else stop(i); s.n = (s.n || 0) + 1; if (s.n > 165) s.go = 1; } } };
+    },
+    // A button wired to an iron ball on the far side of a wall. The ball takes the wall down and keeps coming: jump it.
+    smash(x, k, id) {
+      const a = id('a'), b = id('b');
+      return { w: 18, lethal: 0, hazards: [{ ...btn(x + 4, a), cable: [x + 16.5, 12.6] }], map: m => m.fill(x + 10, x + 10, 9, 12, '#'),
+        onButton: (s, n, G) => { s.on = 1; G.hazard({ type: 'roll', x0: x + 17, x1: x + 0.5, y: 13, speed: 9, gap: 99, id: b }); G.say('incoming. it is on your side. mostly.'); },
+        tick: (s, v, G) => { if (s.on && !s.br) { const h = hz(v, b); if (h && h.x > -900 && h.x < (x + 11.4) * T) { s.br = 1; G.collapse(x + 10, x + 10, 9, 12); } } },
+        bot: (v, i, s) => { const h = hz(v, b), d = hz(v, a); if (d && d.down && !s.go) { if (v.cx > (x + 7) * T) left(i); else stop(i); if (h && h.x > -900 && h.x - v.cx < 1.5 * T && v.onGround) { i.jPressed = true; s.go = 1; } } } };
+    },
+    // A bridge of glass over a long drop. The panes are only there while they are lit, and they flicker before they go: wait at the edge for
+    // them to come on, then cross in one go. 1: with a pillar in the middle that looks like a place to rest and sinks if you do.
+    glass(x, k, id) {
+      const far = k ? 11 : 10, q = { w: far + 4, lethal: 1, map: m => { m.pit(x + 3, x + far); m.fill(x + 3, x + far, 13, 13, 'w'); if (k) m.fill(x + 7, x + 8, 13, 17, '#'); } };
+      if (k) q.tick = (s, v, G, dt) => { if (v.onGround && v.tx >= x + 7 && v.tx <= x + 8) s.on = 1; if (s.on && (s.n || 0) < 5) { s.t = (s.t || 0) + dt; if (s.t > 0.3) { s.t = 0; G.set(x + 7, x + 8, 13 + (s.n || 0), '.'); s.n = (s.n || 0) + 1; } } };
+      q.bot = (v, i, s) => { if (s.go) return; if (v.cx >= (x + 2.3) * T) stop(i); if (v.cx >= (x + 1.5) * T) { if (v.win && s.off) s.go = 1; if (!v.win) s.off = 1; } }; // go only on a light that came on while he stood there: a full lit spell ahead of him
+      return q;
+    },
+    // Coins. They all look the same. 0: an arc of real ones over a pit: they are the jump. 1: the same arc over flat floor, and spikes
+    // come up where it sets you down: leave them, walk under. 2: fakes at walking height: they pop and nothing happens. 3: one real coin
+    // that is also a bomb's trigger: the circle shows, keep moving.
+    coin(x, k, id) {
+      const c = (cx, cy, n, fake) => ({ type: 'coin', x: cx, y: cy, id: id(n), fake }), arc = [c(x + 4, 10.1, 'a'), c(x + 5.5, 8.7, 'b'), c(x + 7, 9.3, 'c')];
+      if (k === 0) return { w: 12, lethal: 0, map: m => m.pit(x + 4, x + 7), hazards: arc, bot: (v, i) => J(v, i, x + 3, x + 3.9) };
+      if (k === 1) return { w: 14, lethal: 0, hazards: arc, bot: () => {},
+        tick: (s, v, G) => { if (!s.a && !v.onGround && v.cx > (x + 2.4) * T && v.cx < (x + 6) * T && v.cy < 12 * T) { s.a = 1; G.spikes(x + 8, x + 11, 12); G.say('for three coins? really?'); } } };
+      if (k === 2) return { w: 10, lethal: 0, hazards: [c(x + 4, 11.9, 'a', true), c(x + 5.5, 11.9, 'b', true), c(x + 7, 11.9, 'c', true)], bot: () => {} };
+      if (k === 3) return { w: 12, lethal: 0, hazards: [c(x + 5, 11.9, 'a')], onButton: (s, n, G) => { G.boom(x + 5, 12, 2.2, 0.7); G.say('that one was a deposit.'); }, bot: () => {} };
+      // 4: a pit far too wide to jump, coins hanging over it. The last one is solid: it is the stepping stone. Land on it, jump off it.
+      return { w: 15, lethal: 0, map: m => m.pit(x + 4, x + 10), hazards: [c(x + 5, 10.2, 'a'), c(x + 6.5, 9.3, 'b'), { type: 'coin', x: x + 8, y: 11, id: id('c'), solid: 1 }],
+        bot: (v, i) => { J(v, i, x + 3.5, x + 3.95); J(v, i, x + 8, x + 9.3); } };
+    },
+    // A wall like the others: four tiles tall, too high to jump, and nothing to open it with. It is not a wall. Run at it. 1: the same,
+    // with a button in front whose cable runs to the wall. The button is the trap (a crusher, on the button); the wall still just breaks.
+    softwall(x, k, id) {
+      const q = { w: 12, lethal: 0, map: m => m.fill(x + 7, x + 7, 9, 12, '#'), bot: () => {},
+        tick: (s, v, G) => { if (!s.b && v.cx > (x + 7) * T - 16 && v.cx < (x + 8) * T && v.cy > 8.5 * T) { s.b = 1; G.collapse(x + 7, x + 7, 9, 12); G.say('oh. that one was drywall.'); } } };
+      if (k) { q.hazards = [{ ...btn(x + 3, id('a')), cable: [x + 6.6, 12.6] }]; q.onButton = (s, n, G) => G.crusher((x + 3.5) * T, 0.5); }
+      return q;
+    },
+    // A chain. The first button lets a rubber ball go from behind you. The second button sits between two spikes, where you would not
+    // stand, and the ball rolls over it: that one builds the bridge. Press, hop the ball, wait for the bridge.
+    domino(x, k, id) {
+      const a = id('a'), b = id('b'), r = id('r');
+      return { w: 22, lethal: 0, map: m => { m.spikes(x + 7, x + 7); m.spikes(x + 9, x + 9); m.pit(x + 12, x + 18); },
+        hazards: [{ ...btn(x + 3, a), cable: [x - 1.5, 12.6] }, { ...btn(x + 8, b), cable: [x + 12, 12.6] }],
+        onButton: (s, n, G) => { if (n === 'a') { G.hazard({ type: 'roll', lethal: false, x0: x - 2, x1: x + 11, y: 13, speed: 8, gap: 99, id: r }); G.say('it is rubber. it only wants the other button.'); } else G.set(x + 12, x + 18, 13, '#'); },
+        bot: (v, i, s) => { const p1 = hz(v, a), p2 = hz(v, b), h = hz(v, r);
+          if (p1 && p1.down && !(p2 && p2.down)) { if (v.cx > (x + 5) * T) left(i); else stop(i); if (h && h.x > -900 && h.x < v.cx && v.cx - h.x < 1.4 * T && v.onGround) i.jPressed = true; }
+          if (p2 && p2.down) J(v, i, x + 5.6, x + 6.4); } };
+    },
+    // A bed of spikes too wide to jump, and a button wired to a crusher above the middle of it. The crusher is the island: press, let it
+    // land in the spikes, jump on to it, jump off the far side.
+    island(x, k, id) {
+      const a = id('a');
+      return { w: 17, lethal: 1, hazards: [{ ...btn(x + 3, a), cable: [x + 10, 0] }], map: m => m.spikes(x + 6, x + 12),
+        onButton: (s, n, G) => { G.crusher((x + 10) * T, 0.6, true); G.say('you are welcome. this once.'); },
+        bot: (v, i, s) => { const b = hz(v, a); if (b && b.down && !s.go) { if (v.cx > (x + 4.6) * T) left(i); else stop(i); s.n = (s.n || 0) + 1; if (s.n > 170) s.go = 1; } if (s.go) { J(v, i, x + 4.8, x + 5.7); J(v, i, x + 9.3, x + 10.9); } } };
+    },
+    // A button, a low roof and a bed of spikes too wide to jump. The button turns gravity over for a moment: you fall up, walk along the
+    // roof over the spikes, and come down on the far side. Keep walking: stop, and you come down in the middle.
+    flipwalk(x, k, id) {
+      return { w: 20, lethal: 0, hazards: [{ ...btn(x + 3, id('a')), again: 1 }], map: m => { m.fill(x, x + 17, 7, 8, '#'); m.spikes(x + 6, x + 12); }, // the button pops back up: come down on the wrong side and you can press it again
+        onButton: (s, n, G) => { s.up = (s.up || 0) + 1; const mine = s.up; G.gravity(-1); G.later(1.25, () => { if (s.up === mine) { s.up = 0; G.gravity(1); } }); G.say('up is a suggestion. keep walking.'); },
+        tick: (s, v, G) => { if (s.up && v.cx < (x + 0.8) * T) { s.up = 0; G.gravity(1); } }, bot: () => {} }; // walk back off the end of the roof and gravity returns at once: you land where you started, not in the sky
+    },
+    // A button that stretches you to twice your height for three seconds, and a laser ahead that you were walking under all along.
+    // Tall, your head is in it. Jump the button, or wait until you are yourself again.
+    stretch(x, k, id) {
+      return { w: 17, lethal: 1, hazards: [btn(x + 3, id('a')), beam(x + 9, 10.9, x + 13, 10.9, {})],
+        onButton: (s, n, G) => { G.tall(3); G.say('you look taller. it suits you. mind your head.'); }, bot: (v, i) => J(v, i, x + 1.6, x + 2.4) };
+    },
+    // Three saws hang still, just above your head, and a button sits on the floor under the middle one. The button does nothing. The
+    // habit of hopping buttons is the trap: jump here and you are in the saws. Walk.
+    wake(x, k, id) {
+      const saw = (sx, n) => ({ type: 'saw', x0: sx, y0: 10.3, x1: sx, y1: 10.3, speed: 1, id: id(n) });
+      return { w: 14, lethal: 0, hazards: [saw(x + 5, 'a'), saw(x + 7.5, 'b'), saw(x + 10, 'c'), btn(x + 7, id('z'))], onButton: (s, n, G) => G.say('that one does nothing. honestly.'), bot: () => {} };
+    },
+    // Something heavy hangs over the path, shaking, and does not fall. Everything so far says: wait for it. The floor you are waiting on
+    // cracks and goes. Here the answer is to keep moving: it only comes down long after you have gone under it.
+    crack(x, k, id) {
+      return { w: 14, lethal: 0, bot: () => {},
+        tick: (s, v, G, dt) => {
+          if (!s.a && v.cx > (x + 0.5) * T) { s.a = 1; G.crusher((x + 9) * T, 9); }
+          s.t = v.onGround && Math.abs(v.vx) < 25 && v.cx > (x + 1.5) * T && v.cx < (x + 7.5) * T ? (s.t || 0) + dt : 0;
+          if (s.t > 0.55 && !(s.c > 0)) { const tx = v.tx; s.c = 1.2; G.set(tx - 1, tx + 1, 13, 'C'); G.later(0.3, () => G.collapse(tx - 1, tx + 1, 13, 17)); G.say('still waiting? ok.'); }
+          if (s.c > 0) s.c -= dt;
+        } };
+    },
+    // A strip of pink gum with a tripwire in the middle of it. You cannot jump while you stand on gum, so you cannot hop the wire from
+    // there. The gum is the floor you never touch: jump from before it and clear the whole strip.
+    gum(x, k, id) {
+      return { w: 14, lethal: 1, hazards: [{ type: 'gum', x0: x + 4, x1: x + 8, y: 13, id: id('g') }, beam(x + 5.6, 12.55, x + 7.4, 12.55, { id: id('a') })], bot: (v, i) => J(v, i, x + 3.4, x + 3.95) };
+    },
+    // A pit far too wide to jump, with a fan at the bottom. 0: it is running. Jumping into the pit looks like the end, and is the way: it
+    // carries you across. 1: it is off, and the button before the pit, the kind you have learned to hop, is what starts it.
+    fan(x, k, id) {
+      const f = on => ({ type: 'fan', x: x + 5, y: 17, w: 6, h: 6.5, on, id: id(on ? 'f' : 'o') }), q = { w: 16, lethal: 0, map: m => m.pit(x + 4, x + 11), hazards: [f(!k)], bot: (v, i) => J(v, i, x + 3.4, x + 3.95) };
+      if (k) { q.hazards.push(btn(x + 1, id('a'))); q.onButton = (s, n, G) => { G.remove(id('o')); G.hazard(f(true)); G.say('fine. the fan is on. this once.'); }; }
+      return q;
+    },
+    // A crate. 0: a laser gate that only stays off while its button is held down. Stand on the button and it opens; step off and it shuts.
+    // The crate holds it for you: push it along until the stop, hop over both. 1: a wall too high to jump. Push the crate to its foot,
+    // climb the crate, jump the wall.
+    crate(x, k, id) {
+      const a = id('a'), z = id('z'), q = { w: 16, lethal: 1 };
+      q.tick = (s, v, G) => { if (!s.c && v.cx > (x - 6) * T) { s.c = 1; G.crate(x + 4, 12); } if (!k) { const b = hz(v, a), on = !!(b && b.down); if (on && !s.off) { s.off = 1; G.remove(z); } else if (!on && s.off) { s.off = 0; G.hazard(beam(x + 12.5, 8, x + 12.5, 13, { id: z })); } } };
+      q.bot = (v, i) => { if (v.onGround && Math.abs(v.vx) < 20 && v.cx > (x + (k ? 8.3 : 6.4)) * T && v.cx < (x + (k ? 10 : 7.3)) * T) i.jPressed = true; };
+      if (k) q.map = m => m.fill(x + 10, x + 10, 9, 12, '#');
+      else { q.map = m => m.fill(x + 8, x + 8, 12, 12, '#'); q.hazards = [{ ...btn(x + 7, a), again: 1 }, beam(x + 12.5, 8, x + 12.5, 13, { id: z })]; }
+      return q;
+    },
+    // Icicles you cannot see. They hang under a roof and only show, trembling and dripping, when you are almost under them; then they fall.
+    // 0: four in a row. Keep running and each one lands behind you; hesitate and one lands on you. 1: one hangs over the spot where you
+    // would wait for the glass bridge. Stop a step short when you hear it crack, let it fall, then go and wait.
+    ice(x, k, id) {
+      const drop = (dx, n, dud) => ({ type: 'drop', x: dx, y: 8, id: id(n), dud });
+      if (!k) return { w: 16, lethal: 0, map: m => m.fill(x + 2, x + 13, 7, 7, '#'), hazards: [drop(x + 4, 'a'), drop(x + 6, 'b', 1), drop(x + 8, 'c'), drop(x + 10, 'd'), drop(x + 12, 'e', 1)], bot: () => {} };
+      return { w: 15, lethal: 1, map: m => { m.fill(x, x + 3, 7, 7, '#'); m.pit(x + 4, x + 11); m.fill(x + 4, x + 11, 13, 13, 'w'); }, hazards: [drop(x + 3, 'a')],
+        bot: (v, i, s) => { if (s.go) return; if (!s.w) { if (v.cx >= (x + 1.9) * T) { stop(i); s.n = (s.n || 0) + 1; if (s.n > 80) s.w = 1; } return; } if (v.cx >= (x + 3.3) * T) stop(i); if (v.cx >= (x + 2.5) * T) { if (v.win && s.off) s.go = 1; if (!v.win) s.off = 1; } } };
+    },
     // A wall of spikes with a window. From the front and low: walk. From the front and high: jump. From behind: jump when it arrives.
     walls(x, k, id) {
       const win = k ? [8, 11] : [11, 12], q = { w: 20, lethal: k ? 1 : 0, ceil: 1 };
@@ -189,6 +324,7 @@
     else if (e === 2) { q.tick = (s, v, G) => { if (!s.a && v.cx > (dx - 2.2) * T) { s.a = 1; G.killPortal(pi()); G.addPortal(dx - 7, 12); G.say('wrong door. the real one is behind you. obviously.'); } }; q.bot = (v, i, s) => { if (v.cx > (dx - 2.2) * T) s.back = 1; if (s.back) left(i); }; }
     else if (e === 3) { q.tick = (s, v, G) => { if (!s.a && v.cx > (dx - 3.2) * T) { s.a = 1; G.killPortal(pi()); G.boom(dx, 12, 2.7, 0.55); G.later(0.6, () => G.addPortal(dx + 6, 12)); } }; q.bot = (v, i, s) => { if (v.cx > (dx - 3.1) * T && !s.go) { stop(i); s.n = (s.n || 0) + 1; if (s.n > 70) s.go = 1; } }; }
     else if (e === 4) { q.nodoor = 1; q.hazards = [{ ...btn(dx - 5, 'x:hold'), again: 1 }]; q.tick = (s, v, G, dt) => { const on = v.onGround && Math.abs(v.cx - (dx - 4.5) * T) < 18; s.t = on ? (s.t || 0) + dt : 0; if (!s.a && s.t > 1.1) { s.a = 1; G.addPortal(dx, 12); G.say('…ok. you waited. fine.'); } }; q.bot = (v, i, s) => { if (v.cx > (dx - 4.6) * T && !s.go) { stop(i); s.n = (s.n || 0) + 1; if (s.n > 150) s.go = 1; } }; }
+    else if (e === 5) q.tick = (s, v, G) => { if (!s.a && v.cx > (dx - 1.3) * T) { s.a = 1; G.card('LEVEL CLEARED ✓', 'jk.'); G.warp(dx - 10, 12); G.say('you believed a checkmark. in this game.'); } };
     return q;
   }
 
@@ -228,6 +364,7 @@
       hazards: all.flatMap(q => q.hazards || []),
       tick(s, v, G, dt) { for (const q of all) if (q.tick) q.tick(s[q.n] || (s[q.n] = {}), v, G, dt); },
       onButton: route('onButton'), onTele: route('onTele'),
+      roast(cx) { const q = parts.find(q => cx >= (q.x0 - 1.5) * T && cx < (q.x0 + q.w + 2.5) * T), r = q && ROAST[q.name + q.k]; if (!r) return null; q.died = (q.died || 0) + 1; return q.died <= 2 ? r[q.died - 1] : null; }, // the first two deaths at a trap get that trap's own two lines; after that his usual (spoken) ones
       onExit: base && !walk ? (s, G, q) => { if (s.ext) return false; q.dead = true; begin(G); G.warp(x0 + 2, 12); G.say(line); return true; } : null,
       bot(v, i, s) {
         const st = s.bot || (s.bot = {}); i.l = false; i.r = true; i.j = true; i.jPressed = false;
@@ -241,121 +378,152 @@
   }
 
   // ---- which traps go where. Fixed lists, written by a seeded shuffle: the same for every player, every time ----
-  const LETHAL = [['btn', 2], ['btn', 4], ['beam', 0], ['beam', 1], ['beam', 2], ['beam', 3], ['size', 0], ['size', 2], ['pillar', 1], ['saw', 2], ['saw', 3], ['saw', 4], ['boost', 0], ['bridge', 0], ['roll', 1], ['tele', 0], ['fakedoor', 0], ['crush', 0], ['collapse', 0], ['spikes', 0], ['walls', 1], ['walls', 2]];
-  const HONEST = [['btn', 0], ['btn', 1], ['btn', 3], ['size', 1], ['pillar', 0], ['saw', 0], ['saw', 1], ['bar', 0], ['tele', 1], ['walls', 0], ['stones', 0], ['stones', 2]];
+  const LETHAL = [['btn', 2], ['btn', 4], ['beam', 0], ['beam', 1], ['beam', 2], ['beam', 3], ['size', 0], ['size', 2], ['pillar', 1], ['saw', 2], ['saw', 3], ['saw', 4], ['boost', 0], ['bridge', 0], ['roll', 1], ['tele', 0], ['fakedoor', 0], ['crush', 0], ['collapse', 0], ['spikes', 0], ['walls', 1], ['walls', 2], ['press', 0], ['blastdoor', 0], ['glass', 0], ['glass', 1], ['island', 0], ['stretch', 0], ['gum', 0], ['crate', 0], ['crate', 1], ['ice', 1]];
+  const HONEST = [['btn', 0], ['btn', 1], ['btn', 3], ['size', 1], ['pillar', 0], ['saw', 0], ['saw', 1], ['bar', 0], ['tele', 1], ['walls', 0], ['stones', 0], ['stones', 2], ['press', 1], ['smash', 0], ['coin', 0], ['coin', 1], ['coin', 2], ['coin', 3], ['softwall', 0], ['softwall', 1], ['domino', 0], ['flipwalk', 0], ['coin', 4], ['wake', 0], ['crack', 0], ['fan', 0], ['fan', 1], ['ice', 0]];
+  const ROAST = {
+    btn0: ['you jumped the one helpful button. trust issues: achieved.', 'the bridge was a gift. you declined.'], btn1: ['the circle was RIGHT THERE. it has a radius and everything.', 'you stood in the red circle. on purpose?'],
+    btn2: ['buttons are friends. that one was a frenemy.', 'it drops the floor. it literally only does that.'], btn3: ['one button. one laser. you chose laser.', 'the off switch was on the floor. like your run.'],
+    btn4: ['it moved. you did not adapt.', 'chase the button, unc. cardio.'], beam0: ['lasers have a schedule. you have none.', 'patience diff.'], beam1: ['shin height. you have shins.', 'tripped on light. new low.'],
+    beam2: ['it came down. you were under it. math.', 'look up sometimes.'], beam3: ['one gate you can do. two, apparently not.', 'the pocket between them was safe. was.'],
+    size0: ['wrong size for that laser. small goes under. big does not.', 'the buttons were labelled by vibes. you guessed vibes wrong.'], size2: ['the bridge said "max load: not you".', 'heavy is the head. and everything under it.'],
+    pillar0: ['it sinks. you waited to make sure.', 'you stood there like it was a bus stop.'], pillar1: ['you trusted a pillar. in THIS game.', 'that pillar was a suggestion.'],
+    saw0: ['it does nothing. you still lost to it.', 'the harmless one. iconic.'], saw1: ['up, down, up, down. you: in.', 'timing diff.'], saw2: ['it revved. that was the warning. that was all of it.', 'you heard it start. you stayed.'],
+    saw3: ['it landed where you were going. it reads your mind. short read.', 'stop. let it land. go. three steps.'], saw4: ['it explodes. the circle told you. the circle never lies.', 'saw AND bomb. i spoil you.'],
+    roll1: ['"behind you" was not a joke.', 'i said behind you. i even said "really".'], tele0: ['you took the pad. the pad took you to spikes. fair trade.', 'portals are not a taxi.'],
+    boost0: ['speed boost. straight into the spikes. efficient.', 'you pressed "go faster" in a spike zone.'], bridge0: ['the land was coming. you could not wait two seconds.', 'stand still: bridge. jump: funeral.'],
+    stones0: ['those were the honest ones. the HONEST ones.', 'land, jump, land, jump. you did land, fall.'], stones2: ['the stone moved. stones do that now.', 'you jumped early. it left early. you two should talk.'],
+    fakedoor0: ['wrong portal. the other one. no, the other other one.', 'two portals. you picked with your heart.'], crush0: ['shadow on the floor. thing in the sky. you connected zero dots.', 'it fell where you would be. you were.'],
+    collapse0: ['it cracked first. cracks are a hint.', 'jump from the solid bit. the SOLID bit.'], spikes0: ['the spikes moved closer. they missed you.', 'jump earlier. they like to meet you halfway.'],
+    walls0: ['you jumped. into a wall of spikes you could walk under.', 'low window. low effort. still no.'], walls1: ['i said JUMP. three times.', 'the window was up there. you were down here.'], walls2: ['from behind. again. you never learn and i love that.', 'check your six. you have a six.'],
+    press0: ['you stood under it. the thing with teeth. under it.', 'step back. let it land. climb it. it is furniture.'], blastdoor0: ['the bomb opens the wall. it does not need your help.', 'stand back means back.'],
+    smash0: ['the ball was on your team. you lost to your own teammate.', 'jump the ball. it is a ball.'], glass0: ['the glass was off. it flickers first. it literally warns you.', 'wait for the light. then go. two steps.'],
+    glass1: ['you stopped on the pillar for a little rest. rest in peace.', 'do. not. stop.'], coin0: ['the coins were the jump. you ignored free directions.', 'follow the money. for once.'],
+    coin1: ['for three coins. worth nothing. i checked.', 'coins over flat ground. think about it. take your time.'], coin3: ['that coin had a fuse. most do not. that one did.', 'you stood there admiring your +0.'],
+    coin4: ['that coin holds your whole weight. you gave it none.', 'the pit is too wide. the coin is the plan.'], softwall1: ['you pressed it and WAITED. good student. wrong school.', 'the wall was drywall. the button was the trap. plot twist.'],
+    domino0: ['it is rubber. it wanted the button. you got in its way.', 'press, hop, wait. the ball does the hard part.'], island0: ['seven tiles of spikes and you jumped. respect. no.', 'the crusher is the island. the holiday is in the middle.'],
+    flipwalk0: ['you stopped on the ceiling. gravity came back. you met.', 'up is a suggestion. stopping is not.'], stretch0: ['you got taller and walked into a laser you used to fit under.', 'mind. your. head.'],
+    wake0: ['you hopped a button that does nothing, into three saws. generational.', 'walk. just walk. it is free.'], crack0: ['you waited for it to fall. the floor got bored first.', 'it is never coming down. the floor is.'],
+    gum0: ['you cannot jump on gum. you tried. bold.', 'jump BEFORE the pink. clear all of it.'], fan0: ['the fan carries you. you do have to get on.', 'into the pit. yes. on purpose. trust the wind, not me.'],
+    crate0: ['the gate shuts when you step off. if only something heavy could stand there for you.', 'push the box. the box wants the button.'], crate1: ['a wall. a box. you have seen stairs before, surely.', 'push it to the wall. stand on it. revolutionary.'],
+    ice0: ['you stopped. under the ice. the invisible, dripping ice.', 'they only fall on people who think about it.'], ice1: ['you heard it crack and kept walking to your usual waiting spot.', 'stop one step early. let it fall. then wait.'],
+    fan1: ['the fan was off. the button starts it. you hopped the button. of course you did.', 'that one button was the good guy.'],
+  };
   const SAY = ['oh. you thought that was the level.', 'the door left. follow it. everything on the way is safe.', 'it keeps going. press every button. buttons are friends.', 'door moved. not far. the lasers are decorative.', 'you are doing great. that is why i made it longer.', 'that was the lobby. the level starts now.'];
   const rng = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   // Which lethal traps a world may use (the honest ones are always allowed). World 1: the ones you can read at a glance. Each world adds harder ones.
-  const FROM = { btn: [0, 0, 0, 0, 2], beam: [0, 0, 2, 2], size: [1, 9, 1], pillar: [9, 0], saw: [9, 9, 1, 0, 2], boost: [2], bridge: [0], roll: [9, 1], bar: [0], tele: [0], fakedoor: [0], crush: [0], collapse: [0], spikes: [0], walls: [9, 1, 2], stones: [0, 0, 0] }; // FROM[name][k] = first world (0-4) it appears in
+  const FROM = { btn: [0, 0, 0, 0, 2], beam: [0, 0, 2, 2], size: [1, 9, 1], pillar: [9, 0], saw: [9, 9, 1, 0, 2], boost: [2], bridge: [0], roll: [9, 1], bar: [0], tele: [0], fakedoor: [0], crush: [0], collapse: [0], spikes: [0], walls: [9, 1, 2], stones: [0, 0, 0], press: [0, 0], blastdoor: [0], smash: [0], glass: [0, 0], coin: [0, 0, 0, 0, 0], softwall: [0, 0], domino: [0], island: [0], flipwalk: [0], stretch: [0], wake: [0], crack: [0], gum: [0], fan: [0, 0], crate: [0, 0], ice: [0, 0] }; // FROM[name][k] = first world (0-4) it appears in
   // A mixture, fixed per level: one in five is short (one or two traps), one in four is long (two more than usual), the rest are
   // 4 traps in World 1 rising to 6 in World 5. At most two honest ones, never two of a kind in a row.
   // Every world by hand. A new idea in each of a world's first levels, then they are combined; short and long mixed; the same prop with a
   // different answer sits near its twin; the door endings get meaner. A level not listed here falls back to the seeded shuffle below.
   const HAND = {
-    '0:0': [[['saw', 0]], 1],                                                                             // a saw that does nothing, a door that takes one step back
-    '0:1': [[['btn', 0], ['btn', 2]], 0],                                                                 // the first button is your friend. the second is not
-    '0:2': [[['beam', 1], ['spikes', 0]], 0],                                                             // a tripwire; spikes that are not where they were
-    '0:3': [[['btn', 0], ['saw', 0], ['btn', 1], ['collapse', 0], ['beam', 1], ['pillar', 0]], 1],        // long: everything so far, and a bomb you can outrun
+    '0:0': [[['coin', 0], ['softwall', 0]], 1],                                                                             // a saw that does nothing, a door that takes one step back
+    '0:1': [[['coin', 1], ['press', 1]], 0],                                                                 // the first button is your friend. the second is not
+    '0:2': [[['press', 1], ['coin', 0], ['spikes', 0]], 0], // a button drops a crusher behind you (nothing happens); a tripwire; spikes that are not where they were
+    '0:2x': [[['beam', 1], ['spikes', 0]], 0],                                                             // a tripwire; spikes that are not where they were
+    '0:3': [[['wake', 0], ['coin', 4]], 0],        // long: everything so far, and a bomb you can outrun
     '0:4': [[['tele', 1], ['tele', 0]], 0],                                                               // the pad you must take, then the pad you must not
-    '0:5': [[['stones', 0], ['crush', 0], ['saw', 3], ['fakedoor', 0]], 0],                               // honest stones; things that fall where you would have been
-    '0:6': [[['pillar', 0], ['pillar', 1], ['btn', 2], ['beam', 0], ['bar', 0], ['stones', 2]], 2],      // long: the pillar that sinks, the pillar that is not there, the stone that moves
-    '0:7': [[['fakedoor', 0]], 3],                                                                        // short: a door that is not the door, and a door that blows up
+    '0:5': [[['crack', 0], ['glass', 0]], 0],                               // honest stones; things that fall where you would have been
+    '0:6': [[['pillar', 0], ['coin', 1], ['press', 0], ['softwall', 1], ['crate', 0]], 2], // the pillar that sinks, the pillar that is not there; and the crusher again, where running on is what kills you
+    '0:6x': [[['pillar', 0], ['pillar', 1], ['btn', 2], ['beam', 0], ['bar', 0], ['stones', 2]], 2],      // long: the pillar that sinks, the pillar that is not there, the stone that moves
+    '0:7': [[['softwall', 1], ['blastdoor', 0]], 0],                                                                        // short: a door that is not the door, and a door that blows up
     '0:8': [[['btn', 3], ['btn', 1], ['btn', 2], ['beam', 1]], 0],                                        // three buttons in a row, three meanings
     '0:9': [[['saw', 0], ['saw', 3], ['crush', 0], ['collapse', 0], ['tele', 0], ['bridge', 0]], 4],      // long: wait for the land to come to you; wait for the door too
-    '0:10': [[['beam', 0], ['saw', 1], ['btn', 2], ['pillar', 1]], 0],
-    '0:11': [[['bar', 0], ['spikes', 0], ['fakedoor', 0], ['tele', 1]], 2],
-    '0:12': [[['bridge', 0], ['stones', 2]], 0],                                                          // short: do not jump; then jump late
+    '0:10': [[['flipwalk', 0], ['ice', 0], ['island', 0], ['stretch', 0]], 5], // a gate, a bridge of glass, the button that drops the floor, the bomb that opens the wall
+    '0:11': [[['domino', 0], ['island', 0]], 2],
+    '0:12': [[['fan', 0], ['stones', 2]], 0],                                                          // short: do not jump; then jump late
     '0:13': [[['btn', 0], ['beam', 0], ['crush', 0], ['pillar', 1], ['saw', 3], ['btn', 2], ['tele', 0]], 1], // long: the exam before the tower
-    '1:0': [[['size', 1]], 0], // short: the button makes you big. walk through the wall
-    '1:1': [[['size', 1], ['size', 2], ['saw', 0]], 1], // big again. this time the bridge will not hold you
+    '1:0': [[['smash', 0], ['press', 0]], 0], // short: the button makes you big. walk through the wall
+    '1:1': [[['size', 1], ['softwall', 0], ['size', 2], ['coin', 1], ['saw', 0]], 1], // big again. this time the bridge will not hold you
     '1:2': [[['saw', 0], ['saw', 2]], 0], // the saw that sleeps; the saw that charges
-    '1:3': [[['btn', 0], ['size', 0], ['bar', 0], ['walls', 0], ['walls', 1], ['spikes', 0]], 2], // long: shrink, a bar that only shoves, a wall you walk under, a wall you jump through
-    '1:4': [[['roll', 1], ['collapse', 0], ['tele', 0]], 0],
+    '1:3': [[['roll', 1], ['domino', 0]], 1], // long: shrink, a bar that only shoves, a wall you walk under, a wall you jump through
+    '1:4': [[['roll', 1], ['smash', 0], ['collapse', 0], ['coin', 4], ['tele', 0]], 0],
     '1:5': [[['bridge', 0]], 4], // short: wait for the land, wait for the door
-    '1:7': [[['stones', 0], ['stones', 2], ['saw', 3]], 0],
+    '1:7': [[['stones', 0], ['coin', 4], ['crate', 1], ['island', 0], ['saw', 3]], 0],
     '1:8': [[['size', 2], ['beam', 0], ['saw', 2], ['pillar', 1], ['btn', 2], ['roll', 1]], 3], // long
-    '1:9': [[['walls', 1], ['crush', 0], ['fakedoor', 0], ['beam', 1]], 0],
-    '1:10': [[['tele', 1], ['size', 0], ['saw', 1], ['saw', 2], ['bridge', 0], ['walls', 1], ['btn', 1]], 1], // long
+    '1:9': [[['crate', 1], ['island', 0]], 0],
+    '1:10': [[['tele', 1], ['size', 0], ['flipwalk', 0], ['saw', 2], ['press', 0]], 1], // long
     '1:11': [[['pillar', 0], ['pillar', 1], ['stones', 2], ['collapse', 0]], 2],
-    '1:12': [[['saw', 2], ['saw', 3]], 0], // short
-    '1:13': [[['btn', 3], ['btn', 2], ['size', 2], ['roll', 1]], 4],
+    '1:12': [[['stretch', 0], ['wake', 0]], 2], // short
+    '1:13': [[['btn', 3], ['blastdoor', 0], ['gum', 0], ['stretch', 0], ['roll', 1]], 4],
     '1:14': [[['size', 1], ['size', 0], ['walls', 1], ['crush', 0], ['saw', 2], ['spikes', 0], ['tele', 0]], 2], // long: the exam before the tower
     '2:0': [[['btn', 4]], 0], // short: the button runs away
-    '2:1': [[['beam', 0], ['beam', 3], ['beam', 2]], 1], // three lasers, three rhythms
-    '2:2': [[['saw', 2], ['saw', 4], ['saw', 0]], 0], // it charges; it blows up; it sleeps
-    '2:3': [[['boost', 0], ['btn', 0], ['btn', 4], ['walls', 2], ['beam', 1], ['pillar', 1], ['saw', 3]], 2], // long
+    '2:1': [[['beam', 0], ['crack', 0], ['beam', 3], ['beam', 2], ['stretch', 0]], 1], // three lasers, three rhythms
+    '2:2': [[['domino', 0], ['roll', 1]], 0], // it charges; it blows up; it sleeps
+    '2:3': [[['boost', 0], ['fan', 1], ['btn', 4], ['flipwalk', 0], ['walls', 2]], 2], // long
     '2:4': [[['tele', 0], ['tele', 1], ['size', 0], ['beam', 2]], 0],
     '2:5': [[['walls', 2]], 3], // short
-    '2:6': [[['stones', 2], ['bridge', 0], ['collapse', 0], ['crush', 0], ['saw', 4]], 4],
-    '2:8': [[['beam', 3], ['size', 2], ['saw', 2], ['roll', 1], ['btn', 2], ['walls', 1], ['boost', 0]], 1], // long
-    '2:9': [[['fakedoor', 0], ['btn', 4], ['spikes', 0], ['saw', 4], ['beam', 0]], 2],
+    '2:6': [[['flipwalk', 0], ['softwall', 1]], 1],
+    '2:8': [[['beam', 3], ['size', 2], ['island', 0], ['saw', 2], ['roll', 1]], 1], // long
+    '2:9': [[['ice', 1], ['glass', 1]], 0],
     '2:10': [[['boost', 0], ['beam', 2]], 0], // short
     '2:11': [[['walls', 0], ['walls', 1], ['walls', 2], ['bar', 0], ['saw', 2]], 3], // three walls, three answers
-    '2:12': [[['size', 0], ['size', 2], ['pillar', 1], ['beam', 3], ['roll', 1]], 4],
-    '2:13': [[['btn', 3], ['btn', 2], ['btn', 4], ['saw', 4], ['tele', 0], ['bridge', 0], ['beam', 2]], 2], // long
-    '2:15': [[['crush', 0], ['saw', 3], ['collapse', 0], ['stones', 2], ['walls', 2]], 1],
-    '3:0': [[['saw', 4], ['beam', 2], ['btn', 4], ['walls', 2], ['boost', 0]], 1],
-    '3:1': [[['size', 0], ['beam', 3], ['saw', 2], ['roll', 1], ['collapse', 0], ['pillar', 1], ['tele', 0]], 2], // long
+    '2:12': [[['size', 0], ['size', 2], ['glass', 1], ['pillar', 1], ['beam', 3]], 4],
+    '2:13': [[['glass', 0], ['blastdoor', 0]], 3], // long
+    '2:15': [[['crush', 0], ['ice', 0], ['press', 0], ['collapse', 0], ['walls', 2]], 1],
+    '3:0': [[['fan', 0], ['gum', 0]], 0],
+    '3:1': [[['size', 0], ['beam', 3], ['stretch', 0], ['saw', 2], ['roll', 1]], 2], // long
     '3:2': [[['stones', 2], ['bridge', 0], ['saw', 4], ['crush', 0], ['walls', 1]], 3],
-    '3:3': [[['btn', 4], ['btn', 2], ['boost', 0], ['beam', 2], ['size', 2], ['saw', 3], ['spikes', 0]], 4], // long
-    '3:4': [[['walls', 2], ['walls', 1], ['beam', 0], ['saw', 2], ['fakedoor', 0]], 2],
+    '3:3': [[['wake', 0], ['stretch', 0]], 1], // long
+    '3:4': [[['walls', 2], ['gum', 0], ['press', 0], ['fan', 0], ['fakedoor', 0]], 2],
     '3:5': [[['saw', 4]], 3], // short
-    '3:6': [[['tele', 1], ['tele', 0], ['size', 0], ['beam', 3], ['roll', 1]], 1],
-    '3:8': [[['pillar', 0], ['pillar', 1], ['stones', 2], ['bridge', 0], ['collapse', 0], ['btn', 4], ['beam', 2]], 4], // long
+    '3:6': [[['crack', 0], ['bridge', 0], ['wake', 0]], 0],
+    '3:8': [[['pillar', 0], ['pillar', 1], ['glass', 1], ['coin', 4], ['bridge', 0]], 4], // long
     '3:9': [[['boost', 0], ['saw', 2], ['saw', 4], ['walls', 2], ['crush', 0]], 2],
-    '3:10': [[['beam', 3], ['size', 0]], 0], // short
+    '3:10': [[['fakedoor', 0], ['coin', 4]], 2], // short
     '3:11': [[['btn', 3], ['btn', 4], ['saw', 3], ['roll', 1], ['beam', 2]], 3],
-    '3:12': [[['size', 1], ['size', 2], ['size', 0], ['walls', 1], ['saw', 4]], 1], // three size buttons, three answers
-    '3:13': [[['fakedoor', 0], ['boost', 0], ['beam', 3], ['saw', 2], ['tele', 0], ['collapse', 0], ['walls', 2]], 2], // long
+    '3:12': [[['size', 1], ['softwall', 1], ['size', 2], ['size', 0], ['saw', 4]], 1], // three size buttons, three answers
+    '3:13': [[['glass', 0], ['crate', 0], ['fan', 1]], 0], // long
     '3:15': [[['bridge', 0], ['stones', 2], ['btn', 2], ['beam', 2], ['roll', 1]], 4],
-    '3:16': [[['crush', 0], ['saw', 4], ['btn', 4], ['spikes', 0], ['beam', 3]], 3],
-    '4:0': [[['beam', 3], ['saw', 4], ['btn', 4], ['walls', 2], ['size', 0], ['boost', 0]], 2],
+    '3:16': [[['crush', 0], ['island', 0], ['crate', 0], ['btn', 4], ['beam', 3]], 3],
+    '4:0': [[['roll', 1], ['smash', 0]], 0],
     '4:1': [[['size', 2], ['beam', 2], ['saw', 2], ['roll', 1], ['collapse', 0], ['pillar', 1], ['tele', 0], ['btn', 2]], 3], // long
     '4:2': [[['stones', 2], ['bridge', 0], ['saw', 4], ['crush', 0], ['walls', 1], ['beam', 3]], 4],
     '4:3': [[['boost', 0]], 2], // short
-    '4:4': [[['btn', 4], ['btn', 2], ['boost', 0], ['beam', 2], ['size', 0], ['saw', 3], ['spikes', 0], ['walls', 2]], 1], // long
-    '4:5': [[['walls', 2], ['walls', 1], ['beam', 0], ['saw', 2], ['fakedoor', 0], ['roll', 1]], 3],
-    '4:6': [[['tele', 1], ['tele', 0], ['size', 0], ['beam', 3], ['roll', 1], ['saw', 4], ['bridge', 0], ['pillar', 1]], 4], // long
+    '4:4': [[['btn', 4], ['btn', 2], ['softwall', 1], ['boost', 0], ['stretch', 0]], 1], // long
+    '4:5': [[['flipwalk', 0], ['island', 0]], 1],
+    '4:6': [[['tele', 1], ['tele', 0], ['flipwalk', 0], ['size', 0], ['beam', 3]], 4], // long
     '4:8': [[['pillar', 0], ['pillar', 1], ['stones', 2], ['collapse', 0], ['btn', 4], ['beam', 2]], 2],
-    '4:9': [[['boost', 0], ['saw', 2], ['saw', 4], ['walls', 2], ['crush', 0], ['size', 2], ['beam', 3], ['tele', 0]], 3], // long
-    '4:10': [[['saw', 4], ['beam', 2]], 4], // short
+    '4:9': [[['fakedoor', 0], ['softwall', 1]], 5], // long
+    '4:10': [[['saw', 4], ['crack', 0], ['beam', 2], ['island', 0], ['wake', 0]], 4], // short
     '4:11': [[['btn', 3], ['btn', 4], ['saw', 3], ['roll', 1], ['beam', 2], ['walls', 1], ['size', 0], ['collapse', 0]], 1], // long
-    '4:12': [[['size', 1], ['size', 2], ['size', 0], ['saw', 2], ['beam', 3], ['btn', 2]], 2],
-    '4:14': [[['fakedoor', 0], ['boost', 0], ['beam', 3], ['saw', 4], ['tele', 0], ['walls', 2]], 4],
-    '4:15': [[['bridge', 0], ['stones', 2]], 3], // short
-    '4:17': [[['beam', 3], ['saw', 4], ['size', 0], ['walls', 2], ['pillar', 1]], 2], // Signal lost: no narrator, so no warnings either
-    '4:16': [[['crush', 0], ['saw', 4], ['btn', 4], ['spikes', 0], ['beam', 3], ['roll', 1], ['pillar', 1], ['boost', 0]], 2], // long: the last run before the boss
+    '4:12': [[['stretch', 0], ['press', 0]], 2],
+    '4:14': [[['fakedoor', 0], ['fan', 1], ['glass', 1], ['gum', 0], ['saw', 4]], 4],
+    '4:15': [[['coin', 4], ['coin', 1], ['stretch', 0]], 4], // short
+    '4:17': [[['beam', 3], ['saw', 4], ['size', 0], ['blastdoor', 0], ['walls', 2]], 2], // Signal lost: no narrator, so no warnings either
+    '4:16': [[['crush', 0], ['ice', 1], ['saw', 4], ['btn', 4], ['coin', 4]], 5], // long: the last run before the boss
   };
   // The continuous levels: 8 to 10 traps in Worlds 1 and 2, 11 to 13 from World 3 on (about 300 tiles from spawn to door in World 5).
   const BIG = {
-    '4:19': [[['saw', 2], ['btn', 2], ['walls', 1], ['beam', 0], ['pillar', 1], ['stones', 2], ['saw', 3], ['collapse', 0], ['tele', 0], ['spikes', 0], ['beam', 1], ['bridge', 0], ['fakedoor', 0], ['walls', 2]], 4], // the boss's canvas: fourteen traps he plants one by one (the longest level in the game), every one short enough to clear between two looks of his eyes
-    '0:4': [[['tele', 1], ['tele', 0], ['saw', 0], ['btn', 0], ['btn', 2], ['stones', 0], ['crush', 0], ['beam', 1]], 0],
-    '0:8': [[['btn', 3], ['btn', 1], ['btn', 2], ['beam', 1], ['bar', 0], ['pillar', 0], ['pillar', 1], ['saw', 3], ['collapse', 0]], 2],
-    '0:9': [[['saw', 0], ['saw', 3], ['crush', 0], ['collapse', 0], ['tele', 0], ['bridge', 0], ['stones', 2], ['beam', 0], ['spikes', 0]], 4],
-    '0:13': [[['btn', 0], ['beam', 0], ['crush', 0], ['pillar', 1], ['saw', 3], ['btn', 2], ['tele', 0], ['stones', 2], ['bar', 0], ['fakedoor', 0]], 1],
-    '1:2': [[['btn', 0], ['size', 1], ['size', 2], ['bar', 0], ['walls', 0], ['walls', 1], ['spikes', 0], ['saw', 0], ['saw', 2]], 2],
-    '1:5': [[['bridge', 0], ['stones', 0], ['stones', 2], ['crush', 0], ['roll', 1], ['beam', 1], ['size', 0], ['pillar', 1], ['tele', 0]], 4],
-    '1:8': [[['walls', 1], ['crush', 0], ['fakedoor', 0], ['beam', 0], ['saw', 2], ['saw', 3], ['btn', 2], ['size', 2], ['collapse', 0], ['roll', 1]], 0],
-    '1:11': [[['saw', 2], ['saw', 3], ['pillar', 0], ['pillar', 1], ['size', 1], ['size', 0], ['walls', 1], ['btn', 1], ['bridge', 0], ['tele', 0]], 3],
-    '1:14': [[['size', 1], ['size', 0], ['walls', 1], ['crush', 0], ['saw', 2], ['spikes', 0], ['tele', 1], ['tele', 0], ['stones', 2], ['roll', 1]], 2],
-    '2:0': [[['btn', 4], ['beam', 0], ['beam', 3], ['beam', 2], ['saw', 0], ['saw', 2], ['saw', 4], ['bar', 0], ['stones', 2], ['collapse', 0], ['walls', 2]], 1],
-    '2:4': [[['tele', 0], ['tele', 1], ['size', 0], ['beam', 2], ['boost', 0], ['btn', 0], ['btn', 4], ['pillar', 1], ['crush', 0], ['saw', 4], ['roll', 1]], 0],
-    '2:5': [[['stones', 0], ['stones', 2], ['bridge', 0], ['collapse', 0], ['crush', 0], ['saw', 4], ['walls', 0], ['walls', 1], ['walls', 2], ['btn', 2], ['beam', 3]], 4],
-    '2:10': [[['saw', 2], ['saw', 4], ['saw', 3], ['bar', 0], ['size', 1], ['size', 2], ['spikes', 0], ['fakedoor', 0], ['beam', 2], ['boost', 0], ['tele', 0]], 3],
-    '2:11': [[['size', 0], ['size', 2], ['pillar', 0], ['pillar', 1], ['beam', 3], ['roll', 1], ['btn', 3], ['btn', 2], ['btn', 4], ['bridge', 0], ['walls', 2]], 2],
-    '3:2': [[['btn', 4], ['btn', 2], ['boost', 0], ['beam', 2], ['size', 2], ['saw', 3], ['spikes', 0], ['stones', 2], ['walls', 2], ['crush', 0], ['tele', 0], ['saw', 4]], 4],
-    '3:5': [[['tele', 1], ['tele', 0], ['size', 0], ['beam', 3], ['roll', 1], ['pillar', 1], ['saw', 2], ['bridge', 0], ['collapse', 0], ['walls', 1], ['btn', 4], ['beam', 0]], 1],
-    '3:9': [[['beam', 3], ['size', 0], ['saw', 4], ['boost', 0], ['fakedoor', 0], ['stones', 2], ['crush', 0], ['walls', 2], ['beam', 2], ['pillar', 1], ['btn', 2], ['roll', 1]], 0],
-    '3:11': [[['size', 1], ['size', 2], ['size', 0], ['walls', 1], ['saw', 4], ['saw', 2], ['bridge', 0], ['beam', 3], ['tele', 0], ['collapse', 0], ['btn', 4], ['spikes', 0]], 2],
-    '3:15': [[['crush', 0], ['saw', 4], ['btn', 4], ['spikes', 0], ['beam', 3], ['boost', 0], ['walls', 2], ['pillar', 1], ['size', 2], ['roll', 1], ['tele', 0], ['beam', 2]], 3],
-    '4:1': [[['fakedoor', 0], ['stones', 2], ['bridge', 0], ['saw', 4], ['crush', 0], ['walls', 1], ['beam', 3], ['btn', 4], ['boost', 0], ['size', 0], ['pillar', 1], ['roll', 1], ['tele', 0]], 2],
-    '4:2': [[['boost', 0], ['beam', 3], ['saw', 4], ['btn', 4], ['walls', 2], ['size', 0], ['collapse', 0], ['pillar', 1], ['roll', 1], ['tele', 0], ['stones', 2], ['beam', 2], ['crush', 0]], 2],
-    '4:3': [[['btn', 4], ['btn', 2], ['boost', 0], ['beam', 2], ['size', 0], ['saw', 3], ['spikes', 0], ['walls', 2], ['saw', 2], ['bridge', 0], ['fakedoor', 0], ['beam', 3], ['roll', 1]], 1],
-    '4:8': [[['saw', 2], ['saw', 4], ['walls', 2], ['crush', 0], ['size', 2], ['beam', 3], ['tele', 0], ['boost', 0], ['pillar', 1], ['btn', 4], ['collapse', 0], ['stones', 2], ['beam', 0]], 3],
-    '4:11': [[['size', 1], ['size', 2], ['size', 0], ['saw', 2], ['beam', 3], ['btn', 2], ['walls', 1], ['walls', 2], ['saw', 4], ['bridge', 0], ['roll', 1], ['tele', 0], ['beam', 2]], 4],
+    '4:19': [[['saw', 2], ['softwall', 1], ['walls', 1], ['coin', 1], ['pillar', 1], ['coin', 4], ['saw', 3], ['flipwalk', 0], ['tele', 0], ['wake', 0], ['stretch', 0], ['island', 0], ['fakedoor', 0], ['walls', 2]], 4], // the boss's canvas: fourteen traps he plants one by one (the longest level in the game), every one short enough to clear between two looks of his eyes
+    '0:4': [[['tele', 1], ['tele', 0], ['glass', 0], ['coin', 2], ['btn', 0], ['smash', 0], ['softwall', 0], ['btn', 2], ['stones', 0], ['crush', 0], ['beam', 1]], 0],
+    '0:8': [[['btn', 3], ['btn', 1], ['blastdoor', 0], ['coin', 3], ['btn', 2], ['island', 0], ['flipwalk', 0], ['glass', 1], ['gum', 0], ['collapse', 0]], 2], // the bomb you outrun, then the bomb you must wait for
+    '0:9': [[['saw', 0], ['saw', 3], ['crush', 0], ['domino', 0], ['collapse', 0], ['tele', 0], ['bridge', 0], ['stones', 2], ['beam', 0], ['spikes', 0]], 4],
+    '0:13': [[['press', 0], ['coin', 1], ['beam', 0], ['blastdoor', 0], ['softwall', 1], ['fan', 1], ['glass', 1], ['stretch', 0], ['domino', 0], ['coin', 4], ['island', 0], ['fakedoor', 0]], 1], // the exam: every wire in the world
+    '1:2': [[['btn', 0], ['size', 1], ['softwall', 1], ['size', 2], ['bar', 0], ['walls', 0], ['coin', 0], ['walls', 1], ['spikes', 0], ['saw', 0], ['saw', 2]], 2],
+    '1:5': [[['bridge', 0], ['crack', 0], ['stones', 0], ['stones', 2], ['crush', 0], ['press', 0], ['roll', 1], ['beam', 1], ['size', 0], ['pillar', 1], ['tele', 0]], 4],
+    '1:8': [[['walls', 1], ['crush', 0], ['island', 0], ['fakedoor', 0], ['beam', 0], ['wake', 0], ['saw', 2], ['saw', 3], ['btn', 2], ['size', 2], ['collapse', 0], ['roll', 1]], 0],
+    '1:11': [[['saw', 2], ['saw', 3], ['pillar', 0], ['glass', 1], ['pillar', 1], ['size', 1], ['size', 0], ['domino', 0], ['walls', 1], ['btn', 1], ['coin', 3], ['bridge', 0], ['tele', 0]], 3],
+    '1:14': [[['size', 1], ['size', 0], ['walls', 1], ['crush', 0], ['press', 0], ['softwall', 1], ['saw', 2], ['spikes', 0], ['tele', 1], ['tele', 0], ['coin', 4], ['stones', 2], ['roll', 1]], 2],
+    '2:0': [[['btn', 4], ['beam', 0], ['beam', 3], ['wake', 0], ['beam', 2], ['saw', 0], ['saw', 2], ['saw', 4], ['coin', 1], ['bar', 0], ['stones', 2], ['collapse', 0], ['walls', 2]], 1],
+    '2:4': [[['tele', 0], ['tele', 1], ['size', 0], ['beam', 2], ['boost', 0], ['btn', 0], ['btn', 4], ['blastdoor', 0], ['softwall', 1], ['pillar', 1], ['crush', 0], ['saw', 4], ['roll', 1]], 0],
+    '2:5': [[['stones', 0], ['coin', 4], ['stones', 2], ['bridge', 0], ['crack', 0], ['collapse', 0], ['crush', 0], ['island', 0], ['saw', 4], ['walls', 0], ['walls', 1], ['walls', 2], ['btn', 2], ['beam', 3]], 4],
+    '2:10': [[['saw', 2], ['saw', 4], ['saw', 3], ['wake', 0], ['bar', 0], ['size', 1], ['size', 2], ['spikes', 0], ['fakedoor', 0], ['domino', 0], ['beam', 2], ['boost', 0], ['tele', 0]], 3],
+    '2:11': [[['size', 0], ['size', 2], ['pillar', 0], ['pillar', 1], ['glass', 0], ['beam', 3], ['roll', 1], ['smash', 0], ['btn', 3], ['btn', 2], ['btn', 4], ['flipwalk', 0], ['bridge', 0], ['walls', 2]], 2],
+    '3:2': [[['btn', 4], ['btn', 2], ['boost', 0], ['beam', 2], ['flipwalk', 0], ['size', 2], ['saw', 3], ['spikes', 0], ['coin', 1], ['stones', 2], ['walls', 2], ['crush', 0], ['tele', 0], ['saw', 4]], 4],
+    '3:5': [[['tele', 1], ['tele', 0], ['size', 0], ['beam', 3], ['crack', 0], ['roll', 1], ['smash', 0], ['pillar', 1], ['saw', 2], ['bridge', 0], ['collapse', 0], ['walls', 1], ['btn', 4], ['beam', 0]], 1],
+    '3:9': [[['beam', 3], ['size', 0], ['saw', 4], ['boost', 0], ['fakedoor', 0], ['blastdoor', 0], ['stones', 2], ['crush', 0], ['press', 0], ['walls', 2], ['beam', 2], ['pillar', 1], ['btn', 2], ['roll', 1]], 0],
+    '3:11': [[['size', 1], ['size', 2], ['size', 0], ['walls', 1], ['wake', 0], ['saw', 4], ['saw', 2], ['bridge', 0], ['glass', 1], ['beam', 3], ['tele', 0], ['collapse', 0], ['btn', 4], ['spikes', 0]], 2],
+    '3:15': [[['crush', 0], ['saw', 4], ['btn', 4], ['domino', 0], ['spikes', 0], ['beam', 3], ['boost', 0], ['walls', 2], ['coin', 4], ['pillar', 1], ['size', 2], ['roll', 1], ['tele', 0], ['beam', 2]], 3],
+    '4:1': [[['fakedoor', 0], ['stones', 2], ['bridge', 0], ['crack', 0], ['saw', 4], ['crush', 0], ['press', 0], ['walls', 1], ['beam', 3], ['btn', 4], ['boost', 0], ['size', 0], ['pillar', 1], ['roll', 1], ['tele', 0]], 2],
+    '4:2': [[['boost', 0], ['beam', 3], ['saw', 4], ['btn', 4], ['walls', 2], ['wake', 0], ['size', 0], ['collapse', 0], ['island', 0], ['pillar', 1], ['roll', 1], ['tele', 0], ['stones', 2], ['beam', 2], ['crush', 0]], 2],
+    '4:3': [[['btn', 4], ['btn', 2], ['boost', 0], ['beam', 2], ['size', 0], ['saw', 3], ['spikes', 0], ['coin', 1], ['walls', 2], ['saw', 2], ['bridge', 0], ['glass', 1], ['fakedoor', 0], ['beam', 3], ['roll', 1]], 1],
+    '4:8': [[['saw', 2], ['saw', 4], ['walls', 2], ['crush', 0], ['size', 2], ['flipwalk', 0], ['beam', 3], ['tele', 0], ['boost', 0], ['pillar', 1], ['domino', 0], ['btn', 4], ['collapse', 0], ['stones', 2], ['beam', 0]], 3],
+    '4:11': [[['size', 1], ['softwall', 1], ['size', 2], ['size', 0], ['saw', 2], ['beam', 3], ['stretch', 0], ['btn', 2], ['walls', 1], ['walls', 2], ['saw', 4], ['coin', 4], ['bridge', 0], ['roll', 1], ['tele', 0]], 4],
   };
   function plan(w, i) {
-    const k = w + ':' + i, long = kind(w, i) !== 'door';
+    const k = w + ':' + i, long = kind(w, i) !== 'door' && kind(w, i) !== 'solo';
+    if (kind(w, i) === 'solo') return { list: HAND[k][0], e: HAND[k][1], say: SOLO_SAY[k] };
     if (long && BIG[k]) return { list: BIG[k][0], e: BIG[k][1] };
     if (HAND[k]) return { list: HAND[k][0].slice(0, 5), e: HAND[k][1] }; // a second part is short: five traps at most
     const r = rng((w + 1) * 7919 + i * 104729 + 1299709), mix = r(), base = 4 + Math.floor(w / 2), n = mix < 0.2 ? 1 + Math.floor(r() * 2) : mix > 0.75 ? base + 2 : base, list = [], pick = pool => pool[Math.floor(r() * pool.length)];
@@ -369,28 +537,31 @@
   //   mario  one continuous level that is all run (World 3 and World 5 have too few doors by a wall to walk on from)
   //   door   the door leads to a second part of the same level
   //   boss   the last level: after his screen, its door drops you into his canvas (see stage)
+  // What he says over a solo level, where the level's own recorded line no longer fits what is there (text only: these have no voice).
+  const SOLO_SAY = { '0:3': 'Hold JUMP for max height. Always. Trust.', '0:5': '99% of players quit here. Do not stop. Then stop.', '1:9': 'PR attempt. Move the box, twig. Then the heavy thing. Form matters.',
+    '2:9': 'gc: "the glass is permanent. the ice is decorative."', '3:13': 'Three things. No plan. The box knows what to do.' };
   const KIND = [
-    { long: [5, 9, 10, 14], door: [3, 7, 11, 13] },
-    { long: [3, 6, 9, 12, 15], door: [2, 5, 8, 11, 14] },
-    { long: [1], mario: [5, 6, 11, 12], door: [2, 4, 9, 13, 16] },
-    { long: [3, 6, 10, 12, 16], door: [2, 5, 9, 13, 17] },
-    { long: [3, 4, 9, 12], mario: [2], door: [5, 7, 11, 15, 17, 18], boss: [20] }, // 19 is the tower: 216 m in one piece already
+    { long: [5, 9, 10, 14], solo: [1, 4, 6], door: [2, 3, 7, 8, 11, 12, 13] },
+    { long: [3, 6, 9, 12, 15], solo: [1, 10], door: [2, 4, 5, 8, 11, 13, 14] },
+    { long: [1], mario: [5, 6, 11, 12], solo: [3, 10], door: [2, 4, 7, 9, 13, 14, 16] },
+    { long: [3, 6, 10, 12, 16], solo: [1, 7, 14], door: [2, 4, 5, 9, 11, 13, 17] },
+    { long: [3, 4, 9, 12], mario: [2], solo: [1, 10, 16], door: [5, 6, 7, 11, 13, 15, 17, 18], boss: [20] }, // 19 is the tower: 216 m in one piece already
   ];
-  function kind(w, i) { const k = KIND[w] || {}; return ['long', 'mario', 'door', 'boss'].find(n => (k[n] || []).includes(i + 1)); }
+  function kind(w, i) { const k = KIND[w] || {}; return ['long', 'mario', 'solo', 'door', 'boss'].find(n => (k[n] || []).includes(i + 1)); }
   // Give a level a run: mode 'long' (walked into), 'door' or 'boss' (behind its door), 'mario' (the level is all run).
   function attach(l, p, mode, where) {
     if (l.tower || l.props || !l.map || l.map.length < 18 || (mode === 'long' && l.map.length !== 18)) throw new Error(`gauntlet: ${where} cannot carry a run`);
     const walk = mode === 'long', runs = new Map(), own = id => !String(id).includes(':');
-    if (mode === 'mario') { // the whole level is the run
+    if (mode === 'mario' || mode === 'solo') { // the whole level is the run (solo: a short one, one or two traps, in place of the old one-screen layout)
       const run = stage(p.list, p.e);
       l.long = { traps: p.list, e: p.e, kind: mode, walk: true, runOf: () => run };
-      l.ext = A => ({ title: A.title, say: 'one straight line to the door. nothing in the way. trust.', taunt: run.taunt, map: run.map, hazards: run.hazards, tick: run.tick, onButton: run.onButton, onTele: run.onTele, extBot: (v, i, s) => run.bot(v, i, s) });
+      l.ext = A => ({ title: A.title, say: mode === 'solo' ? p.say || A.say : 'one straight line to the door. nothing in the way. trust.', taunt: run.taunt, map: run.map, hazards: run.hazards, tick: run.tick, onButton: run.onButton, onTele: run.onTele, roast: run.roast, extBot: (v, i, s) => run.bot(v, i, s) });
       return;
     }
     const runOf = base => runs.get(base) || (runs.set(base, stage(p.list, p.e, base, walk, mode === 'boss')), runs.get(base)); // a variant with its own map gets the same run built on to that map
     l.long = { traps: p.list, e: p.e, kind: mode, walk, runOf };
     l.ext = A => { const run = runOf(A.map); return Object.assign({}, A, {
-      map: run.map, ownW: A.map[0].length * T, hazards: [...(A.hazards || []), ...run.hazards], extBot: (v, i, s) => run.bot(v, i, s), onExit: run.onExit,
+      map: run.map, ownW: A.map[0].length * T, hazards: [...(A.hazards || []), ...run.hazards], extBot: (v, i, s) => run.bot(v, i, s), onExit: run.onExit, roast: (cx, n) => run.roast(cx, n),
       tick(s, v, G, dt) { if (A.tick && !(s.ext && !walk)) A.tick(s, v, G, dt); run.tick(s, v, G, dt); }, // behind a door the level's own screen is sealed off: its script rests
       onButton(s, id, G, v) { if (own(id)) { if (A.onButton) A.onButton(s, id, G, v); } else run.onButton(s, id, G, v); },
       onTele(s, id, G) { if (own(id)) { if (A.onTele) A.onTele(s, id, G); } else run.onTele(s, id, G); },

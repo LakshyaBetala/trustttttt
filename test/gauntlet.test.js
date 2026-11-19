@@ -50,6 +50,11 @@ for (const e of [1, 2, 3, 4]) {
   // Chaos: the trap rooms it rolls can be beaten, shallow and deep
   for (const [seed, depth] of [[7, 2], [7, 8], [99, 14], [12345, 29]]) { const L = GA.chaosRun(seed, depth, 0), r = play(L, L.bot, 120); if (!r.won) bad.push(`Chaos trap room (seed ${seed}, room ${depth + 1}: ${L.parts.map(p => p.name + (p.k || p.e || 0)).join(' ')}) is not solved (stopped at ${r.last})`); }
 }
+{ // no dead ends: a timed button that is the only way past can be used again. Press the gravity button, lose your nerve and walk back, then try again
+  const L = GA.stage([['flipwalk', 0]]), st = { ph: 0, n: 0 };
+  const r = play(L, (v, i) => { const b = v.hazards.find(h => h.type === 'button'); i.j = false; i.jPressed = false; if (st.ph === 0 && b && b.down) st.ph = 1; if (st.ph === 1) { i.l = true; i.r = false; if (++st.n > 110) st.ph = 2; } else { i.l = false; i.r = true; } }, 40);
+  if (!r.won) bad.push('the gravity button is a dead end: after pressing it once and walking back, the trap cannot be passed (stopped at ' + r.last + ')');
+}
 assert.deepStrictEqual(W.map(w => w.levels.length), [15, 16, 17, 18, 20], 'world sizes');
 let longs = 0, walked = 0, secs = 0, traps = 0, g = 0; const per = W.map(() => []);
 if (!bad.length) for (const [w, world] of W.entries()) for (const [sub, l] of world.levels.entries()) {
@@ -71,5 +76,5 @@ if (!bad.length) for (const [w, world] of W.entries()) for (const [sub, l] of wo
   if (!(ti.deaths > d0 && ti.cause === 'laser' && ti.hero.x / T > l.map[0].length)) bad.push(`the boss's canvas: without shelter the runner should be shot by his eyes (state ${ti.state}, cause ${ti.cause}, at ${(ti.hero.x / T).toFixed(0)})`);
 }
 if (bad.length) { console.error(bad.join('\n')); console.error(`${bad.length} problems`); process.exit(1); }
-{ const of = k => W.flatMap(w => w.levels).filter(l => l.long && l.long.kind === k).length, all = W.flatMap(w => w.levels), cols = k => all.filter(l => l.long && (k === 'door' ? l.long.kind === 'door' : l.long.kind !== 'door')).map(l => l.long.runOf(l.map).map[0].length);
-  console.log(`ok: ${GA.LETHAL.length} lethal and ${GA.HONEST.length} honest trap behaviours and 4 door endings solved alone; of ${all.length} levels ${all.length - longs} are one screen, ${of('door') + of('boss')} have a second part behind the door (the boss's is his canvas), ${of('long') + of('mario')} are one continuous level (${of('mario')} of them all run); all ${longs} solved from spawn to the far door, ${Math.round(secs / longs)} s each on average; continuous levels are ${Math.min(...cols('long'))} to ${Math.max(...cols('long'))} tiles long`); }
+{ const of = k => W.flatMap(w => w.levels).filter(l => l.long && l.long.kind === k).length, all = W.flatMap(w => w.levels), cols = k => all.filter(l => l.long && (k === 'door' ? l.long.kind === 'door' : l.long.kind !== 'door' && l.long.kind !== 'solo')).map(l => l.long.runOf(l.map).map[0].length);
+  console.log(`ok: ${GA.LETHAL.length} lethal and ${GA.HONEST.length} honest trap behaviours and 4 door endings solved alone; of ${all.length} levels ${all.length - longs + of('solo')} are one screen (${of('solo')} of them a new short layout), ${of('door') + of('boss')} have a second part behind the door (the boss's is his canvas), ${of('long') + of('mario')} are one continuous level (${of('mario')} of them all run); all ${longs} solved from spawn to the far door, ${Math.round(secs / longs)} s each on average; continuous levels are ${Math.min(...cols('long'))} to ${Math.max(...cols('long'))} tiles long`); }
