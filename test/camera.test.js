@@ -3,7 +3,7 @@
 // Run: node test/camera.test.js
 'use strict';
 const assert = require('assert');
-for (const cam of ['close', 'third', 'first']) {
+for (const cam of ['close', 'third']) {
   const { ti } = require('./load.js')({ parts: true, storage: new Map([['ti_cam', JSON.stringify(cam)], ['ti_viewVer', '1']]) });
   ti.cheat.god = true; // pits throw him back up: the walk always reaches the run
   let maxZ = 0, firstZ = 0, errs = 0;
@@ -25,7 +25,7 @@ for (const cam of ['close', 'third', 'first']) {
   const st = new Map([['ti_cam', JSON.stringify('first')], ['ti_saver', JSON.stringify('max')]]);
   require('./load.js')({ storage: st });
   assert.ok(st.get('ti_cam') === JSON.stringify('close') && st.get('ti_saver') === JSON.stringify('auto') && st.get('ti_viewVer') === '1', 'soft reset: ' + JSON.stringify([...st]));
-  st.set('ti_cam', JSON.stringify('first')); const { ti } = require('./load.js')({ storage: st }); ti.start(ti.startOf(1) + 2); ti.step(1); ti.render();
-  assert.strictEqual(st.get('ti_cam'), JSON.stringify('first'), 'after the reset a chosen view stays chosen');
+  st.set('ti_cam', JSON.stringify('third')); const { ti } = require('./load.js')({ storage: st }); ti.start(ti.startOf(1) + 2); ti.step(1); ti.render();
+  assert.strictEqual(st.get('ti_cam'), JSON.stringify('third'), 'after the reset a chosen view stays chosen');
 }
-console.log('ok: views (side zooms only on the run, 3rd person, 1st person) render a run level and stay inside it; view settings soft-reset once');
+console.log('ok: views (side zooms only on the run, 3rd person) render a run level and stay inside it; view settings soft-reset once');

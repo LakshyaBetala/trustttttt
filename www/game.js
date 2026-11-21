@@ -1365,7 +1365,7 @@
   const GLOWS = { gold: () => glowGold, red: () => glowRed, pink: () => glowPink, cyan: () => glowCyan };
 
   // Battery saver: 30 fps and a lighter canvas. AUTO turns it on at ≤ 20% battery while not charging.
-  let saverMode = 'auto', lowBatt = false, camMode = 'close', fdEma = 16.7; // saverMode: auto (saver at low battery) | on (30 fps) | off. Play otherwise runs at every refresh the screen gives (120 on a 120 Hz phone)
+  let saverMode = 'auto', lowBatt = false, camMode = 'close', fdEma = 16.7; // saverMode: auto (every refresh, 30 at low battery) | on (30) | 60 | max (every refresh: 120 on a 120 Hz phone)
   const saverOn = () => saverMode === 'on' || (saverMode === 'auto' && lowBatt);
   function watchBattery() {
     try {
@@ -1772,24 +1772,24 @@
       else { const sx = rx + rw - 70; rr(ctx, sx, y + 10, 52, 28, 14); ctx.fillStyle = on ? '#f2c400' : 'rgba(255,255,255,0.14)'; ctx.fill(); ctx.fillStyle = on ? '#14120a' : '#d8d6cf'; ctx.beginPath(); ctx.arc(sx + (on ? 38 : 14), y + 24, 10, 0, Math.PI * 2); ctx.fill(); }
       hits.push({ x: rx, y, w: rw, h: 48, fn: () => { fn(); sfx.tick(); } });
     };
-    { // five things at most, the one you change most first; big pads only where there are pads
+    { // the one you change most first
       const rows = [
         ['VIEW', CAM_SUB[camMode], camMode !== 'close', () => setCam(NEXT_VIEW[camMode]), VIEW_NAME[camMode]],
         ['SOUND', null, sndMode !== 'off', () => setSnd({ all: 'novoice', novoice: 'off', off: 'all' }[sndMode]), SND[sndMode]],
         ['NARRATOR', null, true, () => { const o = Object.keys(LANGS); setLang(o[(o.indexOf(lang) + 1) % o.length]); }, LANGS[lang] || LANGS.en],
         ['STREAM CHAT', null, chatOn, () => { chatOn = !chatOn; store.set('chatOn', chatOn); }],
-        ['BATTERY SAVER', fpsSub(), saverOn(), () => setFps({ auto: 'on', on: 'off', off: 'auto' }[saverMode]), SAVER_CHIP[saverMode]],
+        ['FRAME RATE', fpsSub(), saverMode !== 'auto', () => setFps({ auto: '60', 60: 'max', max: 'on', on: 'auto' }[saverMode]), FPS_CHIP[saverMode]],
+        ['BIG BUTTONS', 'larger touch pads', padK > 1, () => { padK = padK > 1 ? 1 : 1.25; store.set('bigPads', padK > 1); }],
       ];
-      if (touchMode) rows.push(['BIG BUTTONS', 'larger touch pads', padK > 1, () => { padK = padK > 1 ? 1 : 1.25; store.set('bigPads', padK > 1); }]);
       rows.forEach(([l, sb, on, fn, chip], n) => row(cy0 + 62 + n * 54, l, sb, on, fn, chip));
     }
     if (MONEY() && MONEY().privacyRequired()) { ctx.textAlign = 'center'; button(rx, cy0 + 396, rw, 44, 'PRIVACY CHOICES (ADS)', () => MONEY().showPrivacyOptions(), false); }
     ctx.textAlign = 'center';
   }
-  const CAM_SUB = { close: 'zooms in where the level scrolls', third: 'behind him, looking down the track', first: 'through his eyes' }, VIEW_NAME = { close: 'SIDE', third: '3RD PERSON', first: '1ST PERSON' }, NEXT_VIEW = { close: 'third', third: 'first', first: 'close' }, SAVER_CHIP = { auto: 'AUTO', on: 'ON', off: 'OFF' };
+  const CAM_SUB = { close: 'zooms in where the level scrolls', third: 'behind him, looking down the track', first: 'through his eyes' }, VIEW_NAME = { close: 'SIDE', third: '3RD PERSON' }, NEXT_VIEW = { close: 'third', third: 'close' }, FPS_CHIP = { auto: 'AUTO', on: '30', 60: '60', max: '120' };
   function setCam(v) { camMode = VIEW_NAME[v] ? v : 'close'; store.set('cam', camMode); }
-  function setFps(v) { saverMode = SAVER_CHIP[v] ? v : 'auto'; store.set('saver', saverMode); resize(); }
-  const fpsSub = () => (saverOn() ? '30 fps · longer battery' : saverMode === 'auto' ? 'smooth · turns on at 20% battery' : 'smooth, always') + (!saverOn() && fdEma < 40 ? ` · ${Math.round(1000 / fdEma)} fps` : '');
+  function setFps(v) { saverMode = FPS_CHIP[v] ? v : 'auto'; store.set('saver', saverMode); resize(); }
+  const fpsSub = () => (saverOn() ? '30 fps · longer battery' : saverMode === 'max' ? 'as smooth as your screen' : saverMode === '60' ? '60 fps' : 'smooth · 30 at 20% battery') + (!saverOn() && fdEma < 40 ? ` · ${Math.round(1000 / fdEma)} fps` : '');
   let lastWorldGain = 0, wcSpark = true;
   let gpOn = false;
   function worldClear(fin) {
@@ -1854,7 +1854,7 @@
     };
     row(340, 'NARRATOR', [['US', lang === 'en', () => setLang('en')], ['UK', lang === 'uk', () => setLang('uk')], ['INDIA', lang === 'in', () => setLang('in')]]);
     row(400, 'SOUND', [['ALL', sndMode === 'all', () => setSnd('all')], ['NO VOICE', sndMode === 'novoice', () => setSnd('novoice')], ['OFF', sndMode === 'off', () => setSnd('off')]]);
-    row(460, 'VIEW', [['SIDE', camMode === 'close', () => setCam('close')], ['3RD', camMode === 'third', () => setCam('third')], ['1ST', camMode === 'first', () => setCam('first')]]);
+    row(460, 'VIEW', [['SIDE', camMode === 'close', () => setCam('close')], ['3RD', camMode === 'third', () => setCam('third')]]);
     button(W / 2 - 180, 548, 360, 66, setupBack ? 'DONE' : 'GO LIVE', () => { if (setupBack) { setupBack = false; state = 'title'; stateT = 0; return; } store.set('setup', true); sfx.win(); if (!store.get('seen_intro', false)) playScene('intro', introDone); else { state = 'title'; stateT = 0; titleIn = clock; } }, true);
     ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.42)'; ctx.fillText('chat, battery saver and big buttons are in the pause menu', W / 2, 652);
     ctx.restore();
@@ -5174,7 +5174,7 @@
     if (state === 'load') return;
     if (state === 'pause') { if (e.code === 'Escape' || e.code === 'Enter') resume(); return; }
     if (state === 'play' && e.code === 'Escape') { pause(); return; }
-    if (e.code === 'KeyV' && (state === 'play' || state === 'pause')) { setCam(NEXT_VIEW[camMode]); sfx.tick(); return; } // V: side → 3rd person → 1st person
+    if (e.code === 'KeyV' && (state === 'play' || state === 'pause')) { setCam(NEXT_VIEW[camMode]); sfx.tick(); return; } // V: side ⇄ 3rd person
     if (state === 'title' && !(e.code === 'Enter' || a === 'j')) return;
     if (state === 'continue') { if (stateT > (li >= 0 && sponsorSave() ? 1.3 : 0.4) && (e.code === 'Escape' || e.code === 'KeyR' || e.code === 'Enter' || a === 'j')) { if (li < 0 && e.code === 'Escape') leaveCustom(); else if (li < 0) resetAttempt(); else restartRun(); } return; }
     if (anyPress()) return;
@@ -5269,9 +5269,9 @@
   { const AP = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App; if (AP) { AP.addListener('appUrlOpen', e => openLink(e && e.url)); if (AP.getLaunchUrl) AP.getLaunchUrl().then(r => { if (r && r.url) openLink(r.url); }, () => {}); } } // the app: launched by a link, or a link while running
 
   // ---------- main loop ----------
-  saverMode = store.get('saver', 'auto'); if (!['auto', 'on', 'off'].includes(saverMode)) saverMode = 'auto';
-  if (store.get('viewVer', 0) < 1) { store.set('viewVer', 1); store.set('cam', 'close'); store.set('saver', saverMode); } // soft reset: camera and frame-rate picks from the test builds go back to the defaults, once
-  camMode = ['first', 'third'].includes(store.get('cam', 'close')) ? store.get('cam', 'close') : 'close'; resScale = clamp(+store.get('resScale', 1) || 1, 0.45, 1); resize(); watchBattery();
+  saverMode = store.get('saver', 'auto'); if (saverMode === 'off') saverMode = 'max'; if (!FPS_CHIP[saverMode]) saverMode = 'auto'; // 'off' was v2.30's always-smooth
+  if (store.get('viewVer', 0) < 1) { store.set('viewVer', 1); store.set('cam', 'close'); saverMode = 'auto'; store.set('saver', saverMode); } // soft reset: camera and frame-rate picks from the test builds go back to the defaults, once
+  camMode = store.get('cam', 'close') === 'third' ? 'third' : 'close'; resScale = clamp(+store.get('resScale', 1) || 1, 0.45, 1); resize(); watchBattery(); // 1st person is retired: side and 3rd person only
   // boot cover (index.html): stays until the fonts are in (max 2.5 s) so the title never flashes in a fallback font
   (() => {
     const boot = document.getElementById && document.getElementById('boot'); if (!boot || !boot.querySelector) return; // real page only (the headless tests have a stub DOM)
@@ -5298,7 +5298,7 @@
     if (hidden) return; // resumed by visibilitychange
     const menu = (state === 'title' || state === 'shop' || state === 'trophies' || state === 'end' || state === 'guide' || state === 'practice' || state === 'pause' || state === 'continue' || state === 'worldclear') && !loginCard;
     const raw = now - lastRaf; lastRaf = now; if (raw > 2 && raw < 50) rafEma += (raw - rafEma) * 0.05; // the display's real refresh interval
-    const still = state === 'pause' || (state === 'trophies' && !trophyPick) || (state === 'continue' && stateT > 1.5), want = still ? 66 : saverOn() ? (menu ? 50 : 33.3) : menu ? 33.3 : 0, n = Math.max(1, Math.round(want / rafEma)), gap = (n - 0.5) * rafEma; // a whole number of refreshes per frame: even pacing, no judder
+    const still = state === 'pause' || (state === 'trophies' && !trophyPick) || (state === 'continue' && stateT > 1.5), want = still ? 66 : saverOn() ? (menu ? 50 : 33.3) : menu ? 33.3 : saverMode === '60' ? 16 : 0, n = Math.max(1, Math.round(want / rafEma)), gap = (n - 0.5) * rafEma; // a whole number of refreshes per frame: even pacing, no judder
     if (now - last < gap) { requestAnimationFrame(frame); return; } // menus at half rate: fewer wake-ups on the GPU
     perfSample(now - last); if (state === 'play') fdEma += (now - last - fdEma) * 0.05; // the frame rate you are actually getting, for the settings row
     let dt = Math.min(0.1, (now - last) / 1000);
