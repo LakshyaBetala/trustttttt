@@ -1361,7 +1361,7 @@
   }
   // draw a random 96px crop of a 512px texture into a tile (seeded so the layer is stable)
   const texTile = (x, im, X, Y, rnd, size = T) => { const s = 96, w = im.naturalWidth, h = im.naturalHeight; x.drawImage(im, Math.floor(rnd() * (w - s)), Math.floor(rnd() * (h - s)), s, s, X, Y, size + 0.5, size + 0.5); };
-  const haloDark = glowSprite('10,8,18'), haloLight = glowSprite('244,241,234'), glowCyan = glowSprite('62,242,255'), glowGold = glowSprite('255,200,60'), glowViolet = glowSprite('178,107,255'), glowRed = glowSprite('255,70,40'), glowPink = glowSprite('255,150,220');
+  const haloDark = glowSprite('10,8,18'), glowCyan = glowSprite('62,242,255'), glowGold = glowSprite('255,200,60'), glowViolet = glowSprite('178,107,255'), glowRed = glowSprite('255,70,40'), glowPink = glowSprite('255,150,220');
   const GLOWS = { gold: () => glowGold, red: () => glowRed, pink: () => glowPink, cyan: () => glowCyan };
 
   // Battery saver: 30 fps and a lighter canvas. AUTO turns it on at ≤ 20% battery while not charging.
@@ -3344,7 +3344,6 @@
       ctx.drawImage(bgNear, x0, y0); if (x0 + tw < cvs.width) ctx.drawImage(bgNear, x0 + tw, y0);
     }
     if (lift) { const yb = (cvs.height + H * kb) / 2 + lift - 2, fz = 90 * kb, nr = hexRgb(theme().near).join(','), ag = ctx.createLinearGradient(0, yb - fz, 0, cvs.height); ag.addColorStop(0, `rgba(${nr},0)`); ag.addColorStop(fz / (cvs.height - yb + fz), `rgb(${nr})`); ag.addColorStop(1, '#030205'); ctx.fillStyle = ag; ctx.fillRect(0, yb - fz, cvs.width, cvs.height - yb + fz); } // the sky fades into the drop, no seam
-    if (!inMenu) { ctx.fillStyle = "rgba(8,6,14,0.45)"; ctx.fillRect(0, 0, cvs.width, cvs.height); } // the backdrop steps back (a neutral dark keeps each world's own hue): hero, tiles and traps own the contrast
     const tr = Math.min(1, shake), amp = shake > 0 ? (tr * tr * 0.6 + tr * 0.4) * (REDUCE ? 4 : 13) : 0, shx = amp * (Math.sin(clock * 53) + 0.5 * Math.sin(clock * 97)) / 1.5, shy = amp * (Math.cos(clock * 61) + 0.5 * Math.sin(clock * 89)) / 1.5; // smooth trauma shake: small hits barely move, big ones punch
     ctx.setTransform(k, 0, 0, k, ox + shx * k, oy + shy * k);
     // camera punch: a quick zoom toward the hero on death
@@ -3564,7 +3563,7 @@
     if (inPlay) ctx.scale(p.sx, p.sy);
     if (inPlay && tallT > 0) { const k2 = 1 + clamp(tallT / 0.15, 0, 1) * clamp((tallMax - tallT) / 0.15, 0, 1); ctx.translate(0, p.h / 2); ctx.scale(1 - 0.1 * (k2 - 1), k2); ctx.translate(0, -p.h / 2); }
     if (inPlay && p.onGround) { ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(0, foot + 1, 10 * sc, 2.5 * sc, 0, 0, Math.PI * 2); ctx.fill(); }
-    if (inPlay) { const a0 = ctx.globalAlpha, [r0, g0, b0] = hexRgb(inkC), lite = r0 * 0.299 + g0 * 0.587 + b0 * 0.114 > 115; ctx.globalAlpha = a0 * (lite ? 0.62 : 0.42); ctx.drawImage(lite ? haloDark : haloLight, -h * 0.8, foot - h * 1.3, h * 1.6, h * 1.6); ctx.globalAlpha = a0; } // the opposite of his colour behind him: a light skin gets a shade, a dark skin a glow, so he never melts into the backdrop
+    if (inPlay) { const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * 0.3; ctx.drawImage(haloDark, -h * 0.8, foot - h * 1.3, h * 1.6, h * 1.6); ctx.globalAlpha = a0; } // a soft shade behind him: he reads on the brightest sky
     if (sk.spirit) { ctx.globalAlpha *= 0.8; ctx.translate(0, (-1.2 + Math.sin(clock * 3) * 0.9) * sc); } // a ghost: you can see through him, and his feet do not quite touch
     if (sk.glow) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.drawImage(GLOWS[sk.glow](), -40 * sc, -40 * sc, 80 * sc, 80 * sc); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
     // joints (y grows downward), laid out from the figure's top: head, neck, shoulders, hips, feet on the box bottom
