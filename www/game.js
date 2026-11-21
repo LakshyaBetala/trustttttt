@@ -1361,7 +1361,7 @@
   }
   // draw a random 96px crop of a 512px texture into a tile (seeded so the layer is stable)
   const texTile = (x, im, X, Y, rnd, size = T) => { const s = 96, w = im.naturalWidth, h = im.naturalHeight; x.drawImage(im, Math.floor(rnd() * (w - s)), Math.floor(rnd() * (h - s)), s, s, X, Y, size + 0.5, size + 0.5); };
-  const haloDark = glowSprite('10,8,18'), glowCyan = glowSprite('62,242,255'), glowGold = glowSprite('255,200,60'), glowViolet = glowSprite('178,107,255'), glowRed = glowSprite('255,70,40'), glowPink = glowSprite('255,150,220');
+  const haloDark = glowSprite('10,8,18'), haloLight = glowSprite('244,241,234'), glowCyan = glowSprite('62,242,255'), glowGold = glowSprite('255,200,60'), glowViolet = glowSprite('178,107,255'), glowRed = glowSprite('255,70,40'), glowPink = glowSprite('255,150,220');
   const GLOWS = { gold: () => glowGold, red: () => glowRed, pink: () => glowPink, cyan: () => glowCyan };
 
   // Battery saver: 30 fps and a lighter canvas. AUTO turns it on at ≤ 20% battery while not charging.
@@ -1461,7 +1461,7 @@
     // depth: the far layer is softened (a touch of blur) and hazed in the world's fog colour, so it sits behind the play and never competes with it
     let out = c;
     if (nears.length && !saverOn()) { const b = mk(c.width, c.height), bx = b.getContext('2d'); bx.filter = `blur(${(1.3 * kb).toFixed(2)}px)`; bx.drawImage(c, 0, 0); bx.filter = 'none'; out = b; x = bx; x.setTransform(kb, 0, 0, kb, 0, 0); } // without canvas filters (old Safari) it is a plain copy
-    if (nears.length) { const hz = x.createLinearGradient(0, 0, 0, H); hz.addColorStop(0, `rgba(${theme().fog},0)`); hz.addColorStop(0.5, `rgba(${theme().fog},0.16)`); hz.addColorStop(1, `rgba(${theme().fog},0.34)`); x.fillStyle = hz; x.fillRect(0, 0, W, H); }
+    if (nears.length) { const hz = x.createLinearGradient(0, 0, 0, H); hz.addColorStop(0, `rgba(${theme().fog},0)`); hz.addColorStop(0.5, `rgba(${theme().fog},0.16)`); hz.addColorStop(1, `rgba(${theme().fog},0.5)`); x.fillStyle = hz; x.fillRect(0, 0, W, H); }
     const v = x.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, H * 1.0); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.4)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
     bgNear = null;
     if (nears.length) { // drawn three times, one period apart, so the strip tiles without a seam
@@ -1660,6 +1660,7 @@
     () => upsideDown(8),
   ];
   let manifest = 0, rewinding = false, rewindCard = null; // Delulu: a charged MANIFEST (one every 10 deaths), spent by a death on level 3+
+  const SAVES = 3; let saves = 0; // sponsor saves per world run, from level 2: one short ad each (instant with NO ADS); a world restart refills them
   let lives = 0; // one save per world run (GOAT halo / Menace terror), armed when a world starts from level 1
   let shieldT = 0, lockT = 99; // GOAT shield seconds left; Sigma LOCK IN: seconds since a hazard was last in range (drives the rings), no time scaling anywhere
   // Delulu charges MANIFEST with deaths it did not absorb; the charge persists across sessions
@@ -1689,12 +1690,17 @@
     if (pb.isNew && !holdContinue()) toast(`★ NEW BEST · reached ${subOf(li) + 1}/${sizeAt(li)}`);
   }
   // The death screen stays up only when there is something to read or choose: a new best in this world, the last level's slow-motion kill,
-  // or a sponsor save on offer (past the halfway level, once per world).
-  const sponsorSave = () => !!MONEY() && !endless && li >= 0 && !adSavedSet().includes(worldOf(li)) && canReward() && subOf(li) * 2 >= sizeAt(li);
+  // or a sponsor save on offer (from level 2, while this run has saves left).
+  const sponsorSave = () => !!MONEY() && !endless && li >= 0 && saves > 0 && subOf(li) >= 1;
+  const SAVE_SAY = ['sponsored by caffeine. go.', "the sponsor believes in you. i don't.", "last sponsor. after this you're on your own, unc."];
+  function useSave() { // no ad for NO ADS owners, and none when no ad can load: the network's problem is never the player's
+    const go = () => { if (state !== 'continue' || saves <= 0) return; saves--; resetAttempt(); say(SAVE_SAY[SAVES - 1 - saves] || SAVE_SAY[0]); narr.restoreAt = clock + 3; mood('sus', 2); floatText(`SAVE · ${saves}/${SAVES} left`, '#7fd8ff', false); };
+    if (store.get('adsFree', false) || !canReward()) go(); else watchAd(go);
+  }
   const holdContinue = () => !!soClose || sponsorSave(); // a new best no longer stops you: it is a banner on the way back in (afterDeath0)
   let quick = false;
-  function quickRestart() { quick = true; loadLevel(li - subOf(li) + gateOf(li)); quick = false; state = 'play'; stateT = 0; fade = 1; sfx.whoosh(); }
-  function restartRun() { const go = () => { sfx.whoosh(); if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }; if (li >= 0 && (sessDeaths[worldOf(li)] || 0) >= 3) afterBreak(go, true); else go(); } // from the third death in a world this session, a restart may be an ad break (afterBreak decides)
+  function quickRestart() { stuckOffer(); quick = true; loadLevel(li - subOf(li) + gateOf(li)); quick = false; state = 'play'; stateT = 0; fade = 1; sfx.whoosh(); }
+  function restartRun() { const go = () => { stuckOffer(); sfx.whoosh(); if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }; if (li >= 0 && (sessDeaths[worldOf(li)] || 0) >= 3) afterBreak(go, true); else go(); } // from the third death in a world this session, a restart may be an ad break (afterBreak decides)
   // Pause menu: resume, restart (sublevel 1 / gate / custom retry) or back to the title.
   function pause() { if (state === 'play') { state = 'pause'; stateT = 0; cardT = 9; input.l = input.r = input.j = false; sfx.pop(); } }
   function resume() { state = 'play'; stateT = 0; }
@@ -1803,7 +1809,7 @@
     }
     const w = worldOf(li);
     { const d = wDeaths[w] || 0, g = gradeOf(d, sizeOf(w)), best = store.get('grades', {}); lastGrade = { g, d, best: best[w] }; if (!best[w] || 'SABC'.indexOf(g) < 'SABC'.indexOf(best[w])) { best[w] = g; store.set('grades', best); } wDeaths[w] = 0; store.set('wd', wDeaths); }
-    store.set('adSaved', adSavedSet().filter(x => x !== w)); wcDoubled = false; if (w === 0 && !store.get('w1At', 0)) store.set('w1At', Date.now());
+    wcDoubled = false; if (w < PROG.length) offerUp(PROG[w], `WORLD ${w + 1} CLEARED`); if (w === 0 && !store.get('w1At', 0)) store.set('w1At', Date.now());
     state = 'worldclear'; stateT = 0; fade = 0; if (!fin) { sample('s_airhorn', 0.26, 1, 0.25); voice(vk(L.tower ? 'k_top' : pick('wc1', 'wc2')), 0.6, 1.7, true); } // the stream celebrates, then he admits it (after a tower: "he actually did it")
     if (cheat.worlds && w + 2 > cheat.worlds) cheat.worlds = Math.min(WORLDS.length, w + 2); // a world cleared while every world is open still counts afterwards
     if (w + 2 > unlocked) unlocked = Math.min(WORLDS.length, w + 2);
@@ -1816,6 +1822,7 @@
     selWorld = Math.min(w + 1, unlocked - 1); saveMeta(); sfx.win();
   }
   function nextWorld() {
+    shopModal = null;
     const w = worldOf(li);
     if (w + 1 < WORLDS.length) loadLevel(startOf(w + 1));
     else { state = 'end'; stateT = 0; fade = 1; endBurst = 0; endStamped = false; stingSkip = false; stingCue = {}; narrGone = true; say('[ unc_irl ended the stream · 1.2M watched · narr8r is still in level 1 ]', true); sfx.win(); }
@@ -1957,7 +1964,6 @@
   const skuPrice = sku => { const M = MONEY(); return (M && M.price(sku)) || (M && M.SKUS[sku] && M.SKUS[sku].fallback) || ''; };
   const canReward = () => { const M = MONEY(); return !!(M && M.rewardedReady()); };
   const starterLeft = () => { const t0 = store.get('w1At', 0); return !store.get('starterBought', false) && t0 ? Math.max(0, 48 * 3600e3 - (Date.now() - t0)) : 0; }; // ms left on the starter offer
-  const adSavedSet = () => store.get('adSaved', []);
   function watchAd(onReward) {
     const M = MONEY(); if (!M || adBusy) return;
     if (!M.rewardedReady()) { toast('No ad ready yet. Give it a minute.'); return; }
@@ -1990,8 +1996,9 @@
   function grantSku(sku, o = {}) { // the only place a purchase pays out (monetize.js calls it once per purchase / restore)
     const M = MONEY(), info = M && M.SKUS[sku]; if (!info) return;
     let got = 0, refund = 0; const fresh = [], dup = [];
-    if (info.type === 'consumable') { if (!o.restored) { got = info.aura; if (sku === 'aura_starter') store.set('starterBought', true); if (sku === 'deal_aura') store.set('dealAuraDay', localDay(new Date())); } }
+    if (info.type === 'consumable') { if (!o.restored) { got = info.aura; if (sku === 'deal_aura') store.set('dealAuraDay', localDay(new Date())); } }
     else if (!store.get('paid_' + sku, false)) { store.set('paid_' + sku, true); got = info.aura; } // a one-time product's aura: once, the first time it is seen
+    if (sku === 'starter_pack' || sku === 'aura_starter') store.set('starterBought', true);
     if (info.adsFree) store.set('adsFree', true);
     if (info.supporter) store.set('supporter', true);
     if (info.worlds) unlocked = WORLDS.length;
@@ -2009,25 +2016,38 @@
     if (Object.keys(SKINS).every(k => owned.includes(k))) unlock('all_skins');
     saveMeta();
   }
-  // The daily deal: one skin + aura combo (or 1,067 aura) a day, picked once per local day from what you can still use (a skin
-  // you own is never offered), kept until midnight. Each skin deal can be bought once ever; the aura deal once a day.
-  const DEALS = { deal_rizz: ['skin_rizz', 'aura_670'], deal_goat: ['skin_goat', 'aura_1800'], deal_menace: ['skin_menace', 'aura_4690'], deal_aura: null };
+  // Offers: a perk skin + aura far under the everyday packs. The daily deal is one a day, picked once per local day from what you can
+  // still use (a skin you own is never offered), kept until midnight. Each skin offer can be bought once ever; the aura deal once a day.
+  const DEALS = ['deal_rizz', 'deal_ghost', 'deal_goat', 'deal_menace', 'deal_aura'];
+  // Progression offers, one at a time for 24 h: clearing World 1-4 offers the skin that helps most in the next one; a third world
+  // restart in one session offers the cheapest perk skin you still lack. Same products as the daily deal, so nothing is sold twice.
+  const PROG = ['deal_rizz', 'deal_ghost', 'deal_goat', 'deal_menace'];
+  function offerUp(sku, why) {
+    const M = MONEY(); if (!M || M.web || !sku || !M.SKUS[sku] || dealDone(sku)) return;
+    const o = store.get('offer', null); if (o && o.until > Date.now() && M.SKUS[o.sku] && !dealDone(o.sku)) return; // one live offer at a time
+    store.set('offer', { sku, why, until: Date.now() + 24 * 3600e3 });
+  }
+  const offerNow = () => { const o = store.get('offer', null), M = MONEY(); return o && o.until > Date.now() && M && !M.web && M.SKUS[o.sku] && !dealDone(o.sku) ? o : null; };
+  const restarts = {};
+  function stuckOffer() { if (li < 0 || endless || !MONEY()) return; const w = worldOf(li); if ((restarts[w] = (restarts[w] || 0) + 1) === 3) offerUp(PROG.find(k => MONEY().SKUS[k] && !dealDone(k)), 'STUCK? 3 RESTARTS'); }
   const toMidnight = () => { const d = new Date(); d.setHours(24, 0, 0, 0); return d - Date.now(); };
   const dealDone = sku => (sku === 'deal_aura' ? store.get('dealAuraDay', '') === localDay(new Date()) : store.get('paid_' + sku, false) || (MONEY().SKUS[sku].skins || []).some(id => owned.includes(id)));
   function dailyDeal() {
     const M = MONEY(); if (!M || M.web) return null;
     const day = localDay(new Date()), cur = store.get('deal', null);
     if (cur && cur.day === day && M.SKUS[cur.sku]) return cur.sku;
-    const ok = Object.keys(DEALS).filter(k => M.SKUS[k] && M.price(k) && !dealDone(k)); if (!ok.length) return null; // store not loaded yet: ask again later, don't lock the day
+    const ok = DEALS.filter(k => M.SKUS[k] && M.price(k) && !dealDone(k)); if (!ok.length) return null; // store not loaded yet: ask again later, don't lock the day
     const sku = ok[Math.floor((Date.now() - new Date().getTimezoneOffset() * 60e3) / 864e5) % ok.length];
     store.set('deal', { day, sku }); return sku;
   }
-  function worth(skus) { // the store's own prices added up, in the player's currency: { text, n } or null (never a made-up number)
-    const M = MONEY(); if (!M || !M.amount) return null; let n = 0, cur = '';
-    for (const k of skus) { const a = M.amount(k); if (!a || (cur && a.cur !== cur)) return null; n += a.n; cur = a.cur; }
-    try { const f = n % 1 ? 2 : 0; return { n, text: new Intl.NumberFormat(undefined, { style: 'currency', currency: cur, minimumFractionDigits: f, maximumFractionDigits: f }).format(n) }; } catch (e) { return null; }
-  }
-  const saving = (sku, parts) => { const M = MONEY(), w = parts && worth(parts), a = w && M.amount(sku); return a && w.n > a.n ? { was: w.text, pct: Math.round((1 - a.n / w.n) * 100) } : null; };
+  // What an offer is worth: its aura plus its skins' aura prices, at the Vault's rate (the best everyday price in the shop), in the
+  // player's own currency from Play. So the struck-out price is true in every country, and never a made-up number.
+  const saving = sku => {
+    const M = MONEY(), info = M && M.SKUS[sku], a = info && M.amount && M.amount(sku), v = a && M.amount('aura_5000'); if (!v || a.cur !== v.cur) return null;
+    const eq = info.aura + (info.skins || []).reduce((t, id) => t + ((SKINS[id] && SKINS[id].price) || 0), 0), f = a.n % 1 ? 2 : 0, n = Math.round(eq * v.n / M.SKUS.aura_5000.aura * 10 ** f) / 10 ** f;
+    if (!(n > a.n)) return null;
+    try { return { was: new Intl.NumberFormat(undefined, { style: 'currency', currency: a.cur, minimumFractionDigits: f, maximumFractionDigits: f }).format(n), pct: Math.round((1 - a.n / n) * 100) }; } catch (e) { return null; }
+  };
   function buySku(sku) {
     const M = MONEY(); if (!M || buying) return; buying = true; sfx.tick();
     M.buy(sku).then(ok => { buying = false; if (!ok) toast('No purchase. Your aura is safe. Your wallet too.'); }, () => { buying = false; toast('The store is not answering. Try again in a sec.'); });
@@ -2231,7 +2251,7 @@
     cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
     const wasRewind = rewinding;
     const save1 = PK().lives || PK().terror; // GOAT halo / Menace terror: one save every world run
-    if (i >= 0 && (endless ? endless.depth === 0 && !levelDeaths : subOf(i) === 0) && !rewinding) { runDeaths = 0; perkSaves = 0; lives = save1 ? 1 : 0; }
+    if (i >= 0 && (endless ? endless.depth === 0 && !levelDeaths : subOf(i) === 0) && !rewinding) { runDeaths = 0; perkSaves = 0; lives = save1 ? 1 : 0; saves = SAVES; }
     if (!save1) lives = 0;
     manifest = PK().manifest ? store.get('rwReady', 0) | 0 : 0; // Delulu: a charged MANIFEST waits until used
     rewinding = false; // a world run starts: extra lives / rewinds are armed (not on a MANIFEST rewind)
@@ -3324,6 +3344,7 @@
       ctx.drawImage(bgNear, x0, y0); if (x0 + tw < cvs.width) ctx.drawImage(bgNear, x0 + tw, y0);
     }
     if (lift) { const yb = (cvs.height + H * kb) / 2 + lift - 2, fz = 90 * kb, nr = hexRgb(theme().near).join(','), ag = ctx.createLinearGradient(0, yb - fz, 0, cvs.height); ag.addColorStop(0, `rgba(${nr},0)`); ag.addColorStop(fz / (cvs.height - yb + fz), `rgb(${nr})`); ag.addColorStop(1, '#030205'); ctx.fillStyle = ag; ctx.fillRect(0, yb - fz, cvs.width, cvs.height - yb + fz); } // the sky fades into the drop, no seam
+    if (!inMenu) { ctx.fillStyle = "rgba(8,6,14,0.45)"; ctx.fillRect(0, 0, cvs.width, cvs.height); } // the backdrop steps back (a neutral dark keeps each world's own hue): hero, tiles and traps own the contrast
     const tr = Math.min(1, shake), amp = shake > 0 ? (tr * tr * 0.6 + tr * 0.4) * (REDUCE ? 4 : 13) : 0, shx = amp * (Math.sin(clock * 53) + 0.5 * Math.sin(clock * 97)) / 1.5, shy = amp * (Math.cos(clock * 61) + 0.5 * Math.sin(clock * 89)) / 1.5; // smooth trauma shake: small hits barely move, big ones punch
     ctx.setTransform(k, 0, 0, k, ox + shx * k, oy + shy * k);
     // camera punch: a quick zoom toward the hero on death
@@ -3543,7 +3564,7 @@
     if (inPlay) ctx.scale(p.sx, p.sy);
     if (inPlay && tallT > 0) { const k2 = 1 + clamp(tallT / 0.15, 0, 1) * clamp((tallMax - tallT) / 0.15, 0, 1); ctx.translate(0, p.h / 2); ctx.scale(1 - 0.1 * (k2 - 1), k2); ctx.translate(0, -p.h / 2); }
     if (inPlay && p.onGround) { ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(0, foot + 1, 10 * sc, 2.5 * sc, 0, 0, Math.PI * 2); ctx.fill(); }
-    if (inPlay) { const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * 0.3; ctx.drawImage(haloDark, -h * 0.8, foot - h * 1.3, h * 1.6, h * 1.6); ctx.globalAlpha = a0; } // a soft shade behind him: he reads on the brightest sky
+    if (inPlay) { const a0 = ctx.globalAlpha, [r0, g0, b0] = hexRgb(inkC), lite = r0 * 0.299 + g0 * 0.587 + b0 * 0.114 > 115; ctx.globalAlpha = a0 * (lite ? 0.62 : 0.42); ctx.drawImage(lite ? haloDark : haloLight, -h * 0.8, foot - h * 1.3, h * 1.6, h * 1.6); ctx.globalAlpha = a0; } // the opposite of his colour behind him: a light skin gets a shade, a dark skin a glow, so he never melts into the backdrop
     if (sk.spirit) { ctx.globalAlpha *= 0.8; ctx.translate(0, (-1.2 + Math.sin(clock * 3) * 0.9) * sc); } // a ghost: you can see through him, and his feet do not quite touch
     if (sk.glow) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.drawImage(GLOWS[sk.glow](), -40 * sc, -40 * sc, 80 * sc, 80 * sc); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
     // joints (y grows downward), laid out from the figure's top: head, neck, shoulders, hips, feet on the box bottom
@@ -3839,10 +3860,10 @@
     textSk(`World ${worldOf(li) + 1} · reached ${subOf(li) + 1}/${sizeAt(li)} · ☠ ${deaths} · AURA ${aura} · 👁 peak ${fmtView(store.get('pk' + worldOf(li), 0))}`, W / 2, 356);
     if (stateT > 0.5 && (pb.isNew || pb.was >= 0)) { ctx.font = `700 17px ${FONT}`; ctx.fillStyle = pb.isNew ? '#f2c400' : 'rgba(244,236,255,0.6)'; textSk(`${pb.pct}% through this level · ` + (pb.isNew ? '★ NEW BEST in this world' : `your best here: ${pb.was + 1}/${sizeAt(li)}`), W / 2, 381); ctx.font = `600 20px ${FONT}`; }
     if (stateT > 0.8) { const pu = 1 + Math.sin(clock * 5) * 0.012; ctx.save(); ctx.translate(W / 2, 432); ctx.scale(pu, pu); ctx.translate(-W / 2, -432); button(W / 2 - 170, 400, 340, 64, soClose ? 'CRY & RETRY' : gateOf(li) ? `RESTART FROM ${gateOf(li) + 1}/${sizeAt(li)}` : 'RESTART WORLD', restartRun, true); ctx.restore(); }
-    const wq = worldOf(li), adOk = sponsorSave();
+    const adOk = sponsorSave(), noAd = store.get('adsFree', false) || !canReward();
     if (adOk && stateT > 0.8) {
-      button(W / 2 - 170, 482, 340, 56, '▶ SPONSOR SAVE · retry here', () => watchAd(() => { store.set('adSaved', adSavedSet().concat(wq)); resetAttempt(); say("we're back. that sponsor was sus. anyway you're alive."); narr.restoreAt = clock + 3; mood('sus', 2); }), false);
-      ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.55)'; ctx.textAlign = 'center'; ctx.fillText('watch one ad · respawn on this level · once per world', W / 2, 556);
+      button(W / 2 - 170, 482, 340, 56, `${noAd ? '↻ SAVE' : '▶ SPONSOR SAVE'} · retry ${subOf(li) + 1}/${sizeAt(li)}`, useSave, false);
+      ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.55)'; ctx.textAlign = 'center'; ctx.fillText(`${saves}/${SAVES} saves left this run · ${noAd ? 'no ad' : 'one short ad'} · back to this level, not the world`, W / 2, 556);
     }
     if (stateT > 0.8) button(W / 2 - 110, adOk ? 580 : 486, 220, 44, 'MAIN MENU', () => afterBreak(() => { sfx.whoosh(); toTitle(); }, 'menu'), false);
     if (!touchMode) { ctx.font = `600 16px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.5)'; ctx.fillText('ENTER / SPACE = restart', W / 2, adOk ? 648 : 556); }
@@ -3910,7 +3931,10 @@
         button(W / 2 - 350, 470, 340, 48, `▶ AD · 2× AURA (+${lastWorldGain})`, () => watchAd(() => { wcDoubled = true; aura += lastWorldGain; noteAura(lastWorldGain); auraPulse = 1; saveMeta(); sfx.achievement(); toast(`+${lastWorldGain} AURA from the sponsor. double up.`); }), false);
         button(W / 2 + 10, 470, 340, 48, 'CHAOS ∞ · endless, checkpoint every 5', () => startEndless(), false);
       } else button(W / 2 - 170, 470, 340, 48, 'CHAOS ∞ · endless, checkpoint every 5', () => startEndless(), false);
+      const of = offerNow(), sv = of && saving(of.sku), sk = of && MONEY().SKUS[of.sku].skins;
+      if (of && !shopModal) button(W / 2 - 260, 584, 520, 50, `🎁 ${of.why} · ${sk ? SKINS[sk[0]].name.toUpperCase() + ' PACK' : 'PACK'}${sv ? ` · −${sv.pct}%` : ''} · ${Math.ceil((of.until - Date.now()) / 3600e3)}h`, () => { shopModal = 'packs'; sfx.pop(); }, false);
     }
+    drawPacks();
   }
 
   // One scene, two takes: WITHOUT (Classic dies) then WITH the skin (the perk saves it, and you see how). 2.6 s each.
@@ -4031,9 +4055,7 @@
       }
       ctx.font = `800 18px ${FONT}`; ctx.fillStyle = isOn ? '#f2c400' : has ? '#9aa0aa' : aura >= sk.price ? '#f2c400' : 'rgba(255,255,255,0.4)';
       ctx.fillText(isOn ? 'EQUIPPED' : has ? 'TAP TO EQUIP' : sk.price ? `${sk.price} AURA` : 'FREE', tx, y + ch - 20);
-      const dsku = 'skin_' + id, M2 = MONEY(), dp = !has && M2 && !M2.web && M2.SKUS[dsku] ? M2.price(dsku) || '' : ''; // only once Play has the product
-      if (dp) { ctx.textAlign = 'center'; button(x + cw - 12 - 108, y + ch - 40, 108, 32, `BUY ${dp}`, () => buySku(dsku), false); ctx.textAlign = 'left'; } // pushed before the card: it wins the tap
-      else if (!has && sk.price && aura < sk.price && aura >= 0) { ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.textAlign = 'right'; ctx.fillText(`${sk.price - aura} more`, x + cw - 12, y + ch - 20); ctx.textAlign = 'left'; }
+      if (!has && sk.price && aura < sk.price && aura >= 0) { ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.textAlign = 'right'; ctx.fillText(`${sk.price - aura} more`, x + cw - 12, y + ch - 20); ctx.textAlign = 'left'; }
       hits.push({ x, y, w: cw, h: ch, fn: () => buySkin(id) });
     });
     // pager: ‹ ● ○ › under the cards
@@ -4047,75 +4069,57 @@
     button(256, 600, 230, 54, 'HOW TO EARN AURA', () => { state = 'guide'; stateT = 0; guidePage = GUIDE.findIndex(g => g[0] === 'AURA'); }, false);
     if (MONEY()) { // the store: packs, NO ADS, and a rewarded +15 (3 a day)
       const M = MONEY(), free = store.get('adsFree', false), dk = 'adAura_' + localDay(new Date()), left = 3 - (store.get(dk, 0) | 0); let bx = 502;
-      if (!M.web) { const dd = dailyDeal(); button(bx, 600, 200, 54, starterLeft() > 0 ? 'BUY AURA · NEW' : dd && !dealDone(dd) ? 'BUY AURA · DEAL' : 'BUY AURA', () => { shopModal = 'packs'; sfx.pop(); }, true); bx += 216; } // web portals: no purchases (their rules)
+      if (!M.web) { const dd = dailyDeal(); button(bx, 600, 200, 54, starterLeft() > 0 ? 'BUY AURA · NEW' : offerNow() || (dd && !dealDone(dd)) ? 'BUY AURA · DEAL' : 'BUY AURA', () => { shopModal = 'packs'; sfx.pop(); }, true); bx += 216; } // web portals: no purchases (their rules)
       if (!RELEASE) { button(bx, 600, 130, 54, 'CODE', () => { if (window.__editor) window.__editor.askPromo(ED, redeem); }, false); bx += 146; }
-      if (!M.web) button(bx, 600, 190, 54, free ? 'ADS OFF ✓' : `NO ADS · ${skuPrice('no_ads')}`, () => (free ? toast('You already own the ad-free version.') : M.price('supporter') ? (shopModal = 'noads', sfx.pop()) : buySku('no_ads')), false); if (!M.web) bx += 206;
+      if (!M.web) button(bx, 600, 190, 54, free ? 'ADS OFF ✓' : `NO ADS · ${skuPrice('no_ads')}`, () => (free ? toast('You already own the ad-free version.') : buySku('no_ads')), false); if (!M.web) bx += 206;
       if (M.rewardedReady() || left <= 0) button(bx, 600, Math.min(200, W - 24 - bx), 54, left > 0 ? `▶ AD · +15 (${left}/3)` : 'AD · back tomorrow', () => { if (left <= 0) { toast('3 a day. the sponsor has a budget.'); return; } watchAd(() => { store.set(dk, (store.get(dk, 0) | 0) + 1); aura += 15; noteAura(15); auraPulse = 1; saveMeta(); sfx.achievement(); }); }, false);
     }
-    if (shopModal === 'noads' && MONEY() && !MONEY().web) { // two ways to turn ads off; only offered once the Supporter product is live in Play
-      hits = []; ctx.fillStyle = 'rgba(5,4,10,0.78)'; fillView();
-      const mw = 720, mh = 330, mx = W / 2 - mw / 2, my = H / 2 - mh / 2;
-      rr(ctx, mx, my, mw, mh, 18); ctx.fillStyle = '#16171e'; ctx.fill(); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 42px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('TURN THE ADS OFF', W / 2, my + 44);
-      [['no_ads', 'NO ADS', 'ads off · +200 aura', false], ['supporter', 'SUPPORTER ♥', 'ads off · +670 aura · the narrator thanks you (nervously)', true]].forEach(([sku, name, sub, hot], q) => {
-        const x = mx + 30 + q * 340, y = my + 86, w = 320, h = 170;
-        rr(ctx, x, y, w, h, 14); ctx.fillStyle = hot ? 'rgba(242,196,0,0.1)' : 'rgba(255,255,255,0.04)'; ctx.fill(); ctx.strokeStyle = hot ? '#f2c400' : 'rgba(255,255,255,0.14)'; ctx.lineWidth = hot ? 2 : 1; ctx.stroke();
-        ctx.font = `400 32px ${DISPLAY}`; ctx.fillStyle = hot ? '#ffd76a' : '#f4f1ea'; ctx.fillText(name, x + w / 2, y + 36);
-        ctx.font = `700 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.75)'; wrap(sub, w - 30).slice(0, 2).forEach((ln, k2) => ctx.fillText(ln, x + w / 2, y + 72 + k2 * 18));
-        button(x + 60, y + h - 58, w - 120, 44, skuPrice(sku), () => { shopModal = null; buySku(sku); }, hot);
-      });
-      button(W / 2 - 80, my + mh - 52, 160, 40, 'CLOSE', () => { shopModal = null; }, false);
-    }
-    if (shopModal === 'packs' && MONEY() && !MONEY().web) { // modal: nothing under it is tappable
-      hits = []; ctx.fillStyle = 'rgba(5,4,10,0.8)'; fillView();
-      const M = MONEY(), mw = 1000, mh = 684, mx = W / 2 - mw / 2, my = H / 2 - mh / 2, st = starterLeft(), fx = mx + 30, fw = mw - 60, mine = store.get('owned', []);
-      rr(ctx, mx, my, mw, mh, 18); ctx.fillStyle = '#16171e'; ctx.fill(); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 44px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('BUY AURA', W / 2, my + 40);
-      ctx.font = `600 15px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.62)'; ctx.fillText('Every skin can be earned free. Packs just skip the grind.', W / 2, my + 74);
-      const strike = (t, x, y) => { const w = ctx.measureText(t).width, x0 = ctx.textAlign === 'left' ? x : x - w; ctx.fillText(t, x, y); ctx.fillRect(x0 - 2, y - 1, w + 4, 2); return w; };
-      let y = my + 96;
-      const dd = dailyDeal();
-      if (dd) { // DAILY DEAL: today's one special, a real countdown to midnight
-        const info = M.SKUS[dd], done = dealDone(dd), sv = DEALS[dd] && saving(dd, DEALS[dd]), skId = info.skins && info.skins[0], h = 100, left = toMidnight();
-        rr(ctx, fx, y, fw, h, 14); const g = ctx.createLinearGradient(fx, 0, fx + fw, 0); g.addColorStop(0, 'rgba(255,59,31,0.22)'); g.addColorStop(1, 'rgba(255,59,31,0.04)'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = done ? 'rgba(255,255,255,0.2)' : '#ff3b1f'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.save(); ctx.beginPath(); ctx.rect(fx, y, 130, h); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25; ctx.drawImage(glowGold, fx + 5, y - 10, 120, 120); ctx.restore();
-        if (skId) drawPlayer(fx + 66, y + 58, 1.25, 0, SKINS[skId], 'idle'); else { ctx.textAlign = 'center'; ctx.font = `400 46px ${DISPLAY}`; ctx.fillStyle = '#f2c400'; ctx.fillText('✦', fx + 66, y + h / 2); }
-        ctx.textAlign = 'left'; ctx.font = `800 12px ${FONT}`; const chip = done ? 'DAILY DEAL · CLAIMED' : `DAILY DEAL · ${Math.floor(left / 3600e3)}h ${Math.floor(left / 60e3) % 60}m left`, cw2 = ctx.measureText(chip).width + 18;
-        rr(ctx, fx + 130, y + 12, cw2, 22, 7); ctx.fillStyle = done ? '#5a5f6b' : '#ff3b1f'; ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(chip, fx + 139, y + 24);
-        ctx.font = `400 32px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(skId ? `${SKINS[skId].name.toUpperCase()} + ${info.aura.toLocaleString()} AURA` : `${info.aura.toLocaleString()} AURA`, fx + 130, y + 54);
-        ctx.font = `700 14px ${FONT}`; let tx = fx + 130;
-        if (sv) { ctx.fillStyle = 'rgba(244,241,234,0.5)'; tx += strike(`worth ${sv.was}`, tx, y + 82) + 12; ctx.fillStyle = '#ff8f78'; ctx.fillText(`SAVE ${sv.pct}% · one time`, tx, y + 82); }
-        else { ctx.fillStyle = 'rgba(244,241,234,0.72)'; const a = M.amount && M.amount(dd), b = M.amount && M.amount('aura_670'); ctx.fillText(!skId && a && b && a.n <= b.n ? 'the price of the 670 pack · once a day' : skId ? 'skin + aura · one time' : 'once a day', tx, y + 82); }
-        ctx.textAlign = 'center';
-        button(fx + fw - 196, y + h / 2 - 24, 180, 48, done ? (skId ? 'YOURS ✓' : 'BACK TOMORROW') : skuPrice(dd), () => (done ? toast(skId ? 'Already yours. A new deal at midnight.' : 'One a day. The sponsor has a budget.') : buySku(dd)), !done);
-        y += h + 14;
+    drawPacks();
+  }
+  function drawPacks() { // the BUY AURA modal: live offers on top (red-marker prices), then the everyday packs. Nothing under it is tappable.
+    if (!(shopModal === 'packs' && MONEY() && !MONEY().web)) return;
+    hits = []; ctx.fillStyle = 'rgba(5,4,10,0.8)'; fillView();
+    const M = MONEY(), mw = 1000, mh = 684, mx = W / 2 - mw / 2, my = H / 2 - mh / 2, st = starterLeft(), fx = mx + 30, fw = mw - 60;
+    rr(ctx, mx, my, mw, mh, 18); ctx.fillStyle = '#16171e'; ctx.fill(); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 44px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('BUY AURA', W / 2, my + 40);
+    ctx.font = `600 15px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.62)'; ctx.fillText('Every skin can be earned free. Packs just skip the grind.', W / 2, my + 74);
+    const marker = (t, x, y) => { const w = ctx.measureText(t).width; ctx.fillText(t, x, y); ctx.save(); ctx.strokeStyle = 'rgba(236,28,36,0.95)'; ctx.lineCap = 'round'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x - 4, y + 2); ctx.quadraticCurveTo(x + w * 0.5, y - 2, x + w + 5, y - 1); ctx.stroke(); ctx.restore(); return w; }; // a red marker through the old price
+    let y = my + 92;
+    const row = (sku, chip, left, col) => { // one offer: the skin, what you get, what it's worth (struck out), the % sticker, the price
+      const info = M.SKUS[sku], done = sku !== 'starter_pack' && dealDone(sku), sv = saving(sku), skId = info.skins && info.skins[0], h = 86;
+      rr(ctx, fx, y, fw, h, 14); const g = ctx.createLinearGradient(fx, 0, fx + fw, 0); g.addColorStop(0, col + '38'); g.addColorStop(1, col + '0a'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = done ? 'rgba(255,255,255,0.2)' : col; ctx.lineWidth = 2; ctx.stroke();
+      ctx.save(); ctx.beginPath(); ctx.rect(fx, y, 120, h); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25; ctx.drawImage(glowGold, fx + 4, y - 14, 112, 112); ctx.restore();
+      if (skId) drawPlayer(fx + 60, y + 50, 1.1, 0, SKINS[skId], 'idle'); else { ctx.textAlign = 'center'; ctx.font = `400 44px ${DISPLAY}`; ctx.fillStyle = '#f2c400'; ctx.fillText('✦', fx + 60, y + h / 2); }
+      ctx.textAlign = 'left'; ctx.font = `800 12px ${FONT}`; const c = done ? chip + ' · CLAIMED' : left ? `${chip} · ${Math.floor(left / 3600e3)}h ${Math.floor(left / 60e3) % 60}m left` : chip, cw2 = ctx.measureText(c).width + 18;
+      rr(ctx, fx + 122, y + 10, cw2, 22, 7); ctx.fillStyle = done ? '#5a5f6b' : col; ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(c, fx + 131, y + 22);
+      ctx.font = `400 30px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(skId ? `${SKINS[skId].name.toUpperCase()} + ${info.aura.toLocaleString()} AURA` : `${info.aura.toLocaleString()} AURA`, fx + 122, y + 50);
+      ctx.font = `700 18px ${FONT}`; if (sv) { ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText('worth', fx + 122, y + 73); ctx.fillStyle = 'rgba(244,241,234,0.9)'; marker(sv.was, fx + 122 + ctx.measureText('worth ').width, y + 73); }
+      if (sv && !done) { // the sticker
+        ctx.save(); ctx.translate(fx + fw - 262, y + h / 2); ctx.rotate(-0.12); const pu = 1 + Math.sin(clock * 6) * 0.04; ctx.scale(pu, pu); rr(ctx, -46, -22, 92, 44, 9); ctx.fillStyle = '#ec1c24'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.textAlign = 'center'; ctx.font = `400 30px ${DISPLAY}`; ctx.fillStyle = '#fff'; ctx.fillText(`−${sv.pct}%`, 0, 2); ctx.restore();
       }
-      // aura packs: bigger = more aura for the money (true in every country, PRICING.md)
-      const cards = [...(st > 0 ? [['aura_starter', 'STARTER', `one time · ${Math.ceil(st / 3600e3)}h left`, 'classic', '#8cf542']] : []), ['aura_670', 'POCKET', 'a Rizz + change', 'rizz', '#3ee0ff'], ['aura_1800', 'STACK', 'a GOAT + change', 'goat', '#f2c400'], ['aura_4690', 'VAULT', 'a Menace + change', 'menace', '#ff3b1f']];
-      const cw = 212, gap = 18, x0 = W / 2 - (cards.length * cw + (cards.length - 1) * gap) / 2, h = 214;
-      cards.forEach(([sku, name, sub, sk, col], q) => {
-        const x = x0 + q * (cw + gap), best = sku === 'aura_4690';
-        rr(ctx, x, y, cw, h, 14); const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#22242e'); g.addColorStop(1, '#121318'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = best || sku === 'aura_starter' ? col : 'rgba(255,255,255,0.14)'; ctx.lineWidth = best ? 2.5 : 1.2; ctx.stroke();
-        ctx.save(); ctx.beginPath(); ctx.rect(x, y, cw, 84); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.2; ctx.drawImage(glowGold, x + cw / 2 - 60, y, 120, 96); ctx.restore();
-        drawPlayer(x + cw / 2, y + 54, 1.2, 0, SKINS[sk], 'idle');
-        if (best || sku === 'aura_starter') { rr(ctx, x + cw / 2 - 62, y - 12, 124, 24, 8); ctx.fillStyle = col; ctx.fill(); ctx.font = `800 12px ${FONT}`; ctx.fillStyle = '#111'; ctx.textAlign = 'center'; ctx.fillText(best ? 'BEST VALUE' : 'NEW · 2× AURA', x + cw / 2, y); }
-        ctx.textAlign = 'center'; ctx.font = `400 38px ${DISPLAY}`; ctx.fillStyle = col; ctx.fillText(`+${M.SKUS[sku].aura.toLocaleString()}`, x + cw / 2, y + 108);
-        ctx.font = `800 14px ${FONT}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(name, x + cw / 2, y + 136); ctx.font = `600 12.5px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.55)'; ctx.fillText(sub, x + cw / 2, y + 155);
-        button(x + 16, y + h - 50, cw - 32, 40, skuPrice(sku), () => buySku(sku), best);
-      });
-      y += h + 14;
-      const banner = (sku, title, sub, c1, c2, stroke, have, haveMsg) => { // a wide one-time product row
-        rr(ctx, fx, y, fw, 64, 14); const g = ctx.createLinearGradient(fx, 0, fx + fw, 0); g.addColorStop(0, c1); g.addColorStop(0.5, c2); g.addColorStop(1, c1); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 1.8; ctx.stroke();
-        ctx.textAlign = 'left'; ctx.font = `400 27px ${DISPLAY}`; ctx.fillStyle = '#ffd76a'; ctx.fillText(title, fx + 22, y + 22); ctx.font = `700 13.5px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.82)'; ctx.fillText(sub, fx + 22, y + 46); ctx.textAlign = 'center';
-        button(fx + fw - 196, y + 11, 180, 42, have ? 'OWNED ✓' : skuPrice(sku), () => (have ? toast(haveMsg) : buySku(sku)), false);
-        y += 64 + 12;
-      };
-      if (M.price('everything')) { const have = store.get('paid_everything', false), n = Object.keys(SKINS).length;
-        banner('everything', 'EVERYTHING', `all ${WORLDS.length} worlds · all ${n} skins · no ads · +${M.SKUS.everything.aura.toLocaleString()} aura · skins you own pay out as aura`, '#3a2a00', '#5a4300', '#f2c400', have, 'Already yours. All of it.'); }
-      if (M.price('skins_bundle')) { const all3 = ['rizz', 'goat', 'menace'].every(id => mine.includes(id)), sv = saving('skins_bundle', ['skin_rizz', 'skin_goat', 'skin_menace']), had = ['rizz', 'goat', 'menace'].filter(id => mine.includes(id));
-        banner('skins_bundle', 'PERK SKIN BUNDLE', `Rizz + GOAT + Menace${sv ? ` · save ${sv.pct}% vs one by one` : ''}${had.length && !all3 ? ` · you have ${had.map(id => SKINS[id].name).join(' + ')}: that pays ${had.reduce((t, id) => t + SKINS[id].price, 0)} aura` : ''}`, 'rgba(255,59,31,0.1)', 'rgba(255,59,31,0.16)', '#ff3b1f', all3, 'All three are yours.'); }
-      button(W / 2 - 80, my + mh - 52, 160, 40, 'CLOSE', () => { shopModal = null; }, false);
-    }
+      ctx.textAlign = 'center';
+      button(fx + fw - 196, y + h / 2 - 24, 180, 48, done ? (skId ? 'YOURS ✓' : 'BACK TOMORROW') : skuPrice(sku), () => (done ? toast(skId ? 'Already yours.' : 'One a day. The sponsor has a budget.') : buySku(sku)), !done);
+      y += h + 12;
+    };
+    const of = offerNow(), dd = dailyDeal();
+    if (st > 0 && M.SKUS.starter_pack) row('starter_pack', 'STARTER · ONE TIME', st, '#8cf542');
+    if (of) row(of.sku, of.why, of.until - Date.now(), '#b26bff');
+    if (dd && !(of && of.sku === dd)) row(dd, 'DEAL OF THE DAY', toMidnight(), '#ff3b1f');
+    // the everyday packs: bigger = more aura for the money (true in every country, PRICING.md); they are the price the offers beat
+    const cards = [['aura_120', 'HANDFUL', 'an NPC + an Ohio', 'npc', '#9aa0aa'], ['aura_550', 'POCKET', 'a Rizz + change', 'rizz', '#3ee0ff'], ['aura_1500', 'STACK', 'a GOAT + change', 'goat', '#f2c400'], ['aura_5000', 'VAULT', 'every perk skin', 'menace', '#ff3b1f']].filter(c => M.SKUS[c[0]]);
+    const cw = 212, gap = 18, x0 = W / 2 - (cards.length * cw + (cards.length - 1) * gap) / 2, h = Math.min(214, my + mh - 66 - y);
+    cards.forEach(([sku, name, sub, sk, col], q) => {
+      const x = x0 + q * (cw + gap), best = sku === 'aura_5000', k = h / 214;
+      rr(ctx, x, y, cw, h, 14); const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#22242e'); g.addColorStop(1, '#121318'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = best ? col : 'rgba(255,255,255,0.14)'; ctx.lineWidth = best ? 2.5 : 1.2; ctx.stroke();
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, cw, 84 * k); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.2; ctx.drawImage(glowGold, x + cw / 2 - 60, y, 120, 96 * k); ctx.restore();
+      drawPlayer(x + cw / 2, y + 54 * k, 1.2 * k, 0, SKINS[sk], 'idle');
+      if (best) { rr(ctx, x + cw / 2 - 62, y - 12, 124, 24, 8); ctx.fillStyle = col; ctx.fill(); ctx.font = `800 12px ${FONT}`; ctx.fillStyle = '#111'; ctx.textAlign = 'center'; ctx.fillText('BEST VALUE', x + cw / 2, y); }
+      ctx.textAlign = 'center'; ctx.font = `400 ${Math.round(38 * k)}px ${DISPLAY}`; ctx.fillStyle = col; ctx.fillText(`+${M.SKUS[sku].aura.toLocaleString()}`, x + cw / 2, y + 104 * k);
+      ctx.font = `800 13px ${FONT}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(`${name} · ${sub}`, x + cw / 2, y + h - 64);
+      button(x + 16, y + h - 48, cw - 32, 38, skuPrice(sku), () => buySku(sku), best);
+    });
+    button(W / 2 - 80, my + mh - 52, 160, 40, 'CLOSE', () => { shopModal = null; }, false);
   }
 
   function drawGhost(cx, cy) {
@@ -4851,6 +4855,7 @@
     ctx.font = `400 26px ${DISPLAY}`; let hw = ctx.measureText(label).width + 24; const parts2 = [];
     if (endless) parts2.push([`BEST ${endless.best}`, '#f2c400']); else if (chaos && li >= 0) parts2.push(['CHAOS', '#ff4a3c']);
     if (inverted && state === 'play') parts2.push(['⇄ CONTROLS FLIPPED', '#b26bff']);
+    if (li >= 0 && !endless && !practice && MONEY()) parts2.push([`SAVES ${'●'.repeat(saves)}${'○'.repeat(SAVES - saves)}`, saves ? '#7fd8ff' : '#ff6b6b']);
     if (levelDeaths >= 3) parts2.push([`☠ ${levelDeaths}`, levelDeaths >= 10 ? '#e0312f' : '#ff8a5b']);
     ctx.font = `800 13px ${FONT}`; for (const [t] of parts2) hw += ctx.measureText(t).width + 18;
     rr(ctx, 96, 30, hw, 36, 8); ctx.fillStyle = 'rgba(20,22,28,0.6)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.stroke();
@@ -5172,7 +5177,7 @@
     if (state === 'play' && e.code === 'Escape') { pause(); return; }
     if (e.code === 'KeyV' && (state === 'play' || state === 'pause')) { setCam(NEXT_VIEW[camMode]); sfx.tick(); return; } // V: side → 3rd person → 1st person
     if (state === 'title' && !(e.code === 'Enter' || a === 'j')) return;
-    if (state === 'continue') { if (stateT > 0.4 && (e.code === 'Escape' || e.code === 'KeyR' || e.code === 'Enter' || a === 'j')) { if (li < 0 && e.code === 'Escape') leaveCustom(); else if (li < 0) resetAttempt(); else restartRun(); } return; }
+    if (state === 'continue') { if (stateT > (li >= 0 && sponsorSave() ? 1.3 : 0.4) && (e.code === 'Escape' || e.code === 'KeyR' || e.code === 'Enter' || a === 'j')) { if (li < 0 && e.code === 'Escape') leaveCustom(); else if (li < 0) resetAttempt(); else restartRun(); } return; }
     if (anyPress()) return;
     if (a === 'j') { input.jPressed = true; input.j = true; }
   };
@@ -5240,6 +5245,7 @@
     get ach() { return ACH; }, unlock, spice: i => SPICE.concat(SPICE_DAILY)[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; }, redeem, deal: () => dailyDeal(), endless: () => startEndless(), endlessNext: () => endlessNext(), get endlessRun() { return endless && { ...endless }; }, get tempo() { return tempo(); },
     get spiceAt() { return spiceAt; }, // tests: is a curveball scheduled for this attempt
     winNow: () => win({ x: p.x + p.w / 2, y: p.y }),
+    get saves() { return saves; }, useSave, // tests: the sponsor saves of this world run
     kill: reason => die(reason), get cheat() { return cheat; }, get cam() { return { x: camX, y: camY, z: zm }; }, get starUsed() { return starUsed; }, toTitle, // tests: die of a given cause (death animations) // tests: clear the current level from where the hero stands
     endNow: () => { state = 'end'; stateT = 0; fade = 1; endBurst = 0; say('You beat it. All of it. I have nothing. Go outside.'); },
     get hero() { return { x: p.x, y: p.y, tx: Math.floor((p.x + p.w / 2) / T), ty: Math.floor((p.y + p.h / 2) / T) }; },

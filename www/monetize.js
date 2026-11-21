@@ -15,25 +15,33 @@
   // What a product gives is data: aura, skins ('all' = every skin), adsFree, worlds. Paying for a skin you already own pays its
   // aura price instead (game.js grantSku), so nothing is ever bought twice for nothing.
   const SKUS = {
-    // aura packs: bigger = more aura per rupee, every country (PRICING.md checks)
-    aura_starter: { aura: 690, type: 'consumable', fallback: '₹29' }, // one time, first 48 h
-    aura_670: { aura: 670, type: 'consumable', fallback: '₹67' },
-    aura_1800: { aura: 1800, type: 'consumable', fallback: '₹169' },
-    aura_4690: { aura: 4690, type: 'consumable', fallback: '₹420' },
-    // skins outright: always cheaper than the aura you'd need for them
-    skin_rizz: { aura: 0, type: 'non-consumable', fallback: '₹49', skins: ['rizz'] },
-    skin_goat: { aura: 0, type: 'non-consumable', fallback: '₹99', skins: ['goat'] },
-    skin_menace: { aura: 0, type: 'non-consumable', fallback: '₹169', skins: ['menace'] },
-    skins_bundle: { aura: 0, type: 'non-consumable', fallback: '₹269', skins: ['rizz', 'goat', 'menace'] },
-    // the daily deal: one a day, skin + aura about 30-40% under buying both (game.js dailyDeal)
-    deal_rizz: { aura: 670, type: 'non-consumable', fallback: '₹69', skins: ['rizz'], deal: true },
-    deal_goat: { aura: 1800, type: 'non-consumable', fallback: '₹169', skins: ['goat'], deal: true },
-    deal_menace: { aura: 4690, type: 'non-consumable', fallback: '₹420', skins: ['menace'], deal: true },
-    deal_aura: { aura: 1067, type: 'consumable', fallback: '₹67', deal: true }, // once a day at most
-    no_ads: { aura: 200, type: 'non-consumable', fallback: '₹99', adsFree: true },
-    supporter: { aura: 670, type: 'non-consumable', fallback: '₹129', adsFree: true, supporter: true }, // no ads + 670 aura + a narrator shout-out
-    everything: { aura: 10670, type: 'non-consumable', fallback: '₹1,067', skins: 'all', worlds: true, adsFree: true, supporter: true },
+    // everyday aura packs: bigger = more aura per rupee, in every country (PRICING.md checks). The offers are measured against the Vault.
+    aura_120: { aura: 120, type: 'consumable', fallback: '₹29' },
+    aura_550: { aura: 550, type: 'consumable', fallback: '₹119' },
+    aura_1500: { aura: 1500, type: 'consumable', fallback: '₹299' },
+    aura_5000: { aura: 5000, type: 'consumable', fallback: '₹899' },
+    // offers (game.js drawPacks): a perk skin + aura far under the Vault's rate. Starter: 48 h after World 1. Skin offers: the daily
+    // deal, a world cleared, or 3 restarts in a world; one time each. The aura deal: once a day.
+    starter_pack: { aura: 500, type: 'non-consumable', fallback: '₹29', skins: ['grass'] },
+    deal_rizz: { aura: 500, type: 'non-consumable', fallback: '₹49', skins: ['rizz'], deal: true },
+    deal_ghost: { aura: 750, type: 'non-consumable', fallback: '₹79', skins: ['ghost'], deal: true },
+    deal_goat: { aura: 1000, type: 'non-consumable', fallback: '₹99', skins: ['goat'], deal: true },
+    deal_menace: { aura: 2000, type: 'non-consumable', fallback: '₹169', skins: ['menace'], deal: true },
+    deal_aura: { aura: 600, type: 'consumable', fallback: '₹49', deal: true },
+    no_ads: { aura: 200, type: 'non-consumable', fallback: '₹99', adsFree: true }, // no break ads, and the 3 saves a run need no ad
+    // retired in v2.34: no longer shown in the shop, kept so a purchase made before still restores and pays
+    aura_starter: { aura: 690, type: 'consumable', fallback: '₹29', legacy: true },
+    aura_670: { aura: 670, type: 'consumable', fallback: '₹67', legacy: true },
+    aura_1800: { aura: 1800, type: 'consumable', fallback: '₹169', legacy: true },
+    aura_4690: { aura: 4690, type: 'consumable', fallback: '₹420', legacy: true },
+    skin_rizz: { aura: 0, type: 'non-consumable', fallback: '₹49', skins: ['rizz'], legacy: true },
+    skin_goat: { aura: 0, type: 'non-consumable', fallback: '₹99', skins: ['goat'], legacy: true },
+    skin_menace: { aura: 0, type: 'non-consumable', fallback: '₹169', skins: ['menace'], legacy: true },
+    skins_bundle: { aura: 0, type: 'non-consumable', fallback: '₹269', skins: ['rizz', 'goat', 'menace'], legacy: true },
+    supporter: { aura: 670, type: 'non-consumable', fallback: '₹129', adsFree: true, supporter: true, legacy: true },
+    everything: { aura: 10670, type: 'non-consumable', fallback: '₹1,067', skins: 'all', worlds: true, adsFree: true, supporter: true, legacy: true },
   };
+
 
   const C = window.Capacitor;
   const AdMob = C && C.isNativePlatform && C.isNativePlatform() && C.isPluginAvailable('AdMob') ? C.Plugins.AdMob : null;
