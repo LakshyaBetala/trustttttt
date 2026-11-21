@@ -237,7 +237,7 @@
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = `800 20px ${FONT}`; ctx.fillStyle = '#f4f1ea';
     ctx.fillText(title, GX + 112, 30);
     ctx.font = `600 13px ${FONT}`; ctx.fillStyle = ok ? '#7bc043' : 'rgba(244,241,234,0.5)'; ctx.fillText(ok ? '✓ verified · ready to share' : 'beat it in TEST to unlock SHARE', GX + 112, 52);
-    ed.button(GX, 12, 100, 44, '← BACK', () => { save(); ed.exit(); }, false);
+    ed.button(GX, 12, 100, 44, '← TRAPS', () => { save(); mode = 'run'; }, false); // the other tab of the same Create screen
     ed.button(GX + 330, 12, 90, 44, 'TITLE', () => prompt('title'), false);
     ed.button(GX + 428, 12, 120, 44, 'TEMPLATE', () => { const tp = templates(); tplIdx = (tplIdx + 1) % tp.length; snapshot(); rows = tp[tplIdx].rows.slice(); verifiedHash = ''; save(); ed.toast(`Template: ${tp[tplIdx].name}. Edit it, beat it, share it.`); }, false);
     ed.button(GX + 556, 12, 90, 44, 'UNDO', () => { if (undo.length) { rows = undo.pop(); verifiedHash = ''; save(); } }, false);
@@ -371,7 +371,7 @@
   }
 
   function pointer(type, wx, wy) {
-    if (mode === 'run') return; // the quick builder is all buttons
+    if (mode === 'run') return pointerRun(type, wx, wy); // the trap run: drag the preview, tap a trap
     if (press && (type === 'up' || !inside(press, wx, wy, 14))) press = null;
     if (type === 'up') { if (combo && armed && ghost >= 0) drop(ghost); armed = painting = false; ghost = lastCell = -1; return; }
     const gx = Math.floor((wx - GX) / CELL), gy = Math.floor((wy - GY) / CELL);
@@ -415,9 +415,9 @@
   function tourDid(keys) { const was = tour; while (tour >= 0 && tour < 3 && TOUR[tour].done(keys)) tour++; if (tour !== was) { tourT = api.clock; api.sfx.pop(); } }
   function tourEnd(msg) { if (tour < 0) return; tour = -1; store.set('edTour', 1); api.toast(msg); }
   function key(code) {
-    if (mode === 'run') return;
+    if (mode === 'run') { if (code === 'Escape') api.exit(); return; }
     if (review) { if (code === 'Escape') review = null; return; }
-    if (code === 'Escape') { save(); api.exit(); }
+    if (code === 'Escape') { save(); mode = 'run'; } // back to the trap run: both are one Create screen
     if (code === 'KeyZ') { if (undo.length) { rows = undo.pop(); verifiedHash = ''; save(); } }
   }
 
@@ -477,51 +477,125 @@
   function hideOverlay() { if (overlay) { overlay.remove(); overlay = null; } }
   function prompt(kind) { showOverlay(kind, title); }
 
-  // ---- the quick builder: a level is a row of traps ----
+  // ---- the quick builder: a level is a row of traps. The level itself is drawn live above the palette, exactly as the game will build
+  //      it: drag it (or tap the strip under it) to go front and back, tap a trap's number to move it or take it out ----
   let mode = 'run', runList = store.get('runDraft', []), runE = store.get('runEnd', 0) | 0, runVerified = store.get('runVerified', ''), runTip = -1;
+  let view = 0, viewS = 0, drag = null, selN = -1, part = 1, focusN = -1, built = null, builtKey = '', runCols = 0, runVis = 1;
+  const PV = { x: 24, y: 70, w: 1232, h: 270 }, TS = 15, STRIP = { x: 24, y: 348, w: 1232, h: 22 }, SOLID = '#HCFKT[]';
+  const TILE_COL = { '#': '#4b4a68', H: '#5b5870', C: '#6d6a85', F: '#6a4a3a', K: '#8a8f98', T: '#4b4a68', '[': '#2b2a3a', ']': '#2b2a3a' };
   const saveRun = () => { store.set('runDraft', runList); store.set('runEnd', runE); };
+  const door = q => q[0] === 'tele' && q[1] === 1;
+  function stripTo(wx) { view = clamp(((wx - STRIP.x) / STRIP.w) * runCols - runVis / 2, 0, Math.max(0, runCols - runVis)); viewS = view; }
+  function tapPreview(wx) {
+    if (!built) return; const tx = viewS + (wx - PV.x) / TS; let best = null, bd = 1e9;
+    for (const q of built.parts) if (q.n < runList.length && tx >= q.x0 - 1.5 && tx <= q.x0 + q.w + 1.5) { const d = Math.abs(tx - (q.x0 + q.w / 2)); if (d < bd) { bd = d; best = q; } }
+    selN = best ? (selN === best.n ? -1 : best.n) : -1; if (best) runTip = root.GAUNTLET.CAT.findIndex(c => c[0] === runList[best.n][0] && c[1] === runList[best.n][1]); if (api) api.sfx.tick();
+  }
+  function pointerRun(type, wx, wy) {
+    if (type === 'down') { if (inside(PV, wx, wy, 0)) drag = { kind: 'pv', x0: wx, v0: view, moved: false }; else if (inside(STRIP, wx, wy, 6)) { drag = { kind: 'strip' }; stripTo(wx); } return; }
+    if (!drag) return;
+    if (type === 'move') { if (drag.kind === 'strip') stripTo(wx); else { const d = wx - drag.x0; if (Math.abs(d) > 6) drag.moved = true; if (drag.moved) { view = clamp(drag.v0 - d / TS, 0, Math.max(0, runCols - runVis)); viewS = view; } } return; }
+    if (type === 'up') { if (drag.kind === 'pv' && !drag.moved) tapPreview(drag.x0); drag = null; }
+  }
+  // the level as the game will build it: ground with its painted lip, spikes, every prop where it stands, START, the door, the traps numbered
+  function drawPreview(ed, ctx, t) {
+    const sky = ctx.createLinearGradient(0, PV.y, 0, PV.y + PV.h); sky.addColorStop(0, '#262340'); sky.addColorStop(0.7, '#6f4868'); sky.addColorStop(1, '#c98a6a');
+    ed.rr(ctx, PV.x, PV.y, PV.w, PV.h, 14); ctx.fillStyle = sky; ctx.fill();
+    ctx.save(); ed.rr(ctx, PV.x, PV.y, PV.w, PV.h, 14); ctx.clip();
+    if (!built) { ctx.textAlign = 'center'; ctx.font = `italic 600 22px ${ed.FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.75)'; ctx.fillText('your level shows up here. tap traps below to build it.', PV.x + PV.w / 2, PV.y + PV.h / 2); ctx.restore(); return; }
+    const map = built.map, cols = map[0].length, c0 = Math.max(0, Math.floor(viewS) - 1), c1 = Math.min(cols - 1, Math.ceil(viewS + runVis) + 1), X = c => PV.x + (c - viewS) * TS, Y = r => PV.y + r * TS;
+    for (let c = c0; c <= c1; c++) for (let r = 0; r < map.length && r < 18; r++) {
+      const ch = map[r][c];
+      if (SOLID.includes(ch)) { ctx.fillStyle = TILE_COL[ch] || '#4b4a68'; ctx.fillRect(X(c), Y(r), TS + 0.5, TS + 0.5); if (r === 0 || !SOLID.includes(map[r - 1][c])) { ctx.fillStyle = ch === 'H' ? '#f2c400' : '#ff8a3c'; ctx.fillRect(X(c), Y(r), TS + 0.5, 3); } if (ch === 'T' || ch === 'F' || ch === 'C') { ctx.strokeStyle = 'rgba(224,49,47,0.7)'; ctx.setLineDash([2, 2]); ctx.lineWidth = 1; ctx.strokeRect(X(c) + 1.5, Y(r) + 1.5, TS - 3, TS - 3); ctx.setLineDash([]); } }
+      else if (ch === '^' || ch === 'v') { ctx.fillStyle = '#f4f1ea'; ctx.beginPath(); const up = ch === '^', b = up ? Y(r) + TS : Y(r), tp = up ? Y(r) + 2 : Y(r) + TS - 2; for (const k of [0.25, 0.75]) { ctx.moveTo(X(c) + TS * (k - 0.22), b); ctx.lineTo(X(c) + TS * k, tp); ctx.lineTo(X(c) + TS * (k + 0.22), b); } ctx.fill(); ctx.fillStyle = '#ff2e63'; for (const k of [0.25, 0.75]) ctx.fillRect(X(c) + TS * k - 1, up ? tp : tp - 3, 2, 3); }
+      else if (ch === '~') { ctx.fillStyle = '#ff8a28'; ctx.fillRect(X(c), Y(r) + 3, TS + 0.5, TS - 3); }
+    }
+    const P = (x, y) => [X(x) + TS / 2, Y(y) + TS / 2], vis = (x, m = 3) => x >= viewS - m && x <= viewS + runVis + m;
+    for (const h of built.hazards) { // every prop, simply: what it is and where it goes
+      const hx = h.x !== undefined ? h.x : h.x0, hy = h.y !== undefined ? h.y : h.y0 !== undefined ? h.y0 : 12; if (!vis(hx, 24)) continue;
+      ctx.lineWidth = 2; ctx.setLineDash([]);
+      if (h.type === 'button') { ctx.fillStyle = '#f2c400'; ed.rr(ctx, X(hx) + 2, Y(hy) - 4, TS - 4, 5, 2); ctx.fill(); }
+      else if (h.type === 'beam') { ctx.strokeStyle = 'rgba(255,46,99,0.85)'; ctx.beginPath(); ctx.moveTo(...P(h.x0, h.y0)); ctx.lineTo(...P(h.x1, h.y1)); ctx.stroke(); for (const [x, y] of [[h.x0, h.y0], [h.x1, h.y1]]) { ctx.fillStyle = '#15161c'; ctx.beginPath(); ctx.arc(...P(x, y), 3, 0, Math.PI * 2); ctx.fill(); } }
+      else if (h.type === 'saw') { if (h.x1 !== h.x0 || h.y1 !== h.y0) { ctx.strokeStyle = 'rgba(244,241,234,0.4)'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(...P(h.x0, h.y0)); ctx.lineTo(...P(h.x1, h.y1)); ctx.stroke(); ctx.setLineDash([]); } const [sx, sy] = P(h.x0, h.y0); ctx.fillStyle = '#c9ced6'; ctx.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + t * 3, r = i % 2 ? 6 : 9; ctx.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); } ctx.fill(); ctx.fillStyle = '#ff2e63'; ctx.beginPath(); ctx.arc(sx, sy, 2.5, 0, Math.PI * 2); ctx.fill(); }
+      else if (h.type === 'roll') { ctx.strokeStyle = 'rgba(244,241,234,0.35)'; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(...P(h.x0, h.y - 0.3)); ctx.lineTo(...P(h.x1, h.y - 0.3)); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = h.lethal === false ? '#9aa0aa' : '#2b2e33'; ctx.beginPath(); ctx.arc(...P(h.x0, h.y - 0.3), 6, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#15161c'; ctx.stroke(); }
+      else if (h.type === 'tele') { ctx.strokeStyle = '#3ef2ff'; ctx.beginPath(); ctx.ellipse(...P(hx, hy), 4, 6, 0, 0, Math.PI * 2); ctx.stroke(); if (h.to) { ctx.setLineDash([2, 3]); ctx.beginPath(); const [ax, ay] = P(hx, hy), [bx, by] = P(h.to[0], h.to[1]); ctx.moveTo(ax, ay - 6); ctx.quadraticCurveTo((ax + bx) / 2, Math.min(ay, by) - 30, bx, by - 6); ctx.stroke(); ctx.setLineDash([]); } }
+      else if (h.type === 'drop') { ctx.fillStyle = h.dud ? 'rgba(170,220,255,0.45)' : '#bfe8ff'; const [x, y] = P(hx, hy); ctx.beginPath(); ctx.moveTo(x - 4, y - 5); ctx.lineTo(x + 4, y - 5); ctx.lineTo(x, y + 6); ctx.fill(); }
+      else if (h.type === 'coin') { ctx.fillStyle = h.fake ? 'rgba(242,196,0,0.45)' : '#f2c400'; ctx.beginPath(); ctx.arc(...P(hx, hy), 4, 0, Math.PI * 2); ctx.fill(); }
+      else if (h.type === 'gum') { ctx.fillStyle = 'rgba(255,95,162,0.8)'; ctx.fillRect(X(h.x0), Y(h.y) - 2, (h.x1 - h.x0 + 1) * TS, 3); }
+      else if (h.type === 'fan') { ctx.fillStyle = 'rgba(200,235,255,0.18)'; ctx.fillRect(X(hx), Y(hy - h.h), h.w * TS, h.h * TS); }
+      else if (h.type === 'wall') { const [x] = P(h.x0, 0); ctx.strokeStyle = 'rgba(255,46,99,0.8)'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(x, Y(0)); ctx.lineTo(x, Y(h.y0)); ctx.moveTo(x, Y(h.y1 + 1)); ctx.lineTo(x, Y(13)); ctx.stroke(); ctx.setLineDash([]); }
+      else if (h.type === 'sweep') { ctx.strokeStyle = 'rgba(255,46,99,0.6)'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(...P(h.x0, h.y - 0.4)); ctx.lineTo(...P(h.x1, h.y - 0.4)); ctx.stroke(); ctx.setLineDash([]); }
+      else { ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.beginPath(); ctx.arc(...P(hx, hy), 3, 0, Math.PI * 2); ctx.fill(); }
+    }
+    for (let r = 0; r < 18; r++) { const c = map[r].indexOf('P'); if (c >= 0 && vis(c)) ed.drawFigure(X(c) + TS / 2, Y(r) + TS / 2, 0.36); } // START is his own figure
+    const ex = built.parts.find(q => q.name === 'exit'); if (ex && vis(ex.x0 + 6)) { const [x, y] = P(ex.x0 + 6, 12); ctx.strokeStyle = '#b26bff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y - 2, 6, 10, 0, 0, Math.PI * 2); ctx.stroke(); ctx.font = `800 10px ${ed.FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#d8c8ff'; ctx.fillText(['DOOR', 'RUNS ONCE', 'BEHIND YOU', 'BLOWS UP', 'HOLD', '✓?'][runE] || 'DOOR', x, y - 22); }
+    for (const q of built.parts) if (q.door && vis(q.door)) { const [x, y] = P(q.door, 12); ctx.strokeStyle = 'rgba(255,120,110,0.9)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(x, y - 2, 5, 9, 0, 0, Math.PI * 2); ctx.stroke(); }
+    // the traps: a band over each one's stretch, its number in a bubble; the door pad is the line between the two parts
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const q of built.parts) {
+      if (q.n >= runList.length || !vis(q.x0, q.w + 3)) continue;
+      const cx = X(q.x0 + q.w / 2), on = q.n === selN;
+      if (door(runList[q.n])) { const x = X(q.x0 + 5); ctx.strokeStyle = 'rgba(62,242,255,0.8)'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(x, PV.y + 34); ctx.lineTo(x, PV.y + PV.h); ctx.stroke(); ctx.setLineDash([]); ed.rr(ctx, x - 44, PV.y + 10, 88, 22, 11); ctx.fillStyle = on ? '#f2c400' : 'rgba(10,40,48,0.9)'; ctx.fill(); ctx.font = `800 12px ${ed.FONT}`; ctx.fillStyle = on ? '#15161c' : '#3ef2ff'; ctx.fillText('PART 2 ▶', x, PV.y + 21); continue; }
+      ctx.fillStyle = on ? 'rgba(242,196,0,0.9)' : q.lethal ? 'rgba(224,49,47,0.75)' : 'rgba(244,241,234,0.4)'; ctx.fillRect(X(q.x0), PV.y + 44, q.w * TS, 4);
+      { const G = root.GAUNTLET, i = G.CAT.findIndex(c => c[0] === runList[q.n][0] && c[1] === runList[q.n][1]); ctx.font = `700 11px ${ed.FONT}`; ctx.fillStyle = on ? '#f2c400' : 'rgba(244,241,234,0.7)'; ctx.fillText(G.NAMES[i] || '', cx, PV.y + 60); } // what it is, even when its props only appear as you arrive
+      ctx.strokeStyle = 'rgba(244,241,234,0.18)'; ctx.lineWidth = 1; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(cx, PV.y + 70); ctx.lineTo(cx, Y(12)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(cx, PV.y + 24, on ? 15 : 13, 0, Math.PI * 2); ctx.fillStyle = on ? '#f2c400' : q.lethal ? '#e0312f' : '#3d4350'; ctx.fill(); ctx.strokeStyle = '#15161c'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.font = `800 13px ${ed.FONT}`; ctx.fillStyle = on ? '#15161c' : '#f4f1ea'; ctx.fillText(String(q.n + 1), cx, PV.y + 25);
+    }
+    ctx.restore();
+    ed.rr(ctx, PV.x, PV.y, PV.w, PV.h, 14); ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1.5; ctx.stroke();
+    // the whole level, small, and where the window is
+    const sx = STRIP.w / cols; ed.rr(ctx, STRIP.x, STRIP.y, STRIP.w, STRIP.h, 6); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+    ctx.fillStyle = 'rgba(244,241,234,0.32)'; for (let c = 0; c < cols; c++) { let r = 0; while (r < 18 && !SOLID.includes(map[r][c])) r++; if (r < 18) ctx.fillRect(STRIP.x + c * sx, STRIP.y + STRIP.h * (r / 18), Math.max(1, sx), STRIP.h * (1 - r / 18)); }
+    for (const q of built.parts) if (q.n < runList.length) { ctx.fillStyle = door(runList[q.n]) ? '#3ef2ff' : q.n === selN ? '#f2c400' : q.lethal ? '#ff4a4a' : '#d8d6cf'; ctx.fillRect(STRIP.x + (q.x0 + q.w / 2) * sx - 1.5, STRIP.y + 3, 3, 6); }
+    ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ed.rr(ctx, STRIP.x + viewS * sx, STRIP.y - 1, Math.min(STRIP.w, runVis * sx), STRIP.h + 2, 5); ctx.stroke();
+  }
   function drawRun(ed) {
-    const { ctx, W, H, FONT } = ed, DISP = ed.DISPLAY || FONT, GA = root.GAUNTLET, at = q => GA.CAT.findIndex(c => c[0] === q[0] && c[1] === q[1]), door = q => q[0] === 'tele' && q[1] === 1;
+    const { ctx, W, H, FONT } = ed, DISP = ed.DISPLAY || FONT, GA = root.GAUNTLET, t = ed.clock, at = q => GA.CAT.findIndex(c => c[0] === q[0] && c[1] === q[1]);
     runList = runList.filter(q => Array.isArray(q) && at(q) >= 0).slice(0, GA.MAXRUN);
     if (!runList.length && !store.get('runSeen', 0)) { store.set('runSeen', 1); runList = [GA.CAT[0], GA.CAT[2], GA.CAT[6], GA.CAT[14], GA.CAT[16]]; saveRun(); } // the first time: a level is already there. press PLAY IT
+    if (selN >= runList.length) selN = -1;
     const code = runList.length ? GA.encode(runList, runE) : '', ok = !!code && code === runVerified, parts = runList.some(door), shown = code.replace(/(.{5})(?=.)/g, '$1 ');
-    const add = q => { if (runList.length >= GA.MAXRUN) { ed.toast(`${GA.MAXRUN} traps is the limit. take one out.`); return false; } if (q[0] === 'fakedoor' && runList.some(c => c[0] === 'fakedoor')) { ed.toast('one fake door a level.'); return false; } runList.push(q); saveRun(); return true; };
+    const key = JSON.stringify(runList) + ':' + runE; if (key !== builtKey) { builtKey = key; try { built = runList.length ? GA.stage(runList, runE) : null; } catch (e) { built = null; } }
+    runCols = built ? built.map[0].length : 0; runVis = PV.w / TS; const maxV = Math.max(0, runCols - runVis);
+    if (focusN >= 0 && built) { const q = built.parts.find(q => q.n === focusN); if (q) view = clamp(q.x0 + q.w / 2 - runVis / 2, 0, maxV); focusN = -1; }
+    view = clamp(view, 0, maxV); viewS += (view - viewS) * 0.22; if (Math.abs(view - viewS) < 0.02 || drag) viewS = view;
+    const add = q => { if (runList.length >= GA.MAXRUN) { ed.toast(`${GA.MAXRUN} traps is the limit. take one out.`); return false; } if (q[0] === 'fakedoor' && runList.some(c => c[0] === 'fakedoor')) { ed.toast('one fake door a level.'); return false; }
+      const d = runList.findIndex(door), i = parts && part === 0 && d >= 0 ? d : runList.length; runList.splice(i, 0, q); focusN = i; selN = -1; saveRun(); return true; }; // into the part you are looking at
     ctx.fillStyle = '#1b1e25'; ctx.fillRect(0, 0, W, H); ctx.textBaseline = 'middle';
-    ed.button(24, 12, 116, 44, '← BACK', () => ed.exit(), false);
-    ctx.textAlign = 'left'; ctx.font = `400 36px ${DISP}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('BUILD A LEVEL', 160, 36);
-    ed.button(W - 652, 12, 150, 44, 'ENTER A CODE', () => showOverlay('code'), false);
-    ed.button(W - 494, 12, 150, 44, 'TILE EDITOR', () => { mode = 'tile'; }, false);
-    ed.button(W - 336, 12, 150, 44, 'PLAY IT', () => { if (!runList.length) { ed.toast('add a trap first.'); return; } saveRun(); ed.play(GA.custom(runList.slice(), runE, 'My level')); }, true);
-    ed.button(W - 178, 12, 154, 44, ok ? 'SHARE' : 'SHARE 🔒', () => {
+    // one top bar for both ways of making a level
+    ed.button(24, 12, 104, 44, '← BACK', () => ed.exit(), false);
+    ctx.textAlign = 'left'; ctx.font = `400 36px ${DISP}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('CREATE', 146, 36);
+    ed.button(270, 12, 150, 44, 'TRAP RUN', () => {}, true); ed.button(426, 12, 110, 44, 'TILES', () => { mode = 'tile'; }, false);
+    ed.button(W - 520, 12, 160, 44, 'ENTER A CODE', () => showOverlay('code'), false);
+    ed.button(W - 352, 12, 160, 44, 'PLAY IT ▶', () => { if (!runList.length) { ed.toast('add a trap first.'); return; } saveRun(); ed.play(GA.custom(runList.slice(), runE, 'My level')); }, true);
+    ed.button(W - 184, 12, 160, 44, ok ? 'SHARE' : 'SHARE 🔒', () => {
       if (!ok) { ed.toast(code ? 'beat it once first (PLAY IT). no impossible levels.' : 'add a trap first.'); ed.sfx.die(); return; }
       const link = ed.link ? ed.link(code) : '', text = `Beat my Trust Issues level? ${link || `Code: ${shown} (paste it under FRIEND'S CODE)`}`;
       if (ed.share) ed.share(text, 'Copied. Send it.'); else showOverlay('share', code);
     }, ok);
-    // the level: up to sixteen traps in two rows, in the order the player meets them. Tap one to take it out
-    const SW = 146;
-    for (let k = 0; k < GA.MAXRUN; k++) {
-      const x = 24 + (k % 8) * (SW + 8), y = 70 + Math.floor(k / 8) * 54;
-      if (k < runList.length) ed.button(x, y, SW, 46, `${k + 1}. ${door(runList[k]) ? '▮ NEXT PART' : GA.NAMES[at(runList[k])]}`, () => { runList.splice(k, 1); saveRun(); }, !door(runList[k]));
-      else { ctx.strokeStyle = 'rgba(244,241,234,0.2)'; ctx.lineWidth = 2; ctx.setLineDash([7, 7]); ed.rr(ctx, x, y, SW, 46, 9); ctx.stroke(); ctx.setLineDash([]); ctx.textAlign = 'center'; ctx.font = `600 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.28)'; ctx.fillText(k === runList.length ? 'next trap' : String(k + 1), x + SW / 2, y + 23); }
+    drawPreview(ed, ctx, t);
+    if (selN >= 0 && built) { // the selected trap: move it earlier or later, or take it out
+      const q = built.parts.find(q => q.n === selN); if (q) { const cx = clamp(PV.x + (q.x0 + q.w / 2 - viewS) * TS, PV.x + 120, PV.x + PV.w - 120), y = PV.y + PV.h - 52;
+        ed.button(cx - 112, y, 48, 40, '◀', () => { if (selN > 0) { [runList[selN - 1], runList[selN]] = [runList[selN], runList[selN - 1]]; selN--; focusN = selN; saveRun(); } }, false);
+        ed.button(cx - 58, y, 116, 40, '✕ REMOVE', () => { runList.splice(selN, 1); selN = -1; saveRun(); }, false);
+        ed.button(cx + 64, y, 48, 40, '▶', () => { if (selN < runList.length - 1) { [runList[selN + 1], runList[selN]] = [runList[selN], runList[selN + 1]]; selN++; focusN = selN; saveRun(); } }, false); }
     }
-    // the code, the shape of the level, a random one
-    ctx.textAlign = 'left'; ctx.font = `400 ${code.length > 10 ? 25 : 32}px ${DISP}`; ctx.fillStyle = code ? '#f2c400' : 'rgba(244,241,234,0.3)'; ctx.fillText(code ? `CODE  ${shown}` : 'CODE  ·····  ·····', 24, 200);
-    ctx.font = `600 14px ${FONT}`; ctx.fillStyle = ok ? '#7bc043' : 'rgba(244,241,234,0.5)'; ctx.fillText(ok ? '✓ beaten · ready to share' : code ? 'beat it once to share it' : 'the code is the whole level.', 24, 226);
-    ed.button(560, 180, 168, 44, 'ONE LONG RUN', () => { runList = runList.filter(q => !door(q)); saveRun(); }, !parts);
-    ed.button(736, 180, 168, 44, 'TWO PARTS', () => { if (!parts && runList.length < GA.MAXRUN) { runList.splice(Math.ceil(runList.length / 2), 0, GA.CAT.find(door)); saveRun(); } }, parts);
-    ed.button(930, 180, 150, 44, '🎲 RANDOM', () => { runList = []; const n = 5 + Math.floor(Math.random() * 5); while (runList.length < n) { const q = GA.CAT[Math.floor(Math.random() * GA.CAT.length)], prev = runList[runList.length - 1]; if ((prev && prev[0] === q[0]) || (q[0] === 'fakedoor' && runList.some(c => c[0] === 'fakedoor'))) continue; runList.push(q); } runE = Math.floor(Math.random() * GA.ENDS.length); runTip = -1; saveRun(); ed.sfx.pop(); }, false);
-    ed.button(1088, 180, 168, 44, 'CLEAR', () => { runList = []; saveRun(); }, false);
-    ctx.textAlign = 'right'; ctx.font = `800 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText('THE DOOR', 122, 263);
-    GA.ENDS.forEach((name, k) => ed.button(136 + k * 225, 242, 217, 42, name, () => { runE = k; saveRun(); }, runE === k));
-    // every trap, six to a row. Tap to add
-    const kills = n => GA.LETHAL.some(c => c[0] === GA.CAT[n][0] && c[1] === GA.CAT[n][1]), order = [...GA.NAMES.keys()].filter(n => !kills(n)).concat([...GA.NAMES.keys()].filter(kills)), safe = order.findIndex(kills);
-    order.forEach((n, k) => { // the harmless ones first (a level needs some, or nobody trusts anything), then the killers
-      const col = k % 6, row = Math.floor(k / 6), x = 24 + col * 206.4, y = 300 + row * 50;
-      ed.button(x, y, 200, 42, (k < safe ? '' : '☠ ') + GA.NAMES[n], () => { runTip = n; if (add(GA.CAT[n])) ed.sfx.pop(); }, false);
-    });
-    ctx.textAlign = 'center'; ctx.font = `italic 600 21px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.85)';
-    ctx.fillText(runTip >= 0 ? `${GA.NAMES[runTip]}: ${GA.TIPS[runTip]}` : 'tap a trap to add it. tap one in the level to take it out. the same trap can go in twice.', W / 2, 632);
-    ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.fillText(`${runList.length}/${GA.MAXRUN} traps · about ${Math.round((runList.reduce((a, q) => a + 17, 0) + 30))} m long`, W / 2, 668);
+    // the shape of the level, which part new traps go into, the door, a random one
+    const cy = 380;
+    ed.button(24, cy, 168, 40, 'ONE LONG RUN', () => { runList = runList.filter(q => !door(q)); part = 1; saveRun(); }, !parts);
+    ed.button(198, cy, 140, 40, 'TWO PARTS', () => { if (!parts && runList.length < GA.MAXRUN) { const i = Math.ceil(runList.length / 2); runList.splice(i, 0, GA.CAT.find(door)); focusN = i; saveRun(); } }, parts);
+    if (parts) { const d = runList.findIndex(door); ed.button(352, cy, 108, 40, 'PART 1', () => { part = 0; focusN = Math.max(0, d - 1); }, part === 0); ed.button(466, cy, 108, 40, 'PART 2', () => { part = 1; focusN = Math.min(runList.length - 1, d + 1); }, part === 1); }
+    ed.button(parts ? 590 : 352, cy, 300, 40, `THE DOOR: ${GA.ENDS[runE] || GA.ENDS[0]} ↻`, () => { runE = (runE + 1) % GA.ENDS.length; saveRun(); if (built) focusN = runList.length - 1; }, false);
+    ed.button(W - 300, cy, 150, 40, '🎲 RANDOM', () => { runList = []; const n = 5 + Math.floor(Math.random() * 5); while (runList.length < n) { const q = GA.CAT[Math.floor(Math.random() * GA.CAT.length)], prev = runList[runList.length - 1]; if ((prev && prev[0] === q[0]) || (q[0] === 'fakedoor' && runList.some(c => c[0] === 'fakedoor'))) continue; runList.push(q); } runE = Math.floor(Math.random() * GA.ENDS.length); runTip = -1; selN = -1; view = viewS = 0; saveRun(); ed.sfx.pop(); }, false);
+    ed.button(W - 144, cy, 120, 40, 'CLEAR', () => { runList = []; selN = -1; view = viewS = 0; saveRun(); }, false);
+    // every trap, seven to a row: the harmless ones first (a level needs some, or nobody trusts anything), then the killers. Tap to add
+    const kills = n => GA.LETHAL.some(c => c[0] === GA.CAT[n][0] && c[1] === GA.CAT[n][1]), order = [...GA.NAMES.keys()].filter(n => !kills(n)).concat([...GA.NAMES.keys()].filter(kills)), safe = order.findIndex(kills), bw = (1232 - 6 * 8) / 7;
+    order.forEach((n, k) => { const x = 24 + (k % 7) * (bw + 8), y = 432 + Math.floor(k / 7) * 46; ed.button(x, y, bw, 40, (k < safe ? '' : '☠ ') + GA.NAMES[n], () => { runTip = n; if (add(GA.CAT[n])) ed.sfx.pop(); }, false); });
+    ctx.textAlign = 'center'; ctx.font = `italic 600 19px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.85)';
+    ctx.fillText(runTip >= 0 ? `${GA.NAMES[runTip]}: ${GA.TIPS[runTip]}` : parts ? `new traps go into PART ${part + 1}. drag the level to look around. tap a number to move or remove that trap.` : 'tap a trap to add it. drag the level to look around. tap a number to move or remove that trap.', W / 2, 678);
+    ctx.font = `600 14px ${FONT}`; ctx.fillStyle = ok ? '#7bc043' : 'rgba(244,241,234,0.5)';
+    ctx.fillText(`${runList.length}/${GA.MAXRUN} traps · ${Math.round(runCols)} m long${code ? ` · CODE ${shown}` : ''} · ${ok ? '✓ beaten · ready to share' : code ? 'beat it once to share it' : 'the code is the whole level'}`, W / 2, 706);
   }
   let promoCb = null;
   root.__editor = { draw, pointer, key, verified, open: ed => { api = ed; mode = 'run'; sel = '#'; combo = null; if (!store.get('edTour', 0)) tourGo(0); }, askCode: ed => { api = ed; showOverlay('code'); }, askPromo: (ed, cb) => { api = ed; promoCb = cb; showOverlay('promo'); },

@@ -1365,7 +1365,7 @@
   const GLOWS = { gold: () => glowGold, red: () => glowRed, pink: () => glowPink, cyan: () => glowCyan };
 
   // Battery saver: 30 fps and a lighter canvas. AUTO turns it on at ≤ 20% battery while not charging.
-  let saverMode = 'auto', lowBatt = false, camMode = 'close', fdEma = 16.7; // saverMode: auto | on (30) | off (60) | max (every refresh: 120 on a 120 Hz phone)
+  let saverMode = 'auto', lowBatt = false, camMode = 'close', fdEma = 16.7; // saverMode: auto (saver at low battery) | on (30 fps) | off. Play otherwise runs at every refresh the screen gives (120 on a 120 Hz phone)
   const saverOn = () => saverMode === 'on' || (saverMode === 'auto' && lowBatt);
   function watchBattery() {
     try {
@@ -1403,11 +1403,11 @@
   // Dusk sky, distant city, fog: grounded and quiet so the props read as real objects.
   // Each world has its own look: sky gradient, sun colour, skyline inks, window lights, fog, a tint over the tiles and an ember colour.
   const THEMES = [
-    { sky: ['#0e131c', '#2a3447', '#6a5a66', '#c4885c', '#2b2a33'], sun: ['#fff2d0', '#ffb366', '255,190,120'], far: '#1c2230', near: '#121722', win: 'rgba(255,220,150,0.7)', fog: '40,36,48', tint: 'rgba(0,0,0,0)', ember: '220,210,200', ground: '#4b4a68', band: '#ff8a3c', light: [0.72, 0.62], rim: '#ffd29a' },
-    { sky: ['#07110c', '#0f2a1b', '#1c4a2c', '#6fbf4a', '#0d1a10'], sun: ['#eafff0', '#7fff8a', '120,255,140'], far: '#0e1f14', near: '#0a150d', win: 'rgba(190,255,180,0.6)', fog: '20,40,24', tint: 'rgba(60,200,90,0.07)', ember: '160,255,170', ground: '#2f4a45', band: '#7bd04a', light: [0.22, 0.34], rim: '#eaffb8' },
-    { sky: ['#06060e', '#120f2a', '#2a1f55', '#5a3fb0', '#0b0818'], sun: ['#eef0ff', '#8f7bff', '150,120,255'], far: '#161230', near: '#0d0b1d', win: 'rgba(170,190,255,0.75)', fog: '24,18,46', tint: 'rgba(120,90,255,0.08)', ember: '180,170,255', ground: '#4a3238', band: '#9fb4c7', light: [0.5, 0.98], rim: '#ffb868' },
-    { sky: ['#120602', '#3a1206', '#7a2a0a', '#e2641c', '#1a0804'], sun: ['#fff0c8', '#ff8a2a', '255,120,40'], far: '#2a0f08', near: '#180805', win: 'rgba(255,170,90,0.75)', fog: '46,18,8', tint: 'rgba(255,90,30,0.09)', ember: '255,150,70', ground: '#3a2f5e', band: '#b06cff', light: [0.74, 0.3], rim: '#d2f7a4' },
-    { sky: ['#050507', '#15070b', '#3a0b14', '#9a1020', '#0a0407'], sun: ['#ffe0e0', '#ff2e3a', '255,50,60'], far: '#1a0a0e', near: '#0e0508', win: 'rgba(255,90,100,0.7)', fog: '30,8,12', tint: 'rgba(255,40,50,0.08)', ember: '255,80,90', ground: '#3a1c26', band: '#d9b98a', light: [0.7, 0.4], rim: '#ffe8de' },
+    { sky: ['#0e131c', '#2a3447', '#6a5a66', '#c4885c', '#2b2a33'], sun: ['#fff2d0', '#ffb366', '255,190,120'], far: '#1c2230', near: '#121722', win: 'rgba(255,220,150,0.7)', fog: '40,36,48', tint: 'rgba(0,0,0,0)', ember: '220,210,200', ground: '#4b4a68', band: '#ff8a3c', light: [0.72, 0.62], rim: '#ffd29a', haze: '#a8676a' },
+    { sky: ['#07110c', '#0f2a1b', '#1c4a2c', '#6fbf4a', '#0d1a10'], sun: ['#eafff0', '#7fff8a', '120,255,140'], far: '#0e1f14', near: '#0a150d', win: 'rgba(190,255,180,0.6)', fog: '20,40,24', tint: 'rgba(60,200,90,0.07)', ember: '160,255,170', ground: '#2f4a45', band: '#7bd04a', light: [0.22, 0.34], rim: '#eaffb8', haze: '#2a7563' },
+    { sky: ['#06060e', '#120f2a', '#2a1f55', '#5a3fb0', '#0b0818'], sun: ['#eef0ff', '#8f7bff', '150,120,255'], far: '#161230', near: '#0d0b1d', win: 'rgba(170,190,255,0.75)', fog: '24,18,46', tint: 'rgba(120,90,255,0.08)', ember: '180,170,255', ground: '#4a3238', band: '#9fb4c7', light: [0.5, 0.98], rim: '#ffb868', haze: '#7a2a1c' },
+    { sky: ['#120602', '#3a1206', '#7a2a0a', '#e2641c', '#1a0804'], sun: ['#fff0c8', '#ff8a2a', '255,120,40'], far: '#2a0f08', near: '#180805', win: 'rgba(255,170,90,0.75)', fog: '46,18,8', tint: 'rgba(255,90,30,0.09)', ember: '255,150,70', ground: '#3a2f5e', band: '#b06cff', light: [0.74, 0.3], rim: '#d2f7a4', haze: '#2a1e5c' },
+    { sky: ['#050507', '#15070b', '#3a0b14', '#9a1020', '#0a0407'], sun: ['#ffe0e0', '#ff2e3a', '255,50,60'], far: '#1a0a0e', near: '#0e0508', win: 'rgba(255,90,100,0.7)', fog: '30,8,12', tint: 'rgba(255,40,50,0.08)', ember: '255,80,90', ground: '#3a1c26', band: '#d9b98a', light: [0.7, 0.4], rim: '#ffe8de', haze: '#3a1019' },
   ];
   let themeIdx = 0;
   const theme = () => THEMES[themeIdx] || THEMES[0];
@@ -1686,11 +1686,12 @@
     pb.pct = Math.round(100 * clamp((p.x - 2 * T) / Math.max(T, LW - 6 * T), 0, 0.99));
     { const far = subOf(li), key = 'reach' + worldOf(li), was = store.get(key, -1); pb = { was, isNew: far > was, pct: pb.pct }; if (far > was) store.set(key, far); } // how far you got: beating your own best is the reason to go again
     state = 'continue'; stateT = 0;
+    if (pb.isNew && !holdContinue()) toast(`★ NEW BEST · reached ${subOf(li) + 1}/${sizeAt(li)}`);
   }
   // The death screen stays up only when there is something to read or choose: a new best in this world, the last level's slow-motion kill,
   // or a sponsor save on offer (past the halfway level, once per world).
   const sponsorSave = () => !!MONEY() && !endless && li >= 0 && !adSavedSet().includes(worldOf(li)) && canReward() && subOf(li) * 2 >= sizeAt(li);
-  const holdContinue = () => pb.isNew || !!soClose || sponsorSave();
+  const holdContinue = () => !!soClose || sponsorSave(); // a new best no longer stops you: it is a banner on the way back in (afterDeath0)
   let quick = false;
   function quickRestart() { quick = true; loadLevel(li - subOf(li) + gateOf(li)); quick = false; state = 'play'; stateT = 0; fade = 1; sfx.whoosh(); }
   function restartRun() { const go = () => { sfx.whoosh(); if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }; if (li >= 0 && (sessDeaths[worldOf(li)] || 0) >= 3) afterBreak(go, true); else go(); } // from the third death in a world this session, a restart may be an ad break (afterBreak decides)
@@ -1765,19 +1766,24 @@
       else { const sx = rx + rw - 70; rr(ctx, sx, y + 10, 52, 28, 14); ctx.fillStyle = on ? '#f2c400' : 'rgba(255,255,255,0.14)'; ctx.fill(); ctx.fillStyle = on ? '#14120a' : '#d8d6cf'; ctx.beginPath(); ctx.arc(sx + (on ? 38 : 14), y + 24, 10, 0, Math.PI * 2); ctx.fill(); }
       hits.push({ x: rx, y, w: rw, h: 48, fn: () => { fn(); sfx.tick(); } });
     };
-    row(cy0 + 62, 'STREAM CHAT', null, chatOn, () => { chatOn = !chatOn; store.set('chatOn', chatOn); });
-    row(cy0 + 116, 'BIG BUTTONS', 'larger touch pads', padK > 1, () => { padK = padK > 1 ? 1 : 1.25; store.set('bigPads', padK > 1); });
-    row(cy0 + 170, 'CAMERA', CAM_SUB[camMode], camMode !== 'wide', () => setCam({ close: 'wide', wide: 'first', first: 'close' }[camMode]), camMode.toUpperCase());
-    row(cy0 + 224, 'FRAME RATE', fpsSub(), saverMode !== 'auto', () => setFps({ auto: 'off', off: 'max', max: 'on', on: 'auto' }[saverMode]), FPS_CHIP[saverMode] || 'AUTO');
-    row(cy0 + 332, 'SOUND', null, sndMode !== 'off', () => setSnd({ all: 'novoice', novoice: 'off', off: 'all' }[sndMode]), SND[sndMode]);
-    row(cy0 + 278, 'NARRATOR', null, true, () => { const o = Object.keys(LANGS); setLang(o[(o.indexOf(lang) + 1) % o.length]); }, LANGS[lang] || LANGS.en);
+    { // five things at most, the one you change most first; big pads only where there are pads
+      const rows = [
+        ['VIEW', CAM_SUB[camMode], camMode !== 'close', () => setCam(NEXT_VIEW[camMode]), VIEW_NAME[camMode]],
+        ['SOUND', null, sndMode !== 'off', () => setSnd({ all: 'novoice', novoice: 'off', off: 'all' }[sndMode]), SND[sndMode]],
+        ['NARRATOR', null, true, () => { const o = Object.keys(LANGS); setLang(o[(o.indexOf(lang) + 1) % o.length]); }, LANGS[lang] || LANGS.en],
+        ['STREAM CHAT', null, chatOn, () => { chatOn = !chatOn; store.set('chatOn', chatOn); }],
+        ['BATTERY SAVER', fpsSub(), saverOn(), () => setFps({ auto: 'on', on: 'off', off: 'auto' }[saverMode]), SAVER_CHIP[saverMode]],
+      ];
+      if (touchMode) rows.push(['BIG BUTTONS', 'larger touch pads', padK > 1, () => { padK = padK > 1 ? 1 : 1.25; store.set('bigPads', padK > 1); }]);
+      rows.forEach(([l, sb, on, fn, chip], n) => row(cy0 + 62 + n * 54, l, sb, on, fn, chip));
+    }
     if (MONEY() && MONEY().privacyRequired()) { ctx.textAlign = 'center'; button(rx, cy0 + 396, rw, 44, 'PRIVACY CHOICES (ADS)', () => MONEY().showPrivacyOptions(), false); }
     ctx.textAlign = 'center';
   }
-  const CAM_SUB = { close: 'zooms in on runs · a bigger hero', wide: 'the whole screen, always', first: 'his eyes · the side view top right' }, FPS_CHIP = { auto: 'AUTO', on: '30', off: '60', max: '120' };
-  function setCam(v) { camMode = CAM_SUB[v] ? v : 'close'; store.set('cam', camMode); }
-  function setFps(v) { saverMode = FPS_CHIP[v] ? v : 'auto'; store.set('saver', saverMode); resize(); }
-  const fpsSub = () => (saverOn() ? '30 fps · longer battery' : saverMode === 'max' ? 'as smooth as your screen' : saverMode === 'auto' ? '60 fps · 30 at low battery' : '60 fps') + (fdEma < 40 ? ` · ${Math.round(1000 / fdEma)} now` : '');
+  const CAM_SUB = { close: 'zooms in where the level scrolls', third: 'runner view, just behind him', first: 'through his eyes' }, VIEW_NAME = { close: 'SIDE', third: '3RD PERSON', first: '1ST PERSON' }, NEXT_VIEW = { close: 'third', third: 'first', first: 'close' }, SAVER_CHIP = { auto: 'AUTO', on: 'ON', off: 'OFF' };
+  function setCam(v) { camMode = VIEW_NAME[v] ? v : 'close'; store.set('cam', camMode); }
+  function setFps(v) { saverMode = SAVER_CHIP[v] ? v : 'auto'; store.set('saver', saverMode); resize(); }
+  const fpsSub = () => (saverOn() ? '30 fps · longer battery' : saverMode === 'auto' ? 'smooth · turns on at 20% battery' : 'smooth, always') + (!saverOn() && fdEma < 40 ? ` · ${Math.round(1000 / fdEma)} fps` : '');
   let lastWorldGain = 0, wcSpark = true;
   let gpOn = false;
   function worldClear() {
@@ -1839,14 +1845,11 @@
       ctx.textAlign = 'right'; ctx.font = `800 17px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(label, W / 2 - 250, y + 22); ctx.textAlign = 'center';
       const bw = (wide - 12 * (opts.length - 1)) / opts.length; opts.forEach(([t, on, fn], k) => button(W / 2 - 230 + k * (bw + 12), y, bw, 44, t, fn, on));
     };
-    row(314, 'NARRATOR', [['US', lang === 'en', () => setLang('en')], ['UK', lang === 'uk', () => setLang('uk')], ['INDIA', lang === 'in', () => setLang('in')]]);
-    row(366, 'SOUND', [['ALL', sndMode === 'all', () => setSnd('all')], ['NO VOICE', sndMode === 'novoice', () => setSnd('novoice')], ['OFF', sndMode === 'off', () => setSnd('off')]]);
-    row(418, 'BUTTONS', [['NORMAL', padK === 1, () => { padK = 1; store.set('bigPads', false); }], ['BIG', padK > 1, () => { padK = 1.25; store.set('bigPads', true); }]]);
-    row(470, 'STREAM CHAT', [['ON', chatOn, () => { chatOn = true; store.set('chatOn', true); }], ['OFF', !chatOn, () => { chatOn = false; store.set('chatOn', false); }]]);
-    row(522, 'CAMERA', [['CLOSE', camMode === 'close', () => setCam('close')], ['WIDE', camMode === 'wide', () => setCam('wide')], ['FIRST PERSON', camMode === 'first', () => setCam('first')]]);
-    row(574, 'FRAME RATE', [['AUTO', saverMode === 'auto', () => setFps('auto')], ['30', saverMode === 'on', () => setFps('on')], ['60', saverMode === 'off', () => setFps('off')], ['120', saverMode === 'max', () => setFps('max')]]);
-    button(W / 2 - 180, 632, 360, 56, setupBack ? 'DONE' : 'GO LIVE', () => { if (setupBack) { setupBack = false; state = 'title'; stateT = 0; return; } store.set('setup', true); sfx.win(); if (!store.get('seen_intro', false)) playScene('intro', introDone); else { state = 'title'; stateT = 0; titleIn = clock; } }, true);
-    ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.42)'; ctx.fillText('you can change these any time from the pause menu', W / 2, 706);
+    row(340, 'NARRATOR', [['US', lang === 'en', () => setLang('en')], ['UK', lang === 'uk', () => setLang('uk')], ['INDIA', lang === 'in', () => setLang('in')]]);
+    row(400, 'SOUND', [['ALL', sndMode === 'all', () => setSnd('all')], ['NO VOICE', sndMode === 'novoice', () => setSnd('novoice')], ['OFF', sndMode === 'off', () => setSnd('off')]]);
+    row(460, 'VIEW', [['SIDE', camMode === 'close', () => setCam('close')], ['3RD', camMode === 'third', () => setCam('third')], ['1ST', camMode === 'first', () => setCam('first')]]);
+    button(W / 2 - 180, 548, 360, 66, setupBack ? 'DONE' : 'GO LIVE', () => { if (setupBack) { setupBack = false; state = 'title'; stateT = 0; return; } store.set('setup', true); sfx.win(); if (!store.get('seen_intro', false)) playScene('intro', introDone); else { state = 'title'; stateT = 0; titleIn = clock; } }, true);
+    ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.42)'; ctx.fillText('chat, battery saver and big buttons are in the pause menu', W / 2, 652);
     ctx.restore();
   }
   // The towers (www/climb.js, one per world): a miss is a fall, never a death. Height is in tiles ("m") above the floor.
@@ -1872,12 +1875,12 @@
   }
   function updateLoad(dt) {
     loadT += dt;
-    if (loadNext >= 0 && loadT >= 0.45) { loadLevel(loadNext); loadNext = -1; state = 'load'; fade = 0; }
-    if (loadNext < 0 && loadT > 0.7 && loadT < 0.75 && talking() && (loadHold += dt) < 4.5) loadT -= dt; // he is mid-line: the card stays up
-    if (loadT >= 1.05) { state = 'play'; stateT = 0; }
+    if (loadNext >= 0 && loadT >= 0.3) { loadLevel(loadNext); loadNext = -1; state = 'load'; fade = 0; }
+    if (loadNext < 0 && loadT > 0.52 && loadT < 0.56 && talking() && (loadHold += dt) < 1) loadT -= dt; // he is mid-line: the card waits a moment, not a speech
+    if (loadT >= 0.78) { state = 'play'; stateT = 0; }
   }
   function drawLoad() {
-    const t = loadT, slide = t < 0.3 ? 1 - ease(t / 0.3) : t > 0.75 ? -ease((t - 0.75) / 0.3) : 0; // 1 = off right, -1 = off left
+    const t = loadT, slide = t < 0.22 ? 1 - ease(t / 0.22) : t > 0.56 ? -ease((t - 0.56) / 0.22) : 0; // 1 = off right, -1 = off left
     const x0 = slide * (W + 160);
     ctx.save(); ctx.translate(x0, 0);
     ctx.fillStyle = '#111318'; ctx.beginPath(); ctx.moveTo(-80, 0); ctx.lineTo(W + 80, 0); ctx.lineTo(W + 160, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
@@ -2876,7 +2879,7 @@
       return;
     }
     state = 'dead'; stateT = 0; flipT = 0; darkT = 0; lagT = 0; mood('laugh', 1.6);
-    if (camMode === 'first' && !(L && L.tower)) punchAt(p.x + p.w / 2, p.y + p.h / 2, 0.8, 0, 0.16, 0.55); // the killcam: starts close on him and pulls back
+    if ((camMode === 'first' || camMode === 'third') && !(L && L.tower) && reason !== 'pit') punchAt(p.x + p.w / 2, p.y + p.h / 2, 0.8, 0, 0.16, 0.55); // the killcam: starts close on him and pulls back
     if (li >= 0 && L.outro === 'end') soClose = { px: p.x + p.w / 2, py: p.y + p.h / 2, qx: p.x + p.w / 2, qy: p.y + p.h / 2 }; // the last level: every death is a slow-mo kill
     if (li >= 0 && !endless) { const w = worldOf(li); wDeaths[w] = (wDeaths[w] || 0) + 1; store.set('wd', wDeaths); const v = viewersNow(); if (v > store.get('pk' + w, 0)) store.set('pk' + w, v); viewDrop = { n: Math.max(0, v - Math.round(viewBase() * chatBoost)), t: clock }; } // they were watching. they have left
     deaths++; levelDeaths++; runDeaths++; store.set('deaths', deaths); if (li >= 0) lockDeaths[li] = (lockDeaths[li] || 0) + 1;
@@ -3029,74 +3032,104 @@
   // Solid things are boxes (the face that looks up, or down, and the face toward you, outlined like everything else); props are
   // cut-outs standing in the strip, drawn by their own drawing code, so a saw is the same saw. Far to near, painter's order.
   // The towers stay in the side view (climbing blind is not a mode, it is a punishment). The side view rides in the top-right corner.
-  const FP_F = 520, FP_CW = 150, FP_FAR = 1300, FP_NEAR = 10;
+  const FP_F = 600, FP_CW = 150, FP_FAR = 1300, FP_NEAR = 10, FP_EYE = 40; // FP_EYE: his drawn eyes above his feet
   let fpFace = 1, fpTurnT = -9;
-  const fpOn = () => camMode === 'first' && !(L && L.tower) && (state === 'play' || (state === 'dead' && stateT < 0.16) || state === 'win' || state === 'pause'); // a death holds his eyes for a beat, then the camera pulls out of his head to show it
+  const fpOn = () => (camMode === 'first' || camMode === 'third') && !(L && L.tower) && (state === 'play' || (state === 'dead' && (stateT < 0.16 || lastCause === 'pit')) || (state === 'continue' && lastCause === 'pit') || state === 'win' || state === 'pause'); // a death holds his eyes for a beat, then the camera pulls out of his head to show it
   const hexRgb = hx => { const n = parseInt(hx.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
   const mixRgb = (c, fog, t) => `rgb(${Math.round(c[0] + (fog[0] - c[0]) * t)},${Math.round(c[1] + (fog[1] - c[1]) * t)},${Math.round(c[2] + (fog[2] - c[2]) * t)})`;
-  function fpBox(e, x0, x1, y0, y1, top, front, band) {
+  function fpBox(e, x0, x1, y0, y1, top, front, band, cont = false) {
     const da = (x0 - e.x) * e.f, db = (x1 - e.x) * e.f, Df = Math.max(da, db), Dn = Math.max(FP_NEAR, Math.min(da, db));
     if (Df <= FP_NEAR) return;
-    const fz = clamp((Dn - 160) / (FP_FAR - 160), 0, 1) * 0.75, hn = FP_CW / 2 * FP_F / Dn, hf = FP_CW / 2 * FP_F / Df, Y = (D, y) => e.h + (y - e.y) * e.g * FP_F / D;
-    ctx.lineWidth = clamp(110 / Dn, 0.6, 4); ctx.strokeStyle = OL; ctx.lineJoin = 'round';
+    const fz = clamp((Dn - 160) / (FP_FAR - 160), 0, 1) * 0.9, hn = FP_CW / 2 * FP_F / Dn, hf = FP_CW / 2 * FP_F / Df, Y = (D, y) => e.h + (y - e.y) * e.g * FP_F / D;
+    ctx.lineWidth = clamp(90 / Dn, 0.5, 2.5); ctx.strokeStyle = OL; ctx.lineJoin = 'round';
     const lid = y => { ctx.beginPath(); ctx.moveTo(W / 2 - hn, Y(Dn, y)); ctx.lineTo(W / 2 + hn, Y(Dn, y)); ctx.lineTo(W / 2 + hf, Y(Df, y)); ctx.lineTo(W / 2 - hf, Y(Df, y)); ctx.closePath(); };
-    if (e.y < y0) { lid(y0); ctx.fillStyle = mixRgb(top, e.fog, fz); ctx.fill(); ctx.stroke(); // he is above it: its top
+    const edges = y => { ctx.beginPath(); ctx.moveTo(W / 2 - hf, Y(Df, y)); ctx.lineTo(W / 2 - hn, Y(Dn, y)); if (!cont) ctx.lineTo(W / 2 + hn, Y(Dn, y)); else ctx.moveTo(W / 2 + hn, Y(Dn, y)); ctx.lineTo(W / 2 + hf, Y(Df, y)); ctx.stroke(); }; // a piece that continues the one before it has no seam
+    if (e.y < y0) { lid(y0); ctx.fillStyle = mixRgb(top, e.fog, fz); ctx.fill(); edges(y0); // he is above it: its top
       if (band) { // the world's colour runs along both edges of the track, and a faint line marks every tile: you feel the speed
-        const fzf = clamp((Df - 160) / (FP_FAR - 160), 0, 1) * 0.75; ctx.lineWidth = clamp(260 / Dn, 1, 7); ctx.strokeStyle = mixRgb(band, e.fog, (fz + fzf) / 2);
+        const fzf = clamp((Df - 160) / (FP_FAR - 160), 0, 1) * 0.9; ctx.lineWidth = clamp(200 / Dn, 1, 5); ctx.strokeStyle = mixRgb(band, e.fog, (fz + fzf) / 2);
         for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(W / 2 + sd * hn * 0.94, Y(Dn, y0)); ctx.lineTo(W / 2 + sd * hf * 0.94, Y(Df, y0)); ctx.stroke(); }
         ctx.strokeStyle = 'rgba(0,0,0,0.13)'; ctx.lineWidth = 1.2; ctx.beginPath();
         for (let x = Math.ceil(Math.min(x0, x1) / T) * T; x <= Math.max(x0, x1); x += T) { const D = (x - e.x) * e.f; if (D <= Dn + 0.5 || D >= Df - 0.5) continue; const hw = FP_CW / 2 * FP_F / D, yy = Y(D, y0); ctx.moveTo(W / 2 - hw, yy); ctx.lineTo(W / 2 + hw, yy); }
-        ctx.stroke(); ctx.lineWidth = clamp(110 / Dn, 0.6, 4); ctx.strokeStyle = OL;
+        ctx.stroke(); ctx.lineWidth = clamp(90 / Dn, 0.5, 2.5); ctx.strokeStyle = OL;
       }
     }
-    if (e.y > y1) { lid(y1); ctx.fillStyle = mixRgb(front, e.fog, Math.min(1, fz + 0.25)); ctx.fill(); ctx.stroke(); } // below it: its underside
+    if (e.y > y1) { lid(y1); ctx.fillStyle = mixRgb(front, e.fog, Math.min(1, fz + 0.25)); ctx.fill(); edges(y1); } // below it: its underside
+    if (cont) return; // its front is the piece before it
     const ya = Y(Dn, y0), yb = Y(Dn, y1), t0 = Math.min(ya, yb), hh = Math.abs(yb - ya);
     ctx.fillStyle = mixRgb(front, e.fog, Math.min(1, fz + 0.1)); ctx.fillRect(W / 2 - hn, t0, hn * 2, hh);
     if (band) { const yc = Y(Dn, y0 + 7); ctx.fillStyle = mixRgb(band, e.fog, fz); ctx.fillRect(W / 2 - hn, Math.min(ya, yc), hn * 2, Math.abs(yc - ya)); } // the painted lip, like the side view
     ctx.strokeRect(W / 2 - hn, t0, hn * 2, hh);
   }
+  // The 3D view, runner style: the camera rides behind him and a little above, on a soft lag, so a jump lifts him on screen and
+  // a drop pulls him away. The track ahead, the props on it, the world's scenery rushing past both sides, the sky lifted so the
+  // skyline sits on the horizon. A pit is a cliff into the dark; fall in and the camera stays on the rim and watches him go.
+  const CH = { third: { back: 150, up: 64, h: 0.36, ky: 7 }, first: { back: 14, up: 40, h: 0.44, ky: 24 } }; // where the camera rides: behind him and above his feet; the horizon; how tightly it follows up and down
+  let fpCam = null, fpGround = null; // fpGround: his feet the last time he stood on something
   function drawFirstPerson() {
     const th = theme(), fw = p.face || 1, g = grav > 0 ? 1 : -1, ia = renderAlpha;
     const ix = p.px === undefined ? p.x : lerp(p.px, p.x, ia), iy = p.py === undefined ? p.y : lerp(p.py, p.y, ia);
-    let ex = ix + p.w / 2 - fw * 14, ey = g > 0 ? iy + 7 : iy + p.h - 7;
-    if (state === 'win' && winQ) { const u = EASE_OUT(clamp(stateT / 0.6, 0, 1)); ex = lerp(ex, winQ.x - fw * 16, u); ey = lerp(ey, winQ.y, u); } // the portal takes him, and you with him
-    const run = state === 'play' && p.onGround && Math.abs(p.vx) > 60, sp = Math.min(1, Math.abs(p.vx) / 330), bob = run && !REDUCE ? Math.sin(clock * 13) * 4 * sp : 0;
-    const e = { x: ex, y: ey, f: fw, g, h: H * 0.47 + bob, fog: th.fog.split(',').map(Number) };
-    const items = [], band = hexRgb(th.band), front = hexRgb(th.ground), top = front.map((v, i) => Math.round(v + (band[i] - v) * 0.22 + 18)), LAVA_T = [255, 138, 40], LAVA_F = [190, 40, 30], c0 = Math.floor(ex / T);
+    const pit = (state === 'dead' || state === 'continue') && lastCause === 'pit' && deathFx;
+    const hcx = pit ? deathFx.x : ix + p.w / 2, feet = pit ? deathFx.foot : g > 0 ? iy + p.h : iy;
+    if (state === 'play' && (p.onGround || fpGround === null)) fpGround = feet; if (state !== 'play' && state !== 'dead' && state !== 'continue' && state !== 'pause') fpGround = null;
+    const hold = camMode === 'third' && fpGround !== null ? (g > 0 ? Math.min(feet, fpGround + 36) : Math.max(feet, fpGround - 36)) : feet; // 3rd person: a drop pulls him away from the camera, the camera stays by the edge
+    const cm = CH[camMode] || CH.third, tx = hcx - fw * cm.back, ty = hold - g * cm.up, dtc = clamp(clock - (fpCam ? fpCam.t : clock), 0, 0.1);
+    if (!fpCam || fpCam.f !== fw || Math.abs(tx - fpCam.x) > 420 || Math.abs(ty - fpCam.y) > 420 || (state !== 'play' && state !== 'dead' && state !== 'continue' && state !== 'win')) fpCam = { x: tx, y: ty, f: fw, t: clock };
+    else if (!pit || camMode === 'first') { fpCam.x += (tx - fpCam.x) * Math.min(1, dtc * 14); fpCam.y += ((pit ? ty + 1700 * Math.max(0, clock - deathFx.t) ** 2 : ty) - fpCam.y) * Math.min(1, dtc * cm.ky); } // sideways it keeps up; up and down it floats. Through his eyes, a pit takes you down with him
+    fpCam.t = clock;
+    let ex = fpCam.x, ey = fpCam.y;
+    if (state === 'win' && winQ) { const u = EASE_OUT(clamp(stateT / 0.6, 0, 1)); ex = lerp(ex, winQ.x - fw * 24, u); ey = lerp(ey, winQ.y - 10, u); } // the portal takes him, and the camera follows him in
+    const Dh = (hcx - ex) * fw, run = state === 'play' && p.onGround && Math.abs(p.vx) > 60, sp = Math.min(1, Math.abs(p.vx) / 330), bob = run && !REDUCE ? Math.sin(clock * 13) * 1.5 * sp : 0;
+    let fall = 0, fy = feet; // the pit: he keeps falling, into the dark
+    if (pit) { const u = Math.max(0, clock - deathFx.t); fall = clamp(u / 0.9, 0, 1); fy = feet + 1700 * u * u; }
+    const h0 = H * cm.h + bob, hy0 = h0 + (fy - ey) * g * FP_F / Math.max(Dh, 40);
+    const e = { x: ex, y: ey, f: fw, g, h: h0 - (camMode === 'third' ? clamp(hy0 - (H - 150), 0, 130) : 0), fog: hexRgb(th.haze) }; // he drops below the frame: the camera tips down after him // falling: the camera tips down after him
+    const items = [], band = hexRgb(th.band), front = hexRgb(th.ground), top = front.map((v, i) => Math.round(v + (band[i] - v) * 0.22 + 18)), LAVA_T = [255, 138, 40], LAVA_F = [190, 40, 30], c0 = Math.floor(ex / T), back = Dh - 24;
     const acid = riser && riser.y < LH ? riser.y : null;
     let open = new Map(); // runs still growing: "row0,row1,lava" → [near x, far x]. Equal neighbouring columns become one slab
-    const shut = (k, v) => { const [r0, r1, lv] = k.split(',').map(Number), xa = Math.min(v[0], v[1]), xb = Math.max(v[0], v[1]), Df = Math.max((xa - ex) * fw, (xb - ex) * fw), y1 = acid === null ? r1 * T : Math.min(r1 * T, acid); if (Df > FP_NEAR && r0 * T < y1) items.push({ D: Df, f: () => fpBox(e, xa, xb, r0 * T, y1, lv ? LAVA_T : top, lv ? LAVA_F : front, lv ? null : band) }); };
-    for (let n = -1; n * T < FP_FAR + T; n++) { // every tile column ahead, its solid runs
+    const shut = (k, v) => { const [r0, r1, lv] = k.split(',').map(Number), xa = Math.min(v[0], v[1]), xb = Math.max(v[0], v[1]), Df = Math.max((xa - ex) * fw, (xb - ex) * fw), deep = r1 === ROWS ? LH + 900 : r1 * T, y1 = acid === null ? deep : Math.min(deep, acid); if ((Df > back || r0 * T > ey + 10) && Df > FP_NEAR && r0 * T < y1) items.push({ D: Df, f: () => fpBox(e, xa, xb, r0 * T, y1, lv ? LAVA_T : top, lv ? LAVA_F : front, lv ? null : band, !!v[2]) }); }; // the ground runs far down: a pit is a cliff
+    const groundRef = LH - 5 * T;
+    for (let n = -5; n * T < FP_FAR + T; n++) { // every tile column ahead, its solid runs, and the scenery beside it
       const c = c0 + n * fw, now = new Map();
       if (c >= 0 && c < COLS) for (let r = 0; r < ROWS;) {
         const lava = grid[r][c] === '~'; if (!lava && !solid(c, r)) { r++; continue; }
         const r0 = r; while (r < ROWS && (lava ? grid[r][c] === '~' : solid(c, r))) r++;
         const k = r0 + ',' + r + ',' + (lava ? 1 : 0) + (acid === null ? '' : ',' + c), near = fw > 0 ? c * T : (c + 1) * T, far = fw > 0 ? (c + 1) * T : c * T, o = open.get(k);
-        now.set(k, o ? [o[0], far] : [near, far]); if (o) open.delete(k);
+        if (o && Math.abs(far - o[0]) > 4 * T) { shut(k, o); now.set(k, [o[1], far, 1]); } else now.set(k, o ? [o[0], far, o[2]] : [near, far]); if (o) open.delete(k); // pieces of four tiles at most: painter's order stays right; [2] = continues the piece before it
       }
       for (const [k, v] of open) shut(k, v); open = now;
-      if (acid !== null && c >= 0 && c < COLS) { const xa = c * T, xb = xa + T, Df = Math.max((xa - ex) * fw, (xb - ex) * fw); if (Df > FP_NEAR) items.push({ D: Df + 0.01, f: () => fpPlane(e, xa, xb, acid, 'rgba(130,205,55,0.9)') }); }
+      if (acid !== null && c >= 0 && c < COLS) { const xa = c * T, xb = xa + T, Df = Math.max((xa - ex) * fw, (xb - ex) * fw); if (Df > back) items.push({ D: Df + 0.01, f: () => fpPlane(e, xa, xb, acid, 'rgba(130,205,55,0.9)') }); }
+      for (const sd of [-1, 1]) { // the world either side of the track: a building, a tree, a stack, every few tiles
+        const hs = hash(c, sd > 0 ? 71 : 37, themeIdx + 11); if (hs % 5) continue;
+        const x0 = c * T, x1 = x0 + T * (1 + (hs >> 4) % 3), z0 = FP_CW / 2 + 34 + (hs >> 6) % 150, z1 = z0 + 70 + (hs >> 9) % 120, yt = groundRef + 40 - ((hs >> 12) % 9) * 34;
+        const Df = Math.max((x0 - ex) * fw, (x1 - ex) * fw); if (Df > back + 30 && Math.min((x0 - ex) * fw, (x1 - ex) * fw) < FP_FAR) items.push({ D: Df, f: () => fpScenery(e, x0, x1, sd * z0, sd * z1, yt, LH + 900, hs) });
+      }
     }
     for (const [k, v] of open) shut(k, v);
-    const box = (x0, x1, y0, y1, t, fr, lip = null) => { const Df = Math.max((x0 - ex) * fw, (x1 - ex) * fw); if (Df > FP_NEAR && Math.min((x0 - ex) * fw, (x1 - ex) * fw) < FP_FAR) items.push({ D: Df, f: () => fpBox(e, x0, x1, y0, y1, t, fr, lip) }); };
+    const box = (x0, x1, y0, y1, t, fr, lip = null) => { const Df = Math.max((x0 - ex) * fw, (x1 - ex) * fw); if (Df > back && Math.min((x0 - ex) * fw, (x1 - ex) * fw) < FP_FAR) items.push({ D: Df, f: () => fpBox(e, x0, x1, y0, y1, t, fr, lip) }); };
     for (const m of movers) box(m.x, m.x + m.w, m.y, m.y + m.h, [150, 160, 175], [90, 96, 110]);
     for (const b of blocks) { if (b.kind === 'crate') box(b.x, b.x + b.w, b.y, b.y + b.h, [232, 184, 119], [211, 154, 85]); else if (b.kind === 'narr') box(b.x, b.x + b.w, b.y, b.y + b.h, [44, 46, 58], [24, 25, 32], [90, 94, 110]); else box(b.x, b.x + b.w, b.y, b.y + b.h, [244, 241, 234], [236, 233, 226], [255, 46, 99]); } // his box like his bubble; ads white with the red bar
     for (const c of crushers) box(c.x, c.x + c.w, c.y, c.y + c.h, [92, 96, 110], [58, 60, 72], [242, 196, 0]);
-    const cut = (wx, wy, fn) => { const D = (wx - ex) * fw; if (D <= FP_NEAR * 2 || D > FP_FAR) return; items.push({ D, f: () => { const k2 = FP_F / D; ctx.save(); ctx.translate(W / 2, e.h + (wy - ey) * g * k2); ctx.scale(k2, k2 * g); ctx.translate(-wx, -wy); fn(); ctx.restore(); ctx.globalAlpha = 1; } }); };
+    const cut = (wx, wy, fn) => { const D = (wx - ex) * fw; if (D <= 30 || D > FP_FAR) return; items.push({ D, f: () => { const k2 = FP_F / D; ctx.save(); ctx.globalAlpha = (camMode === 'third' && D < Dh - 20 ? 0.3 : clamp((D - 30) / 40, 0, 1)) * (1 - clamp((D - FP_FAR * 0.72) / (FP_FAR * 0.28), 0, 1)); /* things fade in from the haze; what he has passed is a ghost between you and him */ ctx.translate(W / 2, e.h + (wy - ey) * g * k2); ctx.scale(k2, k2 * g); ctx.translate(-wx, -wy); fn(); ctx.restore(); ctx.globalAlpha = 1; } }); };
     for (const h of hazards) if (h.type === 'beam' && h.bx > -900) { const d = Math.max((h.bx - ex) * fw, (h.ex - ex) * fw); if (d > FP_NEAR * 2) items.push({ D: d, f: () => fpBeam(e, h) }); }
     if (laser && laser.delay <= 0) { const d = (laser.x - ex) * fw; if (d > FP_NEAR * 2 && d < FP_FAR) items.push({ D: d, f: () => fpGate(e, d) }); }
     for (const h of hazards) if (h.bx > -900 && h.type !== 'gone' && h.type !== 'beam') cut(h.bx, h.by, () => { const keep = hazards; hazards = [h]; try { drawHazards(); } finally { hazards = keep; } ctx.globalAlpha = 1; if (h.r || h.type === 'drop') drawWarn(h.bx, h.by, h.r || 14, h.warn, h.fear); });
     for (const q of bullets) cut(q.x, q.y, () => { const keep = bullets; bullets = [q]; try { drawBullets(); } finally { bullets = keep; } });
     for (const q of portals) if (!q.dead) cut(q.x, q.y, () => drawPortal(q));
-    for (const sp2 of spikes) { // a row of three across the strip: what kills you is never a thin sliver
+    for (const sp2 of spikes) { // a row of three across the track: what kills you is never a thin sliver
       const a = spikeAnim.get(sp2.y * COLS + sp2.x), rise = a === undefined ? 1 : clamp((clock - a) / 0.09, 0, 1);
       cut(sp2.x * T + T / 2, sp2.y * T + T / 2, () => { for (const dz of [-FP_CW / 3, 0, FP_CW / 3]) { if (sp2.c === '^') ctx.drawImage(spikeSprite, sp2.x * T + dz, sp2.y * T + (1 - rise) * 26, T, T); else { ctx.save(); ctx.translate(sp2.x * T + dz, sp2.y * T + T); ctx.scale(1, -1); ctx.drawImage(spikeSprite, 0, (1 - rise) * 26, T, T); ctx.restore(); } } });
     }
+    if (camMode === 'third' && state !== 'win' && (state !== 'dead' || pit) && (state !== 'continue' || pit) && fall < 1) { // him, from behind; see-through while something lethal is right in front of him, so it is never hidden
+      const hcy = feet - g * 13, ahead = (x, y, r = 0) => { const d = (x - hcx) * fw; return d > -10 && d < 120 + r && Math.abs(y - hcy) < 70 + r; };
+      const masks = hazards.some(h => h.bx > -900 && h.lethal !== false && h.type !== 'coin' && (h.r || h.type === 'drop') && ahead(h.bx, h.by, h.r || 0)) || spikes.some(q => ahead((q.x + 0.5) * T, (q.y + 0.5) * T)) || bullets.some(q => ahead(q.x, q.y));
+      const D = Math.max(Dh, 40), air = state === 'play' && !p.onGround;
+      items.push({ D: Dh, f: () => drawBackHero(W / 2, e.h + (fy - ey) * g * FP_F / D, FP_F / D, SKINS[skin], air, run, (masks ? 0.45 : 1) * (1 - fall)) });
+    }
     if (fw !== fpFace) { fpFace = fw; fpTurnT = clock; } // he turned round: the view whips across instead of cutting
-    const tu = REDUCE ? 1 : clamp((clock - fpTurnT) / 0.16, 0, 1), dead = state === 'dead' && !REDUCE ? EASE_OUT(clamp(stateT / 0.45, 0, 1)) : 0;
+    const tu = REDUCE ? 1 : clamp((clock - fpTurnT) / 0.18, 0, 1), dead = state === 'dead' && !pit && !REDUCE ? EASE_OUT(clamp(stateT / 0.45, 0, 1)) : 0;
     ctx.save();
     if (tu < 1) { ctx.translate(W / 2, 0); ctx.scale(Math.max(0.06, EASE_OUT(tu)), 1); ctx.translate(-W / 2, 0); }
-    if (dead) { ctx.translate(W / 2, H); ctx.rotate(dead * 0.32 * fw); ctx.translate(-W / 2, -H + dead * 70); } // he goes down, the view goes with him
+    if (dead) { ctx.translate(W / 2, H); ctx.rotate(dead * 0.2 * fw); ctx.translate(-W / 2, -H + dead * 40); } // hit: the camera jolts with him
     items.sort((a, b) => b.D - a.D); for (const it of items) it.f();
     if (state === 'play' && Math.abs(p.vx) > 420 && !REDUCE) { // fast: streaks rush out from the vanishing point
       const k3 = clamp((Math.abs(p.vx) - 420) / 400, 0, 1); ctx.strokeStyle = `rgba(255,255,255,${0.22 * k3})`; ctx.lineWidth = 2; ctx.beginPath();
@@ -3104,33 +3137,24 @@
       ctx.stroke();
     }
     for (const t of texts) if (!t.hud && !t.loss) { // what pops up in the world (+0, stuck, MANIFESTED) shows where it happened
-      const D = (t.x - ex) * fw, near = D < 40, sz = clamp((t.size || 40) * (near ? 1 : FP_F / D * 0.45), 14, 54);
-      if (D > FP_FAR) continue; const tx2 = W / 2, ty2 = near ? H * 0.36 : e.h + (t.y - ey) * g * FP_F / D;
+      const D = Math.max((t.x - ex) * fw, Dh), sz = clamp((t.size || 40) * FP_F / D * 0.4, 14, 48);
+      if (D > FP_FAR) continue; const ty2 = e.h + (t.y - ey) * g * FP_F / D - 40;
       ctx.font = `900 ${sz}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = clamp(t.life * 2, 0, 1);
-      ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillText(t.t, tx2 + 2, ty2 + 2); ctx.fillStyle = t.col || '#ff2e63'; ctx.fillText(t.t, tx2, ty2); ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillText(t.t, W / 2 + 2, ty2 + 2); ctx.fillStyle = t.col || '#ff2e63'; ctx.fillText(t.t, W / 2, ty2); ctx.globalAlpha = 1;
     }
     ctx.restore();
+    if (pit) { ctx.fillStyle = `rgba(0,0,0,${(camMode === 'first' ? 0.85 : 0.5) * fall})`; fillView(); } // the dark closes over him
     { const hud = texts.filter(t => t.hud || t.loss); if (hud.length) { const keep = texts; texts = hud; ctx.save(); ctx.scale(zm, zm); ctx.translate(-camX, -camY); try { drawTexts(); } finally { texts = keep; ctx.restore(); } } } // aura gains and losses fly to the counter as usual
-    if (state === 'play') { // anything lethal closing in from behind: the screen's bottom edge burns red
-      let dg2 = 0; const back = (x, y, k3 = 1) => { const b = (ex - x) * fw; if (b > -10 && b < 420 && Math.abs(y - ey) < 220) dg2 = Math.max(dg2, (1 - b / 420) * k3); };
-      for (const h of hazards) if (h.bx > -900 && h.lethal !== false && (h.r || h.type === 'roll')) back(h.bx, h.by);
-      for (const q of bullets) if (Math.sign(q.vx) === fw) back(q.x, q.y);
-      if (laser && laser.delay <= 0 && Math.sign(laser.speed) === fw) back(laser.x, ey);
+    if (state === 'play') { // anything lethal closing in from behind him and out of sight: the bottom edge burns red
+      let dg2 = 0; const behind = (x, y) => { const b = (hcx - x) * fw - cm.back + 40; if (b > -10 && b < 380 && Math.abs(y - feet) < 240) dg2 = Math.max(dg2, 1 - b / 380); };
+      for (const h of hazards) if (h.bx > -900 && h.lethal !== false && (h.r || h.type === 'roll')) behind(h.bx, h.by);
+      for (const q of bullets) if (Math.sign(q.vx) === fw) behind(q.x, q.y);
+      if (laser && laser.delay <= 0 && Math.sign(laser.speed) === fw) behind(laser.x, feet);
       if (dg2 > 0.02) { const pu = 0.65 + 0.35 * Math.sin(clock * 14), gb = ctx.createLinearGradient(0, H, 0, H - 170); gb.addColorStop(0, `rgba(255,40,70,${0.55 * dg2 * pu})`); gb.addColorStop(1, 'rgba(255,40,70,0)'); ctx.fillStyle = gb; ctx.fillRect(VX0(), H - 170, VX1() - VX0(), VY1() - H + 170);
         ctx.font = `900 18px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = Math.min(1, dg2 * 1.6); ctx.fillStyle = '#fff'; ctx.fillText('▼ BEHIND YOU ▼', W / 2, H - 24); ctx.globalAlpha = 1; }
     }
-    if (darkT > 0) { const dg = ctx.createRadialGradient(W / 2, e.h + 60, 90, W / 2, e.h + 60, 360); dg.addColorStop(0, 'rgba(5,2,15,0)'); dg.addColorStop(1, 'rgba(5,2,15,0.985)'); ctx.fillStyle = dg; fillView(); } // lights out works here too
-    { // his own arms, swinging as he runs, up when he jumps
-      const sk = SKINS[skin], col = sk.limb || sk.head, cloth = sk.hoodie || sk.suit || sk.hood || col, air = state === 'play' && !p.onGround;
-      for (const sd of [-1, 1]) {
-        const sw = run ? Math.sin(clock * 11 + (sd > 0 ? Math.PI : 0)) * sp : 0, bx = W / 2 + sd * 360, by = H + 50, hx = W / 2 + sd * (215 + (air ? 50 : 0)), hy = H - 112 - (air ? 80 : 0) + sw * 36 + bob;
-        if (sk.spirit) ctx.globalAlpha = 0.72; // Ghost: you can see through your own arms
-        ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(hx, hy); ctx.strokeStyle = OL; ctx.lineWidth = 46; ctx.stroke(); ctx.strokeStyle = cloth; ctx.lineWidth = 34; ctx.stroke();
-        ctx.beginPath(); ctx.arc(hx, hy, 22, 0, Math.PI * 2); paint(ctx, col, 5); ctx.globalAlpha = 1;
-      }
-      fpSkin(sk, run, air);
-    }
-    if (state === 'dead') { ctx.fillStyle = `rgba(150,10,30,${0.3 * clamp(1 - stateT, 0.4, 1)})`; fillView(); }
+    if (darkT > 0) { const dg = ctx.createRadialGradient(W / 2, e.h + 120, 90, W / 2, e.h + 120, 360); dg.addColorStop(0, 'rgba(5,2,15,0)'); dg.addColorStop(1, 'rgba(5,2,15,0.985)'); ctx.fillStyle = dg; fillView(); } // lights out works here too
+    if (state === 'dead' && !pit) { ctx.fillStyle = `rgba(150,10,30,${0.22 * clamp(1 - stateT, 0.4, 1)})`; fillView(); }
   }
   const fpQuad = (e, pts) => { ctx.beginPath(); pts.forEach(([d, y, z], i) => { const sx = W / 2 + z * FP_F / d, sy = e.h + (y - e.y) * e.g * FP_F / d; i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy); }); ctx.closePath(); };
   function fpPlane(e, xa, xb, y, col) { // a flat surface across the track (the rising acid), one column long
@@ -3151,27 +3175,67 @@
     else { ctx.setLineDash([8, 8]); ctx.strokeStyle = h.pre ? 'rgba(255,46,99,0.9)' : 'rgba(255,46,99,0.28)'; ctx.lineWidth = lw * 0.7; ctx.stroke(); ctx.setLineDash([]); }
     for (const [d, y] of [[d1, y1], [d2, y2]]) for (const z of [-c, c]) { const r = clamp(700 / d, 2, 9); ctx.beginPath(); ctx.arc(W / 2 + z * FP_F / d, e.h + (y - e.y) * e.g * FP_F / d, r, 0, Math.PI * 2); ctx.fillStyle = '#15161c'; ctx.fill(); ctx.beginPath(); ctx.arc(W / 2 + z * FP_F / d, e.h + (y - e.y) * e.g * FP_F / d, r * 0.5, 0, Math.PI * 2); ctx.fillStyle = h.live || h.pre ? '#ff2e63' : '#5b6069'; ctx.fill(); }
   }
-  // Each skin from the inside: what of it you would see from behind its eyes, never covering the track.
-  const GLOW_RGB = { gold: '255,200,60', red: '255,70,40', pink: '255,150,220', cyan: '120,230,255' };
-  function fpSkin(sk, run, air) {
-    if (sk.glow && !saverOn()) { const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, H * 0.95); v.addColorStop(0, `rgba(${GLOW_RGB[sk.glow]},0)`); v.addColorStop(1, `rgba(${GLOW_RGB[sk.glow]},${0.16 + 0.04 * Math.sin(clock * 3)})`); ctx.fillStyle = v; fillView(); } // his aura at the edge of sight
-    if (sk.acc === 'shades') { ctx.fillStyle = 'rgba(8,8,16,0.16)'; fillView(); ctx.strokeStyle = 'rgba(10,10,14,0.9)'; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(W / 2 - 70, VY0()); ctx.quadraticCurveTo(W / 2, VY0() + 46, W / 2 + 70, VY0()); ctx.stroke(); } // Sigma: the world through his shades, the bridge at the top
-    if (sk.spirit) { ctx.fillStyle = 'rgba(200,220,255,0.07)'; fillView(); }
-    if (sk.acc === 'halo') { const used = li >= 0 && lives === 0 && shieldT <= 0; ctx.save(); ctx.globalAlpha = used ? 0.3 : 0.85; ctx.strokeStyle = '#f0c43a'; ctx.lineWidth = used ? 5 : 12; if (used) ctx.setLineDash([22, 26]); ctx.beginPath(); ctx.ellipse(W / 2, VY0() - 40, 300, 92 + Math.sin(clock * 2.4) * 4, 0, 0, Math.PI); ctx.stroke(); ctx.restore(); } // GOAT: the underside of the halo
-    if (sk.acc === 'horns') for (const sd of [-1, 1]) { ctx.fillStyle = '#3a0709'; ctx.beginPath(); ctx.moveTo(W / 2 + sd * 250, VY0()); ctx.quadraticCurveTo(W / 2 + sd * 310, VY0() + 40, W / 2 + sd * 360, VY0() + 70); ctx.quadraticCurveTo(W / 2 + sd * 330, VY0() + 20, W / 2 + sd * 330, VY0()); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(255,70,50,0.55)'; ctx.lineWidth = 3; ctx.stroke(); } // Menace: horn tips at the top of sight
-    if (sk.acc === 'crown') { ctx.save(); ctx.translate(W / 2, VY0()); ctx.beginPath(); ctx.moveTo(-150, 0); for (const [x, y] of [[-150, 34], [-90, 14], [-40, 46], [0, 18], [40, 46], [90, 14], [150, 34], [150, 0]]) ctx.lineTo(x, y); ctx.closePath(); paint(ctx, '#f0c43a', 4); ctx.restore(); } // Rizz: the crown's rim
-    if (sk.acc === 'leaf') { const nod = Math.sin(clock * 4) * 0.12; ctx.save(); ctx.translate(W / 2 - 220, VY0() + 10); ctx.rotate(0.5 + nod); ctx.beginPath(); ctx.ellipse(0, 0, 90, 34, 0, 0, Math.PI * 2); paint(ctx, '#7bd04a', 5); ctx.strokeStyle = '#3f7d26'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-80, 0); ctx.lineTo(80, 0); ctx.stroke(); ctx.restore(); } // Touch Grass: the leaf nods at the edge
-    if (sk.acc === 'star') { const ready = !(li >= 0 && starUsed); ctx.save(); ctx.translate(W / 2 - 330, VY0() + 26); ctx.rotate(clock * 0.6); ctx.globalAlpha = ready ? 0.95 : 0.3; ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 18 : 42, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); paint(ctx, ready ? `hsl(${(clock * 120) % 360},90%,70%)` : '#ffd84d', 4); ctx.restore(); } // Delulu: the star clip, lit while the catch is ready
-    if (sk.glitch && Math.sin(clock * 9.3) > 0.9) { ctx.fillStyle = 'rgba(140,255,58,0.35)'; ctx.fillRect(VX0(), 140 + (clock * 997 % 400), VX1() - VX0(), 4); ctx.fillStyle = 'rgba(255,46,166,0.35)'; ctx.fillRect(VX0(), 150 + (clock * 613 % 420), VX1() - VX0(), 3); } // Ohio: the feed glitches
-    if (sk.scarf && (run || air)) { const fl = Math.sin(clock * 9) * 16, x0 = VX0() - 12; ctx.beginPath(); ctx.moveTo(x0, H - 200); ctx.quadraticCurveTo(x0 + 70, H - 232 + fl, x0 + 130, H - 205 + fl * 1.4); ctx.quadraticCurveTo(x0 + 75, H - 168 + fl, x0, H - 150); ctx.closePath(); paint(ctx, sk.scarf, 4); } // Classic: the scarf ribbon flutters at the edge
+  // Him from behind, for the 3D view: the back of his head, the run seen from the back, and what his skin wears. Same proportions,
+  // outline and colours as the side figure, so it is clearly the same man.
+  function drawBackHero(sx, sy, s, sk, air, run, a) {
+    if (a <= 0.01 || s <= 0) return;
+    const u = 1.87 * s, hh = 26 * u, headR = 4.8 * u, lw = 2.5 * u, sp = Math.min(1, Math.abs(p.vx) / 330), ph = clock * 11, limbC = sk.limb || sk.head;
+    const topY = -hh, headY = topY + headR, shY = topY + 2 * headR + 0.6 * u, hipY = shY + (0 - shY) * 0.45;
+    const lightLeft = (theme().light || [0.5])[0] < 0.5;
+    ctx.save(); ctx.translate(sx, sy); if (grav < 0) ctx.scale(1, -1); ctx.globalAlpha *= a * (sk.spirit ? 0.8 : 1); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (sk.spirit) ctx.translate(0, (-1.2 + Math.sin(clock * 3) * 0.9) * u);
+    if (!air) { ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.beginPath(); ctx.ellipse(0, 0, 8 * u, 2 * u, 0, 0, Math.PI * 2); ctx.fill(); }
+    if (sk.glow) { const a0 = ctx.globalAlpha; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a0 * 0.45; ctx.drawImage(GLOWS[sk.glow](), -36 * u, topY - 14 * u, 72 * u, 72 * u); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a0; }
+    const legs = [], arms = [], soles = [];
+    for (const sd of [-1, 1]) {
+      const lift = air ? 4 * u : run ? Math.max(0, Math.sin(ph + (sd > 0 ? Math.PI : 0))) * 5 * u * sp : 0;
+      legs.push([[sd * 1.4 * u, hipY], [sd * (2.4 - lift / (6 * u)) * u, (hipY - lift) / 2 + 1.2 * u], [sd * (1.9 - lift / (8 * u)) * u, -lift]]); if (lift > u) soles.push([sd * (1.9 - lift / (8 * u)) * u, -lift + 0.6 * u]);
+      const sw = run ? Math.sin(ph + (sd > 0 ? 0 : Math.PI)) * sp : 0;
+      arms.push(air ? [[sd * 3 * u, shY + 0.8 * u], [sd * 5.6 * u, shY - 1.5 * u], [sd * 6 * u, shY - 5 * u]] : [[sd * 3 * u, shY + 0.8 * u], [sd * (4.8 + sw * 0.6) * u, shY + 4.6 * u + sw * 1.6 * u], [sd * (4.2 + sw) * u, shY + 8.8 * u - sw * 4.4 * u]]);
+    }
+    const line = pts => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke(); };
+    if (sk.fx === 'menace') { ctx.strokeStyle = '#4a070c'; ctx.lineWidth = lw * 0.7; ctx.beginPath(); ctx.moveTo(0, hipY + u); ctx.quadraticCurveTo(4 * u * Math.sin(clock * 2.4), 2 * u, 2.5 * u * Math.sin(clock * 2.4 + 1), 4 * u); ctx.stroke(); } // the tail, swinging toward you
+    ctx.strokeStyle = OL; ctx.lineWidth = lw * 2; for (const l of [...legs, ...arms]) line(l); ctx.beginPath(); ctx.moveTo(0, shY); ctx.lineTo(0, hipY); ctx.stroke();
+    ctx.strokeStyle = limbC; ctx.lineWidth = lw; for (const l of [...legs, ...arms]) line(l);
+    for (const [fx, fy2] of soles) { ctx.beginPath(); ctx.ellipse(fx, fy2, 1.7 * u, 1.1 * u, 0, 0, Math.PI * 2); paint(ctx, '#2a2a33', 0.5 * u); } // the sole of the foot that is up
+    const cloth = sk.hoodie || sk.suit || sk.hood;
+    if (cloth) { ctx.beginPath(); ctx.moveTo(-3.6 * u, shY + 0.4 * u); ctx.quadraticCurveTo(0, shY - 1.2 * u, 3.6 * u, shY + 0.4 * u); ctx.lineTo(2.8 * u, hipY + u); ctx.quadraticCurveTo(0, hipY + 1.6 * u, -2.8 * u, hipY + u); ctx.closePath(); paint(ctx, cloth, 0.6 * u); if (sk.hoodie) { ctx.beginPath(); ctx.ellipse(0, shY + 0.6 * u, 2.6 * u, 1.4 * u, 0, 0, Math.PI); paint(ctx, shade(cloth, -0.2), 0.4 * u); } } // a hood bunched at the back of the neck
+    else { ctx.strokeStyle = OL; ctx.lineWidth = lw * 2.4; ctx.beginPath(); ctx.moveTo(0, shY); ctx.lineTo(0, hipY); ctx.stroke(); ctx.strokeStyle = limbC; ctx.lineWidth = lw * 1.5; ctx.stroke(); }
+    if (sk.scarf) { const fl = Math.sin(clock * 9) * (run || air ? 1 : 0.3) * u; rr(ctx, -2.4 * u, shY - 1.6 * u, 4.8 * u, 2.2 * u, u); paint(ctx, sk.scarf, 0.6 * u); ctx.beginPath(); ctx.moveTo(0.6 * u, shY - 0.4 * u); ctx.lineTo(2.4 * u + fl, shY + 6 * u); ctx.lineTo(-0.4 * u + fl, shY + 5 * u); ctx.closePath(); paint(ctx, sk.scarf, 0.6 * u); } // the tail hangs down his back and flaps
+    ctx.beginPath(); ctx.arc(0, headY, headR, 0, Math.PI * 2); paint(ctx, sk.hood || (sk.blank ? sk.head : sk.hoodie && !sk.acc ? sk.hoodie : sk.ink), 0.85 * u); // the back of his head: hair, hood, or the blank grey
+    ctx.strokeStyle = theme().rim; ctx.lineWidth = 0.7 * u; ctx.beginPath(); ctx.arc(0, headY, headR - 0.5 * u, lightLeft ? Math.PI - 0.9 : -0.9, lightLeft ? Math.PI + 0.9 : 0.9); ctx.stroke(); // lit by the world's light
+    if (sk.acc === 'shades') { ctx.strokeStyle = '#060608'; ctx.lineWidth = 0.6 * u; ctx.beginPath(); ctx.moveTo(-headR, headY - 0.9 * u); ctx.lineTo(headR, headY - 0.9 * u); ctx.stroke(); } // the strap of his shades
+    else if (sk.acc === 'leaf') { const nod = Math.sin(clock * 4) * 0.25 * u, ty = headY - headR; ctx.strokeStyle = OL; ctx.lineWidth = 0.6 * u; ctx.beginPath(); ctx.moveTo(0, ty + 0.4 * u); ctx.lineTo(0, ty - 2 * u); ctx.stroke(); for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * 2 * u, ty - 2.5 * u + nod * sd, 2.2 * u, 1.15 * u, sd * -0.45, 0, Math.PI * 2); paint(ctx, sd < 0 ? '#7bd04a' : '#5fb53e', 0.5 * u); } }
+    else if (sk.acc === 'crown') { const t2 = headY - headR; ctx.beginPath(); ctx.moveTo(-4 * u, t2 + u); ctx.lineTo(-4 * u, t2 - 4 * u); ctx.lineTo(-2 * u, t2 - 1.5 * u); ctx.lineTo(0, t2 - 5 * u); ctx.lineTo(2 * u, t2 - 1.5 * u); ctx.lineTo(4 * u, t2 - 4 * u); ctx.lineTo(4 * u, t2 + u); ctx.closePath(); paint(ctx, '#f0c43a', 0.4 * u); }
+    else if (sk.acc === 'horns') for (const hs of [-1, 1]) { ctx.beginPath(); ctx.moveTo(hs * headR * 0.42, headY - headR * 0.82); ctx.quadraticCurveTo(hs * headR * 1.18, headY - headR * 1.1, hs * headR * 0.98, headY - headR * 1.95); ctx.quadraticCurveTo(hs * headR * 0.66, headY - headR * 1.25, hs * headR * 0.12, headY - headR * 0.97); ctx.closePath(); ctx.fillStyle = '#3a0709'; ctx.fill(); }
+    else if (sk.acc === 'star') { const ready = !(li >= 0 && starUsed); ctx.globalAlpha *= ready ? 1 : 0.35; ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 1.1 * u : 2.6 * u, an = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(headR * 0.8 + Math.cos(an) * r, headY - headR * 0.6 + Math.sin(an) * r); } ctx.closePath(); ctx.fillStyle = ready ? `hsl(${(clock * 120) % 360},90%,70%)` : '#ffd84d'; ctx.fill(); ctx.globalAlpha /= ready ? 1 : 0.35; }
+    if (sk.acc === 'halo') { const used = li >= 0 && lives === 0 && shieldT <= 0, hy = headY - headR - 3 * u + Math.sin(clock * 2.4) * 0.6 * u; ctx.strokeStyle = used ? 'rgba(255,220,120,0.35)' : '#f0c43a'; ctx.lineWidth = (used ? 0.8 : 1.3) * u; if (used) ctx.setLineDash([2 * u, 2.5 * u]); ctx.beginPath(); ctx.ellipse(0, hy, 6 * u, 1.8 * u, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+    if (shieldT > 0 && state === 'play') { ctx.strokeStyle = 'rgba(255,230,140,0.9)'; ctx.lineWidth = 0.6 * u; ctx.beginPath(); ctx.arc(0, -hh / 2, 16 * u, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.restore();
+  }
+  // Scenery beside the track: blocks in the world's colours, set back from the edge; lit windows in the city worlds.
+  function fpScenery(e, x0, x1, z0, z1, yt, yb, hs) {
+    const da = (x0 - e.x) * e.f, db = (x1 - e.x) * e.f, Dn = Math.max(FP_NEAR, Math.min(da, db)), Df = Math.max(da, db); if (Df <= FP_NEAR) return;
+    const P = (D, y, z) => [W / 2 + z * FP_F / D, e.h + (y - e.y) * e.g * FP_F / D], th = theme(), base = hexRgb(th.ground), fz = clamp((Dn - 160) / (FP_FAR - 160), 0, 1) * 0.9 + 0.12;
+    const dark = base.map(v => v * 0.55), lit = base.map(v => Math.min(255, v * 1.15 + 10)), zi = Math.abs(z0) < Math.abs(z1) ? z0 : z1;
+    const quad = pts => { ctx.beginPath(); pts.forEach(([D, y, z], i) => { const [sx, sy] = P(D, y, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy); }); ctx.closePath(); };
+    ctx.lineWidth = clamp(70 / Dn, 0.4, 1.8); ctx.strokeStyle = OL;
+    quad([[Dn, yt, zi], [Df, yt, zi], [Df, yb, zi], [Dn, yb, zi]]); ctx.fillStyle = mixRgb(dark, e.fog, fz); ctx.fill(); ctx.stroke(); // the side facing the track
+    if (e.y < yt) { quad([[Dn, yt, z0], [Dn, yt, z1], [Df, yt, z1], [Df, yt, z0]]); ctx.fillStyle = mixRgb(lit, e.fog, fz); ctx.fill(); ctx.stroke(); }
+    const [ax, ay] = P(Dn, yt, z0), [bx, by] = P(Dn, yb, z1); ctx.fillStyle = mixRgb(base, e.fog, fz); ctx.fillRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay)); ctx.strokeRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay));
+    if ((themeIdx === 0 || themeIdx === 2 || themeIdx === 3) && Math.abs(bx - ax) > 26) { // windows, a few lit
+      ctx.fillStyle = th.win; const k = FP_F / Dn, wz = Math.sign(z1);
+      for (let r = 0; r < 7; r++) for (let q = 0; q < 6; q++) { const zz = Math.min(Math.abs(z0), Math.abs(z1)) + 10 + q * 17; if (zz > Math.max(Math.abs(z0), Math.abs(z1)) - 10 || hash(hs, r, q) % 3) continue; const [wx, wy] = P(Dn, yt + 12 + r * 24, wz * zz); ctx.fillRect(wx - (wz < 0 ? 6 * k : 0), wy, 6 * k, 9 * k); }
+    }
+    if (themeIdx === 4 && Math.abs(bx - ax) > 20) { const [lx, ly] = P(Dn, yt + 14, (z0 + z1) / 2); ctx.fillStyle = Math.sin(clock * 3 + hs) > 0 ? '#ff2e3a' : '#5a1018'; ctx.beginPath(); ctx.arc(lx, ly, clamp(500 / Dn, 1.5, 6), 0, Math.PI * 2); ctx.fill(); } // his studio: a red light on each speaker
   }
   function drawInset() { // the side view, small, top right: what is above and behind you
-    const iw = 320, ih = 180, x = W - iw - 16, y = 74, m = 0.42, vw = iw / m, vh = ih / m;
+    const iw = 256, ih = 144, x = W - iw - 16, y = 72, m = 0.34, vw = iw / m, vh = ih / m;
     const cx = clamp(p.x + p.w / 2 - vw / 2 + p.face * vw * 0.12, 0, Math.max(0, LW - vw)), cy = clamp(p.y + p.h / 2 - vh * 0.6, 0, Math.max(0, LH - vh));
-    ctx.save(); rr(ctx, x, y, iw, ih, 14); ctx.fillStyle = 'rgba(10,9,16,0.82)'; ctx.fill(); ctx.save(); ctx.clip(); ctx.translate(x, y); ctx.scale(m, m);
+    ctx.save(); rr(ctx, x, y, iw, ih, 14); ctx.fillStyle = 'rgba(10,9,16,0.7)'; ctx.fill(); ctx.save(); ctx.clip(); ctx.translate(x, y); ctx.scale(m, m);
     const sx = camX, sy = camY, sz = zm, pu = punch; camX = cx; camY = cy; zm = 1; punch = null;
     try { drawWorldLayer(); } finally { camX = sx; camY = sy; zm = sz; punch = pu; }
-    ctx.restore(); rr(ctx, x, y, iw, ih, 14); ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+    ctx.restore(); rr(ctx, x, y, iw, ih, 14); ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
   }
   // A zoom moment: the view leans in on a point, holds, lets go (arriving through a door, a save). World layer only, never the HUD.
   function punchAt(x, y, z, rise, hold, fall) { punch = { x, y, z, t: clock, rise, hold, fall }; }
@@ -3206,13 +3270,13 @@
     if (state === 'play') { updatePlay(dt); if (state === 'play' || state === 'dead') updateFx(dt); }
     else if (state === 'load') updateLoad(dt);
     else if (state === 'scene') updateScene(dt);
-    else if (state === 'dead') { updateFx(dt); if (stateT > 0.6 && (!talking() || stateT > 1.4)) afterDeath(); } // a beat for the roast to start; he finishes it over the next attempt
-    else if (state === 'continue') { if (li >= 0 && stateT > 0.7 && !holdContinue()) quickRestart(); } // an ordinary death: the stamp flashes and you are back at the start of the world, no button, no panel
+    else if (state === 'dead') { updateFx(dt); if (stateT > (lastCause === 'pit' && fpOn() ? 0.7 : 0.45)) afterDeath(); } // a beat for the hit to land; his roast carries on over the next attempt
+    else if (state === 'continue') { if (li >= 0 && stateT > 0.35 && !holdContinue()) quickRestart(); } // an ordinary death: the stamp flashes and you are back at the start of the world, no button, no panel
     else if (state === 'win') {
       updateFx(dt);
-      fade = clamp((stateT - (bossKO ? 2.25 : 0.55)) / 0.3, 0, 1);
+      fade = clamp((stateT - (bossKO ? 2.25 : 0.42)) / 0.2, 0, 1);
       if (endless && stateT > 0.5) endlessNext(); // continuous: the next room drops in, no load screen
-      else if (stateT > (bossKO ? 2.6 : 0.9)) {
+      else if (stateT > (bossKO ? 2.6 : 0.62)) {
         if (li >= 0 && subOf(li) < sizeAt(li) - 1 && li + 1 < LEVELS.length) { const nx = li + 1; if (LEVELS[nx].intro) playScene(LEVELS[nx].intro, () => startLoad(nx)); else startLoad(nx); }
         else if (li >= 0 && L.outro) playScene(L.outro, worldClear);
         else worldClear();
@@ -3243,9 +3307,11 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const inMenu = state === 'title' || state === 'end';
     const par = inMenu ? Math.sin(clock * 0.3) * 6 : -((p.x + p.w / 2 - camX) * zm - W / 2) / (W / 2) * 8;
-    ctx.drawImage(bgLayer, (cvs.width - W * kb) / 2 + par * dpr, (cvs.height - H * kb) / 2);
+    const lift = fpOn() ? -H * 0.3 * kb : 0; // 3D: the skyline up on the horizon, the dark drop under the track
+    ctx.drawImage(bgLayer, (cvs.width - W * kb) / 2 + par * dpr, (cvs.height - H * kb) / 2 + lift);
+    if (lift) { const yb = (cvs.height + H * kb) / 2 + lift - 2, ag = ctx.createLinearGradient(0, yb, 0, cvs.height); ag.addColorStop(0, theme().near); ag.addColorStop(1, '#030205'); ctx.fillStyle = ag; ctx.fillRect(0, yb, cvs.width, cvs.height - yb); }
     if (bgNear && !inMenu) { // the near skyline: slides with the camera, slower than the ground, and wraps for ever
-      const tw = bgNear.width, off = (((camX * zm * 0.24 - par * 1.6) * kb) % tw + tw) % tw, x0 = (cvs.width - W * kb) / 2 - off, y0 = (cvs.height - H * kb) / 2 + bgNearY * kb;
+      const tw = bgNear.width, off = (((camX * zm * 0.24 - par * 1.6) * kb) % tw + tw) % tw, x0 = (cvs.width - W * kb) / 2 - off, y0 = (cvs.height - H * kb) / 2 + bgNearY * kb + lift;
       ctx.drawImage(bgNear, x0, y0); if (x0 + tw < cvs.width) ctx.drawImage(bgNear, x0 + tw, y0);
     }
     const tr = Math.min(1, shake), amp = shake > 0 ? (tr * tr * 0.6 + tr * 0.4) * (REDUCE ? 4 : 13) : 0, shx = amp * (Math.sin(clock * 53) + 0.5 * Math.sin(clock * 97)) / 1.5, shy = amp * (Math.cos(clock * 61) + 0.5 * Math.sin(clock * 89)) / 1.5; // smooth trauma shake: small hits barely move, big ones punch
@@ -3500,7 +3566,7 @@
     ctx.beginPath(); ctx.moveTo(0, shY); ctx.lineTo(0, hipY); ctx.stroke(); 
     ctx.lineWidth = lw;
     // far limbs slightly darker for depth
-    ctx.strokeStyle = shade(inkC, -0.22); limb(0, hipY, thigh, shin, L2, face); limb(0, shY, upper, fore, A2, face); ctx.strokeStyle = inkC;
+    ctx.strokeStyle = inPlay ? mixRgb(hexRgb(inkC).map(v => v * 0.82), hexRgb(theme().haze), 0.28) : shade(inkC, -0.22); limb(0, hipY, thigh, shin, L2, face); limb(0, shY, upper, fore, A2, face); ctx.strokeStyle = inkC; // the far side is in the world's shade
     // torso (+ hoodie / suit fill)
     const cloth = sk.hoodie || sk.suit || sk.hood;
     if (cloth) {
@@ -4780,6 +4846,12 @@
     rr(ctx, 96, 30, hw, 36, 8); ctx.fillStyle = 'rgba(20,22,28,0.6)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.stroke();
     ctx.textAlign = 'left'; ctx.font = `400 26px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(label, 108, 49); let px = 108 + ctx.measureText(label).width + 14;
     ctx.font = `800 13px ${FONT}`; for (const [t, col] of parts2) { ctx.fillStyle = col; textSk(t, px, 49 + (t === 'CHAOS' ? Math.sin(clock * 12) * 1.5 : 0)); px += ctx.measureText(t).width + 18; }
+    if (state === 'play' && !(L && L.tower)) { // the view switch: an eye, lit while you look through his
+      const bx = 96 + hw + 10, fp = camMode !== 'close'; rr(ctx, bx, 30, 40, 36, 8); ctx.fillStyle = fp ? 'rgba(242,196,0,0.9)' : 'rgba(20,22,28,0.6)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.strokeStyle = fp ? '#14120a' : 'rgba(244,241,234,0.85)'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(bx + 8, 48); ctx.quadraticCurveTo(bx + 20, 36, bx + 32, 48); ctx.quadraticCurveTo(bx + 20, 60, bx + 8, 48); ctx.stroke();
+      ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(bx + 20, 48, 4, 0, Math.PI * 2); ctx.fill();
+      hits.push({ x: bx - 4, y: 22, w: 48, h: 52, fn: () => { setCam(NEXT_VIEW[camMode]); sfx.tick(); } }); if (fp) { ctx.font = `800 11px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(244,241,234,0.7)'; ctx.fillText(camMode === 'third' ? '3RD' : '1ST', bx + 46, 49); }
+    }
     ctx.font = `800 22px ${FONT}`;
     // perk chip under the level label: what your skin is doing for you right now
     if (state === 'play' && li >= 0 && SKINS[skin].perk) {
@@ -5061,6 +5133,7 @@
     if (state === 'load') return;
     if (state === 'pause') { if (e.code === 'Escape' || e.code === 'Enter') resume(); return; }
     if (state === 'play' && e.code === 'Escape') { pause(); return; }
+    if (e.code === 'KeyV' && (state === 'play' || state === 'pause')) { setCam(NEXT_VIEW[camMode]); sfx.tick(); return; } // V: side → 3rd person → 1st person
     if (state === 'title' && !(e.code === 'Enter' || a === 'j')) return;
     if (state === 'continue') { if (stateT > 0.4 && (e.code === 'Escape' || e.code === 'KeyR' || e.code === 'Enter' || a === 'j')) { if (li < 0 && e.code === 'Escape') leaveCustom(); else if (li < 0) resetAttempt(); else restartRun(); } return; }
     if (anyPress()) return;
@@ -5154,7 +5227,9 @@
   { const AP = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App; if (AP) { AP.addListener('appUrlOpen', e => openLink(e && e.url)); if (AP.getLaunchUrl) AP.getLaunchUrl().then(r => { if (r && r.url) openLink(r.url); }, () => {}); } } // the app: launched by a link, or a link while running
 
   // ---------- main loop ----------
-  saverMode = store.get('saver', 'auto'); camMode = ['wide', 'first'].includes(store.get('cam', 'close')) ? store.get('cam', 'close') : 'close'; resScale = clamp(+store.get('resScale', 1) || 1, 0.45, 1); resize(); watchBattery();
+  saverMode = store.get('saver', 'auto'); if (!['auto', 'on', 'off'].includes(saverMode)) saverMode = 'auto';
+  if (store.get('viewVer', 0) < 1) { store.set('viewVer', 1); store.set('cam', 'close'); store.set('saver', saverMode); } // soft reset: camera and frame-rate picks from the test builds go back to the defaults, once
+  camMode = ['first', 'third'].includes(store.get('cam', 'close')) ? store.get('cam', 'close') : 'close'; resScale = clamp(+store.get('resScale', 1) || 1, 0.45, 1); resize(); watchBattery();
   // boot cover (index.html): stays until the fonts are in (max 2.5 s) so the title never flashes in a fallback font
   (() => {
     const boot = document.getElementById && document.getElementById('boot'); if (!boot || !boot.querySelector) return; // real page only (the headless tests have a stub DOM)
@@ -5181,7 +5256,7 @@
     if (hidden) return; // resumed by visibilitychange
     const menu = (state === 'title' || state === 'shop' || state === 'trophies' || state === 'end' || state === 'guide' || state === 'practice' || state === 'pause' || state === 'continue' || state === 'worldclear') && !loginCard;
     const raw = now - lastRaf; lastRaf = now; if (raw > 2 && raw < 50) rafEma += (raw - rafEma) * 0.05; // the display's real refresh interval
-    const still = state === 'pause' || (state === 'trophies' && !trophyPick) || (state === 'continue' && stateT > 1.5), want = still ? 66 : saverOn() ? (menu ? 50 : 33.3) : menu ? 33.3 : saverMode === 'max' ? 0 : 16, n = Math.max(1, Math.round(want / rafEma)), gap = (n - 0.5) * rafEma; // a whole number of refreshes per frame: even pacing, no judder
+    const still = state === 'pause' || (state === 'trophies' && !trophyPick) || (state === 'continue' && stateT > 1.5), want = still ? 66 : saverOn() ? (menu ? 50 : 33.3) : menu ? 33.3 : 0, n = Math.max(1, Math.round(want / rafEma)), gap = (n - 0.5) * rafEma; // a whole number of refreshes per frame: even pacing, no judder
     if (now - last < gap) { requestAnimationFrame(frame); return; } // menus at half rate: fewer wake-ups on the GPU
     perfSample(now - last); if (state === 'play') fdEma += (now - last - fdEma) * 0.05; // the frame rate you are actually getting, for the settings row
     let dt = Math.min(0.1, (now - last) / 1000);
