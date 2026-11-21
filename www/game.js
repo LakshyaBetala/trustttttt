@@ -2642,13 +2642,13 @@
         const hx = p.x + p.w / 2, hy = p.y + p.h / 2;
         if (!h.flee && state === 'play' && (h.talk = (h.talk === undefined ? 7 : h.talk) - dt) <= 0) { h.talk = h.p2 ? 9 : 13; comment(h.p2 ? pick('bh1', 'bh2') : pick('b1', 'b2', 'b3', 'b4', 'b5'), 0.1); } // a taunt every 13 s, every 9 s on the hunt
         if (h.p2 && !h.flee && !h.panic && portals.some(q => !q.fake && !q.dead && Math.hypot(q.x - hx, q.y - hy) < 240)) { h.panic = 1; comment('bp', 0, true); } // you are about to win
-        if (h.canvas) { // his canvas: he flies over you; a five-second clock: quiet, 0.95 s of aiming (dotted), 0.35 s of fire
+        if (h.canvas) { // his canvas: he flies over you; a ten-second clock: quiet, 1.45 s of aiming (dotted), 0.35 s of fire
           if (!h.cz) { h.cz = 1; h.zap = 0; h.idle = 0; h.bx = hx; h.by = camY + 88; }
           h.lethal = false; h.bx += (hx - h.bx) * Math.min(1, dt * 2.6); h.by += (camY + 88 + Math.sin(clock * 2) * 8 - h.by) * Math.min(1, dt * 2.2);
-          h.zap += dt; const u = h.zap % 5, was = h.fire === true; h.aim = u > 3.7 && u <= 4.65; h.fire = u > 4.65;
+          h.zap += dt; const u = h.zap % 10, was = h.fire === true; h.aim = u > 8.2 && u <= 9.65; h.fire = u > 9.65;
           let hit = null; h.zx = hx; h.zy = hy; // the ray from his eyes to you stops at the first solid tile
           { const n = Math.ceil(Math.hypot(hx - h.bx, hy - h.by) / 10); for (let k = 2; k < n; k++) { const x = h.bx + (hx - h.bx) * k / n, y = h.by + (hy - h.by) * k / n; if (solid(Math.floor(x / T), Math.floor(y / T))) { hit = [Math.floor(x / T), Math.floor(y / T)]; h.zx = x; h.zy = y; break; } } }
-          if (h.fire && !was) { sfx.laser(); shake = Math.max(shake, 0.4); mood('laugh', 0.8); if (hit && tileAt(hit[0], hit[1]) === 'H') { const [bx, by] = hit; G.later(0.8, () => G.collapse(bx - 2, bx + 2, by - 1, by + 1)); } } // a shelter takes one hit, then it is gone
+          if (h.fire && !was) { sfx.laser(); shake = Math.max(shake, 0.4); mood('laugh', 0.8); } // shelters hold: hiding is the whole point
           if (h.fire && !hit && state === 'play') { die('laser'); if (state !== 'play') return; }
           let roof = false; for (let ty = Math.floor(p.y / T) - 1; ty >= Math.max(1, Math.floor(p.y / T) - 6); ty--) if (solid(Math.floor(hx / T), ty)) roof = true;
           h.idle = p.onGround && Math.abs(p.vx) < 20 && !roof && state === 'play' ? h.idle + dt : 0; // what he says becomes real: it lands on whoever stands still in the open
@@ -2821,7 +2821,7 @@
     ctx.fillStyle = 'rgba(12,10,18,0.72)'; rr(ctx, x - 10, y - 8, w + 20, 34, 9); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(x, y + 14, w, 6); ctx.fillStyle = '#e0312f'; ctx.fillRect(x, y + 14, w * v, 6);
     ctx.textBaseline = 'middle'; ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = '#f4f1ea';
-    ctx.fillText(`● LIVE · ${(12.4 * v).toFixed(1)}K viewers`, x, y + 4); ctx.textAlign = 'right'; ctx.fillStyle = '#ff8f78'; ctx.fillText(bh.canvas ? `PHASE 3 · HIS CANVAS · eyes in ${Math.max(0, 4.65 - bh.zap % 5).toFixed(1)}` : s.t ? (bh.flee ? 'PHASE 2 · HE RUNS' : 'PHASE 2 · HE HUNTS') : 'PHASE 1 · WORDS', x + w, y + 4);
+    ctx.fillText(`● LIVE · ${(12.4 * v).toFixed(1)}K viewers`, x, y + 4); ctx.textAlign = 'right'; ctx.fillStyle = '#ff8f78'; ctx.fillText(bh.canvas ? `PHASE 3 · HIS CANVAS · eyes in ${Math.max(0, 9.65 - bh.zap % 10).toFixed(1)}` : s.t ? (bh.flee ? 'PHASE 2 · HE RUNS' : 'PHASE 2 · HE HUNTS') : 'PHASE 1 · WORDS', x + w, y + 4);
   }
   function drawStamp() { // screen space, over the death: the stamp slams in, tilted, then holds
     if (state === 'dead' && deathFx) {

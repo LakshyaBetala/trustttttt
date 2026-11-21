@@ -335,17 +335,17 @@
   function stage(list, e = 0, base, walk, boss) {
     const x0 = base ? base[0].length : 0; let x = x0 + (boss ? 11 : base ? 6 : 8), pi = 0;
     const parts = list.map(([name, k], n) => { const q = SEG[name](x, k || 0, t => n + ':' + t); q.x0 = x; q.n = n; q.name = name; q.k = k || 0; x += q.w + (boss ? 7 : 3); return q; });
-    const covers = boss ? [x0 + 5, ...parts.map(q => q.x0 + q.w + 2)] : []; // the boss's canvas: a three-tile shelter before the first trap and after every one
+    const covers = boss ? [x0 + 5, ...parts.map(q => q.x0 + q.w + 2)] : []; // the boss's canvas: a four-tile shelter before the first trap and after every one
     if (boss) for (const q of parts) { // and he adds each trap's props only as you come to it
       const hzs = q.hazards || [], t0 = q.tick; q.hazards = [];
       q.tick = (s, v, G, dt) => { if (!s.shown && v.cx > (q.x0 - 13) * T) { s.shown = 1; hzs.forEach((h, k) => G.later(k * 0.14, () => G.hazard(h))); if (q.n % 4 === 3) { G.flipScreen(2); G.card(q.n === 3 ? 'HE TURNS THE STREAM OVER' : 'AND AGAIN', 'same level. other way up. two seconds.'); } } if (t0) t0(s, v, G, dt); };
     }
-    const dx = x + 8; if (boss && e === 4) covers.push(dx - 6); // the last act: the button that ends the stream sits under the last shelter
+    const dx = x + 8; if (boss) covers.push(dx - 6); // the last act: one more shelter, then the door
     const COLS = dx + 11, ex = exit(e, dx, () => pi), all = [...parts, { ...ex, x0: dx - 6, w: 99, n: parts.length, name: 'exit' }], line = SAY[(x0 + dx) % SAY.length];
     const begin = (G, own) => { // the run wakes up: its fake doors appear, and the real door takes its place at the far end
       G.ext(); G.calm(); for (const q of parts) if (q.door) G.addPortal(q.door, 12, true);
       if (own === undefined) pi = ex.nodoor ? -1 : G.addPortal(dx, 12); else { pi = own; if (ex.nodoor) G.killPortal(own); else G.movePortal(own, dx, 12, 1.1); }
-      if (boss) { G.bossCanvas(x0, dx); G.card('PHASE 3 · HIS CANVAS', 'he plants it as you run. eyes every 5 s: get under a shelter.'); }
+      if (boss) { G.bossCanvas(x0, dx); G.card('PHASE 3 · HIS CANVAS', 'he plants it as you run. eyes every 10 s: get under a shelter.'); }
     };
     let ox = 0; if (base) base.forEach(r => { const k = r.indexOf('O'); if (k >= 0) ox = k; });
     const start = { n: parts.length + 1, name: 'start', x0: -99, w: 0, tick: (s, v, G) => {
@@ -354,10 +354,10 @@
       else if (walk && Math.abs(v.cx - (ox + 0.5) * T) < 70 && v.cy > 8.5 * T && v.cy < 13 * T) { s.a = 1; begin(G, 0); G.collapse(x0 - 1, x0 - 1, 9, 12); G.say(line); }
     } };
     all.push(start);
-    if (boss) all.push({ n: parts.length + 2, name: 'finale', x0: -99, w: 0, tick: (s, v, G) => { if (!s.a && v.cx > (dx - 12) * T) { s.a = 1; G.card('END THE STREAM', 'the button. stand on it. hold. he will look at you once more.'); } } });
+    if (boss) all.push({ n: parts.length + 2, name: 'finale', x0: -99, w: 0, tick: (s, v, G) => { if (!s.a && v.cx > (dx - 12) * T) { s.a = 1; G.card('END THE STREAM', 'the door. hide once more, then walk out.'); } } });
     const route = k => (s, id, G, v) => { const n = String(id).split(':'), q = n[0] === 'x' ? all[parts.length] : all[+n[0]]; if (q && q[k]) q[k](s[q.n] || (s[q.n] = {}), n[1], G, v); };
     const roof = parts.some(q => q.ceil); // spike walls need a roof to hang from
-    let map = B(m => { if (roof && !base) m.ceiling(); if (!base) m.put(2, 12, 'P'); for (const q of parts) if (q.map) q.map(m); for (const c of covers) m.fill(c, c + 2, 9, 10, 'H'); }, COLS, 18);
+    let map = B(m => { if (roof && !base) m.ceiling(); if (!base) m.put(2, 12, 'P'); for (const q of parts) if (q.map) q.map(m); for (const c of covers) m.fill(c, c + 3, 9, 10, 'H'); }, COLS, 18);
     if (base) map = base.map((own, y) => own + (y >= 18 ? '.'.repeat(COLS - x0 - 1) + '#' : y === 0 && roof ? '#'.repeat(COLS - x0) : map[y].slice(x0))); // a tall level: the run is in its top 18 rows, with a drop under it
     return {
       title: 'trap run', say: 'everything ahead is safe. probably.', taunt: 'that was the same trap as last time. it will be the same next time.', parts: all, map,
@@ -369,8 +369,8 @@
       bot(v, i, s) {
         const st = s.bot || (s.bot = {}); i.l = false; i.r = true; i.j = true; i.jPressed = false;
         for (const q of all) if (q.bot && v.cx >= (q.x0 - 2.5) * T && v.cx < (q.x0 + q.w + 1.5) * T) q.bot(v, i, st[q.n] || (st[q.n] = {}));
-        if (boss && !st.raw) { // wait under every shelter until his eyes have fired once, then go: that leaves a full five seconds for the next trap
-          const c = covers.find(c => v.cx > (c + 0.7) * T && v.cx < (c + 2.6) * T), bz = v.hazards.find(h => h.type === 'boss');
+        if (boss && !st.raw) { // wait under every shelter until his eyes have fired once, then go: that leaves a full ten seconds for the next trap
+          const c = covers.find(c => v.cx > (c + 0.7) * T && v.cx < (c + 3.3) * T), bz = v.hazards.find(h => h.type === 'boss');
           if (c !== undefined && !st['c' + c]) { stop(i); i.jPressed = false; if (bz && bz.fire) st.f = c; else if (st.f === c) st['c' + c] = 1; }
         }
       },
@@ -495,7 +495,7 @@
   };
   // The continuous levels: 8 to 10 traps in Worlds 1 and 2, 11 to 13 from World 3 on (about 300 tiles from spawn to door in World 5).
   const BIG = {
-    '4:19': [[['saw', 2], ['softwall', 1], ['walls', 1], ['coin', 1], ['pillar', 1], ['coin', 4], ['saw', 3], ['flipwalk', 0], ['tele', 0], ['wake', 0], ['stretch', 0], ['island', 0], ['fakedoor', 0], ['walls', 2]], 4], // the boss's canvas: fourteen traps he plants one by one (the longest level in the game), every one short enough to clear between two looks of his eyes
+    '4:19': [[['saw', 2], ['softwall', 1], ['walls', 1], ['coin', 1], ['pillar', 1], ['coin', 4], ['saw', 3], ['flipwalk', 0], ['tele', 0], ['wake', 0], ['stretch', 0], ['island', 0], ['fakedoor', 0], ['walls', 2]], 0], // the boss's canvas: fourteen traps he plants one by one (the longest level in the game), every one short enough to clear between two looks of his eyes
     '0:4': [[['tele', 1], ['tele', 0], ['glass', 0], ['coin', 2], ['btn', 0], ['smash', 0], ['softwall', 0], ['btn', 2], ['stones', 0], ['crush', 0], ['beam', 1]], 0],
     '0:8': [[['btn', 3], ['btn', 1], ['blastdoor', 0], ['coin', 3], ['btn', 2], ['island', 0], ['flipwalk', 0], ['glass', 1], ['gum', 0], ['collapse', 0]], 2], // the bomb you outrun, then the bomb you must wait for
     '0:9': [[['saw', 0], ['saw', 3], ['crush', 0], ['domino', 0], ['collapse', 0], ['tele', 0], ['bridge', 0], ['stones', 2], ['beam', 0], ['spikes', 0]], 4],
