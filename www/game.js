@@ -419,7 +419,7 @@
   function sceneNext() {
     const sc = scene; if (!sc) return; const l = sc.lines[sc.i];
     if (sc.shown < l.t.length) { sc.shown = l.t.length; return; } // the first tap finishes the line, the next one moves on
-    if (sc.t < 0.35) return;
+    if (sc.t < (sc.id === 'end' ? 1 : 0.35) || clock - sc.t0 < 1) return; // jump-mashing carried over from the last door must not skip the ending
     sc.i++; sc.shown = 0; sc.t = 0; sc.said = 0; sceneVox(sc, false);
     if (sc.i >= sc.lines.length) { endScene(); return; }
     sceneFx(sc.lines[sc.i]);
@@ -1786,7 +1786,7 @@
   const fpsSub = () => (saverOn() ? '30 fps · longer battery' : saverMode === 'auto' ? 'smooth · turns on at 20% battery' : 'smooth, always') + (!saverOn() && fdEma < 40 ? ` · ${Math.round(1000 / fdEma)} fps` : '');
   let lastWorldGain = 0, wcSpark = true;
   let gpOn = false;
-  function worldClear() {
+  function worldClear(fin) {
     { const M = MONEY(); if (M && M.happy) M.happy(); }
     flipT = darkT = lagT = 0;
     if (li < 0) {
@@ -1804,7 +1804,7 @@
     const w = worldOf(li);
     { const d = wDeaths[w] || 0, g = gradeOf(d, sizeOf(w)), best = store.get('grades', {}); lastGrade = { g, d, best: best[w] }; if (!best[w] || 'SABC'.indexOf(g) < 'SABC'.indexOf(best[w])) { best[w] = g; store.set('grades', best); } wDeaths[w] = 0; store.set('wd', wDeaths); }
     store.set('adSaved', adSavedSet().filter(x => x !== w)); wcDoubled = false; if (w === 0 && !store.get('w1At', 0)) store.set('w1At', Date.now());
-    state = 'worldclear'; stateT = 0; fade = 0; sample('s_airhorn', 0.26, 1, 0.25); voice(vk(L.tower ? 'k_top' : pick('wc1', 'wc2')), 0.6, 1.7, true); // the stream celebrates, then he admits it (after a tower: "he actually did it")
+    state = 'worldclear'; stateT = 0; fade = 0; if (!fin) { sample('s_airhorn', 0.26, 1, 0.25); voice(vk(L.tower ? 'k_top' : pick('wc1', 'wc2')), 0.6, 1.7, true); } // the stream celebrates, then he admits it (after a tower: "he actually did it")
     if (cheat.worlds && w + 2 > cheat.worlds) cheat.worlds = Math.min(WORLDS.length, w + 2); // a world cleared while every world is open still counts afterwards
     if (w + 2 > unlocked) unlocked = Math.min(WORLDS.length, w + 2);
     const firstW = !cleared.includes('w' + w), gainW = (firstW ? WORLD_AURA : RECLEAR_AURA) + (chaos ? 10 : 0); lastWorldGain = gainW; wcSpark = false; chaos = false;
@@ -1818,7 +1818,7 @@
   function nextWorld() {
     const w = worldOf(li);
     if (w + 1 < WORLDS.length) loadLevel(startOf(w + 1));
-    else { state = 'end'; stateT = 0; fade = 1; endBurst = 0; endStamped = false; narrGone = true; say('[ unc_irl ended the stream · 1.2M watched · narr8r is still in level 1 ]', true); sfx.win(); }
+    else { state = 'end'; stateT = 0; fade = 1; endBurst = 0; endStamped = false; stingSkip = false; stingCue = {}; narrGone = true; say('[ unc_irl ended the stream · 1.2M watched · narr8r is still in level 1 ]', true); sfx.win(); }
   }
   // Transition between sublevels: a panel wipes over, the next level loads behind it, a fake loading bar stalls at 99%.
   const TIPS = [
@@ -2949,7 +2949,7 @@
       narr.restoreAt = clock + 2.5;
     }
     sfx.win(); flash = 0.8; flashCol = '255,255,255';
-    if (li >= 0 && L.outro === 'end') { bossKO = clock; hitStop = 0.2; shake = 1.2; flash = 1; flashCol = '224,49,47'; buzz(140); say(tx('ko'), true); speak(vk('ko'), 0.5, true); mood('shock', 3); G.later(0.05, () => { sfx.slam(); sfx.boom(); }); G.later(0.6, () => sfx.shatter()); sample('s_cheer', 0.3, 1, 1.1); sample('s_crt', 0.4, 1, 5.4); for (let q = 0; q < 6; q++) chatSay(['W', 'WWWWWW', 'HE DID IT', 'BOSS DISCONNECTED 😭', 'W UNC', 'clip it CLIP IT'], 0.3 + q * 0.22); }
+    if (li >= 0 && L.outro === 'end') { bossKO = clock; cardT = 9; hitStop = 0.2; shake = 1.2; flash = 1; flashCol = '224,49,47'; buzz(140); say(tx('ko'), true); speak(vk('ko'), 0.5, true); mood('shock', 3); G.later(0.05, () => { sfx.slam(); sfx.boom(); }); G.later(0.6, () => sfx.shatter()); sample('s_cheer', 0.3, 1, 1.1); sample('s_crt', 0.4, 1, 5.4); for (let q = 0; q < 6; q++) chatSay(['W', 'WWWWWW', 'HE DID IT', 'BOSS DISCONNECTED 😭', 'W UNC', 'clip it CLIP IT'], 0.3 + q * 0.22); }
     if (li >= 0 && !endless && !cleared.includes(li)) { cleared.push(li); aura += SUB_AURA; saveMeta(); floatText(`+${SUB_AURA} AURA · first clear`, '#f2c400'); unlock('first_clear'); }
     if (li >= 0) { if (moved && clock - moveStart < 3 && subOf(li) > 0) unlock('speed'); if (bump('subs') >= 100) unlock('sub100'); } // campaign only; timed from the first input
     motes(q.x, q.y - 10, 26);
@@ -3288,7 +3288,7 @@
       if (endless && stateT > 0.5) endlessNext(); // continuous: the next room drops in, no load screen
       else if (stateT > (bossKO ? 2.6 : 0.62)) {
         if (li >= 0 && subOf(li) < sizeAt(li) - 1 && li + 1 < LEVELS.length) { const nx = li + 1; if (LEVELS[nx].intro) playScene(LEVELS[nx].intro, () => startLoad(nx)); else startLoad(nx); }
-        else if (li >= 0 && L.outro) playScene(L.outro, worldClear);
+        else if (li >= 0 && L.outro) playScene(L.outro, L.outro === 'end' ? () => { worldClear(true); nextWorld(); } : worldClear); // the ending story runs straight into the finale, no world-clear panel between
         else worldClear();
       }
     }
@@ -5014,10 +5014,36 @@
   const RANKS = [[200, 'CERTIFIED MENACE', '#ff3b1f'], [600, 'UNC ENERGY', '#f2c400'], [1e9, 'PROFESSIONAL SUFFERER', '#3ef2ff']];
   const rankOf = d => RANKS.find(q => d <= q[0]);
   const CREDITS = [['unc_irl', 'thanks for watching ❤️', '#f2c400'], ['bot1', 'a game by almmatix', '#3ef2ff'], ['bot2', 'traps: the narrator. all of them.', '#9be36b'], ['mom', 'subscribed. so proud of you unc', '#ff7ab8'], ['clip_goblin', 'every death: clipped', '#ffd76a'], ['lowkey_narr8r', 'pls let me out of level 1', '#e0312f'], ['xX_unc_Xx', 'you are the GOAT. no cap.', '#f2c400'], ['bot1', 'go outside. after one more run tho', '#3ef2ff']];
-  let endStamped = false;
+  let endStamped = false, stingSkip = false, stingCue = {};
+  // Post-credits: narr8r alone in his own level 1, then somebody new starts streaming HIM. The hook for worlds 6-10.
+  const STING_AT = 8.5, STING_LEN = 11;
+  const STING = [[1.2, 'narr', 'ok. level 1. i built this. i know every trap.'], [3.6, 'narr', '…chat? hello? why is it so quiet.'], [5.8, 'new', 'trust me bro. the floor is safe.'], [7.6, 'narr', '…who said that.']];
+  function drawSting(t) {
+    if (t > 0.05 && !stingCue.on) { stingCue.on = 1; sfx.static(); }
+    if (t > 5.8 && !stingCue.live) { stingCue.live = 1; sfx.live(); }
+    if (t > 8.6 && !stingCue.slam) { stingCue.slam = 1; sfx.stamp(); buzz(60); if (!REDUCE) shake = Math.max(shake, 0.5); }
+    ctx.fillStyle = '#050409'; fillView();
+    const on = clamp(t / 0.5, 0, 1); ctx.save(); ctx.globalAlpha = on; // the screen comes back on: the same tiles, nobody watching
+    ctx.fillStyle = '#16131f'; ctx.fillRect(VX0(), 470, VX1() - VX0(), VY1() - 470); ctx.fillStyle = '#2a2638'; for (let x = 0; x < W; x += 40) ctx.fillRect(x, 470, 38, 3);
+    const x = W / 2 - 60 + (t > 6.2 && t < 6.5 ? Math.sin(t * 90) * 3 : 0), look = t > 6.4 ? -1 : 1; // he flinches at the new voice, then looks round
+    ctx.strokeStyle = '#f4f1ea'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath();
+    ctx.moveTo(x, 398); ctx.lineTo(x, 438); ctx.lineTo(x - 14, 468); ctx.moveTo(x, 438); ctx.lineTo(x + 14, 468); ctx.moveTo(x - 18, 412); ctx.lineTo(x + 18, 412); ctx.stroke();
+    ctx.save(); ctx.translate(x, 362); ctx.scale(look, 1); drawNarrFace(0, 0, 1.5); ctx.restore();
+    ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.fillText('POST-CREDITS · WORLD 1, LEVEL 1 · 5:12 AM', 28, 40);
+    if (t > 5.8) { ctx.globalAlpha = on * EASE_OUT(clamp((t - 5.8) / 0.3, 0, 1)); rr(ctx, W - 250, 26, 222, 34, 8); ctx.fillStyle = '#e0312f'; ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `800 14px ${FONT}`; ctx.fillText('● LIVE · ??? is streaming', W - 236, 43); ctx.globalAlpha = on; }
+    const cur = STING.filter(l => t > l[0] && t < 8.6).pop();
+    if (cur) { const nw = cur[1] === 'new'; ctx.textAlign = 'center'; ctx.font = `${nw ? 'italic ' : ''}700 28px ${FONT}`; ctx.fillStyle = nw ? '#b48cff' : '#f4f1ea'; ctx.fillText((nw ? '???: ' : 'narr8r: ') + cur[2].slice(0, Math.floor((t - cur[0]) * 34)), W / 2, 560); }
+    if (t > 8.6) { // the slam
+      const k = clamp((t - 8.6) / 0.22, 0, 1), sc = 1.8 - 0.8 * EASE_OUT(k); ctx.save(); ctx.translate(W / 2, 250); ctx.rotate(-0.05); ctx.scale(sc, sc); ctx.globalAlpha = on * k; ctx.textAlign = 'center';
+      ctx.font = `400 84px ${DISPLAY}`; ctx.fillStyle = '#f2c400'; ctx.fillText('TO BE CONTINUED…', 0, 0); ctx.font = `800 22px ${FONT}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText("narr8r's story · worlds 6–10", 0, 56); ctx.restore();
+    }
+    ctx.restore();
+    button(W - 170, VY1() - 70, 140, 44, 'SKIP ▶▶', () => { stingSkip = true; }, false);
+  }
   function drawEnd() {
     // the finale: confetti, the logo drops in, a gold banner slams, your rank stamps down, stats count up, and the credits
     // roll down unc's stream chat
+    if (stateT > STING_AT && stateT < STING_AT + STING_LEN && !stingSkip) { drawSting(stateT - STING_AT); return; } // after the credits have rolled
     const t = stateT, cx = W / 2 - 150, rk = rankOf(deaths);
     if (t > endBurst) { endBurst += 0.7; const x = 140 + Math.random() * 720, y = 120 + Math.random() * 300; for (let i = 0; i < 40; i++) { const a = Math.random() * Math.PI * 2, v = 150 + Math.random() * 420; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: 1.2 + Math.random() * 0.6, max: 1.6, sz: 3 + Math.random() * 5, col: ['#f2c400', '#3ef2ff', '#ff5fa2', '#8cf542', '#ffffff', '#ffa6e8'][i % 6], g: 500 }); } if (endBurst < 6) sfx.pop(); }
     ctx.fillStyle = 'rgba(5,4,12,0.55)'; fillView();
@@ -5057,6 +5083,7 @@
         cy += lines.length * 21 + 12; });
       ctx.restore();
     }
+    if (t > STING_AT + STING_LEN || stingSkip) { ctx.font = `800 16px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(242,196,0,0.85)'; ctx.fillText("TO BE CONTINUED · narr8r's story · worlds 6–10 👀", cx, 622); }
     if (t > 2.8) {
       const text = `I finished ${BRAND.name} in ${deaths} deaths 💀 Rank: ${rk[1]}. All ${LEVELS.length} levels. You won't.`;
       button(cx - 350, 540, 340, 60, 'BRAG', () => shareCard(text), true);
