@@ -1780,7 +1780,7 @@
     if (MONEY() && MONEY().privacyRequired()) { ctx.textAlign = 'center'; button(rx, cy0 + 396, rw, 44, 'PRIVACY CHOICES (ADS)', () => MONEY().showPrivacyOptions(), false); }
     ctx.textAlign = 'center';
   }
-  const CAM_SUB = { close: 'zooms in where the level scrolls', third: 'runner view, just behind him', first: 'through his eyes' }, VIEW_NAME = { close: 'SIDE', third: '3RD PERSON', first: '1ST PERSON' }, NEXT_VIEW = { close: 'third', third: 'first', first: 'close' }, SAVER_CHIP = { auto: 'AUTO', on: 'ON', off: 'OFF' };
+  const CAM_SUB = { close: 'zooms in where the level scrolls', third: 'behind him, looking down the track', first: 'through his eyes' }, VIEW_NAME = { close: 'SIDE', third: '3RD PERSON', first: '1ST PERSON' }, NEXT_VIEW = { close: 'third', third: 'first', first: 'close' }, SAVER_CHIP = { auto: 'AUTO', on: 'ON', off: 'OFF' };
   function setCam(v) { camMode = VIEW_NAME[v] ? v : 'close'; store.set('cam', camMode); }
   function setFps(v) { saverMode = SAVER_CHIP[v] ? v : 'auto'; store.set('saver', saverMode); resize(); }
   const fpsSub = () => (saverOn() ? '30 fps · longer battery' : saverMode === 'auto' ? 'smooth · turns on at 20% battery' : 'smooth, always') + (!saverOn() && fdEma < 40 ? ` · ${Math.round(1000 / fdEma)} fps` : '');
@@ -3032,7 +3032,7 @@
   // Solid things are boxes (the face that looks up, or down, and the face toward you, outlined like everything else); props are
   // cut-outs standing in the strip, drawn by their own drawing code, so a saw is the same saw. Far to near, painter's order.
   // The towers stay in the side view (climbing blind is not a mode, it is a punishment). The side view rides in the top-right corner.
-  const FP_F = 600, FP_CW = 150, FP_FAR = 1300, FP_NEAR = 10, FP_EYE = 40; // FP_EYE: his drawn eyes above his feet
+  const FP_F = 600, FP_CW = 150, FP_FAR = 1700, FP_NEAR = 10, FP_EYE = 40; // FP_EYE: his drawn eyes above his feet
   let fpFace = 1, fpTurnT = -9;
   const fpOn = () => (camMode === 'first' || camMode === 'third') && !(L && L.tower) && (state === 'play' || (state === 'dead' && (stateT < 0.16 || lastCause === 'pit')) || (state === 'continue' && lastCause === 'pit') || state === 'win' || state === 'pause'); // a death holds his eyes for a beat, then the camera pulls out of his head to show it
   const hexRgb = hx => { const n = parseInt(hx.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
@@ -3048,7 +3048,10 @@
       if (band) { // the world's colour runs along both edges of the track, and a faint line marks every tile: you feel the speed
         const fzf = clamp((Df - 160) / (FP_FAR - 160), 0, 1) * 0.9; ctx.lineWidth = clamp(200 / Dn, 1, 5); ctx.strokeStyle = mixRgb(band, e.fog, (fz + fzf) / 2);
         for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(W / 2 + sd * hn * 0.94, Y(Dn, y0)); ctx.lineTo(W / 2 + sd * hf * 0.94, Y(Df, y0)); ctx.stroke(); }
+        ctx.fillStyle = 'rgba(255,255,255,0.045)'; // stone tiles: every other row a shade lighter, so the path reads as laid stone and its speed shows
+        for (let x = Math.ceil(Math.min(x0, x1) / T) * T; x < Math.max(x0, x1); x += T) { if ((x / T) % 2) continue; const ta = (x - e.x) * e.f, tb = (x + T - e.x) * e.f, d1 = Math.max(Dn, Math.min(ta, tb)), d2 = Math.min(Df, Math.max(ta, tb)); if (d2 <= d1 + 0.5) continue; const h1 = FP_CW / 2 * FP_F / d1 * 0.94, h2 = FP_CW / 2 * FP_F / d2 * 0.94; ctx.beginPath(); ctx.moveTo(W / 2 - h1, Y(d1, y0)); ctx.lineTo(W / 2 + h1, Y(d1, y0)); ctx.lineTo(W / 2 + h2, Y(d2, y0)); ctx.lineTo(W / 2 - h2, Y(d2, y0)); ctx.closePath(); ctx.fill(); }
         ctx.strokeStyle = 'rgba(0,0,0,0.13)'; ctx.lineWidth = 1.2; ctx.beginPath();
+        for (const zf of [-0.34, 0, 0.34]) { ctx.moveTo(W / 2 + zf * hn, Y(Dn, y0)); ctx.lineTo(W / 2 + zf * hf, Y(Df, y0)); } // paving along the track
         for (let x = Math.ceil(Math.min(x0, x1) / T) * T; x <= Math.max(x0, x1); x += T) { const D = (x - e.x) * e.f; if (D <= Dn + 0.5 || D >= Df - 0.5) continue; const hw = FP_CW / 2 * FP_F / D, yy = Y(D, y0); ctx.moveTo(W / 2 - hw, yy); ctx.lineTo(W / 2 + hw, yy); }
         ctx.stroke(); ctx.lineWidth = clamp(90 / Dn, 0.5, 2.5); ctx.strokeStyle = OL;
       }
@@ -3063,7 +3066,7 @@
   // The 3D view, runner style: the camera rides behind him and a little above, on a soft lag, so a jump lifts him on screen and
   // a drop pulls him away. The track ahead, the props on it, the world's scenery rushing past both sides, the sky lifted so the
   // skyline sits on the horizon. A pit is a cliff into the dark; fall in and the camera stays on the rim and watches him go.
-  const CH = { third: { back: 150, up: 64, h: 0.36, ky: 7 }, first: { back: 14, up: 40, h: 0.44, ky: 24 } }; // where the camera rides: behind him and above his feet; the horizon; how tightly it follows up and down
+  const CH = { third: { back: 175, up: 92, h: 0.27, ky: 7 }, first: { back: 14, up: 40, h: 0.44, ky: 24 } }; // where the camera rides: behind him and above his feet; the horizon; how tightly it follows up and down
   let fpCam = null, fpGround = null; // fpGround: his feet the last time he stood on something
   function drawFirstPerson() {
     const th = theme(), fw = p.face || 1, g = grav > 0 ? 1 : -1, ia = renderAlpha;
@@ -3110,9 +3113,14 @@
     for (const b of blocks) { if (b.kind === 'crate') box(b.x, b.x + b.w, b.y, b.y + b.h, [232, 184, 119], [211, 154, 85]); else if (b.kind === 'narr') box(b.x, b.x + b.w, b.y, b.y + b.h, [44, 46, 58], [24, 25, 32], [90, 94, 110]); else box(b.x, b.x + b.w, b.y, b.y + b.h, [244, 241, 234], [236, 233, 226], [255, 46, 99]); } // his box like his bubble; ads white with the red bar
     for (const c of crushers) box(c.x, c.x + c.w, c.y, c.y + c.h, [92, 96, 110], [58, 60, 72], [242, 196, 0]);
     const cut = (wx, wy, fn) => { const D = (wx - ex) * fw; if (D <= 30 || D > FP_FAR) return; items.push({ D, f: () => { const k2 = FP_F / D; ctx.save(); ctx.globalAlpha = (camMode === 'third' && D < Dh - 20 ? 0.3 : clamp((D - 30) / 40, 0, 1)) * (1 - clamp((D - FP_FAR * 0.72) / (FP_FAR * 0.28), 0, 1)); /* things fade in from the haze; what he has passed is a ghost between you and him */ ctx.translate(W / 2, e.h + (wy - ey) * g * k2); ctx.scale(k2, k2 * g); ctx.translate(-wx, -wy); fn(); ctx.restore(); ctx.globalAlpha = 1; } }); };
+    for (const h of hazards) if (h.bx > -900 && h.r && h.type !== 'boss' && h.type !== 'gone') { // a shadow on the floor under each floating prop
+      const tx2 = Math.floor(h.bx / T); let fy2 = -1; for (let r = Math.max(0, Math.floor((h.by + h.r) / T)); r < ROWS; r++) if (solid(tx2, r)) { fy2 = r * T; break; }
+      const d = (h.bx - ex) * fw; if (fy2 < 0 || d <= 40 || d > FP_FAR || fy2 - h.by > 9 * T) continue;
+      items.push({ D: d + 0.02, f: () => { const k2 = FP_F / d, a = 0.35 * (1 - clamp((fy2 - h.by) / (9 * T), 0, 1)); ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.beginPath(); ctx.ellipse(W / 2, e.h + (fy2 - ey) * g * k2, h.r * 1.1 * k2, h.r * 0.28 * k2, 0, 0, Math.PI * 2); ctx.fill(); } });
+    }
     for (const h of hazards) if (h.type === 'beam' && h.bx > -900) { const d = Math.max((h.bx - ex) * fw, (h.ex - ex) * fw); if (d > FP_NEAR * 2) items.push({ D: d, f: () => fpBeam(e, h) }); }
     if (laser && laser.delay <= 0) { const d = (laser.x - ex) * fw; if (d > FP_NEAR * 2 && d < FP_FAR) items.push({ D: d, f: () => fpGate(e, d) }); }
-    for (const h of hazards) if (h.bx > -900 && h.type !== 'gone' && h.type !== 'beam') cut(h.bx, h.by, () => { const keep = hazards; hazards = [h]; try { drawHazards(); } finally { hazards = keep; } ctx.globalAlpha = 1; if (h.r || h.type === 'drop') drawWarn(h.bx, h.by, h.r || 14, h.warn, h.fear); });
+    for (const h of hazards) if (h.bx > -900 && h.type !== 'gone' && h.type !== 'beam' && !(camMode === 'third' && (h.bx - ex) * fw < Dh - 10 && (h.lethal === false || h.type === 'button' || h.type === 'coin' || h.type === 'gum' || h.type === 'fan'))) cut( /* harmless props he has passed are not drawn between you and him */h.bx, h.by, () => { const keep = hazards; hazards = [h]; try { drawHazards(); } finally { hazards = keep; } ctx.globalAlpha = 1; if (h.r || h.type === 'drop') drawWarn(h.bx, h.by, h.r || 14, h.warn, h.fear); });
     for (const q of bullets) cut(q.x, q.y, () => { const keep = bullets; bullets = [q]; try { drawBullets(); } finally { bullets = keep; } });
     for (const q of portals) if (!q.dead) cut(q.x, q.y, () => drawPortal(q));
     for (const sp2 of spikes) { // a row of three across the track: what kills you is never a thin sliver
@@ -3125,6 +3133,7 @@
       const D = Math.max(Dh, 40), air = state === 'play' && !p.onGround;
       items.push({ D: Dh, f: () => drawBackHero(W / 2, e.h + (fy - ey) * g * FP_F / D, FP_F / D, SKINS[skin], air, run, (masks ? 0.45 : 1) * (1 - fall)) });
     }
+    { const lc = hexRgb(th.rim).join(','), gl = ctx.createRadialGradient(W / 2, e.h, 10, W / 2, e.h, 520); gl.addColorStop(0, `rgba(${lc},0.42)`); gl.addColorStop(0.45, `rgba(${lc},0.12)`); gl.addColorStop(1, `rgba(${lc},0)`); ctx.fillStyle = gl; ctx.fillRect(W / 2 - 520, e.h - 520, 1040, 1040); } // the light at the end of the track
     if (fw !== fpFace) { fpFace = fw; fpTurnT = clock; } // he turned round: the view whips across instead of cutting
     const tu = REDUCE ? 1 : clamp((clock - fpTurnT) / 0.18, 0, 1), dead = state === 'dead' && !pit && !REDUCE ? EASE_OUT(clamp(stateT / 0.45, 0, 1)) : 0;
     ctx.save();
@@ -3222,6 +3231,7 @@
     ctx.lineWidth = clamp(70 / Dn, 0.4, 1.8); ctx.strokeStyle = OL;
     quad([[Dn, yt, zi], [Df, yt, zi], [Df, yb, zi], [Dn, yb, zi]]); ctx.fillStyle = mixRgb(dark, e.fog, fz); ctx.fill(); ctx.stroke(); // the side facing the track
     if (e.y < yt) { quad([[Dn, yt, z0], [Dn, yt, z1], [Df, yt, z1], [Df, yt, z0]]); ctx.fillStyle = mixRgb(lit, e.fog, fz); ctx.fill(); ctx.stroke(); }
+    { const [lx0, ly0] = P(Dn, yt, z0), [lx1] = P(Dn, yt, z1), [, ly1] = P(Dn, yt + 5, z0); ctx.fillStyle = mixRgb(hexRgb(th.band), e.fog, fz); ctx.fillRect(Math.min(lx0, lx1), ly0, Math.abs(lx1 - lx0), Math.max(1, ly1 - ly0)); } // the roof's painted lip
     const [ax, ay] = P(Dn, yt, z0), [bx, by] = P(Dn, yb, z1); ctx.fillStyle = mixRgb(base, e.fog, fz); ctx.fillRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay)); ctx.strokeRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay));
     if ((themeIdx === 0 || themeIdx === 2 || themeIdx === 3) && Math.abs(bx - ax) > 26) { // windows, a few lit
       ctx.fillStyle = th.win; const k = FP_F / Dn, wz = Math.sign(z1);
@@ -3307,13 +3317,13 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const inMenu = state === 'title' || state === 'end';
     const par = inMenu ? Math.sin(clock * 0.3) * 6 : -((p.x + p.w / 2 - camX) * zm - W / 2) / (W / 2) * 8;
-    const lift = fpOn() ? -H * 0.3 * kb : 0; // 3D: the skyline up on the horizon, the dark drop under the track
+    const lift = fpOn() ? -H * ((CH[camMode] || CH.third).h < 0.3 ? 0.42 : 0.3) * kb : 0; // 3D: the skyline up on the horizon, the dark drop under the track
     ctx.drawImage(bgLayer, (cvs.width - W * kb) / 2 + par * dpr, (cvs.height - H * kb) / 2 + lift);
-    if (lift) { const yb = (cvs.height + H * kb) / 2 + lift - 2, ag = ctx.createLinearGradient(0, yb, 0, cvs.height); ag.addColorStop(0, theme().near); ag.addColorStop(1, '#030205'); ctx.fillStyle = ag; ctx.fillRect(0, yb, cvs.width, cvs.height - yb); }
     if (bgNear && !inMenu) { // the near skyline: slides with the camera, slower than the ground, and wraps for ever
       const tw = bgNear.width, off = (((camX * zm * 0.24 - par * 1.6) * kb) % tw + tw) % tw, x0 = (cvs.width - W * kb) / 2 - off, y0 = (cvs.height - H * kb) / 2 + bgNearY * kb + lift;
       ctx.drawImage(bgNear, x0, y0); if (x0 + tw < cvs.width) ctx.drawImage(bgNear, x0 + tw, y0);
     }
+    if (lift) { const yb = (cvs.height + H * kb) / 2 + lift - 2, fz = 90 * kb, nr = hexRgb(theme().near).join(','), ag = ctx.createLinearGradient(0, yb - fz, 0, cvs.height); ag.addColorStop(0, `rgba(${nr},0)`); ag.addColorStop(fz / (cvs.height - yb + fz), `rgb(${nr})`); ag.addColorStop(1, '#030205'); ctx.fillStyle = ag; ctx.fillRect(0, yb - fz, cvs.width, cvs.height - yb + fz); } // the sky fades into the drop, no seam
     const tr = Math.min(1, shake), amp = shake > 0 ? (tr * tr * 0.6 + tr * 0.4) * (REDUCE ? 4 : 13) : 0, shx = amp * (Math.sin(clock * 53) + 0.5 * Math.sin(clock * 97)) / 1.5, shy = amp * (Math.cos(clock * 61) + 0.5 * Math.sin(clock * 89)) / 1.5; // smooth trauma shake: small hits barely move, big ones punch
     ctx.setTransform(k, 0, 0, k, ox + shx * k, oy + shy * k);
     // camera punch: a quick zoom toward the hero on death
