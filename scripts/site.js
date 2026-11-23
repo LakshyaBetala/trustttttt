@@ -1,0 +1,20 @@
+// Website build: npm run site  ->  dist/site (upload this folder to Cloudflare Pages; see site/DEPLOY.md)
+// The landing page, privacy policy and press kit come from site/; the playable game is the plain web build (no ads, no portal SDK)
+// at /play/, where ?c=<code> opens a shared level and Android phones are sent to the app or its store page.
+'use strict';
+const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
+const root = path.join(__dirname, '..'), out = path.join(root, 'dist', 'site'), web = path.join(root, 'dist', 'web');
+execSync('node scripts/web.js --plain', { cwd: root, stdio: 'inherit' });
+fs.rmSync(out, { recursive: true, force: true });
+fs.cpSync(path.join(root, 'site'), out, { recursive: true, filter: f => !f.endsWith('.md') });
+fs.cpSync(web, path.join(out, 'play'), { recursive: true });
+// the game page gets its own title, description and share card for links pasted in chats
+const play = path.join(out, 'play', 'index.html'), html = fs.readFileSync(play, 'utf8');
+if (!html.includes('<title>Trust Issues</title>')) throw new Error('title tag not found in the web build');
+fs.writeFileSync(play, html.replace('<title>Trust Issues</title>', `<title>Play Trust Issues · free in your browser</title>
+  <meta name="description" content="Play Trust Issues free in your browser. The narrator lies. The floor lies. Jump anyway.">
+  <link rel="canonical" href="https://playtrustissues.com/play/">
+  <meta property="og:title" content="Someone sent you a Trust Issues level"><meta property="og:description" content="Tap to play it. The narrator lies.">
+  <meta property="og:image" content="https://playtrustissues.com/img/og.png"><meta name="twitter:card" content="summary_large_image">`));
+let n = 0, bytes = 0; (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else { n++; const s = fs.statSync(f).size; bytes += s; if (s > 25 * 1024 * 1024) throw new Error('over Cloudflare Pages 25 MB file limit: ' + f); } } })(out);
+console.log(`site: dist/site (${n} files, ${(bytes / 1048576).toFixed(1)} MB)`);

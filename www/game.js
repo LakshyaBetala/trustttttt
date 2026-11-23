@@ -5254,7 +5254,7 @@
   // A friend's level travels as a link: https://<LINK_HOST>/play/?c=TI1.… opens the app if it is installed (Android App Link,
   // see STORE_COMPLIANCE.md) and otherwise the web build plays it; trustissues://play?c=… always opens the app.
   // LINK_HOST is where the web build is hosted; keep it in sync with linkHost in android/app/build.gradle. Empty = share the code.
-  const LINK_HOST = '';
+  const LINK_HOST = 'playtrustissues.com';
   const levelLink = code => (LINK_HOST ? `https://${LINK_HOST}/play/?c=${encodeURIComponent(code)}` : '');
   let pendingCode = null, booted = false;
   function openCode(code) {

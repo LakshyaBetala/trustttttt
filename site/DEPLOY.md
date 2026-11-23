@@ -1,0 +1,26 @@
+# playtrustissues.com: how to put it live
+
+`npm run site` builds `dist/site`: the landing page, /privacy, /press, the playable game at /play (no ads, no store),
+the Android app-link file, robots, sitemap and a 404 page. Rebuild after every game change.
+
+## First time (about 15 minutes)
+1. **Cloudflare account** (free): sign up at dash.cloudflare.com.
+2. **Move the domain's DNS to Cloudflare**: Add a site > playtrustissues.com > Free plan. Cloudflare shows two nameservers;
+   paste them at the registrar where you bought the domain (Domain > Nameservers > Custom). Takes minutes to a few hours.
+3. **Upload the site**: from `game/`, run `npx wrangler pages deploy dist/site --project-name trust-issues`
+   (the first run opens a browser to log in). Or in the dashboard: Workers & Pages > Create > Pages > Upload assets > drag `dist/site`.
+4. **Custom domain**: Pages project > Custom domains > add `playtrustissues.com` and `www.playtrustissues.com`.
+5. **Email**: Email > Email Routing > enable, then route `support@playtrustissues.com` to your own inbox. It is the contact on
+   the privacy policy, the press kit and the creator button, so it must work before you share the site.
+
+## Updates
+`npm run site` then `npx wrangler pages deploy dist/site --project-name trust-issues`.
+
+## Still to fill in
+- **app-ads.txt** (AdMob earns less without it): once AdMob gives you a publisher ID, create `site/app-ads.txt` with one line
+  `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0` (your ID), and set playtrustissues.com as the developer website in Play Console.
+- **App links from the Play Store build**: `.well-known/assetlinks.json` holds the debug key only (test APKs). Add the
+  "App signing key certificate" SHA-256 from Play Console > Setup > App integrity to the same list.
+- **Google Play button**: when the listing is public, swap "Android app coming soon" on the home page for the store link
+  (https://play.google.com/store/apps/details?id=com.trustissues.app).
+- **Privacy policy URL** in Play Console and in the AdMob privacy message: https://playtrustissues.com/privacy/

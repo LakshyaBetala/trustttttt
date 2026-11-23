@@ -1,6 +1,6 @@
 # Trust Issues — Privacy Policy
 
-_Last updated: 2026-11-08_
+_Last updated: 2026-11-23_
 
 Trust Issues is a single-player game for players aged 13 and over. We (the developer) run no servers and never receive your personal data. The game uses two Google services, described below.
 
@@ -29,4 +29,4 @@ The game is not designed for or directed at children under 13, and we don't know
 ## Changes and contact
 We'll update this page if the game's data use changes.
 
-Contact: preetham@huddle01.com
+Contact: support@playtrustissues.com · Live at https://playtrustissues.com/privacy/

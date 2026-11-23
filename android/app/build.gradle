@@ -11,7 +11,7 @@ android {
         versionName "2.34"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // level links: set to the host serving the web build (same as LINK_HOST in www/game.js); .invalid never verifies
-        manifestPlaceholders = [linkHost: "trustissues.invalid"]
+        manifestPlaceholders = [linkHost: "playtrustissues.com"]
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
