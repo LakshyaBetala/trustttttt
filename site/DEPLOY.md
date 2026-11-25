@@ -1,8 +1,16 @@
-# playtrustissues.com: how to put it live
+# playtrustissues.com: how it is hosted
 
-`npm run site` builds `dist/site`: the landing page, /privacy, /press, the playable game at /play (no ads, no store),
-the Android app-link file, robots, sitemap and a 404 page. Rebuild after every game change.
+Live on **Vercel**, project `playtrustissues` (https://playtrustissues.vercel.app; the domain is attached and verified, and
+goes live when GoDaddy's DNS points at Vercel, see `../../RELEASE-CHECKLIST.md` step 1).
 
+`npm run site` builds `dist/site`: the landing page, /privacy, /press, the playable game at /play (the `--site` web build:
+webmoney.js for AdSense H5 ads and the Razorpay store), the store's functions at /api (from `web/api`), the Android app-link
+file, robots, sitemap, a 404, and `vercel.json` (headers). `web/.vercel` keeps the link to the Vercel project.
+
+## Updates
+From `game/`: `npm run site`, then inside `dist/site`: `npx vercel deploy --prod`.
+
+## Before the old Cloudflare plan (kept in case you move off Vercel Hobby)
 ## First time (about 15 minutes)
 1. **Cloudflare account** (free): sign up at dash.cloudflare.com.
 2. **Move the domain's DNS to Cloudflare**: Add a site > playtrustissues.com > Free plan. Cloudflare shows two nameservers;

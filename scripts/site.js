@@ -1,13 +1,18 @@
-// Website build: npm run site  ->  dist/site (upload this folder to Cloudflare Pages; see site/DEPLOY.md)
+// Website build: npm run site  ->  dist/site (deployed to Vercel: npx vercel deploy --prod from dist/site; see site/DEPLOY.md)
 // The landing page, privacy policy and press kit come from site/; the playable game is the plain web build (no ads, no portal SDK)
 // at /play/, where ?c=<code> opens a shared level and Android phones are sent to the app or its store page.
 'use strict';
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const root = path.join(__dirname, '..'), out = path.join(root, 'dist', 'site'), web = path.join(root, 'dist', 'web');
-execSync('node scripts/web.js --plain', { cwd: root, stdio: 'inherit' });
+execSync('node scripts/web.js --site', { cwd: root, stdio: 'inherit' });
 fs.rmSync(out, { recursive: true, force: true });
 fs.cpSync(path.join(root, 'site'), out, { recursive: true, filter: f => !f.endsWith('.md') });
 fs.cpSync(web, path.join(out, 'play'), { recursive: true });
+fs.cpSync(path.join(root, 'web', 'api'), path.join(out, 'api'), { recursive: true });
+const pub = (fs.readFileSync(path.join(root, 'www', 'webmoney.js'), 'utf8').match(/const ADSENSE = '(ca-pub-\d+)'/) || [])[1]; // AdSense wants ads.txt at the root once ads are on
+if (pub) fs.writeFileSync(path.join(out, 'ads.txt'), `google.com, ${pub.replace('ca-', '')}, DIRECT, f08c47fec0942fa0
+`); // the store's server side (Vercel functions)
+const vlink = path.join(root, 'web', '.vercel'); if (fs.existsSync(vlink)) fs.cpSync(vlink, path.join(out, '.vercel'), { recursive: true }); // keeps deploys going to the same Vercel project
 // the game page gets its own title, description and share card for links pasted in chats
 const play = path.join(out, 'play', 'index.html'), html = fs.readFileSync(play, 'utf8');
 if (!html.includes('<title>Trust Issues</title>')) throw new Error('title tag not found in the web build');
