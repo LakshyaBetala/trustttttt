@@ -1304,7 +1304,8 @@
   const chatCd = {}, pickChat = a => a[Math.floor(Math.random() * a.length)];
   const chatEnabled = () => (chatOn === null ? (chatOn = store.get('chatOn', true)) : chatOn) && !window.__tiBot && (li >= 0 || customFrom === 'daily');
   let viewDrop = { n: 0, t: -9 };
-  const viewBase = () => (li >= 0 && !endless ? 9 + 4 * worldOf(li) : chatBase), viewersNow = () => Math.round((li >= 0 && !endless ? viewBase() * Math.pow(1.6, subOf(li)) : chatBase) * chatBoost);
+  let bossDrain = 1; // the last level: the share of his audience still watching (drawBossBar sets it), so the chat and the bar show one number
+  const viewBase = () => (li >= 0 && !endless ? 9 + 4 * worldOf(li) : chatBase), viewersNow = () => Math.round((li >= 0 && !endless ? viewBase() * Math.pow(1.6, subOf(li)) : chatBase) * chatBoost * (li >= 0 && L && L.outro === 'end' ? bossDrain : 1));
   const fmtView = n => (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n));
   function chatSay(list, delay = 0, vars = {}) { // queue one message from a random chatter (not the same one twice in a row)
     if (!chatEnabled() || chatQ.length >= 8) return;
@@ -1425,8 +1426,9 @@
       }).catch(() => {});
     } catch (e) { /* no battery API */ }
   }
-  // Adaptive resolution: if gameplay frames run slow (weak GPU), the canvas resolution steps down until it is smooth, and
-  // steps back up when there is headroom. The choice is remembered per device.
+  // Adaptive resolution: if gameplay frames run slow (weak GPU), the canvas resolution steps down a little, and steps back up when
+  // there is headroom. It never goes below a readable floor (sharp text matters more than a few frames), and it is not carried
+  // into the next session: v2.35 phones that had dropped to 45% looked smeared every launch after one slow boss fight.
   let resUp = false, resScale = 1, resCeil = 1, perfN = 0, perfSum = 0, perfFastT = 0; // resCeil: never climb back to a scale that proved too slow
   function perfSample(ms) {
     if (state !== 'play' || ms > 250) return; // only gameplay frames; ignore stalls from tab switches
@@ -1434,13 +1436,13 @@
     if (perfN < 90) return;
     const avg = perfSum / perfN; perfN = 0; perfSum = 0;
     const target = 1000 / (saverOn() ? 30 : 60);
-    if (avg > target * 1.45 && resScale > 0.45) { resCeil = Math.min(resCeil, resScale * 0.95); resScale = Math.max(0.45, resScale * 0.8); perfFastT = 0; store.set('resScale', resScale); resize(); }
+    if (avg > target * 1.45 && resScale > 0.7) { resCeil = Math.min(resCeil, resScale * 0.95); resScale = Math.max(0.7, resScale * 0.85); perfFastT = 0; resize(); }
     else if (avg < target * 1.08 && resScale < resCeil) { if ((perfFastT += 1) >= 4) { perfFastT = 0; resUp = true; } } // applied on the next level load
     else perfFastT = 0;
   }
   function resize() {
     sw = window.innerWidth; sh = window.innerHeight;
-    dpr = Math.max(0.75, Math.min(window.devicePixelRatio || 1, saverOn() ? 1.5 : 2, Math.sqrt((saverOn() ? 1.6e6 : 2.6e6) / (sw * sh))) * resScale); // ≤ ~2.6 Mpx of canvas: sharp on phones, kinder on big screens and batteries
+    dpr = Math.max(Math.min(window.devicePixelRatio || 1, 1.5), Math.min(window.devicePixelRatio || 1, saverOn() ? 1.5 : 2, Math.sqrt((saverOn() ? 1.6e6 : 2.6e6) / (sw * sh))) * resScale); // floor: the screen's own density up to 1.5x, so canvas text stays sharp on phones // ≤ ~2.6 Mpx of canvas: sharp on phones, kinder on big screens and batteries
     cvs.width = Math.round(sw * dpr); cvs.height = Math.round(sh * dpr);
     cvs.style.width = sw + 'px'; cvs.style.height = sh + 'px';
     const s = Math.min(sw / W, sh / H);
@@ -2328,9 +2330,9 @@
       const GA = window.GAUNTLET, roll = hash(endless.seed, endless.depth, 21) % 4;
       if (roll === 2) L = GA.chaosRun(endless.seed, endless.depth, worldOf(i)); else if (roll === 3) L = GA.chaosDoor(L, endless.seed, endless.depth, worldOf(i)) || GA.chaosRun(endless.seed, endless.depth, worldOf(i));
     }
-    levelDeaths = 0; chatEvent('start'); bossKO = 0; trollAt = -9;
+    levelDeaths = 0; chatEvent('start'); bossKO = 0; bossDrain = 1; trollAt = -9;
     if (i >= 0) climb = L.tower ? { k: L.tower.k, tw: L.tower, ground: 0, top: 0, best: store.get('climbBest' + L.tower.k, 0), air: 0, whistled: false, intro: clock + 1.3, half: false, near: false } : null;
-    if (resUp) { resUp = false; resScale = Math.min(resCeil, resScale / 0.85); store.set('resScale', resScale); resize(); }
+    if (resUp) { resUp = false; resScale = Math.min(resCeil, resScale / 0.85); resize(); }
     cardT = 0; cardText = null; fade = 1; mem = {}; ghostPrev = null;
     const wasRewind = rewinding;
     const save1 = PK().lives || PK().terror; // GOAT halo / Menace terror: one save every world run
@@ -2924,7 +2926,7 @@
     ctx.fillStyle = 'rgba(12,10,18,0.72)'; rr(ctx, x - 10, y - 8, w + 20, 34, 9); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(x, y + 14, w, 6); ctx.fillStyle = '#e0312f'; ctx.fillRect(x, y + 14, w * v, 6);
     ctx.textBaseline = 'middle'; ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = '#f4f1ea';
-    ctx.fillText(`● LIVE · ${(12.4 * v).toFixed(1)}K viewers`, x, y + 4); ctx.textAlign = 'right'; ctx.fillStyle = '#ff8f78'; ctx.fillText(bh.canvas ? `PHASE 3 · HIS CANVAS · eyes in ${Math.max(0, 9.65 - bh.zap % 10).toFixed(1)}` : s.t ? (bh.flee ? 'PHASE 2 · HE RUNS' : 'PHASE 2 · HE HUNTS') : 'PHASE 1 · WORDS', x + w, y + 4);
+    bossDrain = Math.max(0.02, v); ctx.fillText(`● HIS STREAM · ${fmtView(viewersNow())} still watching`, x, y + 4); ctx.textAlign = 'right'; ctx.fillStyle = '#ff8f78'; ctx.fillText(bh.canvas ? `PHASE 3 · HIS CANVAS · eyes in ${Math.max(0, 9.65 - bh.zap % 10).toFixed(1)}` : s.t ? (bh.flee ? 'PHASE 2 · HE RUNS' : 'PHASE 2 · HE HUNTS') : 'PHASE 1 · WORDS', x + w, y + 4);
   }
   function drawStamp() { // screen space, over the death: the stamp slams in, tilted, then holds
     if (state === 'dead' && deathFx) {
@@ -5401,7 +5403,7 @@
   // ---------- main loop ----------
   saverMode = store.get('saver', 'auto'); if (saverMode === 'off') saverMode = 'max'; if (!FPS_CHIP[saverMode]) saverMode = 'auto'; // 'off' was v2.30's always-smooth
   if (store.get('viewVer', 0) < 1) { store.set('viewVer', 1); store.set('cam', 'close'); saverMode = 'auto'; store.set('saver', saverMode); } // soft reset: camera and frame-rate picks from the test builds go back to the defaults, once
-  camMode = store.get('cam', 'close') === 'third' ? 'third' : 'close'; resScale = clamp(+store.get('resScale', 1) || 1, 0.45, 1); resize(); watchBattery(); // 1st person is retired: side and 3rd person only
+  camMode = store.get('cam', 'close') === 'third' ? 'third' : 'close'; resScale = 1; try { localStorage.removeItem('ti_resScale'); } catch (e) { /* storage off: every session starts sharp, and the low scale v2.35 saved is dropped */ } resize(); watchBattery(); // 1st person is retired: side and 3rd person only
   // boot cover (index.html): stays until the fonts are in (max 2.5 s) so the title never flashes in a fallback font
   (() => {
     const boot = document.getElementById && document.getElementById('boot'); if (!boot || !boot.querySelector) return; // real page only (the headless tests have a stub DOM)
