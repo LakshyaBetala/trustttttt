@@ -75,6 +75,7 @@
       { who: 'narr', t: 'nobody was supposed to get this far. not one player. not even my mom.' },
       { who: 'mc', t: 'then stop talking and move.' },
       { who: 'narr', t: 'say less. i am the level now.', fx: 'grow' },
+      { who: 'sys', t: 'lowkey_narr8r LEFT THE CHAT · ENTERED THE LEVEL' },
     ],
     end: [ // the stream finale: unc walks out of the game, the stream goes viral, and he puts the narrator in it
       { who: 'narr', t: 'wait. wait wait wait. you touched the real one.', fx: 'shrink' },
@@ -374,7 +375,7 @@
       ["no cap. stream khatam.", "No cap. Stream ख़त्म."],
     ],
   };
-  let scene = null, narrGone = false;
+  let scene = null, narrGone = false; const GROW_AT = 1.7; // seconds from 'i am the level now' to the screen breaking
   function playScene(id, after) {
     if (window.__tiBot) { after(); return; } // solver bots verify levels, not cutscenes
     const hiS = lang === 'in' && STORY_HI[id], lines = hiS ? SCENES[id].map((l, k) => (hiS[k] ? { ...l, t: hiS[k][0] } : l)) : SCENES[id];
@@ -388,7 +389,7 @@
     if (l.who === 'narr') mood(l.m || (l.fx === 'grow' ? 'laugh' : sc.id === 'end' ? 'shock' : 'smug'), 3);
     if (l.fx === 'glitch') { sc.glitch = 0.9; sfx.flip(); shake = Math.max(shake, 0.35); }
     if (l.fx === 'enter') { sc.headTo = 3.4; sc.glitch = 0.4; sfx.slam(); shake = 0.9; flash = 0.7; flashCol = '224,49,47'; buzz(80); }
-    if (l.fx === 'grow') { sc.headTo = 5.4; sfx.slam(); shake = 1; flash = 0.8; flashCol = '224,49,47'; buzz(120); }
+    if (l.fx === 'grow') { sc.grow = clock; sc.glitch = 0.5; sfx.static(); tone(70, 420, GROW_AT, 'sawtooth', 0.03); buzz(40); }
     if (l.fx === 'shrink') { sc.headTo = 2.2; sfx.flip(); }
     if (l.fx === 'off') { sc.headTo = 0; sc.crt = 0.001; sfx.die(); }
     if (l.fx === 'live') { sc.headTo = 2.4; sc.live = clock; sfx.live(); }
@@ -419,6 +420,7 @@
   function sceneNext() {
     const sc = scene; if (!sc) return; const l = sc.lines[sc.i];
     if (sc.shown < l.t.length) { sc.shown = l.t.length; return; } // the first tap finishes the line, the next one moves on
+    if (l.fx === 'grow' && clock - sc.grow < GROW_AT + 0.8) return; // the turn is seen once, whole
     if (sc.t < (sc.id === 'end' ? 1 : 0.35) || clock - sc.t0 < 1) return; // jump-mashing carried over from the last door must not skip the ending
     sc.i++; sc.shown = 0; sc.t = 0; sc.said = 0; sceneVox(sc, false);
     if (sc.i >= sc.lines.length) { endScene(); return; }
@@ -461,7 +463,7 @@
   // the stream's only three viewers, reacting to each beat of the opening
   const INTRO_CHAT = {
     3: [['bot1', 'first'], ['mom', 'hi sweetie ❤️ is this the game'], ['bot2', 'W stream']],
-    4: [['bot2', 'clip farming arc'], ['bot1', 'he tapped the AD 💀'], ['mom', 'he looks so tired']],
+    4: [['bot2', 'clip farming arc'], ['bot2', 'the horns are plastic btw'], ['bot1', 'he tapped the AD 💀'], ['mom', 'he looks so tired']],
     5: [['bot1', 'back brace energy LMAO'], ['bot2', 'hoodie is vintage fr'], ['mom', 'he reminds me of your uncle']],
     6: [['bot2', 'AGE SCAN 💀💀'], ['bot1', '40 easy'], ['bot2', '6 7']],
     7: [['bot1', '31 AND LOOKS LIKE THAT??'], ['bot2', 'skincare: water 😭'], ['mom', '31 is young sweetie']],
@@ -536,7 +538,7 @@
   }
   // The finale's chat, line by line: the 3 viewers, then everyone
   const END_CHAT = {
-    0: [['bot1', 'HE FOUND THE REAL ONE'], ['mom', 'go sweetie go!!'], ['bot2', 'narr8r is SHAKING']],
+    0: [['bot2', 'the horns were REAL??'], ['bot1', 'HE FOUND THE REAL ONE'], ['mom', 'go sweetie go!!'], ['bot2', 'narr8r is SHAKING']],
     1: [['bot2', 'no more traps 💀'], ['xX_unc_Xx', 'W UNC'], ['bot1', 'he ran out of content']],
     2: [['clip_goblin', 'CLIP IT'], ['bot1', 'OPEN THE DOOR'], ['mom', 'manners!']],
     3: [['bot2', 'HE IS OUT??'], ['bot1', 'HE ESCAPED THE GAME'], ['ratio_king', 'this is not scripted??'], ['touchgrass99', 'he is touching grass rn'], ['skibidi_dev', 'how did he do that']],
@@ -610,8 +612,8 @@
         ctx.strokeStyle = `rgba(255,90,90,${a})`; ctx.lineWidth = 26 * (1 - u) + 4; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(fx, fy); ctx.stroke();
         ctx.globalAlpha = 0.6; ctx.drawImage(glowRed, tx - 70, ty - 70, 140, 140); ctx.restore();
         const nx = fx + (tx - fx) * u, ny = fy + (ty - fy) * u - Math.sin(u * Math.PI) * 50;
-        const ns = painted('narr_shock'), mu = ns ? clamp((u - 0.2) / 0.4, 0, 1) : 1; ctx.save(); ctx.translate(nx, ny); ctx.rotate(u * Math.PI * 3); // a streamer leaves the webcam; a devil reaches the game
-        if (mu < 1) { const R = 70 * (1 - u) + 10; ctx.save(); ctx.globalAlpha = 1 - mu; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(ns, 130, 20, 380, 380, -R, -R, R * 2, R * 2); ctx.restore(); }
+        const ns = narrFrame(), mu = ns ? clamp((u - 0.2) / 0.4, 0, 1) : 1; ctx.save(); ctx.translate(nx, ny); ctx.rotate(u * Math.PI * 3); // a streamer leaves the webcam; a devil reaches the game
+        if (mu < 1) { const R = 70 * (1 - u) + 10; ctx.save(); ctx.globalAlpha = 1 - mu; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(ns[0], ns[1] + 0.475 * ns[3] - ns[4] / 2, ns[2], ns[4], ns[4], -R, -R, R * 2, R * 2); ctx.restore(); }
         ctx.globalAlpha = mu; drawNarrFace(0, 0, 2.6 * (1 - u) + 0.3); ctx.restore();
         if (u < 0.3) { ctx.font = `400 56px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd76a'; ctx.fillText('?!', fx - 60, fy - 40); }
       }
@@ -762,19 +764,17 @@
     ctx.font = `700 12px ${FONT}`; ctx.fillStyle = game ? '#ff6a6a' : 'rgba(170,140,255,0.9)'; ctx.fillText(sc.id === 'end' ? (sc.swap ? `unc_irl · ${BRAND.name.toUpperCase()}` : `${BRAND.name.toUpperCase()} · final level`) : game ? `${BRAND.name.toUpperCase()} · just started` : 'Just Chatting', 24, 45);
     ctx.restore();
   }
-  function drawFacecam(sc, cap, e, hx0, hy0) { // the streamer's webcam: ring light, horns, headset
+  function drawFacecam(sc, cap, e, hx0, hy0) { // the streamer's webcam
     const u = enter(sc.live, 0.5), x = MAIN_W - 300 + (1 - u) * 340, y = 84, w = 280, h = 168;
     ctx.save(); rr(ctx, x, y, w, h, 14); ctx.fillStyle = '#120f1c'; ctx.fill(); ctx.save(); rr(ctx, x, y, w, h, 14); ctx.clip();
-    const ring = ctx.createRadialGradient(x + w / 2, y + 86, 30, x + w / 2, y + 86, 110); ring.addColorStop(0, 'rgba(255,250,240,0.25)'); ring.addColorStop(1, 'rgba(255,250,240,0)'); ctx.fillStyle = ring; ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = 'rgba(255,250,240,0.85)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x + w / 2, y + 86, 74, 0, Math.PI * 2); ctx.stroke(); // the ring light his mom wants back
-    const sw = sc.swap ? clock - sc.swap : -1, nm = narr.mood && clock < narr.moodUntil ? narr.mood : 'smug';
-    const nim = painted(nm === 'laugh' ? 'narr_laugh' : nm === 'shock' ? 'narr_shock' : 'narr_smug'), uim = painted('unc_cam'), talk = sc.lines && sc.lines[sc.i] && sc.lines[sc.i].who === 'narr';
+    const sw = sc.swap ? clock - sc.swap : -1, uim = painted('unc_cam');
     const cover = (im, bob) => { const k2 = Math.max(w / im.naturalWidth, h / im.naturalHeight) * (1 + bob); ctx.drawImage(im, x + (w - im.naturalWidth * k2) / 2, y + (h - im.naturalHeight * k2) / 2, im.naturalWidth * k2, im.naturalHeight * k2); };
-    if (sw < 0.12) { if (nim) cover(nim, talk && !REDUCE ? 0.015 * Math.abs(Math.sin(clock * 8)) : 0); else drawNarrFace(x + w / 2, y + 96, 2.6); }
+    if (sw < 0.12) drawNarrFeed(x, y, w, h);
     else if (sw < 1.2) { for (let q = 0; q < 140; q++) { ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.45})`; ctx.fillRect(x + Math.random() * w, y + Math.random() * h, 3, 2); } } // he got yanked out
     else if (uim) cover(uim, 0); else drawPlayer(x + w / 2, y + 205, 3.6, 0, SKINS[skin], 'idle'); // unc's webcam now: back home, a person again, at dawn
     ctx.restore(); rr(ctx, x, y, w, h, 14); ctx.strokeStyle = sw >= 1.2 ? '#f2c400' : '#e0312f'; ctx.lineWidth = 3; ctx.stroke();
-    rr(ctx, x + 10, y + h - 30, 132, 22, 6); ctx.fillStyle = 'rgba(10,10,16,0.8)'; ctx.fill(); ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f4f1ea'; ctx.fillText(sc.swap && clock - sc.swap >= 1.2 ? 'unc_irl' : 'lowkey_narr8r', x + 18, y + h - 19);
+    const his = sw < 1.2; rr(ctx, x + 10, y + h - 34, his ? 150 : 76, 26, 8); ctx.fillStyle = 'rgba(10,10,16,0.82)'; ctx.fill(); if (his) drawNarrFace(x + 26, y + h - 20, 0.5); // his channel's logo is a devil: the one he turns into
+    ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f4f1ea'; ctx.fillText(his ? 'lowkey_narr8r' : 'unc_irl', x + (his ? 46 : 20), y + h - 21);
     ctx.restore();
   }
   function drawChatPanel(sc) { // a real stream chat down the right side: three viewers, a lot of opinions
@@ -800,18 +800,35 @@
     const fadeTop = ctx.createLinearGradient(0, y + 44, 0, y + 90); fadeTop.addColorStop(0, 'rgba(14,12,22,1)'); fadeTop.addColorStop(1, 'rgba(14,12,22,0)'); ctx.fillStyle = fadeTop; ctx.fillRect(x + 3, y + 44, w - 3, 46); // older messages scroll away
     ctx.restore();
   }
+  // His webcam comes back as the whole wall. On 'i am the level now' the plastic horns turn real, the screen breaks, and the devil climbs out of it.
+  function drawEnterFeed(sc) {
+    const g = sc.grow ? clock - sc.grow : -1, k2 = Math.max(0.02, sc.head / 3.4), hx = W / 2, hy = 262, w = 620 * k2, h = 349 * k2, broke = g >= GROW_AT, u = g - GROW_AT;
+    const glow = broke ? 340 * EASE_OUT(clamp(u / 0.4, 0, 1)) : w * 0.7; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = broke ? 0.9 : 0.45 + 0.35 * clamp(g / GROW_AT, 0, 1); ctx.drawImage(glowRed, hx - glow, hy - glow, glow * 2, glow * 2); ctx.restore();
+    if (!broke) {
+      const q = clamp(g / GROW_AT, 0, 1), jit = REDUCE ? 0 : (sc.glitch > 0 ? 14 : q * q * 10);
+      ctx.save(); ctx.translate(hx + (Math.random() - 0.5) * jit, hy + (Math.random() - 0.5) * jit); ctx.scale(1 + q * 0.06, 1 + q * 0.06);
+      ctx.save(); rr(ctx, -w / 2, -h / 2, w, h, 16); ctx.clip(); ctx.save(); ctx.scale(1 + q * 0.25, 1 + q * 0.25); drawNarrFeed(-w / 2, -h / 2, w, h); ctx.restore();
+      drawStatic(-w / 2, -h / 2, w, h, sc.glitch > 0 ? 0.55 : 0.1); ctx.fillStyle = 'rgba(0,0,0,0.12)'; for (let y = -h / 2; y < h / 2; y += 5) ctx.fillRect(-w / 2, y, w, 1.5);
+      if (q > 0) { ctx.fillStyle = `rgba(224,20,30,${0.28 * q})`; ctx.fillRect(-w / 2, -h / 2, w, h); }
+      if (g > 1) { ctx.strokeStyle = 'rgba(255,240,240,0.9)'; ctx.lineWidth = 2; ctx.beginPath(); const c = clamp((g - 1) / (GROW_AT - 1), 0, 1); for (let n = 0; n < 11; n++) { const a = n * 0.571 + 0.2, L2 = 380 * c; ctx.moveTo(0, -10); ctx.lineTo(Math.cos(a) * L2 * 0.45 + 9, -10 + Math.sin(a) * L2 * 0.45 - 6); ctx.lineTo(Math.cos(a + 0.12) * L2, -10 + Math.sin(a + 0.12) * L2); } ctx.stroke(); }
+      ctx.restore(); rr(ctx, -w / 2, -h / 2, w, h, 16); ctx.strokeStyle = '#e0312f'; ctx.lineWidth = 4; ctx.stroke();
+      if (k2 > 0.8) { rr(ctx, -w / 2 + 14, h / 2 - 44, 168, 30, 8); ctx.fillStyle = 'rgba(10,10,16,0.82)'; ctx.fill(); drawNarrFace(-w / 2 + 34, h / 2 - 28, 0.58); ctx.font = `800 14px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f4f1ea'; ctx.fillText('lowkey_narr8r', -w / 2 + 56, h / 2 - 28); }
+      ctx.restore(); return;
+    }
+    if (!sc.broke) { sc.broke = 1; sfx.slam(); sfx.static(); shake = 1; flash = 0.8; flashCol = '224,49,47'; buzz(120); }
+    const dv = painted('narr_devil'); // the pieces of the screen
+    if (dv && u < 1.2 && !REDUCE) for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) {
+      const cw = 620 / 8, ch = 349 / 5, x0 = (c + 0.5) * cw - 310, y0 = (r + 0.5) * ch - 174, n = hash(r, c, 7), sp = 1 + (n % 100) / 70;
+      ctx.save(); ctx.globalAlpha = 1 - u / 1.2; ctx.translate(hx + x0 * (1 + u * 2.6 * sp), hy + y0 * (1 + u * 2.2 * sp) + 520 * u * u); ctx.rotate(((n >> 4) % 10 - 5) * u); ctx.drawImage(dv, c * dv.naturalWidth / 8, r * dv.naturalHeight / 5, dv.naturalWidth / 8, dv.naturalHeight / 5, -cw / 2, -ch / 2, cw, ch); ctx.restore();
+    }
+    const e = clamp(u / 0.5, 0, 1); drawNarrFace(hx, hy + Math.sin(clock * 1.6) * 6, 1 + 6 * (EASE_OUT(e) + 0.18 * Math.sin(e * Math.PI)));
+  }
   function drawScene() {
     const sc = scene; if (!sc) return; const l = sc.lines[sc.i], t = stateT;
     const stage = sc.id === 'intro' || sc.id === 'end';
     ctx.fillStyle = `rgba(4,3,10,${Math.min(stage ? 0.35 : 0.78, t * 2)})`; ctx.fillRect(VX0(), VY0(), VX1() - VX0(), VY1() - VY0());
     if (sc.id === 'intro') drawIntroStage(sc); else if (sc.id === 'end') drawEndStage(sc);
-    // the narrator himself: grows in, laughs, shrinks, switches off like an old TV
-    if (!stage && sc.id !== 'gone' && sc.head > 0.02) {
-      const hx = W / 2 + (sc.glitch > 0 ? (Math.random() - 0.5) * 30 : 0), hy = 250 + Math.sin(clock * 1.6) * 6;
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, sc.head / 3) * 0.8; ctx.drawImage(glowRed, hx - sc.head * 60, hy - sc.head * 60, sc.head * 120, sc.head * 120); ctx.restore();
-      if (sc.crt) { const k2 = Math.max(0.02, 1 - sc.crt * 2.2); ctx.save(); ctx.translate(hx, hy); ctx.scale(1 + (1 - k2) * 0.6, k2); drawNarrFace(0, 0, Math.max(sc.head, 1.2)); ctx.restore(); }
-      else drawNarrFace(hx, hy, sc.head);
-    }
+    if (sc.id === 'enter' && sc.head > 0.02) drawEnterFeed(sc);
     if (sc.id === 'gone') { // a dead feed where the narrator used to be
       const x = W / 2 - 150, y = 110, w = 300, h = 190;
       rr(ctx, x, y, w, h, 14); ctx.fillStyle = '#0b0b10'; ctx.fill(); ctx.save(); rr(ctx, x, y, w, h, 14); ctx.clip();
@@ -836,7 +853,8 @@
       const hu = mc && scene && ((scene.id === 'intro' && !scene.cap) || (scene.id === 'end' && scene.esc)) && painted('unc_idle'); // still human: before the beam, and after he escapes
       if (hu) { const k2 = 100 / (0.32 * hu.naturalHeight); ctx.drawImage(hu, px + 50 - 0.52 * hu.naturalWidth * k2, by + 65 - 0.17 * hu.naturalHeight * k2, hu.naturalWidth * k2, hu.naturalHeight * k2); }
       else if (mc) drawPlayer(px + 50, by + 80, 1.6, 0, SKINS[skin], 'idle'); ctx.restore();
-      if (!mc) drawNarrCam(px, by + 15, 100);
+      if (!mc && sc.swap && clock - sc.swap > 0.9) drawNarrFace(px + 50, by + 70, 1.75); // he is in the game now: no camera, only the devil
+      else if (!mc) drawNarrCam(px, by + 15, 100);
       rr(ctx, px, by + 15, 100, 100, 14); ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1.2; ctx.stroke();
       const tag = mc ? 'YOU' : 'NARRATOR'; ctx.font = `400 22px ${DISPLAY}`; const tw = ctx.measureText(tag).width + 24, tx0 = mc ? bx + 18 : bx + bw - 18 - tw;
       rr(ctx, tx0, by - 16, tw, 30, 8); ctx.fillStyle = mc ? '#f2c400' : '#e0312f'; ctx.fill(); ctx.fillStyle = mc ? '#111' : '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tag, tx0 + tw / 2, by);
@@ -1278,7 +1296,7 @@
     win: ['W', 'W unc', 'GG', 'ate that', 'no crumbs', 'LETS GOOO', 'unc is goated', 'him fr', 'aura +1000', 'sheeeesh', 'EZ 🗿', 'that was clean ngl'],
     first: ['FIRST TRY??', 'sus. first try', 'no way that was first try', 'unc is HIM', 'speedrunner arc'],
     soclose: ['NOOOOOO', 'final level diff 💀', 'clip it clip it', 'the narrator is cooking him', 'cry and retry unc', 'run it back'],
-    boss: ['RUN UNC RUN', 'HE IS THE LEVEL NOW', 'final boss music in my head', 'this is the final boss??'], flee: ['THE NARRATOR IS RUNNING 💀', 'uno reverse', 'chase him unc', 'narr8r scared of the fit'],
+    boss: ['RUN UNC RUN', 'HE IS THE LEVEL NOW', 'THE HORNS ARE REAL??', 'bro became his own logo', 'final boss music in my head', 'this is the final boss??'], flee: ['THE NARRATOR IS RUNNING 💀', 'uno reverse', 'chase him unc', 'narr8r scared of the fit'],
     sweat: ['the narrator is SWEATING 💀', 'narr8r hiding from unc lmao', 'he is scared of the fit', 'narr8r -1000 aura'],
   };
   const CHAT_TRUTH = { floor: 'psst some floor ahead breaks. jump it', lava: 'the lava is real btw', win: 'glass only holds while it glows', cam: 'hide under a block from the camera', drop: 'dont stop under the icicle', cannon: 'the cannon is on a beat. go between shots', ball: 'wait for the far swing then go', flag: 'the checkpoint is fake. dont stop on it', fake: 'one door is fake. the real one is further', troll: 'the exit moves when you touch it. be ready' };
@@ -1890,7 +1908,7 @@
     shopModal = null;
     const w = worldOf(li);
     if (w + 1 < WORLDS.length) loadLevel(startOf(w + 1));
-    else { state = 'end'; stateT = 0; fade = 1; endBurst = 0; endStamped = false; stingSkip = false; stingCue = {}; narrGone = true; say('[ unc_irl ended the stream · 1.2M watched · narr8r is still in level 1 ]', true); sfx.win(); }
+    else { state = 'end'; stateT = 0; fade = 1; endBurst = 0; endStamped = false; endAt = -1; stingCue = {}; narrGone = true; }
   }
   // Transition between sublevels: a panel wipes over, the next level loads behind it, a fake loading bar stalls at 99%.
   const TIPS = [
@@ -2212,7 +2230,7 @@
     return out + tails[hash(li, t.length, 5) % tails.length];
   }
   function say(text, raw) { if (narrGone && !raw) return; narr.text = raw ? text : fearful(text); narr.shown = 0; narr.restoreAt = 0; narr.voiced = false; narr.wait = 0; narr.cps = 45; }
-  let nbMemo = { t: null, b: null };
+  let nbMemo = { t: null, b: null }, hudR = 240; // hudR: where the HUD strip on the left ends (set as it is drawn)
   function narrBox() {
     if (nbMemo.t === narr.text && nbMemo.b) { ctx.font = `700 ${nbMemo.b.size}px ${FONT}`; return nbMemo.b; } // same line: same box
     let size = 24;
@@ -3568,15 +3586,15 @@
       }
     }
     if (!narr.hidden && state !== 'load') { // the box docks top or bottom (see update) and fades when the hero is behind it
-      const b = narrBox(), sc = 1 - (touchMode ? 0.38 : 0.12) * clamp(dock, 0, 1), bh = b.h * sc, ty = 14 + (H - 28 - bh) * dock;
-      const inBox = (x, y, m) => Math.abs((x - camX) * zm - W / 2) < b.w * sc / 2 + m && (y - camY) * zm > ty - m && (y - camY) * zm < ty + bh + m;
+      const b = narrBox(), up = 1 - clamp(dock, 0, 1), room = 1076 - hudR, fit = Math.min(1, room / b.w), sc = (1 - (touchMode ? 0.38 : 0.12) * (1 - up)) * (1 - (1 - fit) * up), bcx = W / 2 + (clamp(W / 2, hudR + b.w * sc / 2, 1076 - b.w * sc / 2) - W / 2) * up, bh = b.h * sc, ty = 14 + (H - 28 - bh) * dock;
+      const inBox = (x, y, m) => Math.abs((x - camX) * zm - bcx) < b.w * sc / 2 + m && (y - camY) * zm > ty - m && (y - camY) * zm < ty + bh + m;
       const behind = state === 'play' && (inBox(p.x + p.w / 2, p.y + p.h / 2, 28) || hazards.some(h => (h.r && h.type !== 'boss' && inBox(h.bx, h.by, h.r + 6)) || (h.type === 'drop' && h.st === 1 && inBox((h.x + 0.5) * T, h.py, 22))) || bullets.some(q => inBox(q.x, q.y, 12))); // only what moves and kills
       narrA += ((behind ? 0.25 : 1) - narrA) * 0.18;
-      const men = skin === 'menace' && state === 'play', hsx = (p.x + p.w / 2 - camX) * zm, hsy = (p.y + p.h / 2 - camY) * zm, near = men && Math.abs(hsx - W / 2) < b.w * sc / 2 + 170 && hsy > ty - 170 && hsy < ty + bh + 170;
+      const men = skin === 'menace' && state === 'play', hsx = (p.x + p.w / 2 - camX) * zm, hsy = (p.y + p.h / 2 - camY) * zm, near = men && Math.abs(hsx - bcx) < b.w * sc / 2 + 170 && hsy > ty - 170 && hsy < ty + bh + 170;
       if (near && menHide < 0.2) chatEvent('sweat');
       menHide += ((near ? 1 : 0) - menHide) * 0.14; // Menace: the narrator ducks behind the screen edge when you come close
       const top = dock < 0.5, hideY = (bh + 18) * 0.8 * menHide * (top ? -1 : 1), jit = men ? Math.sin(clock * 70) * (0.8 + 2.2 * menHide) : 0;
-      ctx.save(); ctx.globalAlpha = narrA; ctx.translate(W / 2 + jit, ty + hideY); ctx.rotate(clamp(dockV * 0.012, -0.07, 0.07)); ctx.scale(sc, sc); drawBubble(-b.w / 2, 0, b.w, b.h);
+      ctx.save(); ctx.globalAlpha = narrA; ctx.translate(bcx + jit, ty + hideY); ctx.rotate(clamp(dockV * 0.012, -0.07, 0.07)); ctx.scale(sc, sc); drawBubble(-b.w / 2, 0, b.w, b.h);
       if (men) { // a tiny voice from behind the screen edge
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 if (menHide > 0.4) { ctx.globalAlpha = clamp((menHide - 0.4) / 0.4, 0, 1); ctx.font = `italic 800 22px ${FONT}`; ctx.fillStyle = '#9fd8ff'; ctx.fillText(['eep.', 'nope.', 'pls no.', 'hi. bye.'][Math.floor(clock / 2.5) % 4], 0, top ? b.h + 22 : -22); }
@@ -4833,48 +4851,37 @@
     } else ctx.fillText(shown, bx + cs + 20, ey + 1);
   }
 
-  // The narrator: a shaded horned face with moods. smug by default, 'sus' when it starts talking mid-level (the tell),
-  // laughs at deaths, is annoyed by wins. Eyes track the hero.
-  // The narrator streams you. A webcam tile: dim bedroom, RGB strip behind, warm key light from the monitor,
-  // hoodie shoulders, headset with a boom mic, rim light on the head, camera vignette and grain, LIVE tag.
-  const camCache = { key: '' };
-  function camLayers(s) { // the webcam's static layers, drawn once per size at device resolution (pixel-identical to drawing them live)
-    const key = s + ':' + k; if (camCache.key === key) return camCache;
-    const R = Math.max(8, Math.ceil(s * k)), cx = s / 2, layer = f => { const c = mk(R, R), x = c.getContext('2d'); x.scale(R / s, R / s); f(x); return c; };
-    camCache.under = layer(x => { const bg = x.createLinearGradient(0, 0, 0, s); bg.addColorStop(0, '#1d1726'); bg.addColorStop(1, '#0b0a10'); x.fillStyle = bg; x.fillRect(0, 0, s, s); });
-    camCache.mid = layer(x => {
-      x.fillStyle = 'rgba(255,255,255,0.05)'; x.fillRect(s * 0.06, s * 0.22, s * 0.2, s * 0.28); // poster
-      const sh = x.createLinearGradient(0, s * 0.7, 0, s); sh.addColorStop(0, '#2a2d36'); sh.addColorStop(1, '#101116');
-      x.fillStyle = sh; x.beginPath(); x.ellipse(cx, s * 1.12, s * 0.56, s * 0.3, 0, Math.PI, 0); x.fill(); // shoulders in a black hoodie
-      x.fillStyle = '#1a1c23'; x.beginPath(); x.ellipse(cx, s * 0.86, s * 0.22, s * 0.07, 0, 0, Math.PI * 2); x.fill(); // hood behind the neck
-      x.strokeStyle = 'rgba(240,240,240,0.7)'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx - s * 0.06, s * 0.9); x.lineTo(cx - s * 0.07, s * 1.02); x.moveTo(cx + s * 0.06, s * 0.9); x.lineTo(cx + s * 0.08, s * 1.02); x.stroke(); // drawstrings
-    });
-    camCache.top = layer(x => {
-      const kg = x.createLinearGradient(0, 0, s, 0); kg.addColorStop(0, 'rgba(255,200,150,0.14)'); kg.addColorStop(1, 'rgba(255,200,150,0)'); x.fillStyle = kg; x.fillRect(0, 0, s, s); // warm monitor glow
-      const vg = x.createRadialGradient(cx, s / 2, s * 0.25, cx, s / 2, s * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)'); x.fillStyle = vg; x.fillRect(0, 0, s, s); // lens vignette
-    });
-    camCache.key = key; return camCache;
+  // The narrator streams you: a webcam. One sheet per mood (5 x 4 cells cut from one take of him), and the still he turns into
+  // for the last level. Until a picture has loaded the feed is static, never a second face.
+  const NARR_W = 416, NARR_H = 234;
+  const inLevel = () => ['play', 'dead', 'win', 'pause', 'load', 'continue'].includes(state);
+  const narrDevil = () => { // he only turns for the final boss: at 'i am the level now', and back as the ending starts
+    if (scene) { const g = scene.grow ? clock - scene.grow : -1, e = clock - scene.t0; return scene.id === 'enter' ? g > 0.9 || (g > 0.35 && Math.floor(clock * 14) % 2 > 0) : scene.id === 'end' && (e < 1.2 || (e < 2.1 && Math.floor(clock * 14) % 2 > 0)); }
+    return inLevel() && li === LEVELS.length - 1 && !bossKO;
+  };
+  const narrScared = () => inLevel() && (skin === 'menace' || fearOf() > 0 || !!bossKO || (li >= 0 && clock % 9 < (worldOf(li) - 1) * 2)); // the further you get, the more often it slips
+  const narrTalking = () => (scene ? scene.lines[scene.i] && scene.lines[scene.i].who === 'narr' && (scene.shown < scene.lines[scene.i].t.length || (!!scene.vox && talking())) : narr.shown < narr.text.length || talking());
+  function narrFrame() { // the picture he is showing right now: [image, x, y, w, h], or null while it loads
+    const tk = painted('narr_talk'), lg = painted('narr_laugh'), nv = painted('narr_nervous'), dv = painted('narr_devil');
+    if (dv && narrDevil()) return [dv, 0, 0, dv.naturalWidth, dv.naturalHeight];
+    const m = narr.mood && clock < narr.moodUntil ? narr.mood : 'smug', q = Math.floor(clock * 9) % 38;
+    const [im, c] = m === 'laugh' && lg ? [lg, REDUCE ? 0 : Math.floor(clock * 12) % 20] : (m === 'shock' || narrScared()) && nv ? [nv, REDUCE ? 10 : q < 20 ? q : 38 - q] : [tk, !REDUCE && narrTalking() ? Math.floor(clock * 12) % 18 : narr.blink < 0.14 ? 19 : 18];
+    return im && [im, c % 5 * NARR_W, Math.floor(c / 5) * NARR_H, NARR_W, NARR_H];
+  }
+  function drawNarrFeed(x, y, w, h) { // fills the box with him, his face kept in it
+    const f = narrFrame(); if (!f) { ctx.fillStyle = '#120f1c'; ctx.fillRect(x, y, w, h); drawStatic(x, y, w, h); return; }
+    const [im, sx, sy, sw, sh] = f, s = Math.max(w / sw, h / sh), cw = w / s, ch = h / s; ctx.drawImage(im, sx + clamp(0.475 * sw - cw / 2, 0, sw - cw), sy + (sh - ch) / 2, cw, ch, x, y, w, h);
   }
   function drawNarrCam(x, y, s) {
     const cx = x + s / 2;
-    if (narrGone) { // dead feed: static and NO SIGNAL
+    if (narrGone && !scene) { // dead feed: static and NO SIGNAL (in a scene he is back on it)
       ctx.save(); rr(ctx, x, y, s, s, 9); ctx.clip(); ctx.fillStyle = '#0b0b10'; ctx.fillRect(x, y, s, s);
       drawStatic(x, y, s, s);
       ctx.restore(); rr(ctx, x, y, s, s, 9); ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1.2; ctx.stroke();
       ctx.font = `800 ${Math.max(7, s * 0.14)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(244,241,234,0.75)'; ctx.fillText('NO SIGNAL', cx, y + s / 2);
       return;
     }
-    ctx.save(); rr(ctx, x, y, s, s, 9); ctx.clip();
-    const L = camLayers(s); ctx.drawImage(L.under, x, y, s, s);
-    const hue = (clock * 40) % 360, led = ctx.createRadialGradient(x + s * 0.78, y + s * 0.2, 1, x + s * 0.78, y + s * 0.2, s * 0.75);
-    led.addColorStop(0, `hsla(${hue},85%,60%,0.55)`); led.addColorStop(1, `hsla(${hue},85%,60%,0)`); ctx.fillStyle = led; ctx.fillRect(x, y, s, s);
-    ctx.fillStyle = `hsla(${hue},90%,65%,0.85)`; ctx.fillRect(x, y + s * 0.12, s, 1.5); // the strip itself, on the back wall
-    ctx.drawImage(L.mid, x, y, s, s); // poster, hoodie shoulders, drawstrings
-    const breath = 1 + Math.sin(clock * 1.9) * 0.012;
-    drawNarrFace(cx + Math.sin(clock * 0.45) * s * 0.03, y + s * 0.52 + Math.sin(clock * 1.9) * s * 0.008, s / 52 * breath, true);
-    // warm monitor glow from the front-left, then lens vignette
-    ctx.drawImage(L.top, x, y, s, s); drawStatic(x, y, s, s, 0.3); // key light + vignette, then lens grain
-    ctx.restore();
+    ctx.save(); rr(ctx, x, y, s, s, 9); ctx.clip(); drawNarrFeed(x, y, s, s); ctx.restore();
     rr(ctx, x, y, s, s, 9); ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.2; ctx.stroke();
     // LIVE tag, the dot blinks
     rr(ctx, x + 3, y + s - 13, 27, 10, 3); ctx.fillStyle = '#e0312f'; ctx.fill();
@@ -4882,7 +4889,8 @@
     ctx.fillStyle = '#fff'; ctx.font = `800 7.5px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('LIVE', x + 12, y + s - 7.6);
   }
 
-  function drawNarrFace(cx, cy, sc, cam = false) {
+  // The devil: his channel's logo, the boss, and the body he has inside the game. It wears his headset.
+  function drawNarrFace(cx, cy, sc) {
     const m = narr.mood && clock < narr.moodUntil ? narr.mood : 'smug';
     const shut = narr.blink < 0.14 || m === 'laugh';
     ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc);
@@ -4890,22 +4898,21 @@
     const tilt = m === 'sus' ? -0.14 : m === 'shock' ? 0.06 : Math.sin(clock * 0.9) * 0.04;
     ctx.translate(0, bob); ctx.rotate(tilt);
     for (const s of [-1, 1]) {
-      const hg = ctx.createLinearGradient(s * 10, -8, s * 18, -23); hg.addColorStop(0, '#6e140e'); hg.addColorStop(1, '#f0b090');
-      ctx.fillStyle = hg; ctx.beginPath(); ctx.moveTo(s * 11, -8); ctx.quadraticCurveTo(s * 21, -13, s * 17, -24); ctx.quadraticCurveTo(s * 12, -16, s * 6, -13); ctx.closePath(); ctx.fill();
+      const hg = ctx.createLinearGradient(s * 10, -8, s * 18, -23); hg.addColorStop(0, '#8f0f14'); hg.addColorStop(0.7, '#ff2f3d'); hg.addColorStop(1, '#ff7a74');
+      ctx.strokeStyle = '#17060a'; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.fillStyle = hg; ctx.beginPath(); ctx.moveTo(s * 11, -8); ctx.quadraticCurveTo(s * 21, -13, s * 17, -24); ctx.quadraticCurveTo(s * 12, -16, s * 6, -13); ctx.closePath(); ctx.stroke(); ctx.fill();
     }
-    const g = ctx.createRadialGradient(-6, -8, 2, 0, 0, 18); g.addColorStop(0, '#ff8f78'); g.addColorStop(0.55, '#d8402f'); g.addColorStop(1, '#6e120d');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+    const g = ctx.createRadialGradient(-6, -8, 2, 0, 0, 18); g.addColorStop(0, '#ff6a5c'); g.addColorStop(0.5, '#e01f2d'); g.addColorStop(1, '#7d0a16');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#17060a'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.beginPath(); ctx.ellipse(0, 9, 11, 6, 0, 0, Math.PI); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.32)'; ctx.beginPath(); ctx.ellipse(-6, -9.5, 4.5, 2.2, -0.6, 0, Math.PI * 2); ctx.fill();
-    // eyes: whites, amber iris, pupil, glint; track the hero while playing, drift while idle
+    // eyes: yellow, pupil, glint; track the hero while playing, drift while idle
     const dx = state === 'play' || state === 'dead' ? clamp(((p.x + p.w / 2 - camX) * zm - cx) / 400, -1, 1) : Math.sin(clock * 1.3), dy = state === 'play' ? clamp(((p.y - camY) * zm - cy) / 500, -0.6, 1) : 0;
     const look = m === 'shock' ? 0 : dx * 1.8, lookY = m === 'shock' ? 0 : dy * 1.2, lid = m === 'sus' ? 1.7 : m === 'shock' ? 5 : 3.5;
     for (const ex of [-6, 6]) {
-      ctx.fillStyle = '#fff6e8'; ctx.beginPath(); ctx.ellipse(ex, -3, 4.2, shut ? 0.7 : lid, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = shut ? '#3a0a06' : '#ffd92e'; ctx.beginPath(); ctx.ellipse(ex, -3, 4.2, shut ? 0.7 : lid, 0, 0, Math.PI * 2); ctx.fill();
       if (!shut) {
         ctx.save(); ctx.beginPath(); ctx.ellipse(ex, -3, 4.2, lid, 0, 0, Math.PI * 2); ctx.clip();
-        ctx.fillStyle = '#e39a12'; ctx.beginPath(); ctx.arc(ex + look, -3 + lookY, 2.3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#120505'; ctx.beginPath(); ctx.arc(ex + look, -3 + lookY, 1.25, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#120505'; ctx.beginPath(); ctx.arc(ex + look, -3 + lookY, 1.7, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(ex + look - 0.8, -3.8 + lookY, 0.6, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
@@ -4923,21 +4930,12 @@
     else if (talking) { const o = 1.5 + Math.abs(Math.sin(clock * 22)) * 3; ctx.beginPath(); ctx.ellipse(1.5, 6, 4.5, o, 0, 0, Math.PI * 2); ctx.fill(); if (o > 3) { ctx.fillStyle = '#fff6e8'; ctx.fillRect(-1.5, 6 - o + 0.5, 6, 1.5); } }
     else if (m === 'sus') { ctx.strokeStyle = '#2a0806'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-5, 6); ctx.quadraticCurveTo(2, 7, 8, 3.5); ctx.stroke(); }
     else { ctx.strokeStyle = '#2a0806'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-6, 5); ctx.quadraticCurveTo(2, 10, 8, 3); ctx.stroke(); ctx.fillStyle = '#fff6e8'; ctx.beginPath(); ctx.moveTo(3.5, 4.5); ctx.lineTo(6.5, 4); ctx.lineTo(5.3, 8); ctx.fill(); }
-    if (cam) {
-      if ((skin === 'menace' || fearOf() > 0) && state === 'play') { // nervous: a pale forehead, three sweat drops running, stress lines
-        const a0 = ctx.globalAlpha; ctx.fillStyle = 'rgba(90,150,255,0.3)'; ctx.beginPath(); ctx.ellipse(0, -8, 13, 6, 0, Math.PI, 0); ctx.fill();
-        for (let q = 0; q < 3; q++) { const sw = (clock * 1.1 + q * 0.37) % 1, sx = [13, -13, 8][q], sy = -12 + sw * 16; ctx.globalAlpha = a0 * (1 - sw * 0.6); ctx.fillStyle = '#9fd8ff'; ctx.beginPath(); ctx.moveTo(sx, sy - 4.5); ctx.quadraticCurveTo(sx + 3, sy + 1, sx, sy + 3); ctx.quadraticCurveTo(sx - 3, sy + 1, sx, sy - 4.5); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillRect(sx - 0.8, sy - 1, 1, 1.6); }
-        ctx.globalAlpha = a0; ctx.strokeStyle = 'rgba(160,210,255,0.95)'; ctx.lineWidth = 1.3; ctx.beginPath(); for (let q = 0; q < 3; q++) { const an = -2.25 + q * 0.3; ctx.moveTo(Math.cos(an) * 19, Math.sin(an) * 19); ctx.lineTo(Math.cos(an) * 24, Math.sin(an) * 24); } ctx.stroke();
-      }
-      // rim light from the RGB strip on the far side of the head
-      ctx.strokeStyle = `hsla(${(clock * 40) % 360},90%,72%,0.65)`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 0, 15.6, -1.2, 0.9); ctx.stroke();
-      // headset: band over the cap, padded cups, boom mic with a foam ball near the mouth
-      ctx.strokeStyle = '#0d0e12'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, -2, 18, Math.PI + 0.35, -0.35); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, -2, 19, Math.PI + 0.6, -0.6); ctx.stroke();
-      for (const sx of [-1, 1]) { rr(ctx, sx * 17.5 - 3.5, -5, 7, 11, 3); ctx.fillStyle = '#16171c'; ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(sx * 17.5 - 2.2, -3.6, 1.2, 8); }
-      ctx.strokeStyle = '#16171c'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-17, 4); ctx.quadraticCurveTo(-15, 12, -7, 11); ctx.stroke();
-      ctx.fillStyle = '#25272e'; ctx.beginPath(); ctx.arc(-6, 10.6, 2.4, 0, Math.PI * 2); ctx.fill();
-    }
+    // headset: band over the cap, padded cups, boom mic with a foam ball near the mouth
+    ctx.strokeStyle = '#0d0e12'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, -2, 18, Math.PI + 0.35, -0.35); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, -2, 19, Math.PI + 0.6, -0.6); ctx.stroke();
+    for (const sx of [-1, 1]) { rr(ctx, sx * 17.5 - 3.5, -5, 7, 11, 3); ctx.fillStyle = '#16171c'; ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(sx * 17.5 - 2.2, -3.6, 1.2, 8); }
+    ctx.strokeStyle = '#16171c'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-17, 4); ctx.quadraticCurveTo(-15, 12, -7, 11); ctx.stroke();
+    ctx.fillStyle = '#25272e'; ctx.beginPath(); ctx.arc(-6, 10.6, 2.4, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
@@ -4975,7 +4973,7 @@
     ctx.textAlign = 'left'; ctx.font = `400 26px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(label, 108, 49); let px = 108 + ctx.measureText(label).width + 14;
     ctx.font = `800 13px ${FONT}`; for (const [t, col] of parts2) { ctx.fillStyle = col; textSk(t, px, 49 + (t === 'CHAOS' ? Math.sin(clock * 12) * 1.5 : 0)); px += ctx.measureText(t).width + 18; }
     if (state === 'play' && !(L && L.tower)) { // the view switch: an eye, lit while you look through his
-      const bx = 96 + hw + 10, fp = camMode !== 'close'; rr(ctx, bx, 30, 40, 36, 8); ctx.fillStyle = fp ? 'rgba(242,196,0,0.9)' : 'rgba(20,22,28,0.6)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.stroke();
+      const bx = 96 + hw + 10, fp = camMode !== 'close'; hudR = bx + (fp ? 84 : 52); rr(ctx, bx, 30, 40, 36, 8); ctx.fillStyle = fp ? 'rgba(242,196,0,0.9)' : 'rgba(20,22,28,0.6)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.stroke();
       ctx.strokeStyle = fp ? '#14120a' : 'rgba(244,241,234,0.85)'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(bx + 8, 48); ctx.quadraticCurveTo(bx + 20, 36, bx + 32, 48); ctx.quadraticCurveTo(bx + 20, 60, bx + 8, 48); ctx.stroke();
       ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(bx + 20, 48, 4, 0, Math.PI * 2); ctx.fill();
       hits.push({ x: bx - 4, y: 22, w: 48, h: 52, fn: () => { setCam(NEXT_VIEW[camMode]); sfx.tick(); } }); if (fp) { ctx.font = `800 11px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(244,241,234,0.7)'; ctx.fillText(camMode === 'third' ? '3RD' : '1ST', bx + 46, 49); }
@@ -5132,80 +5130,88 @@
   const RANKS = [[200, 'CERTIFIED MENACE', '#ff3b1f'], [600, 'UNC ENERGY', '#f2c400'], [1e9, 'PROFESSIONAL SUFFERER', '#3ef2ff']];
   const rankOf = d => RANKS.find(q => d <= q[0]);
   const CREDITS = [['unc_irl', 'thanks for watching ❤️', '#f2c400'], ['bot1', 'a game by almmatix', '#3ef2ff'], ['bot2', 'traps: the narrator. all of them.', '#9be36b'], ['mom', 'subscribed. so proud of you unc', '#ff7ab8'], ['clip_goblin', 'every death: clipped', '#ffd76a'], ['lowkey_narr8r', 'pls let me out of level 1', '#e0312f'], ['xX_unc_Xx', 'you are the GOAT. no cap.', '#f2c400'], ['bot1', 'go outside. after one more run tho', '#3ef2ff']];
-  let endStamped = false, stingSkip = false, stingCue = {};
-  // Post-credits: narr8r alone in his own level 1, then somebody new starts streaming HIM. The hook for worlds 6-10.
-  const STING_AT = 8.5, STING_LEN = 11;
-  const STING = [[1.2, 'narr', 'ok. level 1. i built this. i know every trap.'], [3.6, 'narr', '…chat? hello? why is it so quiet.'], [5.8, 'new', 'trust me bro. the floor is safe.'], [7.6, 'narr', '…who said that.']];
+  let endStamped = false, endAt = -1, stingCue = {}, shareShot = false; // endAt: when the cliffhanger ended and the victory screen began (-1: still running)
+  // The cliffhanger: narr8r alone in his own level 1, one viewer, and a sixth door he never built. Any new world can come through it.
+  const STING_LEN = 17.6, STING_SLAM = 14.4, STING_DOOR = 9.4, STING_OPEN = 12.5;
+  const STING = [[0.9, 'narr', 'ok. level 1. i built this. i know every trap.'], [3.4, 'narr', '…chat? mom? why is it so quiet.'], [6.2, 'narr', 'one viewer! hi. are you a bot?'], [8.2, 'new', 'no.'], [9.9, 'narr', 'i built five worlds. i did NOT build that door.'], [12.7, 'new', 'trust me.']];
   function drawSting(t) {
-    if (t > 0.05 && !stingCue.on) { stingCue.on = 1; sfx.static(); }
-    if (t > 5.8 && !stingCue.live) { stingCue.live = 1; sfx.live(); }
-    if (t > 8.6 && !stingCue.slam) { stingCue.slam = 1; sfx.stamp(); buzz(60); if (!REDUCE) shake = Math.max(shake, 0.5); }
+    const cue = (at, n, f) => { if (t > at && !stingCue[n]) { stingCue[n] = 1; f(); } };
+    cue(0.05, 'on', () => sfx.static()); cue(5.6, 'view', () => sfx.notify()); cue(STING_DOOR, 'door', () => { sfx.zap(); buzz(30); }); cue(STING_OPEN, 'open', () => { tone(60, 300, 1.8, 'sawtooth', 0.03); if (!REDUCE) shake = Math.max(shake, 0.3); });
+    cue(STING_SLAM, 'slam', () => { sfx.stamp(); buzz(60); if (!REDUCE) shake = Math.max(shake, 0.5); });
     ctx.fillStyle = '#050409'; fillView();
-    const on = clamp(t / 0.5, 0, 1); ctx.save(); ctx.globalAlpha = on; // the screen comes back on: the same tiles, nobody watching
-    ctx.fillStyle = '#16131f'; ctx.fillRect(VX0(), 470, VX1() - VX0(), VY1() - 470); ctx.fillStyle = '#2a2638'; for (let x = 0; x < W; x += 40) ctx.fillRect(x, 470, 38, 3);
-    const x = W / 2 - 60 + (t > 6.2 && t < 6.5 ? Math.sin(t * 90) * 3 : 0), look = t > 6.4 ? -1 : 1; // he flinches at the new voice, then looks round
-    ctx.strokeStyle = '#f4f1ea'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath();
-    ctx.moveTo(x, 398); ctx.lineTo(x, 438); ctx.lineTo(x - 14, 468); ctx.moveTo(x, 438); ctx.lineTo(x + 14, 468); ctx.moveTo(x - 18, 412); ctx.lineTo(x + 18, 412); ctx.stroke();
-    ctx.save(); ctx.translate(x, 362); ctx.scale(look, 1); drawNarrFace(0, 0, 1.5); ctx.restore();
-    ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.fillText('POST-CREDITS · WORLD 1, LEVEL 1 · 5:12 AM', 28, 40);
-    if (t > 5.8) { ctx.globalAlpha = on * EASE_OUT(clamp((t - 5.8) / 0.3, 0, 1)); rr(ctx, W - 250, 26, 222, 34, 8); ctx.fillStyle = '#e0312f'; ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `800 14px ${FONT}`; ctx.fillText('● LIVE · ??? is streaming', W - 236, 43); ctx.globalAlpha = on; }
-    const cur = STING.filter(l => t > l[0] && t < 8.6).pop();
-    if (cur) { const nw = cur[1] === 'new'; ctx.textAlign = 'center'; ctx.font = `${nw ? 'italic ' : ''}700 28px ${FONT}`; ctx.fillStyle = nw ? '#b48cff' : '#f4f1ea'; ctx.fillText((nw ? '???: ' : 'narr8r: ') + cur[2].slice(0, Math.floor((t - cur[0]) * 34)), W / 2, 560); }
-    if (t > 8.6) { // the slam
-      const k = clamp((t - 8.6) / 0.22, 0, 1), sc = 1.8 - 0.8 * EASE_OUT(k); ctx.save(); ctx.translate(W / 2, 250); ctx.rotate(-0.05); ctx.scale(sc, sc); ctx.globalAlpha = on * k; ctx.textAlign = 'center';
-      ctx.font = `400 84px ${DISPLAY}`; ctx.fillStyle = '#f2c400'; ctx.fillText('TO BE CONTINUED…', 0, 0); ctx.font = `800 22px ${FONT}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText("narr8r's story · worlds 6–10", 0, 56); ctx.restore();
+    const on = clamp(t / 0.5, 0, 1), lit = t > STING_DOOR ? (t < STING_DOOR + 0.7 ? Math.floor(t * 16) % 2 : 1) : 0, op = EASE_IO(clamp((t - STING_OPEN) / 1.6, 0, 1)), dx = W / 2 + 250, fy = 470;
+    ctx.save(); ctx.globalAlpha = on; // the screen comes back on: the same tiles, nobody watching
+    ctx.fillStyle = '#16131f'; ctx.fillRect(VX0(), fy, VX1() - VX0(), VY1() - fy); ctx.fillStyle = '#2a2638'; for (let x = Math.floor(VX0() / 40) * 40; x < VX1(); x += 40) ctx.fillRect(x, fy, 38, 3);
+    if (lit) { // the door he did not build
+      const R = 210 + op * 520; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = on * (0.5 + 0.5 * op); const gl = ctx.createRadialGradient(dx, fy - 70, 10, dx, fy - 70, R); gl.addColorStop(0, 'rgba(180,140,255,0.75)'); gl.addColorStop(1, 'rgba(120,70,255,0)'); ctx.fillStyle = gl; ctx.fillRect(dx - R, fy - 70 - R, R * 2, R * 2); ctx.restore();
+      rr(ctx, dx - 44, fy - 146, 88, 146, 8); ctx.fillStyle = '#2b2142'; ctx.fill(); ctx.fillStyle = '#f3ecff'; ctx.fillRect(dx - 35, fy - 137, 70, 137); // the light behind it
+      ctx.fillStyle = '#140d24'; ctx.fillRect(dx - 35, fy - 137, 70 * (1 - op * 0.82), 137); if (op < 0.6) { ctx.fillStyle = '#b48cff'; ctx.beginPath(); ctx.arc(dx - 35 + 60 * (1 - op * 0.82), fy - 66, 4, 0, Math.PI * 2); ctx.fill(); }
+      if (op > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = on * op * 0.5; const b = ctx.createLinearGradient(dx, 0, dx - 560, 0); b.addColorStop(0, 'rgba(230,215,255,0.9)'); b.addColorStop(1, 'rgba(160,120,255,0)'); ctx.fillStyle = b; ctx.beginPath(); ctx.moveTo(dx + 35, fy - 2); ctx.lineTo(dx - 35, fy - 2); ctx.lineTo(dx - 560, fy + 120); ctx.lineTo(dx + 10, fy + 120); ctx.fill(); ctx.restore(); }
+      ctx.font = `400 38px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#d9c5ff'; ctx.fillText('WORLD 6', dx, fy - 176);
+    }
+    const x = W / 2 - 150 - op * 26 + (t > STING_DOOR && t < STING_DOOR + 0.35 ? Math.sin(t * 90) * 3 : 0); // he flinches at the door, then backs away from it
+    if (t > STING_DOOR) mood('shock', 0.3); ctx.save(); ctx.translate(x, fy - 64); ctx.scale(2, 2); drawNarrMini(0, 0, op > 0 && op < 1); ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `800 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.5)'; ctx.fillText('LATER THAT MORNING · WORLD 1, LEVEL 1 · 5:12 AM', 28, 40);
+    const v = t > 5.6 ? 1 : 0, pop = v ? 1 + 0.5 * (1 - EASE_OUT(clamp((t - 5.6) / 0.4, 0, 1))) : 1; ctx.save(); ctx.translate(W - 80, 42); ctx.scale(pop, pop); rr(ctx, -42, -17, 84, 34, 8); ctx.fillStyle = v ? '#7a3cff' : 'rgba(255,255,255,0.08)'; ctx.fill(); ctx.font = `800 16px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('👁 ' + v, 0, 1); ctx.restore();
+    const cur = STING.filter(l => t > l[0] && t < STING_SLAM).pop();
+    if (cur) {
+      const nw = cur[1] === 'new', n = Math.min(cur[2].length, Math.floor((t - cur[0]) * (nw ? 10 : 34))); if (stingCue.n !== n && n % 2 && n < cur[2].length) { if (nw) tone(90, 80, 0.08, 'sawtooth', 0.03); else tone(170 + Math.random() * 30, 150, 0.035, 'square', 0.018); } stingCue.n = n;
+      ctx.textAlign = 'center'; ctx.font = `${nw ? 'italic ' : ''}700 30px ${FONT}`; const cw = ctx.measureText((nw ? '???: ' : 'narr8r: ') + cur[2]).width + 48; rr(ctx, W / 2 - cw / 2, 544, cw, 54, 14); ctx.fillStyle = 'rgba(8,6,14,0.85)'; ctx.fill(); ctx.fillStyle = nw ? '#c9a9ff' : '#f4f1ea'; ctx.fillText((nw ? '???: ' : 'narr8r: ') + cur[2].slice(0, n), W / 2, 570);
+    }
+    if (t > STING_SLAM) { // the slam
+      const k = clamp((t - STING_SLAM) / 0.22, 0, 1), sc = 1.8 - 0.8 * EASE_OUT(k); ctx.fillStyle = `rgba(5,4,9,${0.9 * k})`; fillView(); ctx.save(); ctx.translate(W / 2, 320); ctx.rotate(-0.05); ctx.scale(sc, sc); ctx.globalAlpha = on * k; ctx.textAlign = 'center';
+      ctx.font = `400 96px ${DISPLAY}`; ctx.fillStyle = '#f2c400'; ctx.fillText('TO BE CONTINUED…', 0, 0); ctx.font = `800 22px ${FONT}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('WORLD 6 · loading… 1%', 0, 62); ctx.restore();
     }
     ctx.restore();
-    button(W - 170, VY1() - 70, 140, 44, 'SKIP ▶▶', () => { stingSkip = true; }, false);
+    button(W - 170, 636, 140, 44, 'SKIP ▶▶', () => { endAt = stateT; sfx.win(); }, false);
   }
-  function drawEnd() {
-    // the finale: confetti, the logo drops in, a gold banner slams, your rank stamps down, stats count up, and the credits
-    // roll down unc's stream chat
-    if (stateT > STING_AT && stateT < STING_AT + STING_LEN && !stingSkip) { drawSting(stateT - STING_AT); return; } // after the credits have rolled
-    const t = stateT, cx = W / 2 - 150, rk = rankOf(deaths);
-    if (t > endBurst) { endBurst += 0.7; const x = 140 + Math.random() * 720, y = 120 + Math.random() * 300; for (let i = 0; i < 40; i++) { const a = Math.random() * Math.PI * 2, v = 150 + Math.random() * 420; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: 1.2 + Math.random() * 0.6, max: 1.6, sz: 3 + Math.random() * 5, col: ['#f2c400', '#3ef2ff', '#ff5fa2', '#8cf542', '#ffffff', '#ffa6e8'][i % 6], g: 500 }); } if (endBurst < 6) sfx.pop(); }
-    ctx.fillStyle = 'rgba(5,4,12,0.55)'; fillView();
+  function drawEnd() { // the cliffhanger first, so nothing interrupts the victory screen: dawn, unc on his way home, your rank, a thank-you, and SHARE
+    if (endAt < 0) { if (stateT < STING_LEN) { drawSting(stateT); return; } endAt = stateT; sfx.win(); }
+    const t = stateT - endAt, cx = 480, tx = 570, rk = rankOf(deaths), dawn = painted('sky_dawn'), at = (d, l = 0.4) => EASE_OUT(clamp((t - d) / l, 0, 1));
+    ctx.fillStyle = '#1a1024'; fillView();
+    if (dawn) { const vw = VX1() - VX0(), vh = VY1() - VY0(), s2 = Math.max(vw / dawn.naturalWidth, vh / dawn.naturalHeight) * 1.04, w = dawn.naturalWidth * s2, h = dawn.naturalHeight * s2; ctx.drawImage(dawn, VX0() + (vw - w) / 2, VY0() + (vh - h) / 2, w, h); }
+    if (!REDUCE || t < 1) { ctx.save(); ctx.translate(cx, 190); ctx.rotate(clock * 0.06); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,226,150,${0.13 * at(0.2, 1)})`; for (let q = 0; q < 12; q++) { ctx.rotate(Math.PI / 6); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(1100, -90); ctx.lineTo(1100, 90); ctx.fill(); } ctx.restore(); } // sunrise rays
+    const sh = ctx.createLinearGradient(0, 0, 0, H); sh.addColorStop(0, 'rgba(40,10,30,0.12)'); sh.addColorStop(0.5, 'rgba(20,8,26,0.16)'); sh.addColorStop(1, 'rgba(10,5,18,0.72)'); ctx.fillStyle = sh; fillView();
+    if (t > endBurst) { endBurst += 0.7; const x = 140 + Math.random() * 720, y = 100 + Math.random() * 240; if (!REDUCE) for (let i = 0; i < 40; i++) { const a = Math.random() * Math.PI * 2, v = 150 + Math.random() * 420; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: 1.2 + Math.random() * 0.6, max: 1.6, sz: 3 + Math.random() * 5, col: ['#f2c400', '#3ef2ff', '#ff5fa2', '#8cf542', '#ffffff', '#ffa6e8'][i % 6], g: 520 }); } }
     drawParts();
-    const drop = ease(clamp(t / 0.6, 0, 1)), bounce = t > 0.6 ? Math.abs(Math.sin((t - 0.6) * 6)) * Math.max(0, 1 - (t - 0.6)) * 18 : 0;
-    drawLogo(cx, -140 + drop * 302 - bounce, 0.5);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (t > 0.9) { // the banner
-      const bt = clamp((t - 0.9) / 0.3, 0, 1), sc = 1.6 - 0.6 * ease(bt);
-      ctx.save(); ctx.translate(cx, 300); ctx.scale(sc, sc); ctx.globalAlpha = bt;
-      ctx.fillStyle = 'rgba(0,0,0,0.5)'; rr(ctx, -330, -36, 660, 72, 14); ctx.fill(); const bg = ctx.createLinearGradient(-330, 0, 330, 0); bg.addColorStop(0, '#c9a000'); bg.addColorStop(0.5, '#fff1b8'); bg.addColorStop(1, '#c9a000'); ctx.fillStyle = bg; rr(ctx, -326, -32, 652, 64, 12); ctx.fill();
-      ctx.font = `400 54px ${DISPLAY}`; ctx.fillStyle = '#3a2a00'; ctx.fillText('GAME COMPLETE · NO CAP', 0, 2); ctx.restore();
-      if (bt >= 1 && t < 1.3) shake = Math.max(shake, 0.3);
-    }
-    if (t > 1.4) { // the rank stamps down
-      const k = clamp((t - 1.4) / 0.2, 0, 1), sc = 2 - EASE_OUT(k);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    { const k = at(0, 0.5); ctx.save(); ctx.globalAlpha = k; ctx.translate(cx, 168 + (1 - k) * 40); ctx.scale(1.25 - 0.25 * k, 1.25 - 0.25 * k); ctx.font = `400 148px ${DISPLAY}`; ctx.lineWidth = 16; ctx.strokeStyle = '#140b1e'; ctx.strokeText('YOU ESCAPED', 0, 0); const g = ctx.createLinearGradient(0, -60, 0, 60); g.addColorStop(0, '#fff6cf'); g.addColorStop(0.55, '#ffd23f'); g.addColorStop(1, '#f08a24'); ctx.fillStyle = g; ctx.fillText('YOU ESCAPED', 0, 0); ctx.restore(); }
+    { const k = at(0, 0.5); ctx.save(); ctx.globalAlpha = k; ctx.font = `800 17px ${FONT}`; ctx.fillStyle = '#fff3d6'; ctx.fillText(`${BRAND.name.toUpperCase()}  ·  GAME COMPLETE  ·  NO CAP`, cx, 74); ctx.restore(); }
+    { const k = at(0.5, 0.5), um = painted('unc_tap'); if (um) { ctx.save(); ctx.globalAlpha = k; drawUnc(um, 116 - (1 - k) * 80, 704, 2.35); ctx.restore(); } } // the player, human again, phone in hand
+    if (t > 2.6) { const k = at(2.6, 0.25); ctx.save(); ctx.globalAlpha = k; ctx.translate(122, 332); ctx.scale(0.8 + 0.2 * k, 0.8 + 0.2 * k); ctx.font = `700 16px ${FONT}`; const q = 'home by breakfast, mom.', w = ctx.measureText(q).width + 24; rr(ctx, -w / 2, -18, w, 36, 12); ctx.fillStyle = '#fff6e8'; ctx.fill(); ctx.beginPath(); ctx.moveTo(-34, 16); ctx.lineTo(-22, 32); ctx.lineTo(-14, 16); ctx.fill(); ctx.fillStyle = '#241830'; ctx.fillText(q, 0, 1); ctx.restore(); }
+    if (t > 0.9) { // the rank stamps down
+      const k = clamp((t - 0.9) / 0.2, 0, 1), sc = 2 - EASE_OUT(k);
       if (k >= 1 && !endStamped) { endStamped = true; sfx.stamp(); buzz(40); if (!REDUCE) shake = Math.max(shake, 0.4); }
-      ctx.save(); ctx.translate(cx, 384); ctx.rotate(-0.04); ctx.scale(sc, sc); ctx.globalAlpha = k;
-      ctx.font = `400 50px ${DISPLAY}`; const tw = ctx.measureText(rk[1]).width + 150; rr(ctx, -tw / 2, -32, tw, 64, 10); ctx.strokeStyle = rk[2]; ctx.lineWidth = 4; ctx.stroke(); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
-      ctx.font = `800 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.7)'; ctx.textAlign = 'left'; ctx.fillText('RANK', -tw / 2 + 22, 1); ctx.textAlign = 'center';
-      ctx.font = `400 50px ${DISPLAY}`; ctx.fillStyle = rk[2]; ctx.fillText(rk[1], 36, 3); ctx.restore();
+      ctx.save(); ctx.translate(tx + 30, 300); ctx.rotate(-0.03); ctx.scale(sc, sc); ctx.globalAlpha = k;
+      ctx.font = `400 52px ${DISPLAY}`; const tw = ctx.measureText(rk[1]).width + 140; rr(ctx, -tw / 2, -34, tw, 68, 10); ctx.fillStyle = 'rgba(10,6,16,0.78)'; ctx.fill(); ctx.strokeStyle = rk[2]; ctx.lineWidth = 4; ctx.stroke();
+      ctx.font = `800 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.75)'; ctx.textAlign = 'left'; ctx.fillText('RANK', -tw / 2 + 22, 1); ctx.textAlign = 'center';
+      ctx.font = `400 52px ${DISPLAY}`; ctx.fillStyle = rk[2]; ctx.fillText(rk[1], 32, 3); ctx.restore();
     }
-    if (t > 1.9) {
-      const k = ease(clamp((t - 1.9) / 1.2, 0, 1)), d = Math.round(deaths * k);
-      ctx.font = `400 38px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; textSk(`${LEVELS.length} LEVELS  ·  ☠ ${d} DEATHS  ·  AURA ${Math.round(auraShown)}`, cx, 452);
-      ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.75)';
-      ctx.fillText(deaths <= 200 ? 'the traps are filing a complaint. screenshot it.' : deaths <= 600 ? 'a normal amount of suffering. frame it.' : 'that many deaths and still here. legend behaviour.', cx, 488);
+    if (t > 1.4) { // three numbers count up
+      ctx.save(); ctx.globalAlpha = at(1.4); rr(ctx, tx - 340, 346, 680, 76, 16); ctx.fillStyle = 'rgba(14,8,22,0.72)'; ctx.fill(); ctx.restore();
+      const k = ease(clamp((t - 1.4) / 1.2, 0, 1)); [[LEVELS.length, 'LEVELS'], [deaths, 'DEATHS'], [Math.round(auraShown), 'AURA']].forEach(([n, lb], q) => { const x = tx - 220 + q * 220; ctx.save(); ctx.globalAlpha = at(1.4 + q * 0.12); ctx.font = `400 50px ${DISPLAY}`; ctx.fillStyle = '#fff6e8'; ctx.fillText(Math.round(n * k).toLocaleString('en-US'), x, 376); ctx.font = `800 13px ${FONT}`; ctx.fillStyle = 'rgba(255,240,220,0.75)'; ctx.fillText(lb, x, 408); ctx.restore(); });
     }
-    const b = narrBox(); drawBubble(b.x, b.y, b.w, b.h);
-    if (t > 0.6) { // credits, as unc's stream chat
-      const x = W - 300, y = 108, w = 280, h = 500, u = clamp((t - 0.6) / 0.4, 0, 1);
+    if (t > 1.9) { // thank you
+      const k = at(1.9, 0.5), y = 434 + (1 - k) * 24; ctx.save(); ctx.globalAlpha = k; rr(ctx, tx - 340, y, 680, 146, 18); ctx.fillStyle = 'rgba(14,8,22,0.82)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,210,63,0.55)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.font = `400 46px ${DISPLAY}`; ctx.fillStyle = '#ffd23f'; ctx.fillText('THANK YOU FOR PLAYING', tx, y + 36); ctx.font = `700 20px ${FONT}`; ctx.fillStyle = '#f7f1e6'; ctx.fillText(`You trusted a liar for ${LEVELS.length} levels and still found the real door.`, tx, y + 76); ctx.fillText('He ran out of traps before you ran out of tries.', tx, y + 103);
+      ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(247,241,230,0.7)'; ctx.fillText('with love (and a lot of spikes), almmatix', tx, y + 128); ctx.restore();
+    }
+    if (t > 0.6 && !shareShot) { // credits, as unc's stream chat
+      const x = W - 300, y = 84, w = 280, h = 340, u = clamp((t - 0.6) / 0.4, 0, 1);
+      drawLogo(x + w / 2, 556, 0.5); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.save(); ctx.globalAlpha = u; rr(ctx, x, y, w, h, 14); ctx.fillStyle = 'rgba(14,12,22,0.9)'; ctx.fill(); ctx.fillStyle = 'rgba(145,70,255,0.9)'; ctx.fillRect(x, y + 12, 3, h - 24);
       ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText('STREAM CHAT · unc_irl', x + 16, y + 22); ctx.textAlign = 'right'; ctx.fillText('👁 1.2M', x + w - 14, y + 22);
       let cy = y + 54;
-      CREDITS.forEach(([n, m, col], q) => { const at = 1.2 + q * 0.9; if (t < at) return; const a = clamp((t - at) / 0.25, 0, 1); ctx.globalAlpha = u * a; ctx.textAlign = 'left';
-        const lines = wrap(`${n}: ${m}`, w - 36); lines.forEach((ln, k2) => { const ly = cy + k2 * 21 + (1 - a) * 8; if (k2 === 0) { ctx.font = `800 15px ${FONT}`; ctx.fillStyle = col; ctx.fillText(n + ':', x + 16, ly); const nw = ctx.measureText(n + ': ').width; ctx.font = `600 15px ${FONT}`; ctx.fillStyle = '#ecebf2'; ctx.fillText(ln.slice(n.length + 2), x + 16 + nw, ly); } else { ctx.font = `600 15px ${FONT}`; ctx.fillStyle = '#ecebf2'; ctx.fillText(ln, x + 16, ly); } });
+      CREDITS.forEach(([n, m, col], q) => { const a0 = 1.2 + q * 0.9; if (t < a0) return; const a = clamp((t - a0) / 0.25, 0, 1); ctx.globalAlpha = u * a; ctx.textAlign = 'left';
+        ctx.font = `600 15px ${FONT}`; const lines = wrap(`${n}: ${m}`, w - 44); lines.forEach((ln, k2) => { const ly = cy + k2 * 21 + (1 - a) * 8; if (k2 === 0) { ctx.font = `800 15px ${FONT}`; ctx.fillStyle = col; ctx.fillText(n + ':', x + 16, ly); const nw = ctx.measureText(n + ': ').width; ctx.font = `600 15px ${FONT}`; ctx.fillStyle = '#ecebf2'; ctx.fillText(ln.slice(n.length + 2), x + 16 + nw, ly); } else { ctx.font = `600 15px ${FONT}`; ctx.fillStyle = '#ecebf2'; ctx.fillText(ln, x + 16, ly); } });
         cy += lines.length * 21 + 12; });
       ctx.restore();
     }
-    if (t > STING_AT + STING_LEN || stingSkip) { ctx.font = `800 16px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(242,196,0,0.85)'; ctx.fillText("TO BE CONTINUED · narr8r's story · worlds 6–10 👀", cx, 622); }
-    if (t > 2.8) {
-      const text = `I finished ${BRAND.name} in ${deaths} deaths 💀 Rank: ${rk[1]}. All ${LEVELS.length} levels. You won't.`;
-      button(cx - 350, 540, 340, 60, 'BRAG', () => shareCard(text), true);
-      button(cx + 10, 540, 340, 60, 'TITLE', () => { deaths = 0; store.set('deaths', 0); once.clear(); state = 'title'; stateT = 0; }, false);
+    if (shareShot) { drawLogo(W - 168, 190, 0.5); ctx.textAlign = 'center'; ctx.font = `400 44px ${DISPLAY}`; ctx.fillStyle = '#fff6e8'; ctx.fillText('YOUR TURN.', W - 168, 330); ctx.font = `italic 700 18px ${FONT}`; ctx.fillStyle = 'rgba(255,246,232,0.85)'; ctx.fillText('the narrator lies.', W - 168, 374); ctx.fillText('the floor lies. jump anyway.', W - 168, 400); return; }
+    if (t > 2.4) {
+      button(tx - 340, 602, 400, 64, 'SHARE MY ESCAPE', () => shareCard(`I escaped ${BRAND.name} 💀 ${LEVELS.length} levels, ${deaths} deaths, rank: ${rk[1]}. He ran out of traps before I ran out of tries. Your turn.`), true);
+      button(tx + 72, 602, 268, 64, 'TITLE', () => { deaths = 0; store.set('deaths', 0); once.clear(); state = 'title'; stateT = 0; }, false);
+      ctx.textAlign = 'center'; ctx.font = `800 15px ${FONT}`; ctx.fillStyle = `rgba(225,208,255,${0.82 + 0.18 * Math.sin(clock * 3)})`; ctx.fillText('TO BE CONTINUED · a sixth door just opened', tx, 694);
     }
   }
   // share the screen itself as an image where the platform can (browser share sheet); otherwise the text
@@ -5217,9 +5223,19 @@
     else if (navigator.share) navigator.share({ text }).catch(() => {});
     else { try { navigator.clipboard.writeText(text); toast(copied); } catch (e) { toast(text); } }
   }
-  function shareCard(text) {
-    const fallback = () => shareText(text);
-    try { cvs.toBlob(b => { try { const f = b && new File([b], 'trust-issues.png', { type: 'image/png' }); if (f && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text }).catch(() => {}); else fallback(); } catch (e) { fallback(); } }, 'image/png'); } catch (e) { fallback(); }
+  function shareCard(text) { // the victory screen as a picture, without its buttons
+    const fallback = () => shareText(text), C = window.Capacitor, P = C && C.isNativePlatform && C.isNativePlatform() ? C.Plugins : null;
+    try {
+      shareShot = true; try { render(); } finally { shareShot = false; }
+      cvs.toBlob(b => {
+        if (!b) return fallback();
+        if (P && P.Filesystem && P.Share) { // the app: Android's WebView cannot share files itself, so the picture goes through the cache folder
+          const r = new FileReader(); r.onerror = fallback; r.onload = () => P.Filesystem.writeFile({ path: 'trust-issues.png', data: String(r.result).split(',')[1], directory: 'CACHE' }).then(f => P.Share.share({ text, files: [f.uri], dialogTitle: 'Share' }).catch(() => {}), fallback); r.readAsDataURL(b); return;
+        }
+        const f = new File([b], 'trust-issues.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text }).catch(() => {}); else fallback();
+      }, 'image/png');
+    } catch (e) { fallback(); }
   }
 
   // Touch controls: a left/right pad bottom-left, a big jump pad bottom-right. Zones are much larger than the drawn pads.
@@ -5360,7 +5376,7 @@
     winNow: () => win({ x: p.x + p.w / 2, y: p.y }),
     get saves() { return saves; }, useSave, // tests: the sponsor saves of this world run
     kill: reason => die(reason), get cheat() { return cheat; }, get cam() { return { x: camX, y: camY, z: zm }; }, get starUsed() { return starUsed; }, toTitle, // tests: die of a given cause (death animations) // tests: clear the current level from where the hero stands
-    endNow: () => { state = 'end'; stateT = 0; fade = 1; endBurst = 0; say('You beat it. All of it. I have nothing. Go outside.'); },
+    endNow: (sting = false) => { state = 'end'; stateT = 0; fade = 1; endBurst = 0; endStamped = false; endAt = sting ? -1 : 0; stingCue = {}; },
     get hero() { return { x: p.x, y: p.y, tx: Math.floor((p.x + p.w / 2) / T), ty: Math.floor((p.y + p.h / 2) / T) }; },
   };
 
