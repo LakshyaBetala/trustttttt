@@ -7,6 +7,7 @@
   <title>Trust Issues</title>
   <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
   <link rel="apple-touch-icon" href="icon.png">
+  <link rel="preload" href="tex/paint/sky_w1.webp" as="image" type="image/webp">
   <link rel="preload" href="fonts/BebasNeue-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fonts/BarlowSemiCondensed-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
   <style>
@@ -18,7 +19,9 @@
     canvas { display: block; position: fixed; inset: 0; }
     /* boot cover: first paint is instant and on-brand; game.js removes it once fonts are in */
     #boot { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-      background: linear-gradient(rgba(21,22,28,.45), rgba(21,22,28,.45)), url(tex/bg_w1.jpg) center / cover, linear-gradient(#1a1f2e 0 22%, #4a4660 22% 38%, #8a6a6e 38% 54%, #c98a62 54% 70%, #f2a45c 70%); color: #f4f1ea; transition: opacity .4s ease; } /* the World 1 dusk, flat bands if the picture is missing */
+      background: linear-gradient(rgba(26,12,46,.42), rgba(26,12,46,.12) 45%, rgba(26,12,46,.5)), url(tex/paint/row_w1.webp) center bottom / auto 30% repeat-x, url(tex/paint/sky_w1.webp) 72% 40% / cover,
+        linear-gradient(#2b1d4f 0 30%, #6b3f6e 30% 52%, #c9705a 52% 70%, #3a2a55 70%); color: #f4f1ea; transition: opacity .4s ease; } /* the painted World 1 dusk the game opens on: sky, then the rooftop row; flat bands if the pictures are missing */
+    @media (orientation: portrait) { #boot { background-size: auto, auto 22%, cover, auto; } }
     #boot.done { opacity: 0; pointer-events: none; }
     #boot .tag { font: 800 12px/1 "Barlow SC", sans-serif; letter-spacing: .3em; color: #fff; background: #e0312f; border: 3px solid #15161c; border-radius: 6px; padding: 5px 9px 5px 12px; }
     #boot svg { width: 72px; height: 72px; animation: bob 1.6s ease-in-out infinite; filter: drop-shadow(0 5px 0 #15161c); }
