@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Trust Issues · the rage platformer where the narrator lies</title>
-  <meta name="description" content="A free rage platformer. The narrator lies, the floor lies, the exit lies. Play it in your browser, build a trap level and send it to a friend.">
+  <meta name="description" content="A free rage platformer hosted by a streamer who wants you to fail. The narrator lies, the floor lies, the exit lies. Play in your browser, build a trap level and send it to a friend.">
   <link rel="canonical" href="https://playtrustissues.com/">
-  <meta name="theme-color" content="#120d22">
+  <meta name="theme-color" content="#0e0a1c">
   <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
   <meta property="og:type" content="website">
@@ -18,114 +18,128 @@
   <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/play/fonts/BebasNeue-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="/style.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Trust Issues","url":"https://playtrustissues.com/","image":"https://playtrustissues.com/img/og.png","description":"A free rage platformer where the narrator lies.","genre":["Platformer","Rage game"],"gamePlatform":["Web browser","Android"],"playMode":"SinglePlayer","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <link rel="preload" href="/play/tex/paint/sky_w1.webp" as="image" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:ital,wght@0,400;0,500;0,600;0,800;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/home.css?v=1">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"Trust Issues","url":"https://playtrustissues.com/","image":"https://playtrustissues.com/img/og.png","description":"A free rage platformer where the narrator lies.","genre":["Platformer","Rage game"],"gamePlatform":["Web browser","Android"],"playMode":"SinglePlayer","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Trust Issues free?","acceptedAnswer":{"@type":"Answer","text":"Yes. All five worlds are free to play. Nothing has to be bought to finish the game."}},{"@type":"Question","name":"How do I get skins?","acceptedAnswer":{"@type":"Answer","text":"With aura, the in-game currency. You earn it by clearing levels and worlds for the first time, finishing achievements, keeping a daily streak, playing friends' levels and watching up to three short ads a day."}}]}]}</script>
 </head>
 <body>
-  <header class="bar">
-    <div class="wrap">
-      <a class="brand" href="/" aria-label="Trust Issues home"><img src="/img/logo.png" alt="Trust Issues" width="97" height="46"></a>
-      <nav aria-label="Main">
-        <a href="#lies">The game</a>
-        <a href="#build">Make a level</a>
-        <a href="#creators">Creators</a>
-        <a href="/press/">Press</a>
-        <a class="btn btn-go btn-sm keep" href="/play/">Play free</a>
-      </nav>
-    </div>
-  </header>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar" id="bar">
+  <a class="brand" href="/" aria-label="Trust Issues home"><img src="/img/logo.png" alt="" width="97" height="46"></a>
+  <nav class="links" aria-label="Main"><a href="#lies">The lies</a><a href="#worlds">Worlds</a><a href="#build">Make a level</a><a href="#faq">Questions</a><a href="/press/">Press</a></nav>
+  <a class="btn btn-go btn-sm" href="/play/">Play free</a>
+</header>
 
-  <main>
-    <div class="hero">
-      <div class="wrap">
-        <div>
-          <h1 style="margin:0"><img class="logo" src="/img/logo.png" alt="Trust Issues" width="1212" height="574" fetchpriority="high"></h1>
-          <p class="tag">the narrator lies. the floor lies. jump anyway.</p>
-          <div class="cta">
-            <a class="btn btn-go" href="/play/">▶ Play free in your browser</a>
-            <a class="btn btn-ghost" href="#build">Open a friend's level</a>
-          </div>
-          <p class="small">No sign-up, no download. Works on PC, Mac and phones (turn the phone sideways). Android app coming soon to Google Play.</p>
-        </div>
-        <figure class="screen stream">
-          <video class="feed" autoplay muted loop playsinline preload="metadata" poster="/media/gameplay.jpg" width="960" height="540" aria-label="Gameplay: the hero runs into hidden spikes, the stamp says SPIKED, the narrator calls it a skill issue, the world restarts."><source src="/media/gameplay.mp4" type="video/mp4"></video>
+<main id="main">
+  <!-- the first screen is a stream: the painted World 1 dusk, the game on air, the host on camera, chat rooting against you -->
+  <section class="hero" aria-labelledby="h1">
+    <div class="hero-sky" aria-hidden="true"></div>
+    <div class="hero-in">
+      <div class="hero-copy">
+        <p class="onair"><span class="dot" aria-hidden="true"></span>LIVE · <b id="viewers">1,284</b> watching you fail</p>
+        <h1 id="h1"><span class="h1a">The narrator</span> <span class="h1b">lies.</span></h1>
+        <p class="tagline">The floor lies. The exit lies. <b>Jump anyway.</b></p>
+        <p class="lede">A short, mean platformer hosted by a streamer who wants you to lose, and who turns out to be the final boss. Free in your browser, on PC, Mac and phones.</p>
+        <div class="cta"><a class="btn btn-go btn-lg" href="/play/"><span aria-hidden="true">▶</span> Play free</a><a class="btn btn-ghost" href="#build">Open a friend's level</a></div>
+        <p class="fine">No sign-up, no download. On a phone, turn it sideways.</p>
+      </div>
+      <figure class="stream" aria-label="Gameplay with the streamer on camera and his chat">
+        <div class="stream-top" aria-hidden="true"><span class="rec">● LIVE</span><span class="who">lowkey_narr8r · Trust Issues</span><span class="time" id="uptime">00:47:12</span></div>
+        <div class="stream-body">
+          <video class="feed" autoplay muted loop playsinline preload="metadata" poster="/media/gameplay.jpg" width="960" height="540" aria-label="Gameplay: the hero runs into hidden spikes, the stamp says SPIKED, the narrator calls it a skill issue, and the world restarts."><source src="/media/gameplay.mp4" type="video/mp4"></video>
           <div class="cam" aria-hidden="true"><video autoplay muted loop playsinline preload="metadata" width="320" height="240"><source src="/media/narrator.mp4" type="video/mp4"></video><span>lowkey_narr8r</span></div>
-          <span class="live">● LIVE</span>
-        </figure>
-      </div>
+        </div>
+        <ol class="chat" id="chat" aria-hidden="true"></ol>
+      </figure>
     </div>
+    <div class="tape" aria-hidden="true"><div class="tape-in"><span>The floor lies</span><span>The exit lies</span><span>The button lies</span><span>The narrator lies</span><span>Jump anyway</span><span>The floor lies</span><span>The exit lies</span><span>The button lies</span><span>The narrator lies</span><span>Jump anyway</span></div></div>
+  </section>
 
-    <section id="lies">
-      <div class="wrap">
-        <h2>Three things you should <span class="strike">trust</span> not trust</h2>
-        <p class="lead">A short, mean platformer hosted by a streamer who is rooting against you, and who becomes the final boss. Every level is the same every time, so every death is something you can learn.</p>
-        <div class="lies">
-          <div>
-            <img src="/img/shot-w1.webp" alt="" width="1280" height="720" loading="lazy">
-            <h3>The narrator</h3>
-            <p>He gives advice. The advice is a trap. He roasts every death, and he knows which spike got you twice.</p>
-          </div>
-          <div>
-            <img src="/img/shot-w4.webp" alt="" width="1280" height="720" loading="lazy">
-            <h3>The floor</h3>
-            <p>Floors fall, saws wake up, spikes appear where there were none. Surprising the first time, fair the second.</p>
-          </div>
-          <div>
-            <img src="/img/shot-boss.webp" alt="" width="1280" height="720" loading="lazy">
-            <h3>The ending</h3>
-            <p>Five worlds, one boss, and a world restart if you run out of luck. Most people do not finish. That is the point.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="build">
-      <div class="wrap">
-        <h2>Build a trap. Send it to a friend.</h2>
-        <p class="lead">Every level you make becomes a link. Your friend taps it and plays your level straight away, in the app or right here in the browser.</p>
-        <ol class="steps">
-          <li><b>Create a level</b> in the game: pick the traps, place them, test it yourself.</li>
-          <li><b>Share it.</b> You get a link like the one below. Send it anywhere.</li>
-          <li><b>They open it</b> and die to your trap. Got a code instead? Paste it in <b>FRIEND'S CODE</b>.</li>
-        </ol>
-        <span class="link-chip">playtrustissues.com/play/?c=TI1.your-level</span>
-      </div>
-    </section>
-
-    <section id="creators">
-      <div class="wrap creator">
-        <div>
-          <h2>Streaming it? Get your own trap.</h2>
-          <p class="lead">Get a custom trap level with your name on it, plus a link your chat can open in one click. Small channels welcome. Especially small channels.</p>
-          <a class="btn btn-go" href="mailto:support@playtrustissues.com?subject=Creator%20level">Ask for a creator level</a>
-        </div>
-        <div>
-          <div class="tape" aria-hidden="true"></div>
-          <img src="/img/shot-creator.webp" alt="A creator level: the narrator says made for YOU. the first door is real. trust me bro." width="1280" height="720" loading="lazy" style="border-radius:12px;border:1px solid var(--line)">
-        </div>
-      </div>
-    </section>
-
-    <section id="faq">
-      <div class="wrap">
-        <h2>Questions</h2>
-        <details><summary>Is it free?</summary><p>Yes, all five worlds. Ads are mostly your choice: watch one for a save or bonus aura. There is a short break between some worlds, never in World 1. Aura packs and No Ads are optional and change nothing about how hard it is.</p></details>
-        <details><summary>Where is my progress saved?</summary><p>On your device, in your browser or the app. There is no account. Clearing your browser data clears your save.</p></details>
-        <details><summary>Does it work on my phone?</summary><p>Yes. Open this page, tap Play and turn your phone sideways. On Android, level links open the app once it is out.</p></details>
-        <details><summary>Is it hard?</summary><p>Yes. Fair, but yes. The narrator will tell you it is easy. Do not believe him.</p></details>
-      </div>
-    </section>
-  </main>
-
-  <footer>
+  <!-- the signature: take his advice and watch it go wrong -->
+  <section class="lies" id="lies" aria-labelledby="lies-h">
     <div class="wrap">
-      <img src="/img/logo.png" alt="Trust Issues" width="72" height="34">
-      <a href="/play/">Play</a>
-      <a href="/press/">Press kit</a>
-      <a href="/privacy/">Privacy</a>
-      <a href="mailto:support@playtrustissues.com">support@playtrustissues.com</a>
-      <span>© 2026 Trust Issues</span>
+      <header class="sec-h"><p class="kick">Three tips from your host</p><h2 id="lies-h">Go on. <span>Trust him.</span></h2><p class="sub">Every level is the same every time, so every death is something you can learn. The first time, though, he gets you.</p></header>
+      <div class="cards">
+        <article class="lie">
+          <div class="lie-pic"><img src="/img/shot-w1.webp" alt="World 1: rooftops at dusk, a floor that looks solid" width="1280" height="720" loading="lazy" decoding="async"><span class="stamp" aria-hidden="true">FELL</span></div>
+          <p class="said">“the floor is solid. walk.”</p>
+          <button class="btn btn-trust" type="button" aria-pressed="false">Trust him</button>
+          <p class="truth" aria-live="polite" data-truth="It was not. Floors fall, saws wake, spikes appear where there were none. Surprising the first time, fair the second."></p>
+        </article>
+        <article class="lie">
+          <div class="lie-pic"><img src="/img/shot-w4.webp" alt="World 4: everything on fire, a door marked exit" width="1280" height="720" loading="lazy" decoding="async"><span class="stamp" aria-hidden="true">FAKE EXIT</span></div>
+          <p class="said">“that's the exit. go.”</p>
+          <button class="btn btn-trust" type="button" aria-pressed="false">Trust him</button>
+          <p class="truth" aria-live="polite" data-truth="It was a door with teeth. The real way out is somewhere he did not point. He knows which spike got you twice, and he will mention it."></p>
+        </article>
+        <article class="lie">
+          <div class="lie-pic"><img src="/img/shot-boss.webp" alt="World 5: the streamer's own room, the final boss" width="1280" height="720" loading="lazy" decoding="async"><span class="stamp" aria-hidden="true">BOSSED</span></div>
+          <p class="said">“i'm just the host. relax.”</p>
+          <button class="btn btn-trust" type="button" aria-pressed="false">Trust him</button>
+          <p class="truth" aria-live="polite" data-truth="He is the final boss. Five worlds, then him, then the twist. Most people do not finish. That is the point."></p>
+        </article>
+      </div>
     </div>
-  </footer>
+  </section>
+
+  <!-- five painted worlds, one per panel: open one on hover, focus or tap -->
+  <section class="worlds" id="worlds" aria-labelledby="worlds-h">
+    <div class="wrap"><header class="sec-h"><p class="kick">Five worlds · 86 levels</p><h2 id="worlds-h">One streamer. <span>Five ways to lose.</span></h2></header></div>
+    <ol class="rail wrap">
+      <li class="w is-open" style="--sky:url(/play/tex/paint/sky_w1.webp)"><button type="button" aria-expanded="true"><span class="wn">01</span><span class="wt">Warm-up</span></button><p>Rooftops at dusk. It teaches you to jump, then lies about how jumping works.</p></li>
+      <li class="w" style="--sky:url(/play/tex/paint/sky_w2.webp)"><button type="button" aria-expanded="false"><span class="wn">02</span><span class="wt">Touch grass</span></button><p>The park at night. Wrecking balls, sawblades, and a host who has turned into a gym bro.</p></li>
+      <li class="w" style="--sky:url(/play/tex/paint/sky_w3.webp)"><button type="button" aria-expanded="false"><span class="wn">03</span><span class="wt">Group chat</span></button><p>Notification hell. The narrator is a group chat that will not stop pinging you.</p></li>
+      <li class="w" style="--sky:url(/play/tex/paint/sky_w4.webp)"><button type="button" aria-expanded="false"><span class="wn">04</span><span class="wt">Cooked</span></button><p>Everything is on fire. Gravity flips, the lights go out, and he lies about which way is up.</p></li>
+      <li class="w" style="--sky:url(/play/tex/paint/sky_w5.webp)"><button type="button" aria-expanded="false"><span class="wn">05</span><span class="wt">Final boss</span></button><p>His own room, his own ring light. The host fights back, gets scared of you, then comes for you in person.</p></li>
+    </ol>
+  </section>
+
+  <section class="build" id="build" aria-labelledby="build-h">
+    <div class="wrap build-in">
+      <div>
+        <header class="sec-h"><p class="kick">Level maker</p><h2 id="build-h">Build a trap. <span>Send it to a friend.</span></h2></header>
+        <ol class="steps">
+          <li><b>Make it.</b> Pick the traps, place them, and beat it yourself first.</li>
+          <li><b>Share it.</b> Every level becomes a link. Send it anywhere.</li>
+          <li><b>Watch them fall for it.</b> They tap the link and play straight away, in the app or right here. Got a code instead? Paste it in <b>FRIEND'S CODE</b>.</li>
+        </ol>
+        <p class="chip-link"><span>playtrustissues.com/play/?c=</span>TI1.your-level</p>
+        <p class="creator">Streaming it? <a href="mailto:support@playtrustissues.com?subject=Creator%20level">Ask for a creator level</a> with your name on it and a link your chat can open. Small channels especially.</p>
+      </div>
+      <figure class="build-pic"><img src="/img/shot-creator.webp" alt="A creator level: the narrator says made for YOU. the first door is real. trust me bro." width="1280" height="720" loading="lazy" decoding="async"></figure>
+    </div>
+  </section>
+
+  <!-- the small print, kept small: what it costs and how skins work, straight answers -->
+  <section class="faq" id="faq" aria-labelledby="faq-h">
+    <div class="wrap faq-in">
+      <header class="sec-h"><p class="kick">The small print</p><h2 id="faq-h">Questions, <span>answered straight.</span></h2><p class="sub">Unlike some people.</p></header>
+      <div class="qa">
+        <details><summary>Is it free?</summary><p>Yes. All five worlds, every level, the level maker and friends' levels. Nothing has to be bought to finish the game.</p></details>
+        <details><summary>How do I get skins?</summary><p>With <b>aura</b>, the in-game currency. You earn it by clearing levels and worlds for the first time, finishing achievements, keeping a daily streak, playing friends' levels, and from up to three short ads a day. Skins cost from 20 aura (NPC) to 2,000 (Menace). Most are looks; a few carry a small perk, like an extra life on GOAT. The levels are the same for everyone.</p></details>
+        <details><summary>What does it cost, if I want to pay?</summary><p>Only if you want to. Aura packs run from ₹29 / $0.99 for 120 aura to ₹899 / $24.99 for 5,000. <b>No Ads</b> is ₹99 / $2.99, once: no break ads, and saves without watching one. Now and then an offer bundles a skin with aura for less.</p></details>
+        <details><summary>How do I buy?</summary><p>Only from the shop inside the game: through Google Play in the Android app, and by UPI or card on the web. Prices are set and checked by our server, never by the page.</p></details>
+        <details><summary>What are the ads for?</summary><p>Mostly your choice: watch one to save a run instead of restarting the world, or to double a world's aura. There is a short break between some worlds, never in World 1.</p></details>
+        <details><summary>Where is my progress saved?</summary><p>On your device, in your browser or the app. There is no account, so clearing your browser data clears your save.</p></details>
+        <details><summary>Does it work on my phone?</summary><p>Yes. Tap Play and turn the phone sideways.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="last" aria-labelledby="last-h">
+    <div class="wrap"><h2 id="last-h">He says you will quit. <span>Prove him wrong.</span></h2><a class="btn btn-go btn-lg" href="/play/"><span aria-hidden="true">▶</span> Play free</a></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <img src="/img/logo.png" alt="Trust Issues" width="72" height="34" loading="lazy">
+    <nav aria-label="Footer"><a href="/play/">Play</a><a href="/press/">Press kit</a><a href="/privacy/">Privacy</a><a href="mailto:support@playtrustissues.com">support@playtrustissues.com</a></nav>
+    <span>© 2026 Trust Issues</span>
+  </div>
+</footer>
+<script src="/home.js?v=1" defer></script>
 </body>
 </html>
