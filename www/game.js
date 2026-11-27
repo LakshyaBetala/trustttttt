@@ -902,6 +902,8 @@
     boss: ['caught. by me. personally.', 'that was not a trap. that was me.', 'i am the level. the level got you.'],
     bubble: ['words hurt. literally.', 'you got talked down to. physically.', 'that was a strongly worded message.'],
     pit: ['gravity remains undefeated.', 'the hole was right there. in the open. labelled.', 'you walked off like it was a choice. it was.'],
+    fire: ['the vent smoked first. you read it as decor.', 'medium rare. the smoke was the warning.', 'a flame on a timer. a timer, unc.'],
+    echo: ['you stopped. you caught up with you.', 'killed by your own past. relatable.', 'your shadow had one job. you gave it the chance.'],
     lava: ['lava is not a vibe. it is a temperature.', 'crispy. extra crispy.', 'you tested the lava. the lava passed.'],
     spikes: ['the spikes were not hiding. you were just not looking.', 'pointy things point. that is the whole bit.', 'spikes: stationary. you: not.'],
     saw: ['the saw has a schedule. you did not read it.', 'circular. predictable. still got you.', 'saw said hi. you said bye.'],
@@ -938,7 +940,7 @@
     1000: 'one thousand. i was wrong about you. do not tell chat i said that.',
   };
   const causeCount = {}; let lastCause = 'skill';
-  const CAUSE_NAME = { bubble: 'words', boss: 'him. personally.', pit: 'fell in a hole', lava: 'lava', spikes: 'spikes', saw: 'the saw', ball: 'wrecking ball', cannon: 'cannonball', laser: 'the laser', riser: 'acid', cam: 'security camera', drop: 'icicle', crusher: 'crusher', block: 'a popup', fake: 'a fake exit', skill: 'skill issue' };
+  const CAUSE_NAME = { fire: 'fire vent', echo: 'your own shadow', bubble: 'words', boss: 'him. personally.', pit: 'fell in a hole', lava: 'lava', spikes: 'spikes', saw: 'the saw', ball: 'wrecking ball', cannon: 'cannonball', laser: 'the laser', riser: 'acid', cam: 'security camera', drop: 'icicle', crusher: 'crusher', block: 'a popup', fake: 'a fake exit', skill: 'skill issue' };
   const TAUNTS = [
     'that was an unc moment. respectfully.', 'caught in 4k. chat clipped it already.', "it's giving lag. it was not lag.", 'cooked. medium rare.', 'bro thought he was him.',
     'the level said "bet".', 'npc behaviour, respectfully.', 'lowkey tragic. highkey funny.', 'delulu was the solulu. until it wasn\'t.', 'main character? nah. side quest.',
@@ -1615,6 +1617,14 @@
         else { x.fillStyle = 'rgba(21,22,28,0.3)'; x.fillRect(X0 + a, Y + T - 5, X1 - X0 - a - b, 5); }
         tx = e; }
     }
+    if (hairline.size) { // hairline cracks: short, thin, low contrast. There if you look, gone if you run
+      x.save(); x.lineCap = 'round'; x.lineJoin = 'round';
+      for (const key of hairline) { const tx = key % COLS, ty = (key - tx) / COLS; if (rect && (tx < ax || tx > bx || ty < ay || ty > by)) continue; if (!isS(tx, ty) || crumbles.has(key)) continue;
+        const segs = crackPath(hash(tx, ty, 7)).slice(0, 6);
+        for (const [w, col, off] of [[1.4, 'rgba(0,0,0,0.45)', 0], [0.8, 'rgba(255,255,255,0.14)', 0.9]]) { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); for (const [x0, y0, x1, y1] of segs) { x.moveTo(tx * T + T / 2 + x0, ty * T + T / 2 + y0 + off); x.lineTo(tx * T + T / 2 + x1, ty * T + T / 2 + y1 + off); } x.stroke(); }
+      }
+      x.restore();
+    }
     // the outline, in a second pass so no neighbour's fill paints over it: only edges that face open air
     const o0 = rect ? Math.max(0, ax - 1) : 0, o1 = rect ? Math.max(0, ay - 1) : 0, o2 = rect ? Math.min(COLS - 1, bx + 1) : COLS - 1, o3 = rect ? Math.min(ROWS - 1, by + 1) : ROWS - 1;
     x.strokeStyle = OL; x.lineWidth = 4; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath();
@@ -2152,7 +2162,7 @@
   let runMult = 1, lagT = 0, lagShown = false, flipT = 0, darkT = 0;
   const once = new Set();
   let ghostPrev = null, ghostCur = [], ghostI = 0;
-  const spikeAnim = new Map(), crumbles = new Map(), springAnim = new Map();
+  const spikeAnim = new Map(), crumbles = new Map(), springAnim = new Map(), hairline = new Set(); // hairline: cells with a crack you only see if you look
   const narr = { text: '', shown: 0, restoreAt: 0, blink: 3, hidden: false, mood: 'smug', moodUntil: 0 };
   const mood = (m, sec) => { narr.mood = m; narr.moodUntil = clock + sec; };
   const p = {
@@ -2283,6 +2293,7 @@
     riser(speed, delay = 0.5) { onMove(() => { riser = { y: LH + 10, speed, delay: delay + charm() }; }); },
     riserSpeed(v) { if (riser) riser.speed = v; },
     doubleJump(on = true) { p.jumps = on ? 2 : 1; },
+    hairline(x0, x1, y0, y1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) hairline.add(y * COLS + x); markTiles(x0, y0, x1, y1); }, // a thin crack drawn into the tile and nothing else: what it means is up to the trap
     set(x0, x1, y, c) { for (let x = x0; x <= x1; x++) { grid[y][x] = c; crumbles.delete(y * COLS + x); } markTiles(x0, y, x1, y); rebuildSpikes(); },
     // hazard specs (tiles may be fractional): {type:'ball', x, y, len, speed, amp} pendulum from pivot (x,y);
     // {type:'saw', x0, y0, x1, y1, speed} patrols between points; {type:'cannon', x, y, dir, every, speed} fires bullets.
@@ -2396,7 +2407,7 @@
     runMult = 1; lagT = 0; flipT = 0; darkT = 0; moved = false; pendingChasers = []; lockT = 99; shieldT = 0;
     narr.hidden = false; hudHidden = false; ghostCur = []; ghostI = 0;
     if (blackout()) darkT = 99;
-    spikeAnim.clear(); crumbles.clear(); springAnim.clear(); rebuildSpikes(); tilesDirty = true;
+    spikeAnim.clear(); crumbles.clear(); springAnim.clear(); hairline.clear(); rebuildSpikes(); tilesDirty = true;
     state = 'play'; stateT = 0;
     // rage escalation: the game gets pettier the longer you are stuck on one sublevel
     if (levelDeaths === 10) G.later(0.3, () => G.card('HINT', 'go left. trust me.'));
@@ -2660,6 +2671,36 @@
         else if (h.down && h.again && !on && clock - h.down > 0.5) h.down = 0; // `again`: it pops back up when you step off, so a wrong press can be put right
       }
       else if (h.type === 'gum') { h.bx = (h.x0 + h.x1 + 1) / 2 * T; h.by = h.y * T; } // a strip of gum on floor row y, tiles x0..x1: see the jump code
+      else if (h.type === 'jet') { // a sprinkler on the floor at cell (x, y): water along dir for len tiles, hgt rows tall; on for `on` s then off for `off` (no on = always). It shoves, it never kills
+        if (h.wake && !h.woke) { if (Math.abs(p.x + p.w / 2 - (h.x + 0.5) * T) < h.wake * T) h.woke = 1; h.t = 0; } // wake: still until you are that many tiles away
+        const tt = h.t - (h.wait || 0), u = h.on ? Math.max(0, tt) % (h.on + h.off) : 0;
+        h.live = tt >= 0 && (!h.wake || !!h.woke) && (!h.on || u < h.on); h.pre = !h.live && (!h.wake || !!h.woke) && !!h.on && (tt < 0 ? -tt < 0.55 : h.on + h.off - u < 0.55); h.bx = (h.x + 0.5) * T; h.by = (h.y + 0.6) * T;
+        const a = h.dir > 0 ? (h.x + 0.5) * T : (h.x + 0.5 - h.len) * T, b = a + h.len * T, cx = p.x + p.w / 2;
+        if (h.live && state === 'play' && cx > a && cx < b && p.y + p.h > (h.y + 1 - (h.hgt || 3)) * T && p.y < (h.y + 1) * T) moveX(h.dir * (h.force || 520) * dt);
+      }
+      else if (h.type === 'msg') { // a chat message you can stand on: cells x0..x1 of row y. "typing…" once you pass tile `from`, then it is there; `life` s after you first stand on it, it is unsent (del: at once)
+        h.bx = (h.x0 + h.x1 + 1) / 2 * T; h.by = h.y * T; const cx = p.x + p.w / 2;
+        if (!h.st) { if (cx > (h.from !== undefined ? h.from : h.x0 - 7) * T) { h.st = 1; h.k = 0; } }
+        else if (h.st === 1) { h.k += dt; if (h.k >= (h.at || 0.6)) { h.st = 2; h.k = 0; G.set(h.x0, h.x1, h.y, '#'); sfx.pop(); } }
+        else if (h.st === 2) {
+          if (!h.stood && p.onGround && cx > h.x0 * T - 6 && cx < (h.x1 + 1) * T + 6 && Math.abs(p.y + p.h - h.y * T) < 8) { h.stood = 1; h.k = 0; }
+          if (h.stood) h.k += dt;
+          if (h.stood && ((h.del && h.k > 0.1) || (h.life && h.k > h.life))) { h.st = 3; G.set(h.x0, h.x1, h.y, '.'); burst(h.bx, h.by, 12, ['#b8a6ff', '#ffffff']); sfx.whoosh(); }
+        }
+      }
+      else if (h.type === 'echo') { // your shadow: once you pass tile x0 it walks your exact path `lag` s behind you, until it reaches tile x1. Touch it and you are done
+        const cx = p.x + p.w / 2; h.rec = h.rec || []; h.ri = h.ri || 0; if (!h.on) { h.bx = h.x0 * T; h.by = 12.5 * T; }
+        if (!h.on && state === 'play' && cx > h.x0 * T) { h.on = 1; burst(cx, p.y + p.h / 2, 14, ['#12060a', '#ff2e3a']); sfx.whoosh(); }
+        if (h.on && !h.done) {
+          h.rec.push([clock, p.x, p.y, p.w, p.h]);
+          while (h.ri + 1 < h.rec.length && clock - h.rec[h.ri + 1][0] >= h.lag) h.ri++;
+          const r = h.rec[h.ri];
+          if (clock - r[0] >= h.lag) { h.ex = r[1]; h.ey = r[2]; h.ew = r[3]; h.eh = r[4]; h.bx = r[1] + r[3] / 2; h.by = r[2] + r[4] / 2;
+            if (h.bx > h.x1 * T) { h.done = 1; h.bx = -999; burst(r[1] + r[3] / 2, r[2] + r[4] / 2, 16, ['#12060a', '#ff2e3a']); }
+            else if (state === 'play' && Math.abs(h.bx - cx) < (p.w + h.ew) / 2 - 7 && Math.abs(h.by - (p.y + p.h / 2)) < (p.h + h.eh) / 2 - 7) h.hit = 1; }
+          if (h.ri > 3000) { h.rec.splice(0, h.ri); h.ri = 0; }
+        }
+      }
       else if (h.type === 'fan') { // a fan in a pit: tiles x..x+w-1, its base on row y, lifting anything within h tiles above it. Off, it is scenery
         h.bx = (h.x + h.w / 2) * T; h.by = h.y * T;
         if (h.on !== false && state === 'play' && p.x + p.w / 2 > h.x * T && p.x + p.w / 2 < (h.x + h.w) * T && p.y + p.h > (h.y - h.h) * T && p.y < (h.y + 1) * T) { p.vy = Math.max(p.vy - 5400 * dt, -560); p.onGround = false; p.coyote = 0; }
@@ -2827,6 +2868,7 @@
     if (!inv) {
     const grazed = (cx, cy, r) => { if (!lk) return false; const gx = p.x + 3, gy = p.y + 3, hx = p.x + p.w - 3, hy = p.y + p.h - 3, dx = cx - clamp(cx, gx, hx), dy = cy - clamp(cy, gy, hy); return dx * dx + dy * dy < r * r; };
     const mg = PERK.lockMargin, circleG = (cx, cy, r, k) => { if (!gOn(k) || sc === 'all') return circle(cx, cy, r); const gx = p.x + mg, gy = p.y + mg, hx = p.x + p.w - mg, hy = p.y + p.h - mg, dx = cx - clamp(cx, gx, hx), dy = cy - clamp(cy, gy, hy); return dx * dx + dy * dy < r * r; };
+    if (hazards.some(h => h.type === 'echo' && h.hit)) return die('echo');
     for (const h of hazards) if (h.r && !(h.gone > clock) && h.lethal !== false) { if (circleG(h.bx, h.by, h.r, 'swing')) return die(h.type === 'roll' ? 'ball' : h.type); if (gOn('swing') && grazed(h.bx, h.by, h.r)) perkSave('LOCK IN'); nearMiss(h.bx, h.by, h.r, 'h' + hazards.indexOf(h)); }
     for (const h of hazards) {
       if (h.type === 'drop' && h.st === 1) { const hx = (h.x + 0.5) * T; if (hit(hx - 7, h.py - 30, hx + 7, h.py + 2)) return die('drop'); }
@@ -2835,7 +2877,7 @@
         const top = h.type === 'beam' ? ay - p.h * 0.36 - (tallT > 0 ? 62 : 0) : ay; // a laser is tested against the drawn figure, head included
         const cx = (ax + bx) / 2, cy = (top + by) / 2, vx = h.ex - h.bx, vy = h.ey - h.by, L2 = vx * vx + vy * vy || 1, u = clamp(((cx - h.bx) * vx + (cy - h.by) * vy) / L2, 0, 1);
         const qx = h.bx + vx * u, qy = h.by + vy * u;
-        if (Math.abs(qx - cx) < (bx - ax) / 2 + 3 && Math.abs(qy - cy) < (by - top) / 2 + 3) return die(h.type === 'beam' ? 'laser' : 'cam');
+        if (Math.abs(qx - cx) < (bx - ax) / 2 + (h.fw || 3) && Math.abs(qy - cy) < (by - top) / 2 + 3) return die(h.type === 'beam' ? (h.fire ? 'fire' : 'laser') : 'cam');
       }
     }
     for (const b of bullets) { if (circleG(b.x, b.y, b.r, 'bullets')) return die('cannon'); if (gOn('bullets') && grazed(b.x, b.y, b.r)) perkSave('LOCK IN'); if (b.fear && clock - b.fear < 0.1 && circle(b.x, b.y, b.r + 9)) perkSave('FEAR'); nearMiss(b.x, b.y, b.r, 'b' + bullets.indexOf(b)); }
@@ -2947,7 +2989,7 @@
   // Deaths fit what killed you: a saw cuts you in half, spikes pin you, a laser turns you to ash, lava melts you, an icicle
   // shatters you, a cannon blows you back, a falling block flattens you, the boss glitches you out. Everything is a few gibs
   // and pooled-size particle bursts (no per-frame allocation after the hit).
-  const DEATH_KIND = { saw: 'slice', ball: 'bonk', spikes: 'impale', laser: 'zap', cam: 'zap', lava: 'melt', riser: 'melt', drop: 'ice', cannon: 'blast', pit: 'fall', block: 'flat', crusher: 'flat', bubble: 'flat', boss: 'glitch', fake: 'glitch' };
+  const DEATH_KIND = { fire: 'melt', echo: 'glitch', saw: 'slice', ball: 'bonk', spikes: 'impale', laser: 'zap', cam: 'zap', lava: 'melt', riser: 'melt', drop: 'ice', cannon: 'blast', pit: 'fall', block: 'flat', crusher: 'flat', bubble: 'flat', boss: 'glitch', fake: 'glitch' };
   function deathAnim(reason) {
     const kind = DEATH_KIND[reason] || 'gib', sk = SKINS[skin], cx = p.x + p.w / 2, cy = p.y + p.h / 2, foot = p.y + p.h, cols = sk.gibCols || ['#c0392b', '#8a8f98', sk.head];
     const gib = (x, y, vx, vy, len, o) => { const g = { x, y, vx, vy, r: Math.random() * 6, vr: (Math.random() - 0.5) * 20, len, life: 1.4 }; if (o) Object.assign(g, o); gibs.push(g); };
@@ -3223,9 +3265,9 @@
       const d = (h.bx - ex) * fw; if (fy2 < 0 || d <= 40 || d > FP_FAR || fy2 - h.by > 9 * T) continue;
       items.push({ D: d + 0.02, f: () => { const k2 = FP_F / d, a = 0.35 * (1 - clamp((fy2 - h.by) / (9 * T), 0, 1)); ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.beginPath(); ctx.ellipse(W / 2, e.h + (fy2 - ey) * g * k2, h.r * 1.1 * k2, h.r * 0.28 * k2, 0, 0, Math.PI * 2); ctx.fill(); } });
     }
-    for (const h of hazards) if (h.type === 'beam' && h.bx > -900) { const d = Math.max((h.bx - ex) * fw, (h.ex - ex) * fw); if (d > FP_NEAR * 2) items.push({ D: d, f: () => fpBeam(e, h) }); }
+    for (const h of hazards) if (h.type === 'beam' && !h.fire && h.bx > -900) { const d = Math.max((h.bx - ex) * fw, (h.ex - ex) * fw); if (d > FP_NEAR * 2) items.push({ D: d, f: () => fpBeam(e, h) }); }
     if (laser && laser.delay <= 0) { const d = (laser.x - ex) * fw; if (d > FP_NEAR * 2 && d < FP_FAR) items.push({ D: d, f: () => fpGate(e, d) }); }
-    for (const h of hazards) if (h.bx > -900 && h.type !== 'gone' && h.type !== 'beam' && !(camMode === 'third' && (h.bx - ex) * fw < Dh - 10 && (h.lethal === false || h.type === 'button' || h.type === 'coin' || h.type === 'gum' || h.type === 'fan'))) cut( /* harmless props he has passed are not drawn between you and him */h.bx, h.by, () => { const keep = hazards; hazards = [h]; try { drawHazards(); } finally { hazards = keep; } ctx.globalAlpha = 1; if (h.r || h.type === 'drop') drawWarn(h.bx, h.by, h.r || 14, h.warn, h.fear); });
+    for (const h of hazards) if (h.bx > -900 && h.type !== 'gone' && (h.type !== 'beam' || h.fire) && !(camMode === 'third' && (h.bx - ex) * fw < Dh - 10 && (h.lethal === false || h.type === 'button' || h.type === 'coin' || h.type === 'gum' || h.type === 'fan'))) cut( /* harmless props he has passed are not drawn between you and him */h.bx, h.by, () => { const keep = hazards; hazards = [h]; try { drawHazards(); } finally { hazards = keep; } ctx.globalAlpha = 1; if (h.r || h.type === 'drop') drawWarn(h.bx, h.by, h.r || 14, h.warn, h.fear); });
     for (const q of bullets) cut(q.x, q.y, () => { const keep = bullets; bullets = [q]; try { drawBullets(); } finally { bullets = keep; } });
     for (const q of portals) if (!q.dead) cut(q.x, q.y, () => drawPortal(q));
     for (const sp2 of spikes) { // a row of three across the track: what kills you is never a thin sliver
@@ -4392,11 +4434,46 @@
         ctx.strokeStyle = '#ff2e63'; ctx.lineWidth = 3; ctx.setLineDash([10, 7]); ctx.lineDashOffset = -clock * 40; ctx.beginPath(); ctx.arc(h.bx, h.by, R, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = Math.sin(clock * 40) > 0 ? '#fff3b0' : '#ff8a3d'; ctx.beginPath(); ctx.arc(h.bx, h.by, 6, 0, Math.PI * 2); ctx.fill(); continue;
       }
-      if (h.type === 'beam') { // two emitters; the beam itself when live, a faint dotted line when off, a bright one just before it fires
+      if (h.type === 'beam' && !h.fire) { // two emitters; the beam itself when live, a faint dotted line when off, a bright one just before it fires
         const ln = () => { ctx.beginPath(); ctx.moveTo(h.bx, h.by); ctx.lineTo(h.ex, h.ey); ctx.stroke(); };
         if (h.live) { ctx.strokeStyle = 'rgba(255,46,99,0.3)'; ctx.lineWidth = 10 + Math.sin(clock * 40) * 2; ln(); ctx.strokeStyle = '#ff2e63'; ctx.lineWidth = 4; ln(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ln(); }
         else { ctx.strokeStyle = h.pre ? 'rgba(255,46,99,0.85)' : 'rgba(255,46,99,0.2)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 8]); ln(); ctx.setLineDash([]); }
         for (const [x, y] of [[h.bx, h.by], [h.ex, h.ey]]) { ctx.fillStyle = '#15161c'; ctx.beginPath(); ctx.arc(x, y, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = h.live || h.pre ? '#ff2e63' : '#5b6069'; ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill(); }
+        continue;
+      }
+      if (h.type === 'beam' && h.fire) { // a vent in the floor: smoke and a glow first, then a column of flame
+        const x = h.bx, y0 = Math.max(h.by, h.ey), hgt = Math.abs(h.by - h.ey);
+        if (h.pre) { for (let q = 0; q < 4; q++) { const ph = (clock * 2.2 + q * 0.25) % 1; ctx.fillStyle = `rgba(90,80,80,${0.55 * (1 - ph)})`; ctx.beginPath(); ctx.arc(x + Math.sin(q * 2 + clock * 3) * 6, y0 - 8 - ph * 46, 5 + ph * 9, 0, Math.PI * 2); ctx.fill(); } ctx.fillStyle = 'rgba(255,120,40,0.3)'; ctx.beginPath(); ctx.ellipse(x, y0 - 4, 24, 9, 0, 0, Math.PI * 2); ctx.fill(); }
+        if (h.live) { const fl = (k, w, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x - w, y0 - 3); for (let q = 0; q <= 8; q++) ctx.lineTo(x - (w * (1 - q / 9) + Math.sin(clock * 30 + q * 1.7 + k) * 3), y0 - 3 - hgt * q / 8); for (let q = 8; q >= 0; q--) ctx.lineTo(x + w * (1 - q / 9) + Math.sin(clock * 27 + q * 2.1 + k) * 3, y0 - 3 - hgt * q / 8); ctx.closePath(); ctx.fill(); };
+          fl(0, 17, 'rgba(255,70,20,0.85)'); fl(1, 11, 'rgba(255,170,40,0.95)'); fl(2, 5, 'rgba(255,240,180,0.95)'); }
+        rr(ctx, x - 16, y0 - 7, 32, 9, 3); paint(ctx, '#2a2326', 2.5); ctx.fillStyle = h.live || h.pre ? '#ff8a2a' : '#5a4a46'; rr(ctx, x - 10, y0 - 5, 20, 3.5, 1.5); ctx.fill();
+        continue;
+      }
+      if (h.type === 'jet') { // a sprinkler head on the floor; on, arcs of water along its push; a sputter just before
+        const x = h.bx, y = (h.y + 1) * T, d = h.dir, Lx = h.len * T, hs = (h.hgt || 3) * T * 0.3;
+        if (h.live || h.pre) { const n = h.live ? 24 : 6;
+          if (h.live) { ctx.strokeStyle = 'rgba(160,220,255,0.25)'; ctx.lineWidth = 9; ctx.lineCap = 'round'; for (let ln = 0; ln < 3; ln++) { ctx.beginPath(); ctx.moveTo(x, y - 18); ctx.quadraticCurveTo(x + d * Lx / 2, y - 18 - (ln + 1) * hs * 1.6, x + d * Lx, y - 14); ctx.stroke(); } }
+          for (let q = 0; q < n; q++) { const ph = (clock * (h.live ? 2.4 : 0.7) + q / n) % 1, ln = q % 3, xx = x + d * ph * Lx * (h.live ? 1 : 0.25), yy = y - 18 - 4 * ph * (1 - ph) * (ln + 1) * hs * (h.live ? 1 : 0.3); ctx.fillStyle = `rgba(150,215,255,${h.live ? 0.9 - ph * 0.5 : 0.6})`; ctx.beginPath(); ctx.arc(xx, yy, h.live ? 3.5 : 2.4, 0, Math.PI * 2); ctx.fill(); }
+        }
+        rr(ctx, x - 10, y - 12, 20, 12, 3); paint(ctx, '#4f7a46', 2.5); rr(ctx, x - 4, y - 21, 8, 10, 2); paint(ctx, '#c9d6dc', 2); ctx.fillStyle = '#15161c'; ctx.fillRect(x + d * 3 - 1.5, y - 18, 3, 3);
+        continue;
+      }
+      if (h.type === 'msg') { // a chat bubble over the platform it makes: "typing…" first, then the message; a deleted one says so before you trust it
+        if (!h.st || h.st === 3) continue;
+        const x0 = h.x0 * T - 4, w = (h.x1 - h.x0 + 1) * T + 8, y = h.y * T - 2;
+        if (h.st === 1) { rr(ctx, x0 + w / 2 - 34, y - 2, 68, 32, 15); paint(ctx, '#2b2750', 2.5); for (let q = 0; q < 3; q++) { ctx.fillStyle = `rgba(220,215,255,${0.35 + 0.65 * Math.max(0, Math.sin(clock * 9 - q * 0.9))})`; ctx.beginPath(); ctx.arc(x0 + w / 2 - 14 + q * 14, y + 14, 4.5, 0, Math.PI * 2); ctx.fill(); } continue; }
+        rr(ctx, x0, y, w, T + 2, 14); paint(ctx, h.del ? '#3a3650' : h.me ? '#7c5cff' : '#efeaff', 2.8);
+        ctx.font = `${h.del ? 'italic ' : ''}600 13px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = h.del ? 'rgba(230,225,255,0.6)' : h.me ? '#fff' : '#241f3d'; ctx.fillText(h.text || 'trust me', x0 + w / 2, y + T / 2, w - 12);
+        if (h.stood && h.life && !h.del) { ctx.fillStyle = 'rgba(255,46,99,0.9)'; ctx.fillRect(x0 + 10, y + T - 5, (w - 20) * clamp(1 - h.k / h.life, 0, 1), 3); } // the unsend timer
+        continue;
+      }
+      if (h.type === 'echo') { // your shadow, a step behind you
+        if (!h.on) { ctx.save(); ctx.strokeStyle = 'rgba(255,46,99,0.75)'; ctx.lineWidth = 3; ctx.setLineDash([7, 6]); ctx.beginPath(); ctx.moveTo(h.x0 * T, 13 * T); ctx.lineTo(h.x0 * T, 8.6 * T); ctx.stroke(); ctx.restore(); continue; } // the red line: cross it and it starts
+        if (!h.on || h.done || h.ex === undefined) continue;
+        const cx = h.ex + h.ew / 2, top = h.ey, hh = h.eh; ctx.save(); ctx.globalAlpha = 0.85; ctx.strokeStyle = '#12060a'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(cx, top + hh * 0.36); ctx.lineTo(cx, top + hh * 0.72); ctx.lineTo(cx - 6, top + hh); ctx.moveTo(cx, top + hh * 0.72); ctx.lineTo(cx + 6, top + hh); ctx.moveTo(cx - 9, top + hh * 0.5); ctx.lineTo(cx + 9, top + hh * 0.5); ctx.stroke();
+        ctx.fillStyle = '#12060a'; ctx.beginPath(); ctx.arc(cx, top + hh * 0.2, hh * 0.21, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ff2e3a'; ctx.fillRect(cx - 5, top + hh * 0.16, 3, 3); ctx.fillRect(cx + 2, top + hh * 0.16, 3, 3);
+        ctx.globalAlpha = 0.22 + 0.1 * Math.sin(clock * 8); ctx.strokeStyle = '#ff2e3a'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(cx, top + hh * 0.55, hh * 0.62, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
         continue;
       }
       if (h.type === 'gum') { // pink, glossy, a few drips and a bubble
