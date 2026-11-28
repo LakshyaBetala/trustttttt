@@ -41,11 +41,11 @@
   const rollers = (rng, t, k, skip) => choose(rng, t, t.floors.filter(f => f.i > 5 && f.wait && free(f, skip)), k).map(f => ({ type: 'roll', lethal: false, x0: f.dir > 0 ? f.b1 - 0.5 : f.b0 + 0.5, x1: f.dir > 0 ? f.b0 + 0.4 : f.b1 - 0.4, y: f.row, speed: 2.4 + rng() * 0.8, gap: 1.1 + rng() * 0.5, phase: rng() * 2 }));
   const props = (ns, np, nr) => (rng, t) => { const a = sweeps(rng, t, ns), b = pistons(rng, t, np, a); return [...a, ...b, ...rollers(rng, t, nr, [...a, ...b])]; };
   const WORLD = [ // each tower adds to the last: taller, shakier, more that pushes back. The door lie flips so no rule you learn survives.
-    { name: 'SUMMIT · 81 m', steps: 27, say: 'one last thing before i let this world go. up.', crumble: i => i % 7 === 5, props: props(3, 0, 0) }, // meet the sweeper
-    { lie: 'easy', name: 'SUMMIT · 126 m', steps: 42, say: 'taller. the bars push. and that block on the spring is not asleep.', crumble: i => i % 4 === 3, props: props(4, 3, 0) }, // meet the piston, and the fake door
-    { lie: 'hard', name: 'SUMMIT · 156 m', steps: 52, say: 'a third of these ledges are lying to you. climb.', crumble: i => i % 3 === 1, props: props(6, 4, 0) }, // both, on shakier ground
-    { lie: 'easy', name: 'SUMMIT · 201 m', steps: 67, say: 'two hundred metres. half of it breaks. the rest pushes back. good luck, unc.', crumble: i => i % 2 === 1, props: props(7, 5, 3) }, // meet the roller
-    { lie: 'easy', name: 'NO SIGNAL · 216 m', steps: 72, say: '', absent: true, crumble: i => i % 3 !== 0, props: props(8, 6, 5) }, // World 5: everything, and nobody talking
+    { name: 'SUMMIT · 105 m', steps: 35, say: 'one last thing before i let this world go. up.', crumble: i => i % 7 === 5, props: props(4, 0, 2) }, // meet the sweeper (and a drum that only shoves)
+    { lie: 'easy', name: 'SUMMIT · 171 m', steps: 57, say: 'taller. the bars push. and that block on the spring is not asleep.', crumble: i => i % 4 === 3, props: props(6, 4, 3) }, // meet the piston, and the fake door
+    { lie: 'hard', name: 'SUMMIT · 201 m', steps: 67, say: 'a third of these ledges are lying to you. climb.', crumble: i => i % 3 === 1, props: props(8, 5, 4) }, // both, on shakier ground
+    { lie: 'easy', name: 'SUMMIT · 261 m', steps: 87, say: 'two hundred metres. half of it breaks. the rest pushes back. good luck, unc.', crumble: i => i % 2 === 1, props: props(10, 7, 5) }, // meet the roller
+    { lie: 'easy', name: 'NO SIGNAL · 276 m', steps: 92, say: '', absent: true, crumble: i => i % 3 !== 0, props: props(11, 8, 7) }, // World 5: everything, and nobody talking
   ];
   // 3 tiles wide on the first two flights (a 2-tile gap), alternating on the next two, 2 tiles wide from there up (a 3-tile gap)
   // The ledge that ends each flight (against the wall, where you turn round) is always a solid 3-tile landing: turning on a
@@ -82,7 +82,10 @@
   const exits = t => (t.fakeAt ? { fake: [t.fakeAt.index], warpFake: true } : {}); // which door is fake, and that it warps instead of killing
   const seeded = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   // Props are re-placed on every attempt. Bots get a fixed layout so a run can be replayed (root.__tiSeed picks another one).
-  const world = WORLD.map((def, w) => { const t = build(def); t.k = 'w' + w; t.level = { title: def.name, say: def.say, map: t.map, hazards: [], props: () => def.props(root.__tiBot ? seeded(root.__tiSeed || w + 1) : Math.random, t), tower: t, ...(def.absent ? { absent: true } : {}), ...exits(t) }; return t; });
+  // what pushes you off in each world's tower: the same bars and balls (shove, never kill), dressed as that world's things
+  const SKIN = [{ sweep: 'broom', roll: 'drum' }, { sweep: 'mower', roll: 'football' }, { sweep: 'card', roll: 'phone' }, { sweep: 'pan', roll: 'cylinder' }, { sweep: 'hand', roll: 'skull' }];
+  const dress = (w, list) => list.map(h => (h.pop || !SKIN[w] ? h : { ...h, skin: SKIN[w][h.type === 'roll' ? 'roll' : 'sweep'] }));
+  const world = WORLD.map((def, w) => { const t = build(def); t.k = 'w' + w; t.level = { title: def.name, say: def.say, map: t.map, hazards: [], props: () => dress(w, def.props(root.__tiBot ? seeded(root.__tiSeed || w + 1) : Math.random, t)), tower: t, ...(def.absent ? { absent: true } : {}), ...exits(t) }; return t; });
 
   // ---------- the prop levels ----------
   const B = root.build, btn = (x, id) => ({ type: 'button', x, y: 13, id }), pad = (x, y, to, id) => ({ type: 'tele', x, y, to, id });
