@@ -3,12 +3,12 @@
 // and nothing in here throws into the game loop. Server side: web/api (player.js, score.js, board.js); see web/ONLINE.md.
 (function (root) {
   'use strict';
-  const VERSION = '2.36'; // the game version sent with scores; test/online.test.js fails when it drifts from android versionName
+  const VERSION = '2.39'; // the game version sent with scores; test/online.test.js fails when it drifts from android versionName
   const KEY = 'trustissues_online'; // not 'ti_': the SAVE_VER wipe in index.html clears ti_* keys and must not sign anyone out
   const MAX_QUEUE = 40, DEATH_BATCH = 120, DEATH_WAIT = 30e3, RETRY = 60e3;
   const loc = root.location || {}, cap = root.Capacitor;
   const app = !!cap || !/^https?:$/.test(loc.protocol || '') || /^(localhost|127\.0\.0\.1)$/.test(loc.hostname || '');
-  const BASE = app ? 'https://playtrustissues.com/api' : '/api'; // the Android app's WebView is https://localhost: talk to the real site
+  const BASE = app ? 'https://playtrustissues.vercel.app/api' : '/api'; // the Android app's WebView is https://localhost: talk to the real site
   const PLATFORM = cap && cap.getPlatform ? (cap.getPlatform() === 'ios' ? 'ios' : 'android') : 'web';
 
   // ---------- state + offline queue ----------

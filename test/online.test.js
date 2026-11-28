@@ -67,8 +67,8 @@ assert.ok(fs.readFileSync(path.join(__dirname, '..', 'www', 'index.html'), 'utf8
     return { ON: ctx.ONLINE, ctx, sent, storage, timers };
   }
   const c = client();
-  assert.strictEqual(c.ON.base, '/api'); assert.strictEqual(client({ protocol: 'https:', host: 'localhost' }).ON.base, 'https://playtrustissues.com/api');
-  assert.strictEqual(client({ protocol: 'capacitor:', host: 'localhost' }).ON.base, 'https://playtrustissues.com/api');
+  assert.strictEqual(c.ON.base, '/api'); assert.strictEqual(client({ protocol: 'https:', host: 'localhost' }).ON.base, 'https://playtrustissues.vercel.app/api');
+  assert.strictEqual(client({ protocol: 'capacitor:', host: 'localhost' }).ON.base, 'https://playtrustissues.vercel.app/api');
   // offline: clears and deaths wait in localStorage, nothing throws
   c.ctx.net = false;
   c.ON.worldClear({ world: 2, deaths: 7, ms: 61234.6 }); c.ON.dailyClear({ date: '2026-11-28', deaths: 1, ms: 9000 }); for (let i = 0; i < 130; i++) c.ON.death();
