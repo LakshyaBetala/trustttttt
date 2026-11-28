@@ -1594,7 +1594,7 @@
     const lg = x.createLinearGradient(0, 0, 0, T); lg.addColorStop(0, '#ff6a1a'); lg.addColorStop(0.5, '#c42a05'); lg.addColorStop(1, '#5a0d02');
     for (let ty = ay; ty <= by; ty++) for (let tx = ax; tx <= bx; tx++) {
       if (at(tx, ty) === '~') { const o = at(tx, ty - 1) === '~' ? 0 : 6; x.save(); x.translate(tx * T, ty * T); x.fillStyle = lg; x.fillRect(0, o, T + 0.5, T - o + 0.5); x.restore(); continue; } // lava body: static, baked once
-      if (ghost(tx, ty)) { const gx = x.createLinearGradient(tx ? (tx + 1) * T : 0, 0, tx ? tx * T : T, 0); gx.addColorStop(0, 'rgba(8,6,16,0.45)'); gx.addColorStop(1, 'rgba(8,6,16,0)'); x.fillStyle = gx; x.fillRect(tx * T, ty * T, T, T + 0.5); continue; } // where the pillar was: a soft fade says the level ends here
+      if (ghost(tx, ty)) continue; // where the pillar was: nothing. The screen's edge is the level's edge
       if (!isS(tx, ty) || crumbles.has(ty * COLS + tx)) continue; // a crumbling tile is drawn live while it breaks
       const X = tx * T, Y = ty * T, eT = !S(tx, ty - 1), eB = !S(tx, ty + 1), eL = !S(tx - 1, ty), eR = !S(tx + 1, ty), d = depth(tx, ty);
       const g = x.createLinearGradient(0, Y, 0, Y + T); g.addColorStop(0, tone(d)); g.addColorStop(1, tone(Math.min(6, d + 1)));
@@ -3234,15 +3234,18 @@
     let zw = state === 'title' || lv.tower || (li >= 0 && lv.outro === 'end') || first || camMode !== 'close' || x1 - x0 <= W + 2 * T ? 1 : CLOSE_Z;
     if (zw < PHONE_Z && camMode === 'close' && state === 'play' && phoneUI() && !lv.tower && !hazards.some(h => h.type === 'boss')) zw = PHONE_Z; // a phone shows the stage at half size: zoom in so the hero and the props read; the camera follows and looks ahead
     if (zw > 1 && state === 'play') zw = Math.max(1, zw - 0.15 * clamp((Math.abs(p.vx) - 380) / 400, 0, 1) - 0.1 * clamp((Math.abs(p.vy) - 1100) / 800, 0, 1)); // fast: see further
+    const span = VX1() - VX0(); // wider than 16:9 (most phones): zoom in until the level fills the whole screen, so no sky beside it ever shows: the screen is the edge
+    if (span > W + 1 && state === 'play' && !lv.tower && !hazards.some(h => h.type === 'boss')) zw = Math.max(zw, span / Math.max(1, x1 - x0));
     if (camSnap) { zm = zmP = zw; camVZ = 0; } else { [zm, camVZ] = sprung(zm, camVZ, zw, 4, dt); zm = Math.max(1, zm); }
     const VW = W / zm, VH = H / zm;
     const lk = p.face * (zm > 1.01 ? VW * 0.16 : 60); lookX = camSnap ? lk : lookX + (lk - lookX) * Math.min(1, dt * 3);
-    const tx = clamp(hx - VW / 2 + lookX + (state === 'play' ? p.vx * 2 / 7 : 0), x0, Math.max(x0, x1 - VW)); // + 2v/w: a spring trails a moving target by that much
+    const lo = x0 - VX0() / zm, hi = x1 - VX1() / zm, cl = v => (hi < lo ? (lo + hi) / 2 : clamp(v, lo, hi)); // the whole screen stays inside the level (on 16:9: x0 .. x1 - VW, as before)
+    const tx = cl(hx - VW / 2 + lookX + (state === 'play' ? p.vx * 2 / 7 : 0)); // + 2v/w: a spring trails a moving target by that much
     const foot = grav > 0 ? p.y + p.h : p.y;
     if (camSnap || p.onGround || state !== 'play' || (grav > 0 ? foot > camGY : foot < camGY)) camGY = foot;
     const ty = clamp(clamp(grav > 0 ? camGY - VH * 0.76 : camGY - VH * 0.24, p.y + p.h - VH * 0.86, p.y - VH * 0.16), 0, Math.max(0, LH - VH));
     if (camSnap || Math.abs(tx - camX) > VW * 1.5 || Math.abs(ty - camY) > VH * 1.5) { camX = camPX = tx; camY = camPY = ty; camVX = camVY = 0; camSnap = false; }
-    else { [camX, camVX] = sprung(camX, camVX, tx, 7, dt); [camY, camVY] = sprung(camY, camVY, ty, 5, dt); camX = clamp(camX, x0, Math.max(x0, x1 - VW)); camY = clamp(camY, 0, Math.max(0, LH - VH)); }
+    else { [camX, camVX] = sprung(camX, camVX, tx, 7, dt); [camY, camVY] = sprung(camY, camVY, ty, 5, dt); camX = cl(camX); camY = clamp(camY, 0, Math.max(0, LH - VH)); }
   }
   // FIRST PERSON. The side-view level is pulled out into a strip FP_CW wide and seen from his eyes, looking the way he faces.
   // Solid things are boxes (the face that looks up, or down, and the face toward you, outlined like everything else); props are

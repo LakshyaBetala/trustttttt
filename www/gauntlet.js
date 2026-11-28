@@ -682,8 +682,8 @@
   function plan(w, i) {
     const k = w + ':' + i, long = kind(w, i) !== 'door' && kind(w, i) !== 'solo';
     if (kind(w, i) === 'solo') return { list: HAND[k][0], e: HAND[k][1], say: SOLO_SAY[k] };
-    if (long && BIG[k]) return { list: BIG[k][0], e: BIG[k][1] };
-    if (HAND[k]) return { list: HAND[k][0].slice(0, 5), e: HAND[k][1] }; // a second part is short: five traps at most
+    if (long && BIG[k]) return { list: kind(w, i) === 'boss' ? BIG[k][0] : BIG[k][0].slice(0, 9), e: BIG[k][1] }; // continuous: 9 traps at most (2026-11-29: about 10% shorter); the boss keeps his canvas
+    if (HAND[k]) return { list: HAND[k][0].slice(0, 4), e: HAND[k][1] }; // a second part is short: four traps at most (was five)
     const r = rng((w + 1) * 7919 + i * 104729 + 1299709), mix = r(), base = 4 + Math.floor(w / 2), n = mix < 0.2 ? 1 + Math.floor(r() * 2) : mix > 0.75 ? base + 2 : base, list = [], pick = pool => pool[Math.floor(r() * pool.length)];
     const lethal = LETHAL.filter(([name, k]) => (FROM[name][k] || 0) <= w);
     while (list.length < n) { const c = pick(r() < 0.28 && list.length > 0 && list.filter(q => HONEST.includes(q)).length < (n >= 5 ? 2 : 1) ? HONEST : lethal), prev = list[list.length - 1]; if (prev && prev[0] === c[0]) continue; if (c[0] === 'fakedoor' && list.some(q => q[0] === 'fakedoor')) continue; list.push(c); }
