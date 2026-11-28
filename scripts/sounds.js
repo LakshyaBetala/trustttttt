@@ -34,6 +34,8 @@ const LIST = {
   d_blast: fx(0.9, 'Cannonball direct hit, heavy thump and short explosion with debris, cartoon'),
   d_fall: fx(1.2, 'Cartoon falling whistle descending quickly, then a distant soft thud'),
   // props, 2026-11-28: every new trap has its own voice
+  p_fakedeath: fx(1.4, 'Video game death sting: a heavy cartoon fail thud and a sad trombone note that is suddenly cut off by a quick vinyl record scratch'),
+  p_charge: fx(0.9, 'A rusty satellite dish motor whirring as it turns, then a rising high electric charge whine building to a peak'),
   p_flutter: fx(1.0, 'A small flock of city pigeons taking off at once, frantic wing flaps and a couple of startled coos, close up, no music'),
   p_bonk: fx(0.7, 'Cartoon garden rake handle smacking someone in the face, a wooden whoosh then a loud hollow BONK with a short comedic wobble'),
   p_boing: fx(0.5, 'A football bouncing hard on concrete, one punchy rubbery thump with a slight boing, close'),

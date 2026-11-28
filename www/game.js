@@ -1091,7 +1091,7 @@
   let vScale = 1; // positional one-shots: at() scales every tone/noise it triggers by the source's distance from the hero
   // Recorded props: Kenney "Impact Sounds" (CC0, www/sfx/LICENSE-kenney.txt), decoded once on the first touch.
   // Each play picks a random take and nudges the pitch so repeats never sound copy-pasted.
-  const SAMPLES = { flutter: ['p_flutter'], bonk: ['p_bonk'], boing: ['p_boing'], ding: ['p_ding'], sizzle: ['p_sizzle'], fanfare: ['p_fanfare'], spray: ['p_spray'], ignite: ['p_ignite'], msgpop: ['p_msgpop'], unsend: ['p_unsend'], shadow: ['p_shadow'], lagspike: ['p_lagspike'], drywall: ['p_drywall'], stone: [0, 1, 2, 3, 4].map(n => 'impactMining_00' + n), metal: [0, 1, 2].map(n => 'impactMetal_light_00' + n), metalH: [0, 1, 2].map(n => 'impactMetal_heavy_00' + n), glass: [0, 1, 2].map(n => 'impactGlass_light_00' + n), thud: [0, 1, 2].map(n => 'impactPunch_heavy_00' + n), plate: [0, 1, 2].map(n => 'impactPlate_heavy_00' + n), step: [0, 1, 2, 3, 4].map(n => 'footstep_concrete_00' + n), soft: [0, 1, 2].map(n => 'impactSoft_medium_00' + n),
+  const SAMPLES = { fakedeath: ['p_fakedeath'], charge: ['p_charge'], flutter: ['p_flutter'], bonk: ['p_bonk'], boing: ['p_boing'], ding: ['p_ding'], sizzle: ['p_sizzle'], fanfare: ['p_fanfare'], spray: ['p_spray'], ignite: ['p_ignite'], msgpop: ['p_msgpop'], unsend: ['p_unsend'], shadow: ['p_shadow'], lagspike: ['p_lagspike'], drywall: ['p_drywall'], stone: [0, 1, 2, 3, 4].map(n => 'impactMining_00' + n), metal: [0, 1, 2].map(n => 'impactMetal_light_00' + n), metalH: [0, 1, 2].map(n => 'impactMetal_heavy_00' + n), glass: [0, 1, 2].map(n => 'impactGlass_light_00' + n), thud: [0, 1, 2].map(n => 'impactPunch_heavy_00' + n), plate: [0, 1, 2].map(n => 'impactPlate_heavy_00' + n), step: [0, 1, 2, 3, 4].map(n => 'footstep_concrete_00' + n), soft: [0, 1, 2].map(n => 'impactSoft_medium_00' + n),
     // ElevenLabs (scripts/sounds.js): one sound per way to die, the stream's reactions, the narrator (19, streamer), the unc (31)
     ...Object.fromEntries(['d_slice', 'd_impale', 'd_zap', 'd_melt', 'd_ice', 'd_blast', 'd_fall', 'd_flat', 'd_glitch', 's_airhorn', 's_scratch', 's_ooh', 's_cheer', 's_crt'].map(n => [n, [n]])),
     n_l: [1, 2, 3, 4, 5].map(n => 'n_l' + n), u_g: [3, 4, 5, 6].map(n => 'u_g' + n), u_l: [1, 2, 3, 4, 5, 6].map(n => 'u_' + n) };
@@ -2188,7 +2188,7 @@
     if (pk.manifest) store.set('rwReady', 1);
     toast(`${sk.name} bought. Aura -${sk.price}.${pk.manifest ? ' MANIFEST charged and ready.' : ''}${what}`); sfx.win();
   }
-  let shake = 0, flash = 0, flashCol = '255,46,99', fade = 0, cardT = 9, cardText = null, hudHidden = false;
+  let shake = 0, flash = 0, flashCol = '255,46,99', fade = 0, cardT = 9, cardText = null, hudHidden = false, fakeT = -9; // fakeT: when the last fake death began
   let runMult = 1, lagT = 0, lagShown = false, flipT = 0, darkT = 0;
   const once = new Set();
   let ghostPrev = null, ghostCur = [], ghostI = 0;
@@ -2362,6 +2362,7 @@
     confetti(tx, ty) { for (let k = 0; k < 5; k++) burst((tx + k * 0.9 - 1.8) * T, ty * T, 22, ['#f2c400', '#ff2e63', '#3ef2ff', '#7cff6b', '#ffffff']); if (!sample('fanfare', 0.6)) sfx.win(); },
     later(sec, fn) { timers.push({ t: sec, fn }); },
     card(big, small) { cardText = { big, small }; cardT = 0; },
+    fakeDeath() { fakeT = clock; shake = Math.max(shake, 0.45); buzz(40); if (!sample('fakedeath', 0.65)) sfx.boom(); }, // the stream says you died. you did not
     say(text) { say(text); if (state === 'play' && stateT > 0.4) mood('sus', 1.6); },
   };
 
@@ -2733,6 +2734,7 @@
         if (on && (h.sz = (h.sz || 0) - dt) <= 0) { h.sz = 0.3; at(cx, 13 * T, () => { if (!sample('sizzle', 0.4)) sfx.tick(); }, 600); }
         if (h.heat > (h.max || 0.9)) { h.hit = 1; h.cause = 'fire'; }
       }
+      else if (h.type === 'dish') { h.bx = (h.x + 0.5) * T; h.by = h.y * T; const b = hazards.find(q => q.id === h.beam); const aim = b && (b.woke || !b.wake) ? 1 : 0; h.aim = (h.aim || 0) + (aim - (h.aim || 0)) * Math.min(1, dt * 5); if (b && b.pre && !h.charged) { h.charged = 1; at(h.bx, h.by, () => { if (!sample('charge', 0.5)) sfx.tick(); }, 900); } if (b && b.live) h.charged = 0; }
       else if (h.type === 'glitch') { h.bx = (h.x0 + h.x1 + 1) / 2 * T; h.by = (h.y0 + h.y1 + 1) / 2 * T; } // a lag zone: static over tiles x0..x1, rows y0..y1. What the lag does is up to the trap
       else if (h.type === 'jet') { // a sprinkler on the floor at cell (x, y): water along dir for len tiles, hgt rows tall; on for `on` s then off for `off` (no on = always). It shoves, it never kills
         if (h.wake && !h.woke) { if (Math.abs(p.x + p.w / 2 - (h.x + 0.5) * T) < h.wake * T) h.woke = 1; h.t = 0; } // wake: still until you are that many tiles away
@@ -3713,7 +3715,7 @@
       ctx.restore();
     }
     { const hy = (p.y + p.h / 2 - camY) * zm; hudA += ((state === 'play' && hy < 120 ? 0.28 : 1) - hudA) * 0.15; }
-    ctx.save(); ctx.globalAlpha = hudA; drawHud(); ctx.restore(); drawCard();
+    ctx.save(); ctx.globalAlpha = hudA; drawHud(); ctx.restore(); drawCard(); drawFake();
   }
 
   // Animated stick figure. The collision box is p.w×p.h; the figure fills it (head at the top, feet at the bottom).
@@ -4569,6 +4571,17 @@
         if (k > 0.25) for (let q = 0; q < 3; q++) { const ph = (clock * 1.6 + q * 0.33) % 1; ctx.fillStyle = `rgba(120,110,110,${0.4 * k * (1 - ph)})`; ctx.beginPath(); ctx.arc(clamp(p.x + p.w / 2, x0, x1) + Math.sin(q * 3 + clock * 2) * 8, y - 8 - ph * 40, 4 + ph * 7, 0, Math.PI * 2); ctx.fill(); }
         continue;
       }
+      if (h.type === 'dish') { // a rooftop satellite dish on a pole: faces up, turns toward you, and its rim glows before it fires
+        const b = hazards.find(q => q.id === h.beam), hot = b && (b.live || b.pre), x = h.bx, y = h.by, tx = b ? b.ex : x - 200, ty = b ? b.ey : 13 * T;
+        ctx.lineCap = 'round'; ctx.strokeStyle = '#15161c'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x, 13 * T); ctx.lineTo(x, y + 8); ctx.stroke(); ctx.strokeStyle = '#8b93a3'; ctx.lineWidth = 3.5; ctx.stroke();
+        const ang = -Math.PI / 2 + ((Math.atan2(ty - y, tx - x)) + Math.PI / 2) * (h.aim || 0);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+        ctx.beginPath(); ctx.ellipse(-4, 0, 9, 22, 0, 0, Math.PI * 2); paint(ctx, '#d9dde3', 2.6); ctx.beginPath(); ctx.ellipse(-2, 0, 5, 15, 0, 0, Math.PI * 2); ctx.fillStyle = '#b9bfc8'; ctx.fill();
+        ctx.strokeStyle = '#15161c'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(20, 0); ctx.lineTo(0, 14); ctx.stroke();
+        ctx.fillStyle = hot ? '#ff2e63' : '#5b6069'; ctx.beginPath(); ctx.arc(21, 0, hot ? 5.5 + Math.sin(clock * 30) * 1.2 : 4, 0, Math.PI * 2); ctx.fill();
+        if (hot) { ctx.strokeStyle = 'rgba(255,46,99,0.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(-4, 0, 10, 23, 0, 0, Math.PI * 2); ctx.stroke(); }
+        ctx.restore(); continue;
+      }
       if (h.type === 'glitch') { // a lag zone: blocks of static and an RGB split that never sit still
         const x0 = h.x0 * T, y0 = h.y0 * T, w = (h.x1 - h.x0 + 1) * T, hh = (h.y1 - h.y0 + 1) * T, f = Math.floor(clock * 14);
         for (let q = 0; q < 7; q++) { const r = ((f * 31 + q * 17) % 97) / 97, r2 = ((f * 13 + q * 29) % 89) / 89; ctx.fillStyle = q % 3 === 0 ? 'rgba(255,46,99,0.28)' : q % 3 === 1 ? 'rgba(62,242,255,0.26)' : 'rgba(255,255,255,0.18)'; ctx.fillRect(x0 + r * w, y0 + r2 * hh, 10 + r2 * 34, 3 + r * 6); }
@@ -5232,6 +5245,13 @@
 
   // Level / perk card: a cinematic band sweeps in from both sides, the title lands with a small overshoot,
   // the subtitle rises into place; everything slides up and out at the end. Cheap: flat fills, one text shadow.
+  function drawFake() { // the fake death: the SKILL ISSUE screen, then "jk. RUN." stamped on it. The game never stops underneath
+    const t = clock - fakeT; if (t < 0 || t > 1.5 || state !== 'play') return;
+    const a = t < 1.1 ? 1 : 1 - (t - 1.1) / 0.4; ctx.save(); ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#2a0610'; fillView(); ctx.globalAlpha = a;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 110px ${DISPLAY}`; ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillText('SKILL ISSUE', W / 2 + 4, 238); ctx.fillStyle = '#ffe9ee'; ctx.fillText('SKILL ISSUE', W / 2, 232);
+    if (t > 0.55) { const k = Math.min(1, (t - 0.55) / 0.12), sc = 1.8 - 0.8 * k; ctx.save(); ctx.translate(W / 2 + 120, 330); ctx.rotate(-0.12); ctx.scale(sc, sc); ctx.font = `400 70px ${DISPLAY}`; ctx.fillStyle = '#ff3b4a'; ctx.fillText('jk. RUN.', 0, 0); ctx.restore(); }
+    ctx.restore();
+  }
   function drawCard() {
     if (cardT > 1.9 || state === 'pause' || state === 'continue' || state === 'worldclear') return;
     const tIn = clamp(cardT / 0.28, 0, 1), tOut = clamp((cardT - 1.45) / 0.45, 0, 1), e = ease(tIn), a = (1 - tOut) * clamp(cardT / 0.12, 0, 1);
