@@ -1444,6 +1444,7 @@
     else if (avg < target * 1.08 && resScale < resCeil) { if ((perfFastT += 1) >= 4) { perfFastT = 0; resUp = true; } } // applied on the next level load
     else perfFastT = 0;
   }
+  const phoneUI = () => sw > 0 && sh > 0 && Math.min(sw / W, sh / H) < 0.72; // a phone held sideways: the 1280x720 canvas is drawn at about half size, so menus need bigger plates
   function resize() {
     sw = window.innerWidth; sh = window.innerHeight;
     dpr = Math.max(Math.min(window.devicePixelRatio || 1, 1.5), Math.min(window.devicePixelRatio || 1, saverOn() ? 1.5 : 2, Math.sqrt((saverOn() ? 1.6e6 : 2.6e6) / (sw * sh))) * resScale); // floor: the screen's own density up to 1.5x, so canvas text stays sharp on phones // ≤ ~2.6 Mpx of canvas: sharp on phones, kinder on big screens and batteries
@@ -1468,7 +1469,7 @@
   const theme = () => THEMES[themeIdx] || THEMES[0];
   // Painted backdrops (Higgsfield art, 2026-11-25): a far picture per world (tex/paint/sky_wN.webp) and a near rooftop row with a clear
   // sky (row_wN.webp) that repeats as the camera moves. Loaded only when a world needs it; a missing file keeps the drawn scene below.
-  const painted = n => { let im = TEX[n]; if (!im && typeof Image !== 'undefined') { im = TEX[n] = new Image(); im.onload = () => { if (/^(sky|row)_w/.test(n)) bgLayer = renderBg(); else if (n.startsWith('ground_')) tilesDirty = true; }; im.src = `tex/paint/${n}.webp`; } return texOk(im) ? im : null; };
+  const painted = n => { let im = TEX[n]; if (!im && typeof Image !== 'undefined') { im = TEX[n] = new Image(); im.onload = () => { if (/^(sky|row)_w/.test(n)) bgLayer = renderBg(); else if (/^(ground|body|edge)_/.test(n)) tilesDirty = true; }; im.src = `tex/paint/${n}.webp`; } return texOk(im) ? im : null; };
   const PROP_ART = new Set(['prop_pigeon', 'prop_rake', 'prop_football', 'prop_grill', 'prop_sprinkler', 'prop_vent']); // Higgsfield, 2026-11-28 // filled as the painted props land in tex/paint
   const propArt = n => { if (!PROP_ART.has(n)) return null; const im = painted(n); return im && im.complete && im.naturalWidth ? im : null; };
   function groundPaint(x) { // a repeating fill for the tile layer, or null: 300 units wide; the picture's edges already meet
@@ -1584,21 +1585,27 @@
     const col = (tx, ty) => { let d = 0; while (d < 6 && ty - d > 0 && isS(tx, ty - d - 1)) d++; return d < 6 && ty - d === 0 ? 6 : d; };
     const depth = (tx, ty) => Math.min(col(tx, ty), tx > 0 && isS(tx - 1, ty) ? col(tx - 1, ty) : 9, tx < COLS - 1 && isS(tx + 1, ty) ? col(tx + 1, ty) : 9); // the shallowest of this column and its neighbours, so a wall standing on the floor casts no dark stripe down through it // solid tiles above this one; a column that reaches the top of the map is as dark as it gets
     const tone = d => shade(th.ground, -0.085 * d);
-    const gp = groundPaint(x);
+    const wn = themeIdx + 1, bim = painted('body_w' + wn), eim = painted('edge_w' + wn), ok = im => !!(im && im.complete && im.naturalWidth && typeof DOMMatrix !== 'undefined');
+    const bodyPat = ok(bim) ? x.createPattern(bim, 'repeat') : null, edgePat = ok(eim) ? x.createPattern(eim, 'repeat-x') : null, EH = edgePat ? 18 : 13; // the world's painted ground (Higgsfield, 2026-11-29): a body and a top edge
+    if (bodyPat && bodyPat.setTransform) bodyPat.setTransform(new DOMMatrix().scale(160 / bim.naturalWidth));
+    const oc = A && A.ownW ? Math.round(A.ownW / T) : 0, edgeCol = tx => tx === 0 || tx === COLS - 1 || (oc > 0 && (tx === oc - 1 || tx === oc)); // the map's ends, and the end of a level's own screen where a second part goes on
+    const ghost = (tx, ty) => edgeCol(tx) && at(tx, ty) === '#' && !isS(tx - 1, ty) && !isS(tx + 1, ty); // end pillars: still solid, no longer drawn, so a level is not a box
+    const gp = bodyPat ? null : groundPaint(x);
     const lg = x.createLinearGradient(0, 0, 0, T); lg.addColorStop(0, '#ff6a1a'); lg.addColorStop(0.5, '#c42a05'); lg.addColorStop(1, '#5a0d02');
     for (let ty = ay; ty <= by; ty++) for (let tx = ax; tx <= bx; tx++) {
       if (at(tx, ty) === '~') { const o = at(tx, ty - 1) === '~' ? 0 : 6; x.save(); x.translate(tx * T, ty * T); x.fillStyle = lg; x.fillRect(0, o, T + 0.5, T - o + 0.5); x.restore(); continue; } // lava body: static, baked once
+      if (ghost(tx, ty)) { const gx = x.createLinearGradient(tx ? (tx + 1) * T : 0, 0, tx ? tx * T : T, 0); gx.addColorStop(0, 'rgba(8,6,16,0.45)'); gx.addColorStop(1, 'rgba(8,6,16,0)'); x.fillStyle = gx; x.fillRect(tx * T, ty * T, T, T + 0.5); continue; } // where the pillar was: a soft fade says the level ends here
       if (!isS(tx, ty) || crumbles.has(ty * COLS + tx)) continue; // a crumbling tile is drawn live while it breaks
       const X = tx * T, Y = ty * T, eT = !S(tx, ty - 1), eB = !S(tx, ty + 1), eL = !S(tx - 1, ty), eR = !S(tx + 1, ty), d = depth(tx, ty);
       const g = x.createLinearGradient(0, Y, 0, Y + T); g.addColorStop(0, tone(d)); g.addColorStop(1, tone(Math.min(6, d + 1)));
-      rr4(x, X, Y, T + (eR ? 0 : 0.5), T + (eB ? 0 : 0.5), eT && eL ? R : 0, eT && eR ? R : 0, eB && eR ? R : 0, eB && eL ? R : 0); x.fillStyle = g; x.fill();
+      rr4(x, X, Y, T + (eR ? 0 : 0.5), T + (eB ? 0 : 0.5), eT && eL ? R : 0, eT && eR ? R : 0, eB && eR ? R : 0, eB && eL ? R : 0); if (bodyPat) { x.fillStyle = bodyPat; x.fill(); x.fillStyle = `rgba(10,8,18,${Math.min(0.65, 0.1 * d + (themeIdx === 0 ? 0.26 : 0.1))})`; x.fill(); } else { x.fillStyle = g; x.fill(); } // painted: deeper tiles sit in shadow
       x.save(); x.clip();
       if (at(tx, ty) === 'H') { // a climbing panel: dark plate, rivets, hazard paint on the open sides
         x.fillStyle = IRON; x.fillRect(X, Y, T + 0.5, T + 0.5);
         x.fillStyle = SLATE; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { x.beginPath(); x.arc(X + 8 + i * 12, Y + 8 + j * 12, 2.2, 0, Math.PI * 2); x.fill(); }
         for (const [ex, on] of [[X, eL], [X + T - 6, eR]]) if (on) { x.fillStyle = YEL; x.fillRect(ex, Y, 6, T); x.fillStyle = OL; for (let i = -1; i < 5; i++) { x.beginPath(); x.moveTo(ex, Y + i * 10); x.lineTo(ex + 6, Y + i * 10 + 5); x.lineTo(ex + 6, Y + i * 10 + 10); x.lineTo(ex, Y + i * 10 + 5); x.fill(); } }
       } else {
-        if (eT) { x.fillStyle = th.band; x.fillRect(X, Y, T + 0.5, 13); }
+        if (eT) { if (edgePat) { edgePat.setTransform(new DOMMatrix().translate(0, Y).scale(EH / eim.naturalHeight)); x.fillStyle = edgePat; x.fillRect(X, Y, T + 0.5, EH); } else { x.fillStyle = th.band; x.fillRect(X, Y, T + 0.5, 13); } }
         else if (!gp && hash(tx, ty, 5) % 4 === 0) { x.fillStyle = 'rgba(21,22,28,0.2)'; rr(x, X + 4 + hash(tx, ty, 6) % 10, Y + 7 + hash(tx, ty, 7) % 18, 22, 8, 4); x.fill(); } // a few quiet marks so a big wall is not one flat slab
       }
       x.restore();
@@ -1606,7 +1613,7 @@
     if (gp) { // the painted ground: one fill for every solid tile at once (below the coloured band), so no tile edge can show
       x.beginPath();
       for (let ty = ay; ty <= by; ty++) for (let tx = ax; tx <= bx; tx++) {
-        if (!isS(tx, ty) || at(tx, ty) === 'H' || crumbles.has(ty * COLS + tx)) continue;
+        if (!isS(tx, ty) || ghost(tx, ty) || at(tx, ty) === 'H' || crumbles.has(ty * COLS + tx)) continue;
         const X = tx * T, y0 = ty * T + (S(tx, ty - 1) ? 0 : 13), y1 = ty * T + T, eB = !S(tx, ty + 1), l = eB && !S(tx - 1, ty) ? R : 0, r = eB && !S(tx + 1, ty) ? R : 0;
         x.moveTo(X, y0); x.lineTo(X + T, y0); x.lineTo(X + T, y1 - r); if (r) x.quadraticCurveTo(X + T, y1, X + T - r, y1); x.lineTo(X + l, y1); if (l) x.quadraticCurveTo(X, y1, X, y1 - l); x.closePath();
       }
@@ -1614,10 +1621,10 @@
     }
     // the band's highlight and the shadows, one rectangle per run of tiles: see-through paint laid tile by tile would show a seam at every tile
     for (let ty = ay; ty <= by; ty++) for (const top of [true, false]) {
-      const on = tx => tx >= 0 && tx < COLS && isS(tx, ty) && at(tx, ty) !== 'H' && !crumbles.has(ty * COLS + tx) && !S(tx, top ? ty - 1 : ty + 1);
+      const on = tx => tx >= 0 && tx < COLS && isS(tx, ty) && !ghost(tx, ty) && at(tx, ty) !== 'H' && !crumbles.has(ty * COLS + tx) && !S(tx, top ? ty - 1 : ty + 1);
       for (let tx = 0; tx < COLS; tx++) { if (!on(tx)) continue; let e = tx; while (on(e + 1)) e++;
         const X0 = tx * T, X1 = (e + 1) * T, Y = ty * T, a = S(tx - 1, ty) ? 0 : 9, b = S(e + 1, ty) ? 0 : 9;
-        if (top) { x.fillStyle = 'rgba(255,255,255,0.45)'; x.fillRect(X0 + a, Y + 4.5, X1 - X0 - a - b, 2.5); x.fillStyle = 'rgba(21,22,28,0.28)'; x.fillRect(X0 + 2, Y + 13, X1 - X0 - 4, 5); }
+        if (top) { if (!edgePat) { x.fillStyle = 'rgba(255,255,255,0.45)'; x.fillRect(X0 + a, Y + 4.5, X1 - X0 - a - b, 2.5); } x.fillStyle = 'rgba(21,22,28,0.28)'; x.fillRect(X0 + 2, Y + EH, X1 - X0 - 4, 5); }
         else { x.fillStyle = 'rgba(21,22,28,0.3)'; x.fillRect(X0 + a, Y + T - 5, X1 - X0 - a - b, 5); }
         tx = e; }
     }
@@ -1633,7 +1640,7 @@
     const o0 = rect ? Math.max(0, ax - 1) : 0, o1 = rect ? Math.max(0, ay - 1) : 0, o2 = rect ? Math.min(COLS - 1, bx + 1) : COLS - 1, o3 = rect ? Math.min(ROWS - 1, by + 1) : ROWS - 1;
     x.strokeStyle = OL; x.lineWidth = 4; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath();
     for (let ty = o1; ty <= o3; ty++) for (let tx = o0; tx <= o2; tx++) {
-      if (!isS(tx, ty) || crumbles.has(ty * COLS + tx)) continue;
+      if (!isS(tx, ty) || ghost(tx, ty) || crumbles.has(ty * COLS + tx)) continue;
       const X = tx * T, Y = ty * T, eT = !S(tx, ty - 1), eB = !S(tx, ty + 1), eL = !S(tx - 1, ty), eR = !S(tx + 1, ty);
       if (eT) { x.moveTo(X + (eL ? R : 0), Y); x.lineTo(X + T - (eR ? R : 0), Y); if (eR) x.arcTo(X + T, Y, X + T, Y + R, R); }
       if (eR) { x.moveTo(X + T, Y + (eT ? R : 0)); x.lineTo(X + T, Y + T - (eB ? R : 0)); if (eB) x.arcTo(X + T, Y + T, X + T - R, Y + T, R); }
@@ -1845,32 +1852,36 @@
     button(70, 640, 170, 50, '← TITLE', () => { state = 'title'; stateT = 0; }, false);
   }
   function drawPause() {
+    const ph = phoneUI(); // phones: the panel takes the whole screen, every plate and switch is thumb-sized
     ctx.fillStyle = 'rgba(7,8,12,0.74)'; fillView();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = `400 78px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('PAUSED', W / 2, 108);
-    ctx.font = `italic 600 18px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.55)'; ctx.fillText('the traps are also resting. they needed it.', W / 2, 152);
-    const cx0 = W / 2 - 400, cy0 = 182, cw = 800, chh = 400;
+    if (!ph) { ctx.font = `400 78px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('PAUSED', W / 2, 108); }
+    if (!ph) { ctx.font = `italic 600 18px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.55)'; ctx.fillText('the traps are also resting. they needed it.', W / 2, 152); }
+    const cw = ph ? 1220 : 800, cx0 = W / 2 - cw / 2, cy0 = ph ? 30 : 182, chh = ph ? 660 : 400;
     rr(ctx, cx0, cy0, cw, chh, 22); ctx.fillStyle = 'rgba(22,23,30,0.92)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(W / 2, cy0 + 28, 1, chh - 56); // divider
     // left: what to do next
-    const lx = cx0 + 34, lw2 = 330;
-    button(lx, cy0 + 34, lw2, 72, 'RESUME', resume, true);
-    button(lx, cy0 + 126, lw2, 58, li < 0 ? 'RETRY LEVEL' : `RESTART FROM ${gateOf(li) + 1}/${sizeAt(li)}`, () => { if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }, false);
-    button(lx, cy0 + 202, lw2, 58, li < 0 && customFrom === 'editor' ? 'BACK TO EDITOR' : 'MAIN MENU', () => afterBreak(toTitle, true), false);
-    ctx.textAlign = 'left'; ctx.font = `700 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.42)';
-    ctx.fillText(li < 0 ? (customFrom === 'daily' ? `Daily #${custom.daily}` : 'custom level') : `World ${worldOf(li) + 1} · ${WORLDS[worldOf(li)].name} · level ${subOf(li) + 1}/${sizeAt(li)}`, lx + 4, cy0 + 300);
-    ctx.fillText(`☠ ${levelDeaths} on this level · ${deaths} total`, lx + 4, cy0 + 324);
+    const lx = cx0 + 34, lw2 = ph ? 530 : 330, b1 = ph ? 100 : 72, b2 = ph ? 82 : 58, g = ph ? 18 : 20, top = ph ? 96 : 34;
+    if (ph) { ctx.textAlign = 'left'; ctx.font = `400 60px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('PAUSED', lx, cy0 + 52); ctx.textAlign = 'center'; }
+    button(lx, cy0 + top, lw2, b1, 'RESUME', resume, true);
+    button(lx, cy0 + top + b1 + g, lw2, b2, li < 0 ? 'RETRY LEVEL' : `RESTART FROM ${gateOf(li) + 1}/${sizeAt(li)}`, () => { if (li < 0) loadLevel(-1); else startLoad(li - subOf(li) + gateOf(li)); }, false);
+    button(lx, cy0 + top + b1 + b2 + 2 * g, lw2, b2, li < 0 && customFrom === 'editor' ? 'BACK TO EDITOR' : 'MAIN MENU', () => afterBreak(toTitle, true), false);
+    const iy = cy0 + top + b1 + 2 * b2 + 3 * g + (ph ? 28 : 18);
+    ctx.textAlign = 'left'; ctx.font = `700 ${ph ? 21 : 13}px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.5)';
+    ctx.fillText(li < 0 ? (customFrom === 'daily' ? `Daily #${custom.daily}` : 'custom level') : `World ${worldOf(li) + 1} · ${WORLDS[worldOf(li)].name} · level ${subOf(li) + 1}/${sizeAt(li)}`, lx + 4, iy);
+    ctx.fillText(`☠ ${levelDeaths} on this level · ${deaths} total`, lx + 4, iy + (ph ? 32 : 24));
+    if (MONEY() && MONEY().privacyRequired()) { ctx.textAlign = 'center'; button(ph ? lx : W / 2 + 34, ph ? iy + 60 : cy0 + 396, ph ? lw2 : 332, ph ? 62 : 44, 'PRIVACY CHOICES (ADS)', () => MONEY().showPrivacyOptions(), false); }
     // right: switches
     if (chatOn === null) chatOn = store.get('chatOn', true);
-    const rx = W / 2 + 34, rw = 332;
-    ctx.font = `800 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.5)'; ctx.fillText('SETTINGS', rx + 4, cy0 + 44);
+    const rx = W / 2 + 34, rw = ph ? 560 : 332, RH = ph ? 78 : 48, step = ph ? 88 : 54;
+    ctx.textAlign = 'left'; ctx.font = `800 ${ph ? 18 : 13}px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.5)'; ctx.fillText('SETTINGS', rx + 4, cy0 + (ph ? 40 : 44));
     const row = (y, label, sub, on, fn, chip) => {
-      rr(ctx, rx, y, rw, 48, 14); ctx.fillStyle = 'rgba(255,255,255,0.04)'; ctx.fill();
-      ctx.textAlign = 'left'; ctx.font = `800 16px ${FONT}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(label, rx + 18, y + (sub ? 18 : 24));
-      if (sub) { ctx.font = `600 11.5px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.fillText(sub, rx + 18, y + 35); }
-      if (chip) { ctx.font = `800 13px ${FONT}`; const tw = ctx.measureText(chip).width + 22; rr(ctx, rx + rw - 16 - tw, y + 11, tw, 26, 13); ctx.fillStyle = on ? '#f2c400' : 'rgba(255,255,255,0.12)'; ctx.fill(); ctx.textAlign = 'center'; ctx.fillStyle = on ? '#14120a' : '#f4f1ea'; ctx.fillText(chip, rx + rw - 16 - tw / 2, y + 24.5); }
-      else { const sx = rx + rw - 70; rr(ctx, sx, y + 10, 52, 28, 14); ctx.fillStyle = on ? '#f2c400' : 'rgba(255,255,255,0.14)'; ctx.fill(); ctx.fillStyle = on ? '#14120a' : '#d8d6cf'; ctx.beginPath(); ctx.arc(sx + (on ? 38 : 14), y + 24, 10, 0, Math.PI * 2); ctx.fill(); }
-      hits.push({ x: rx, y, w: rw, h: 48, fn: () => { fn(); sfx.tick(); } });
+      rr(ctx, rx, y, rw, RH, 14); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fill();
+      ctx.textAlign = 'left'; ctx.font = `800 ${ph ? 27 : 16}px ${FONT}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(label, rx + 18, y + (sub ? RH * 0.36 : RH / 2));
+      if (sub) { ctx.font = `600 ${ph ? 18 : 11.5}px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.5)'; ctx.fillText(sub, rx + 18, y + RH * 0.72, rw - (ph ? 190 : 140)); }
+      if (chip) { ctx.font = `800 ${ph ? 19 : 13}px ${FONT}`; const tw = ctx.measureText(chip).width + (ph ? 30 : 22), chH = ph ? 38 : 26; rr(ctx, rx + rw - 16 - tw, y + (RH - chH) / 2, tw, chH, chH / 2); ctx.fillStyle = on ? '#f2c400' : 'rgba(255,255,255,0.12)'; ctx.fill(); ctx.textAlign = 'center'; ctx.fillStyle = on ? '#14120a' : '#d8d6cf'; ctx.fillText(chip, rx + rw - 16 - tw / 2, y + RH / 2 + 1); }
+      else { const tW = ph ? 72 : 52, tH = ph ? 38 : 28, sx = rx + rw - tW - 18, sy = y + (RH - tH) / 2; rr(ctx, sx, sy, tW, tH, tH / 2); ctx.fillStyle = on ? '#f2c400' : 'rgba(255,255,255,0.14)'; ctx.fill(); ctx.fillStyle = on ? '#14120a' : '#d8d6cf'; ctx.beginPath(); ctx.arc(sx + (on ? tW - tH / 2 : tH / 2), sy + tH / 2, tH / 2 - 4, 0, Math.PI * 2); ctx.fill(); }
+      hits.push({ x: rx, y, w: rw, h: RH, fn: () => { fn(); sfx.tick(); } });
     };
     { // the one you change most first
       const rows = [
@@ -1881,9 +1892,8 @@
         ['FRAME RATE', fpsSub(), saverMode !== 'auto', () => setFps({ auto: '60', 60: 'max', max: 'on', on: 'auto' }[saverMode]), FPS_CHIP[saverMode]],
         ['BIG BUTTONS', 'larger touch pads', padK > 1, () => { padK = padK > 1 ? 1 : 1.25; store.set('bigPads', padK > 1); }],
       ];
-      rows.forEach(([l, sb, on, fn, chip], n) => row(cy0 + 62 + n * 54, l, sb, on, fn, chip));
+      rows.forEach(([l, sb, on, fn, chip], n) => row(cy0 + (ph ? 62 : 62) + n * step, l, sb, on, fn, chip));
     }
-    if (MONEY() && MONEY().privacyRequired()) { ctx.textAlign = 'center'; button(rx, cy0 + 396, rw, 44, 'PRIVACY CHOICES (ADS)', () => MONEY().showPrivacyOptions(), false); }
     ctx.textAlign = 'center';
   }
   const CAM_SUB = { close: 'zooms in where the level scrolls', third: 'behind him, looking down the track', first: 'through his eyes' }, VIEW_NAME = { close: 'SIDE', third: '3RD PERSON' }, NEXT_VIEW = { close: 'third', third: 'close' }, FPS_CHIP = { auto: 'AUTO', on: '30', 60: '60', max: '120' };
@@ -1944,20 +1954,34 @@
     const g = ctx.createRadialGradient(W / 2, 250 + Math.sin(clock * 0.7) * 24, 40, W / 2, 260, 720); g.addColorStop(0, 'rgba(224,49,47,0.20)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; fillView();
     const u = clamp(stateT / 0.45, 0, 1), e = 1 - Math.pow(1 - u, 3); ctx.save(); ctx.globalAlpha = e; ctx.translate(0, (1 - e) * 26);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const live = Math.sin(clock * 5) > 0; rr(ctx, W / 2 - 92, 34, 184, 28, 14); ctx.fillStyle = 'rgba(224,49,47,0.18)'; ctx.fill(); ctx.font = `800 13px ${FONT}`; ctx.fillStyle = live ? '#ff5a4d' : '#a33'; ctx.fillText('●  STREAM SETUP', W / 2, 49);
-    ctx.font = `400 76px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(setupBack ? 'SETTINGS' : 'BEFORE WE GO LIVE', W / 2, 112);
-    drawNarrCam(W / 2 - 56, 160, 112); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.78)'; ctx.fillText({ uk: '"quick setup, unc. how d\'you want me talking, bruv?"', in: '"jaldi setup kar le, unc. how should i talk, bata na."' }[lang] || '"quick setup, unc. how should i talk to you?"', W / 2, 290);
+    const ph = phoneUI(), compact = ph || setupBack; // SETTINGS from the title: every switch on one screen; phones: thumb-sized
+    if (!compact) {
+      const live = Math.sin(clock * 5) > 0; rr(ctx, W / 2 - 92, 34, 184, 28, 14); ctx.fillStyle = 'rgba(224,49,47,0.18)'; ctx.fill(); ctx.font = `800 13px ${FONT}`; ctx.fillStyle = live ? '#ff5a4d' : '#a33'; ctx.fillText('●  STREAM SETUP', W / 2, 49);
+      ctx.font = `400 76px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('BEFORE WE GO LIVE', W / 2, 112);
+      drawNarrCam(W / 2 - 56, 160, 112); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.78)'; ctx.fillText({ uk: '"quick setup, unc. how d\'you want me talking, bruv?"', in: '"jaldi setup kar le, unc. how should i talk, bata na."' }[lang] || '"quick setup, unc. how should i talk to you?"', W / 2, 290);
+    } else { ctx.font = `400 ${ph ? 60 : 64}px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.textAlign = ph ? 'left' : 'center'; ctx.fillText(setupBack ? 'SETTINGS' : 'BEFORE WE GO LIVE', ph ? 40 : W / 2, ph ? 52 : 74); ctx.textAlign = 'center'; }
     if (chatOn === null) chatOn = store.get('chatOn', true);
-    const row = (y, label, opts, wide = 460) => {
-      ctx.textAlign = 'right'; ctx.font = `800 17px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText(label, W / 2 - 250, y + 22); ctx.textAlign = 'center';
-      const bw = (wide - 12 * (opts.length - 1)) / opts.length; opts.forEach(([t, on, fn], k) => button(W / 2 - 230 + k * (bw + 12), y, bw, 44, t, fn, on));
+    const wide = ph ? 760 : 460, bh = ph ? 64 : 44, bx0 = ph ? W / 2 - 250 : W / 2 - 230;
+    const row = (y, label, opts) => {
+      ctx.textAlign = 'right'; ctx.font = `800 ${ph ? 24 : 17}px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.66)'; ctx.fillText(label, bx0 - 20, y + bh / 2); ctx.textAlign = 'center';
+      const bw = (wide - 12 * (opts.length - 1)) / opts.length; opts.forEach(([t, on, fn], k) => button(bx0 + k * (bw + 12), y, bw, bh, t, fn, on));
     };
-    row(340, 'NARRATOR', [['US', lang === 'en', () => setLang('en')], ['UK', lang === 'uk', () => setLang('uk')], ['INDIA', lang === 'in', () => setLang('in')]]);
-    row(400, 'SOUND', [['ALL', sndMode === 'all', () => setSnd('all')], ['NO VOICE', sndMode === 'novoice', () => setSnd('novoice')], ['OFF', sndMode === 'off', () => setSnd('off')]]);
-    row(460, 'VIEW', [['SIDE', camMode === 'close', () => setCam('close')], ['3RD', camMode === 'third', () => setCam('third')]]);
-    button(W / 2 - 180, 548, 360, 66, setupBack ? 'DONE' : 'GO LIVE', () => { if (setupBack) { setupBack = false; state = 'title'; stateT = 0; return; } store.set('setup', true); sfx.win(); if (!store.get('seen_intro', false)) playScene('intro', introDone); else { state = 'title'; stateT = 0; titleIn = clock; } }, true);
-    ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.42)'; ctx.fillText('chat, battery saver and big buttons are in the pause menu', W / 2, 652);
+    const rows = [
+      ['NARRATOR', [['US', lang === 'en', () => setLang('en')], ['UK', lang === 'uk', () => setLang('uk')], ['INDIA', lang === 'in', () => setLang('in')]]],
+      ['SOUND', [['ALL', sndMode === 'all', () => setSnd('all')], ['NO VOICE', sndMode === 'novoice', () => setSnd('novoice')], ['OFF', sndMode === 'off', () => setSnd('off')]]],
+      ['VIEW', [['SIDE', camMode === 'close', () => setCam('close')], ['3RD', camMode === 'third', () => setCam('third')]]],
+    ];
+    if (setupBack) rows.push(
+      ['STREAM CHAT', [['ON', !!chatOn, () => { chatOn = true; store.set('chatOn', true); }], ['OFF', !chatOn, () => { chatOn = false; store.set('chatOn', false); }]]],
+      ['FRAME RATE', [['AUTO', saverMode === 'auto', () => setFps('auto')], ['30', saverMode === 'on', () => setFps('on')], ['60', saverMode === '60', () => setFps('60')], ['120', saverMode === 'max', () => setFps('max')]]],
+      ['BIG BUTTONS', [['ON', padK > 1, () => { padK = 1.25; store.set('bigPads', true); }], ['OFF', padK <= 1, () => { padK = 1; store.set('bigPads', false); }]]]);
+    const y0 = compact ? (ph ? 104 : 140) : 340, step = ph ? 84 : compact ? 60 : 60;
+    rows.forEach(([l, o], n) => row(y0 + n * step, l, o));
+    const done = () => { if (setupBack) { setupBack = false; state = 'title'; stateT = 0; return; } store.set('setup', true); sfx.win(); if (!store.get('seen_intro', false)) playScene('intro', introDone); else { state = 'title'; stateT = 0; titleIn = clock; } };
+    if (ph) button(W - 24 - 240, 14, 240, 70, setupBack ? 'DONE' : 'GO LIVE', done, true);
+    else button(W / 2 - 180, compact ? y0 + rows.length * step + 24 : 548, 360, 66, setupBack ? 'DONE' : 'GO LIVE', done, true);
+    if (!setupBack) { ctx.font = `600 ${ph ? 18 : 14}px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.42)'; ctx.fillText('chat, battery saver and big buttons are in the pause menu', W / 2, ph ? 700 : 652); }
     ctx.restore();
   }
   // The towers (www/climb.js, one per world): a miss is a fall, never a death. Height is in tiles ("m") above the floor.
@@ -3200,12 +3224,13 @@
   // first screen, the towers and the boss always show whole, so every trap there stays in view. It looks ahead the way you run,
   // eases out a little at speed, and is sprung (critically damped), not lerped. Vertically it holds the floor you jumped from
   // (no bobbing on every jump) and only follows when you leave the middle of the screen or fall below that floor.
-  const CLOSE_Z = 1.25;
+  const CLOSE_Z = 1.25, PHONE_Z = 1.22;
   const sprung = (x, v, to, w, dt) => { v += (-w * w * (x - to) - 2 * w * v) * dt; return [x + v * dt, v]; };
   function camFollow(dt) {
     const lv = L || {}, hx = p.x + p.w / 2, ow = A && A.ownW && A.ownW < LW ? A.ownW : 0, sealed = !!(ow && lv.long && !lv.long.walk), first = !!(ow && hx < ow);
     const x0 = sealed && !first ? ow : 0, x1 = sealed && first ? ow : LW; // behind a door the sealed first screen is out of view, and before it the second part is
     let zw = state === 'title' || lv.tower || (li >= 0 && lv.outro === 'end') || first || camMode !== 'close' || x1 - x0 <= W + 2 * T ? 1 : CLOSE_Z;
+    if (zw < PHONE_Z && camMode === 'close' && state === 'play' && phoneUI() && !lv.tower && !hazards.some(h => h.type === 'boss')) zw = PHONE_Z; // a phone shows the stage at half size: zoom in so the hero and the props read; the camera follows and looks ahead
     if (zw > 1 && state === 'play') zw = Math.max(1, zw - 0.15 * clamp((Math.abs(p.vx) - 380) / 400, 0, 1) - 0.1 * clamp((Math.abs(p.vy) - 1100) / 800, 0, 1)); // fast: see further
     if (camSnap) { zm = zmP = zw; camVZ = 0; } else { [zm, camVZ] = sprung(zm, camVZ, zw, 4, dt); zm = Math.max(1, zm); }
     const VW = W / zm, VH = H / zm;
@@ -3902,7 +3927,7 @@
     rr(ctx, x, y, w, h, 9); ctx.fillStyle = primary ? '#f2c400' : '#3d4350'; ctx.fill();
     ctx.save(); rr(ctx, x, y, w, h, 9); ctx.clip(); ctx.fillStyle = primary ? '#c79f00' : '#2c313b'; ctx.fillRect(x, y + h - Math.max(5, h * 0.16), w, h); ctx.fillStyle = primary ? '#fff3b0' : 'rgba(255,255,255,0.2)'; rr(ctx, x + 9, y + 5, w - 18, 3, 1.5); ctx.fill(); ctx.restore();
     rr(ctx, x, y, w, h, 9); ctx.lineWidth = 3; ctx.strokeStyle = '#15161c'; ctx.stroke();
-    let fs = Math.min(26, h * 0.5); ctx.font = `800 ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    let fs = Math.min(phoneUI() ? 34 : 26, h * 0.5); ctx.font = `800 ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     while (ctx.measureText(label).width > w - 24 && fs > 11) { fs -= 1; ctx.font = `800 ${fs}px ${FONT}`; } // never spill out of the plate
     ctx.fillStyle = 'rgba(0,0,0,0.35)'; textSk(label, x + w / 2 + 1, y + h / 2 + 2);
     ctx.fillStyle = primary ? '#1a1400' : '#f4f1ea'; textSk(label, x + w / 2, y + h / 2 + 1);
@@ -4056,31 +4081,36 @@
       button(W / 2 + 10, 390, 320, 64, customFrom === 'editor' ? 'BACK TO EDITOR' : 'QUIT', leaveCustom, false);
       return;
     }
-    const st = clamp(stateT / 0.25, 0, 1), sc = 1.5 - 0.5 * ease(st);
-    ctx.save(); ctx.translate(W / 2, 232); ctx.scale(sc, sc); ctx.globalAlpha = st; ctx.font = `400 110px ${DISPLAY}`; ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillText('SKILL ISSUE', 4, 6); ctx.fillStyle = '#ffe9ee'; ctx.fillText('SKILL ISSUE', 0, 0); ctx.restore();
+    // phones: the canvas is drawn at about half size, so the panel gets taller buttons and a shorter header
+    const ph = phoneUI(), cx = W / 2, bw = ph ? 540 : 360, by0 = ph ? 300 : 400;
+    const st = clamp(stateT / 0.25, 0, 1), sc = (1.5 - 0.5 * ease(st)) * (ph ? 0.78 : 1);
+    ctx.save(); ctx.translate(cx, ph ? 150 : 232); ctx.scale(sc, sc); ctx.globalAlpha = st; ctx.font = `400 110px ${DISPLAY}`; ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillText('SKILL ISSUE', 4, 6); ctx.fillStyle = '#ffe9ee'; ctx.fillText('SKILL ISSUE', 0, 0); ctx.restore();
     // cause-of-death stamp: red ink, slightly tilted, lands after the title
     if (stateT > 0.3) {
-      const k = clamp((stateT - 0.3) / 0.18, 0, 1), ss = 1.8 - 0.8 * ease(k), tag = `CAUSE OF DEATH: ${(CAUSE_NAME[lastCause] || lastCause).toUpperCase()}`;
-      ctx.save(); ctx.translate(W / 2, 312); ctx.rotate(-0.04); ctx.scale(ss, ss); ctx.globalAlpha = k;
+      const k = clamp((stateT - 0.3) / 0.18, 0, 1), ss = (1.8 - 0.8 * ease(k)) * (ph ? 0.9 : 1), tag = `CAUSE OF DEATH: ${(CAUSE_NAME[lastCause] || lastCause).toUpperCase()}`;
+      ctx.save(); ctx.translate(cx, ph ? 222 : 312); ctx.rotate(-0.04); ctx.scale(ss, ss); ctx.globalAlpha = k;
       ctx.font = `400 30px ${DISPLAY}`; const tw = ctx.measureText(tag).width + 36; rr(ctx, -tw / 2, -22, tw, 44, 6); ctx.strokeStyle = '#ff3b4a'; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = 'rgba(255,59,74,0.12)'; ctx.fill();
       ctx.fillStyle = '#ff3b4a'; ctx.fillText(tag, 0, 1); ctx.restore();
       if (k >= 1 && stateT < 0.52) shake = Math.max(shake, 0.25);
     }
-    ctx.font = `600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.75)';
-    textSk(`World ${worldOf(li) + 1} · reached ${subOf(li) + 1}/${sizeAt(li)} · ☠ ${deaths} · AURA ${aura} · 👁 peak ${fmtView(store.get('pk' + worldOf(li), 0))}`, W / 2, 356);
-    if (stateT > 0.5 && (pb.isNew || pb.was >= 0)) { ctx.font = `700 17px ${FONT}`; ctx.fillStyle = pb.isNew ? '#f2c400' : 'rgba(244,236,255,0.6)'; textSk(`${pb.pct}% through this level · ` + (pb.isNew ? '★ NEW BEST in this world' : `your best here: ${pb.was + 1}/${sizeAt(li)}`), W / 2, 381); ctx.font = `600 20px ${FONT}`; }
-    if (stateT > 0.8) { const pu = 1 + Math.sin(clock * 5) * 0.012; ctx.save(); ctx.translate(W / 2, 432); ctx.scale(pu, pu); ctx.translate(-W / 2, -432); button(W / 2 - 170, 400, 340, 64, soClose ? 'CRY & RETRY' : gateOf(li) ? `RESTART FROM ${gateOf(li) + 1}/${sizeAt(li)}` : 'RESTART WORLD', restartRun, true); ctx.restore(); }
-    const adOk = sponsorSave(), noAd = store.get('adsFree', false) || !canReward();
-    if (adOk && stateT > 0.8) {
-      button(W / 2 - 170, 482, 340, 56, `${noAd ? '↻ SAVE' : '▶ SPONSOR SAVE'} · retry ${subOf(li) + 1}/${sizeAt(li)}`, useSave, false);
-      ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.55)'; ctx.textAlign = 'center'; ctx.fillText(`${saves}/${SAVES} saves left this run · ${noAd ? 'no ad' : 'one short ad'} · back to this level, not the world`, W / 2, 556);
-      if (!store.get('adsFree', false) && MONEY() && MONEY().SKUS.no_ads) { // tired of ads: one tap next to the ad, and the saves stop needing one
-        button(W / 2 + 182, 482, 236, 56, `NO ADS + 3 ♥ · ${skuPrice('no_ads')}`, () => buySku('no_ads'), false);
-        ctx.font = `700 13px ${FONT}`; ctx.fillStyle = '#ffd76a'; ctx.fillText('tired of ads? saves without them + 3 extra lives', W / 2 + 300, 472);
+    ctx.font = `600 ${ph ? 24 : 20}px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.75)';
+    textSk(ph ? `World ${worldOf(li) + 1} · ${subOf(li) + 1}/${sizeAt(li)} · ☠ ${deaths}` : `World ${worldOf(li) + 1} · reached ${subOf(li) + 1}/${sizeAt(li)} · ☠ ${deaths} · AURA ${aura} · 👁 peak ${fmtView(store.get('pk' + worldOf(li), 0))}`, cx, ph ? 268 : 356);
+    if (!ph && stateT > 0.5 && (pb.isNew || pb.was >= 0)) { ctx.font = `700 17px ${FONT}`; ctx.fillStyle = pb.isNew ? '#f2c400' : 'rgba(244,236,255,0.6)'; textSk(`${pb.pct}% through this level · ` + (pb.isNew ? '★ NEW BEST in this world' : `your best here: ${pb.was + 1}/${sizeAt(li)}`), cx, 381); ctx.font = `600 20px ${FONT}`; }
+    if (stateT <= 0.8) return;
+    const adOk = sponsorSave(), noAd = store.get('adsFree', false) || !canReward(), offer = adOk && !store.get('adsFree', false) && MONEY() && MONEY().SKUS.no_ads;
+    let y = by0; const hMain = ph ? 76 : 64, hSave = ph ? 72 : 56, hOffer = ph ? 64 : 50, hMenu = ph ? 58 : 44, gap = ph ? 10 : 14;
+    { const pu = 1 + Math.sin(clock * 5) * 0.012; ctx.save(); ctx.translate(cx, y + hMain / 2); ctx.scale(pu, pu); ctx.translate(-cx, -y - hMain / 2); button(cx - bw / 2, y, bw, hMain, soClose ? 'CRY & RETRY' : gateOf(li) ? `RESTART FROM ${gateOf(li) + 1}/${sizeAt(li)}` : 'RESTART WORLD', restartRun, true); ctx.restore(); }
+    y += hMain + gap;
+    if (adOk) {
+      button(cx - bw / 2, y, bw, hSave, `${noAd ? '↻ SAVE' : '▶ SPONSOR SAVE'} · ${saves}/${SAVES} left`, useSave, false); y += hSave + 4;
+      if (!ph) { ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.55)'; ctx.textAlign = 'center'; ctx.fillText(`retry ${subOf(li) + 1}/${sizeAt(li)} · ${noAd ? 'no ad' : 'one short ad'} · back to this level, not the world`, cx, y + 10); y += 22; } else y += gap - 4;
+      if (offer) { // tired of ads: right under the ad, and the saves stop needing one
+        button(cx - bw / 2, y, bw, hOffer, `TIRED OF ADS? NO ADS + 3 ♥ · ${skuPrice('no_ads')}`, () => buySku('no_ads'), false);
+        y += hOffer + gap;
       }
     }
-    if (stateT > 0.8) button(W / 2 - 110, adOk ? 580 : 486, 220, 44, 'MAIN MENU', () => afterBreak(() => { sfx.whoosh(); toTitle(); }, 'menu'), false);
-    if (!touchMode) { ctx.font = `600 16px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.5)'; ctx.fillText('ENTER / SPACE = restart', W / 2, adOk ? 648 : 556); }
+    button(cx - (ph ? 170 : 120), y, ph ? 340 : 240, hMenu, 'MAIN MENU', () => afterBreak(() => { sfx.whoosh(); toTitle(); }, 'menu'), false);
+    if (!touchMode) { ctx.font = `600 16px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.5)'; ctx.textAlign = 'center'; ctx.fillText('ENTER / SPACE = restart', cx, Math.min(H - 14, y + hMenu + 22)); }
   }
 
   function drawWorldClear() {
@@ -5266,45 +5296,48 @@
       rr(ctx, w.x - w.w / 2 + (0 - (w.x - w.w / 2)) * u, w.y - w.h / 2 + (0 - (w.y - w.h / 2)) * u, w.w + (W - w.w) * u, w.h + (H - w.h) * u, 16 * (1 - u)); ctx.stroke(); ctx.restore();
     }
     { // logo: drops in with a little overshoot
-      const u = clamp((tin - 0.12) / 0.55, 0, 1), back = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2), y = tin < 1 ? -160 + (250 + 160) * back : 250;
-      ctx.save(); ctx.globalAlpha = Math.min(1, u * 3); drawLogo(W / 2, y, 1); ctx.restore();
+      const ly = phoneUI() ? 212 : 250, u = clamp((tin - 0.12) / 0.55, 0, 1), back = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2), y = tin < 1 ? -160 + (ly + 160) * back : ly;
+      ctx.save(); ctx.globalAlpha = Math.min(1, u * 3); drawLogo(W / 2, y, phoneUI() ? 0.74 : 1); ctx.restore();
     }
     const uiA = clamp((tin - 0.45) / 0.45, 0, 1);
     ctx.save(); ctx.globalAlpha = uiA;
     const pulse = 1 + Math.sin(clock * 3) * 0.025; // the dare
-    ctx.save(); ctx.translate(W / 2, 422); ctx.scale(pulse, pulse); ctx.font = `400 40px ${DISPLAY}`; const dare = DARES[(deaths + new Date().getDate()) % DARES.length]; ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillText(dare[0], 2, 3); ctx.fillStyle = '#f2c400'; ctx.fillText(dare[0], 0, 0); ctx.restore(); // a different dare each day, and after each death
+    const PH = phoneUI(); // phone layout for the rest of the title
+    ctx.save(); ctx.translate(W / 2, PH ? 344 : 422); ctx.scale(pulse, pulse); ctx.font = `400 40px ${DISPLAY}`; const dare = DARES[(deaths + new Date().getDate()) % DARES.length]; ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillText(dare[0], 2, 3); ctx.fillStyle = '#f2c400'; ctx.fillText(dare[0], 0, 0); ctx.restore(); // a different dare each day, and after each death
     ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.72)';
-    ctx.fillText(dare[1], W / 2, 460);
+    if (!PH) ctx.fillText(dare[1], W / 2, 460);
     ctx.restore();
     { // the hero: picked up from the opening, lands on their spot with a squash
-      const u = sm(clamp(tin / 0.8, 0, 1)), from = titleIn && introHero ? introHero : null, tx = W / 2 + 330, ty = 492 + Math.sin(clock * 3) * 3;
+      const u = sm(clamp(tin / 0.8, 0, 1)), from = titleIn && introHero ? introHero : null, tx = W / 2 + (PH ? 400 : 330), ty = (PH ? 300 : 492) + Math.sin(clock * 3) * 3;
       const hx = from && tin < 1 ? from.x + (tx - from.x) * u : tx, hy = from && tin < 1 ? from.y + (ty - from.y) * u - Math.sin(u * Math.PI) * 120 : ty, sc = from && tin < 1 ? from.s + (1.7 - from.s) * u : 1.7;
       const land = tin > 0.8 && tin < 1 ? Math.sin((tin - 0.8) / 0.2 * Math.PI) * 0.12 : 0;
-      ctx.fillStyle = `rgba(0,0,0,${0.3 * u || 0.3})`; ctx.beginPath(); ctx.ellipse(tx, 512, 26, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(0,0,0,${0.3 * u || 0.3})`; ctx.beginPath(); ctx.ellipse(tx, PH ? 320 : 512, 26, 5, 0, 0, Math.PI * 2); ctx.fill();
       ctx.save(); ctx.translate(hx, hy); ctx.scale(1 + land, 1 - land); drawPlayer(0, 0, sc, 0, SKINS[skin], 'idle'); ctx.restore();
-      if (tin > 0.78 && tin < 0.84 && !drawTitle.landed) { drawTitle.landed = 1; burst(tx, 512, 14, ['#f4f1ea', '#f2c400']); shake = Math.max(shake, 0.25); sfx.land && sfx.land(); }
+      if (tin > 0.78 && tin < 0.84 && !drawTitle.landed) { drawTitle.landed = 1; burst(tx, PH ? 320 : 512, 14, ['#f4f1ea', '#f2c400']); shake = Math.max(shake, 0.25); sfx.land && sfx.land(); }
       if (tin < 0.5) drawTitle.landed = 0;
     }
     ctx.save(); ctx.globalAlpha = uiA;
-    button(W / 2 - 250, 530, 290, 56, `PLAY  ·  WORLD ${selWorld + 1}`, () => anyPress(), true);
+    const py = PH ? 384 : 530, phh = PH ? 80 : 56;
+    button(PH ? W / 2 - 400 : W / 2 - 250, py, PH ? 400 : 290, phh, `PLAY  ·  WORLD ${selWorld + 1}`, () => anyPress(), true);
     const dayN = window.DAILY ? window.DAILY.dayNumber() : 0, dailyBest = store.get('daily' + dayN, null);
-    button(W / 2 + 260, 530, 130, 56, unlocked > 1 ? 'CHAOS ∞' : '∞ 🔒', () => { if (unlocked > 1) { unlockAudio(); startEndless(); } else toast('Clear World 1 to unlock CHAOS ∞.'); }, false);
-    button(W / 2 + 50, 530, 200, 56, (dailyBest === null ? `DAILY #${dayN}` : `DAILY ✓ ${dailyBest}☠`) + (dailyStreak() > 1 ? ` 🔥${dailyStreak()}` : ''), () => { if (window.DAILY) { unlockAudio(); claimDaily(); loadCustom(window.DAILY.today(), 'daily'); } }, false);
-    const cw = 150, gap = 10, x0 = W / 2 - (WORLDS.length * cw + (WORLDS.length - 1) * gap) / 2;
+    button(PH ? W / 2 + 250 : W / 2 + 260, py, PH ? 150 : 130, phh, unlocked > 1 ? 'CHAOS ∞' : '∞ 🔒', () => { if (unlocked > 1) { unlockAudio(); startEndless(); } else toast('Clear World 1 to unlock CHAOS ∞.'); }, false);
+    button(PH ? W / 2 + 10 : W / 2 + 50, py, PH ? 230 : 200, phh, (dailyBest === null ? `DAILY #${dayN}` : `DAILY ✓ ${dailyBest}☠`) + (dailyStreak() > 1 ? ` 🔥${dailyStreak()}` : ''), () => { if (window.DAILY) { unlockAudio(); claimDaily(); loadCustom(window.DAILY.today(), 'daily'); } }, false);
+    const cw = PH ? 176 : 150, gap = 10, x0 = W / 2 - (WORLDS.length * cw + (WORLDS.length - 1) * gap) / 2;
     WORLDS.forEach((w, i) => {
       const open = i < unlocked, x = x0 + i * (cw + gap);
-      button(x, 596, cw, 40, open ? `${i + 1} · ${w.name}` : `${i + 1} · 🔒`, () => { if (open) { selWorld = i; saveMeta(); } else toast(`Locked. Clear world ${i} first.`); }, open && i === selWorld);
+      button(x, PH ? 478 : 596, cw, PH ? 60 : 40, open ? `${i + 1} · ${w.name}` : `${i + 1} · 🔒`, () => { if (open) { selWorld = i; saveMeta(); } else toast(`Locked. Clear world ${i} first.`); }, open && i === selWorld);
     });
-    button(24, 18, 156, 40, '⚙ SETTINGS', () => { setupBack = true; state = 'setup'; stateT = 0; unlockAudio(); }, false);
-    button(190, 18, 150, 40, 'PRACTICE', () => { state = 'practice'; stateT = 0; unlockAudio(); }, false);
-    if (window.ONLINE) button(350, 18, 170, 40, '🏆 BOARDS', () => { unlockAudio(); try { ONLINE.open('boards'); } catch (e) { toast('boards are offline. try again in a bit.'); } }, false);
-    button(W / 2 - 460, 648, 110, 40, 'GUIDE', () => { state = 'guide'; stateT = 0; guidePage = 0; unlockAudio(); }, false);
-    button(W / 2 - 340, 648, 180, 40, 'SHOP', () => { state = 'shop'; stateT = 0; unlockAudio(); }, false);
-    button(W / 2 - 148, 648, 200, 40, 'CREATE A LEVEL', () => { if (window.__editor) { state = 'editor'; stateT = 0; unlockAudio(); window.__editor.open(ED); } }, false);
-    button(W / 2 + 64, 648, 190, 40, "FRIEND'S CODE", () => { if (window.__editor) window.__editor.askCode(ED); }, false);
-    button(W / 2 + 266, 648, 194, 40, `🏆 TROPHIES ${achSet().size}/${ACH.length}`, () => { state = 'trophies'; stateT = 0; unlockAudio(); }, false);
-    ctx.font = `600 17px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.6)'; ctx.textAlign = 'center';
-    textSk(`AURA ${aura}  ·  streak ${streak}/7  ·  best W${worldOf(Math.max(0, best - 1)) + 1}-${subOf(Math.max(0, best - 1)) + 1}  ·  ☠ ${deaths}`, W / 2, 705);
+    { const th = PH ? 62 : 40, row = [['⚙ SETTINGS', PH ? 196 : 156, () => { setupBack = true; state = 'setup'; stateT = 0; unlockAudio(); }], ['PRACTICE', PH ? 180 : 150, () => { state = 'practice'; stateT = 0; unlockAudio(); }]];
+      if (window.ONLINE) row.push(['🏆 LEADERBOARD', PH ? 250 : 200, () => { unlockAudio(); try { ONLINE.open('total'); } catch (e) { toast('the leaderboard is offline. try again in a bit.'); } }], [ONLINE.name ? `👤 ${String(ONLINE.name).slice(0, 12)}` : '👤 ACCOUNT', PH ? 230 : 180, () => { unlockAudio(); try { ONLINE.open('account'); } catch (e) { toast('accounts are offline. try again in a bit.'); } }]);
+      let bx = 24; for (const [label, w, fn] of row) { button(bx, PH ? 12 : 18, w, th, label, fn, false); bx += w + 10; } }
+    const by = PH ? 560 : 648, bh = PH ? 64 : 40, bx = PH ? -45 : 0, bk = PH ? 1.08 : 1; // phone: taller plates, a touch wider
+    button(W / 2 - 460 * bk + bx, by, 110 * bk + (PH ? 20 : 0), bh, 'GUIDE', () => { state = 'guide'; stateT = 0; guidePage = 0; unlockAudio(); }, false);
+    button(W / 2 - 340 * bk + bx + (PH ? 20 : 0), by, 180 * bk, bh, 'SHOP', () => { state = 'shop'; stateT = 0; unlockAudio(); }, false);
+    button(W / 2 - 148 * bk + bx + (PH ? 20 : 0), by, 200 * bk + (PH ? 10 : 0), bh, 'CREATE A LEVEL', () => { if (window.__editor) { state = 'editor'; stateT = 0; unlockAudio(); window.__editor.open(ED); } }, false);
+    button(W / 2 + 64 * bk + bx + (PH ? 40 : 0), by, 190 * bk + (PH ? 10 : 0), bh, "FRIEND'S CODE", () => { if (window.__editor) window.__editor.askCode(ED); }, false);
+    button(W / 2 + 266 * bk + bx + (PH ? 60 : 0), by, 194 * bk + (PH ? 10 : 0), bh, `🏆 TROPHIES ${achSet().size}/${ACH.length}`, () => { state = 'trophies'; stateT = 0; unlockAudio(); }, false);
+    ctx.font = `600 ${PH ? 24 : 17}px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.6)'; ctx.textAlign = 'center';
+    if (PH) ctx.translate(0, -26); textSk(`AURA ${aura}  ·  streak ${streak}/7  ·  best W${worldOf(Math.max(0, best - 1)) + 1}-${subOf(Math.max(0, best - 1)) + 1}  ·  ☠ ${deaths}`, W / 2, 705);
     if (!touchMode) { ctx.textAlign = 'right'; ctx.font = `600 14px ${FONT}`; ctx.fillText('← → move · SPACE jump (hold = higher) · striped walls = wall jump', W - 30, 20); }
     ctx.restore();
   }
@@ -5423,7 +5456,7 @@
 
   // Touch controls: a left/right pad bottom-left, a big jump pad bottom-right. Zones are much larger than the drawn pads.
   function drawTouch() {
-    if (!touchMode || !['play', 'dead', 'win', 'load', 'pause'].includes(state)) return;
+    if (!touchMode || !['play', 'dead', 'win', 'load'].includes(state)) return; // not on the pause menu: the pads sat on top of its switches
     const s = Math.min(sw, sh) * dpr, size = s * 0.23 * padK, y = cvs.height - size * 0.62 - s * 0.03, pad = s * 0.05;
     const btn = (x, w, on, kind) => {
       // frosted glass pad: soft fill, hairline edge, top highlight

@@ -51,6 +51,7 @@ const P = b => call(player, 'POST', b), ids = [];
   assert.strictEqual((await call(board, 'GET', null, '/api/board?b=w1&me=' + name)).body.me.deaths, 9);
   assert.strictEqual((await call(board, 'GET', null, '/api/board?b=daily&me=' + name)).body.me.ms, 20000);
   assert.strictEqual((await call(board, 'GET', null, '/api/board?b=shame&me=' + name)).body.me.deaths, 120);
+  { const t = (await call(board, 'GET', null, '/api/board?b=total&me=' + name)).body.me; assert.ok(t && t.worlds >= 1 && t.deaths >= 0, 'the overall board ranks the player by worlds cleared'); }
   assert.strictEqual((await call(board, 'GET', null, '/api/board?b=w9')).code, 400);
   await D.sql('update players set banned = true where id = $1', [ids[0]]);
   bd = await call(board, 'GET', null, '/api/board?b=shame&me=' + name); assert.ok(!bd.body.me && !bd.body.top.some(r => r.name === name));
