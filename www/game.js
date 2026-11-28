@@ -2718,23 +2718,23 @@
         if (h.lu !== undefined && u < h.lu) at(h.bx, 13 * T, () => { if (!sample('boing', 0.4)) sfx.pop(); }, 700); h.lu = u;
       }
       else if (h.type === 'notif') { // notification cards sliding in along the floor from x1 toward x0, one every `every` s. pat says each card's row: L low (jump it), H high (walk under it)
-        h.bx = (h.x0 + h.x1) / 2 * T; h.by = 11 * T; h.cards = [];
+        h.bx = (h.x0 + h.x1) / 2 * T; h.by = 11 * T; h.cards = []; h.hit = 0; // touching is decided fresh every frame
         const tt = h.t - (h.wait || 0), n = Math.floor(tt / h.every);
         if (tt >= 0) for (let k = Math.max(0, n - 8); k <= n; k++) {
           const x = h.x1 * T - (tt - k * h.every) * h.speed * T; if (x < h.x0 * T || x > h.x1 * T) continue; // swiped away at the stream's start
           const low = h.pat[k % h.pat.length] === 'L', y = (low ? 12.1 : 10.3) * T, w = 2.6 * T, hh = 0.8 * T; h.cards.push({ x, y, w, h: hh, k, low });
           if (state === 'play' && p.x < x + w - 4 && p.x + p.w > x + 4 && p.y < y + hh - 3 && p.y + p.h > y + 3) { h.hit = 1; h.cause = 'notif'; }
         }
-        if (h.lastN !== undefined && n > h.lastN) at(h.x1 * T, 11 * T, () => { if (!sample('ding', 0.45)) sfx.pop(); }, 1100); h.lastN = n;
+        if (h.lastN !== undefined && n > h.lastN) at(h.x1 * T, 11 * T, () => { if (!sample('ding', 0.25)) sfx.pop(); }, 1100); h.lastN = n;
       }
       else if (h.type === 'grill') { // grill bars over the floor, tiles x0..x1: they heat up under your feet, and cool slowly when you get off. Too long on them and you are cooked
         h.bx = (h.x0 + h.x1 + 1) / 2 * T; h.by = 13 * T; h.heat = h.heat || 0;
         const cx = p.x + p.w / 2, on = state === 'play' && p.onGround && cx > h.x0 * T && cx < (h.x1 + 1) * T && Math.abs(p.y + p.h - 13 * T) < 6;
         h.heat = on ? h.heat + dt : Math.max(0, h.heat - dt * 0.5);
         if (on && (h.sz = (h.sz || 0) - dt) <= 0) { h.sz = 0.3; at(cx, 13 * T, () => { if (!sample('sizzle', 0.4)) sfx.tick(); }, 600); }
-        if (h.heat > (h.max || 0.9)) { h.hit = 1; h.cause = 'fire'; }
+        h.hit = h.heat > (h.max || 0.9) ? 1 : 0; h.cause = 'fire';
       }
-      else if (h.type === 'dish') { h.bx = (h.x + 0.5) * T; h.by = h.y * T; const b = hazards.find(q => q.id === h.beam); const aim = b && (b.woke || !b.wake) ? 1 : 0; h.aim = (h.aim || 0) + (aim - (h.aim || 0)) * Math.min(1, dt * 5); if (b && b.pre && !h.charged) { h.charged = 1; at(h.bx, h.by, () => { if (!sample('charge', 0.5)) sfx.tick(); }, 900); } if (b && b.live) h.charged = 0; }
+      else if (h.type === 'dish') { h.bx = (h.x + 0.5) * T; h.by = h.y * T; const b = hazards.find(q => q.id === h.beam); const aim = b && (b.woke || !b.wake) ? 1 : 0; h.aim = (h.aim || 0) + (aim - (h.aim || 0)) * Math.min(1, dt * 5); if (b && b.pre && !h.charged) { h.charged = 1; at(h.bx, h.by, () => { if (!sample('charge', 0.3)) sfx.tick(); }, 900); } if (b && b.live) h.charged = 0; }
       else if (h.type === 'glitch') { h.bx = (h.x0 + h.x1 + 1) / 2 * T; h.by = (h.y0 + h.y1 + 1) / 2 * T; } // a lag zone: static over tiles x0..x1, rows y0..y1. What the lag does is up to the trap
       else if (h.type === 'jet') { // a sprinkler on the floor at cell (x, y): water along dir for len tiles, hgt rows tall; on for `on` s then off for `off` (no on = always). It shoves, it never kills
         if (h.wake && !h.woke) { if (Math.abs(p.x + p.w / 2 - (h.x + 0.5) * T) < h.wake * T) h.woke = 1; h.t = 0; } // wake: still until you are that many tiles away
@@ -2747,15 +2747,15 @@
       else if (h.type === 'msg') { // a chat message you can stand on: cells x0..x1 of row y. "typing…" once you pass tile `from`, then it is there; `life` s after you first stand on it, it is unsent (del: at once)
         h.bx = (h.x0 + h.x1 + 1) / 2 * T; h.by = h.y * T; const cx = p.x + p.w / 2;
         if (!h.st) { if (cx > (h.from !== undefined ? h.from : h.x0 - 7) * T) { h.st = 1; h.k = 0; } }
-        else if (h.st === 1) { h.k += dt; if (h.k >= (h.at || 0.6)) { h.st = 2; h.k = 0; G.set(h.x0, h.x1, h.y, '#'); if (!sample('msgpop', 0.5)) sfx.pop(); } }
+        else if (h.st === 1) { h.k += dt; if (h.k >= (h.at || 0.6)) { h.st = 2; h.k = 0; G.set(h.x0, h.x1, h.y, '#'); if (!sample('msgpop', 0.28)) sfx.pop(); } }
         else if (h.st === 2) {
           if (!h.stood && p.onGround && cx > h.x0 * T - 6 && cx < (h.x1 + 1) * T + 6 && Math.abs(p.y + p.h - h.y * T) < 8) { h.stood = 1; h.k = 0; }
           if (h.stood) h.k += dt;
-          if (h.stood && ((h.del && h.k > 0.1) || (h.life && h.k > h.life))) { h.st = 3; G.set(h.x0, h.x1, h.y, '.'); burst(h.bx, h.by, 12, ['#b8a6ff', '#ffffff']); if (!sample('unsend', 0.55)) sfx.whoosh(); }
+          if (h.stood && ((h.del && h.k > 0.1) || (h.life && h.k > h.life))) { h.st = 3; G.set(h.x0, h.x1, h.y, '.'); burst(h.bx, h.by, 12, ['#b8a6ff', '#ffffff']); if (!sample('unsend', 0.3)) sfx.whoosh(); }
         }
       }
       else if (h.type === 'echo') { // your shadow: once you pass tile x0 it walks your exact path `lag` s behind you, until it reaches tile x1. Touch it and you are done
-        const cx = p.x + p.w / 2; h.rec = h.rec || []; h.ri = h.ri || 0; if (!h.on) { h.bx = h.x0 * T; h.by = 12.5 * T; }
+        const cx = p.x + p.w / 2; h.rec = h.rec || []; h.ri = h.ri || 0; h.hit = 0; if (!h.on) { h.bx = h.x0 * T; h.by = 12.5 * T; }
         if (!h.on && state === 'play' && cx > h.x0 * T) { h.on = 1; burst(cx, p.y + p.h / 2, 14, ['#12060a', '#ff2e3a']); if (!sample('shadow', 0.6)) sfx.whoosh(); }
         if (h.on && !h.done) {
           h.rec.push([clock, p.x, p.y, p.w, p.h]);
@@ -2925,7 +2925,7 @@
       texts.push({ t: 'MANIFESTED ✦', x: clamp(p.x + p.w / 2, camX + 90 / zm, camX + W / zm - 90 / zm), y: LH - 70, life: 1.3, col: '#ffa6e8', size: 24, vy: -40 }); sfx.win(); say('she believed there was a floor. there was. once.');
     }
     if (p.y > LH + 60 || p.y + p.h < -60) return die('pit');
-    const inv = shieldT > 0; // shield: lethal checks skipped below, portals still work
+    const inv = shieldT > 0 || cheat.god; // shield (or the owner's invincible): lethal checks skipped below, portals still work
     const lk = lockedIn(), sc = PERK.lockScope, gOn = k => lk && (sc === 'all' || sc === k);
     const m = lk && sc === 'all' ? PERK.lockMargin : 3, ax = p.x + m, ay = p.y + m, bx = p.x + p.w - m, by = p.y + p.h - m; // Sigma perk: 3 px more grace on every side
     const hit = (x0, y0, x1, y1) => bx > x0 && ax < x1 && by > y0 && ay < y1;
@@ -2934,7 +2934,7 @@
     if (!inv) {
     const grazed = (cx, cy, r) => { if (!lk) return false; const gx = p.x + 3, gy = p.y + 3, hx = p.x + p.w - 3, hy = p.y + p.h - 3, dx = cx - clamp(cx, gx, hx), dy = cy - clamp(cy, gy, hy); return dx * dx + dy * dy < r * r; };
     const mg = PERK.lockMargin, circleG = (cx, cy, r, k) => { if (!gOn(k) || sc === 'all') return circle(cx, cy, r); const gx = p.x + mg, gy = p.y + mg, hx = p.x + p.w - mg, hy = p.y + p.h - mg, dx = cx - clamp(cx, gx, hx), dy = cy - clamp(cy, gy, hy); return dx * dx + dy * dy < r * r; };
-    { const hh = hazards.find(h => h.hit && h.type !== 'gone' && (h.type === 'echo' || h.cause)); if (hh) return die(hh.cause || hh.type); } // props that kill by their own rule: the echo, notifications, the grill
+    { const hh = hazards.find(h => h.hit && h.type !== 'gone' && (h.type === 'echo' || h.cause)); if (hh) { hh.hit = 0; return die(hh.cause || hh.type); } } // spent: a shield or a banked life takes one hit, not one per frame // props that kill by their own rule: the echo, notifications, the grill
     for (const h of hazards) if (h.r && !(h.gone > clock) && h.lethal !== false) { if (circleG(h.bx, h.by, h.r, 'swing')) return die(h.type === 'roll' ? 'ball' : h.type); if (gOn('swing') && grazed(h.bx, h.by, h.r)) perkSave('LOCK IN'); nearMiss(h.bx, h.by, h.r, 'h' + hazards.indexOf(h)); }
     for (const h of hazards) {
       if (h.type === 'drop' && h.st === 1) { const hx = (h.x + 0.5) * T; if (hit(hx - 7, h.py - 30, hx + 7, h.py + 2)) return die('drop'); }
