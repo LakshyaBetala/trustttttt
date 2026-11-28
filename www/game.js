@@ -1685,14 +1685,22 @@
   let unlocked = clamp(store.get('unlocked', 1) | 0, 1, WORLDS.length), selWorld = clamp(store.get('selWorld', 0) | 0, 0, unlocked - 1);
   // The owner's codes (typed under FRIEND'S CODE, or CODE in the shop): invincible, restart on the same level, every world open.
   // Only their hashes are in the build. They stay on until MAIN MENU is pressed and are never saved.
-  const cheat = { god: false, level: false, worlds: 0 };
+  const cheat = { god: false, level: false, worlds: 0, pick: false, keep: false }; // keep: test mode stays on through MAIN MENU until the code is typed again
   // Practice: one level alone, nothing counts.
   let practice = false; // worlds: 0 = off, else the real number of open worlds to go back to
   const cyrb = str => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); a = Math.imul(a ^ ch, 2654435761); b = Math.imul(b ^ ch, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return 4294967296 * (2097151 & b) + (a >>> 0); };
-  const OWNER = { 5212113930550155: 'god', 1169469180706747: 'level', 6730994024903993: 'worlds', 3189454530608605: 'aura' };
-  function cheatOff() { if (cheat.worlds) { unlocked = cheat.worlds; selWorld = Math.min(selWorld, unlocked - 1); } cheat.god = cheat.level = false; cheat.worlds = 0; }
+  const OWNER = { 5212113930550155: 'god', 1169469180706747: 'level', 6730994024903993: 'worlds', 3189454530608605: 'aura', 7109336230515687: 'pick', 7912052325551026: 'skins', 5481662063475875: 'all' };
+  function cheatOff() { if (cheat.keep) return; /* test mode (the all-in-one code) survives MAIN MENU */ if (cheat.worlds) { unlocked = cheat.worlds; selWorld = Math.min(selWorld, unlocked - 1); } cheat.god = cheat.level = false; cheat.worlds = 0; }
   function owner(code) {
     const k = OWNER[cyrb(String(code || '').toLowerCase().replace(/[^a-z0-9]/g, ''))]; if (!k) return false;
+    if (k === 'skins') { owned = Object.keys(SKINS); saveMeta(); toast('EVERY SKIN UNLOCKED. try them on.'); sfx.win(); return true; }
+    if (k === 'pick') { cheat.pick = !cheat.pick; cheat.keep = cheat.pick; if (cheat.pick && !cheat.worlds) { cheat.worlds = unlocked; unlocked = WORLDS.length; } toast(cheat.pick ? 'ANY LEVEL: on. PRACTICE is now 🔧 ANY LEVEL (a real run from there).' : 'ANY LEVEL: off'); sfx.win(); return true; }
+    if (k === 'all') { // test everything: invincible, same-level restart, every world, every level, every skin, +10k aura. Type it again to switch it all off
+      const on = !(cheat.keep && cheat.god && cheat.pick);
+      if (on) { cheat.god = cheat.level = cheat.pick = cheat.keep = true; if (!cheat.worlds) { cheat.worlds = unlocked; unlocked = WORLDS.length; } owned = Object.keys(SKINS); aura += 10000; auraPulse = 1; noteAura(10000); saveMeta(); toast('TEST MODE: invincible · same-level restart · every world and level · every skin · +10k aura'); }
+      else { cheat.keep = false; cheat.pick = false; cheatOff(); toast('TEST MODE: off'); }
+      sfx.win(); return true;
+    }
     if (k === 'aura') { aura += 10000; auraPulse = 1; saveMeta(); noteAura(10000); toast('+10,000 AURA. yours. every time you type it.'); sfx.win(); return true; }
     if (k !== 'worlds') cheat[k] = !cheat[k]; else if (cheat.worlds) { const g = cheat.god, l = cheat.level; cheatOff(); cheat.god = g; cheat.level = l; } else { cheat.worlds = unlocked; unlocked = WORLDS.length; }
     toast(`${{ god: 'INVINCIBLE', level: 'RESTART ON THE SAME LEVEL', worlds: 'EVERY WORLD OPEN' }[k]}: ${cheat[k] ? 'on until you press MAIN MENU' : 'off'}`); sfx.win(); return true;
@@ -1843,12 +1851,12 @@
   }
   function drawPractice() { // every level of the chosen world you have reached in a real run; tap one to play it alone
     ctx.fillStyle = '#15161c'; fillView(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = `400 64px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(`PRACTICE · WORLD ${selWorld + 1}`, W / 2, 74);
+    ctx.font = `400 64px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(cheat.pick ? `🔧 ANY LEVEL · WORLD ${selWorld + 1}` : `PRACTICE · WORLD ${selWorld + 1}`, W / 2, 74);
     ctx.font = `italic 600 17px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)'; ctx.fillText('any level you have reached. a death puts you back on the same level. no aura, no progress, no witnesses.', W / 2, 120);
-    const first = startOf(selWorld), n = sizeOf(selWorld), reach = Math.min(n - 1, Math.max(0, store.get('reach' + selWorld, -1), ...cleared.filter(c => typeof c === 'number' && worldOf(c) === selWorld).map(c => subOf(c) + 1)));
+    const first = startOf(selWorld), n = sizeOf(selWorld), reach = cheat.pick ? n - 1 : Math.min(n - 1, Math.max(0, store.get('reach' + selWorld, -1), ...cleared.filter(c => typeof c === 'number' && worldOf(c) === selWorld).map(c => subOf(c) + 1)));
     const cols = 5, bw = 228, bh = 60, x0 = W / 2 - (cols * (bw + 12) - 12) / 2;
     for (let i = 0; i < n; i++) { const x = x0 + (i % cols) * (bw + 12), y = 158 + Math.floor(i / cols) * (bh + 12), open = i <= reach;
-      button(x, y, bw, bh, open ? `${i + 1} · ${LEVELS[first + i].title}` : `${i + 1} · 🔒`, () => { if (!open) { toast('reach it in a real run first.'); return; } practice = true; forcedVariant = -1; runSeed = 1 + Math.floor(Math.random() * 1e9); loadLevel(first + i); }, false); }
+      button(x, y, bw, bh, open ? `${i + 1} · ${LEVELS[first + i].title}` : `${i + 1} · 🔒`, () => { if (!open) { toast('reach it in a real run first.'); return; } if (cheat.pick) { practice = false; forcedVariant = -1; runSeed = 1 + Math.floor(Math.random() * 1e9); unlockAudio(); startLoad(first + i); return; } practice = true; forcedVariant = -1; runSeed = 1 + Math.floor(Math.random() * 1e9); loadLevel(first + i); }, false); }
     WORLDS.forEach((w, i) => { const open = i < unlocked; button(W / 2 - 330 + i * 134, 500, 124, 44, open ? `WORLD ${i + 1}` : '🔒', () => { if (open) { selWorld = i; saveMeta(); } }, open && i === selWorld); });
     button(70, 640, 170, 50, '← TITLE', () => { state = 'title'; stateT = 0; }, false);
   }
@@ -5407,7 +5415,7 @@
       const open = i < unlocked, x = x0 + i * (cw + gap);
       button(x, PH ? 478 : 596, cw, PH ? 60 : 40, open ? `${i + 1} · ${w.name}` : `${i + 1} · 🔒`, () => { if (open) { selWorld = i; saveMeta(); } else toast(`Locked. Clear world ${i} first.`); }, open && i === selWorld);
     });
-    { const th = PH ? 62 : 40, row = [['⚙ SETTINGS', PH ? 196 : 156, () => { setupBack = true; state = 'setup'; stateT = 0; unlockAudio(); }], ['PRACTICE', PH ? 180 : 150, () => { state = 'practice'; stateT = 0; unlockAudio(); }]];
+    { const th = PH ? 62 : 40, row = [['⚙ SETTINGS', PH ? 196 : 156, () => { setupBack = true; state = 'setup'; stateT = 0; unlockAudio(); }], [cheat.pick ? '🔧 ANY LEVEL' : 'PRACTICE', PH ? 180 : 150, () => { state = 'practice'; stateT = 0; unlockAudio(); }]];
       if (window.ONLINE) row.push(['🏆 LEADERBOARD', PH ? 250 : 200, () => { unlockAudio(); try { ONLINE.open('total'); } catch (e) { toast('the leaderboard is offline. try again in a bit.'); } }], [ONLINE.name ? `👤 ${String(ONLINE.name).slice(0, 12)}` : '👤 ACCOUNT', PH ? 230 : 180, () => { unlockAudio(); try { ONLINE.open('account'); } catch (e) { toast('accounts are offline. try again in a bit.'); } }]);
       let bx = 24; for (const [label, w, fn] of row) { button(bx, PH ? 12 : 18, w, th, label, fn, false); bx += w + 10; } }
     const by = PH ? 560 : 648, bh = PH ? 64 : 40, bx = PH ? -45 : 0, bk = PH ? 1.08 : 1; // phone: taller plates, a touch wider

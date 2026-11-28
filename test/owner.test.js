@@ -12,4 +12,5 @@ c.god = false; c.level = true; ti.kill('spike'); assert.strictEqual(ti.state, 'd
 assert(ti.state === 'play' && ti.li === at, `same-level restart: back in play on level ${at}, got ${ti.state} on ${ti.li}`);
 ti.toTitle(); assert(!c.god && !c.level && !c.worlds && ti.state === 'title', 'MAIN MENU leaves a code on');
 assert.notStrictEqual(+g.storage.get('ti_unlocked'), 5, 'the open worlds were saved');
+c.keep = true; c.god = true; c.pick = true; ti.toTitle(); assert(c.god && c.pick, 'test mode switched off at MAIN MENU'); c.keep = false; ti.toTitle(); assert(!c.god, 'without test mode, MAIN MENU still switches codes off');
 console.log('owner codes: ok');
