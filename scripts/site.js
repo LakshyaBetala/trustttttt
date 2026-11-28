@@ -8,7 +8,7 @@ execSync('node scripts/web.js --site', { cwd: root, stdio: 'inherit' });
 fs.rmSync(out, { recursive: true, force: true });
 fs.cpSync(path.join(root, 'site'), out, { recursive: true, filter: f => !f.endsWith('.md') });
 fs.cpSync(web, path.join(out, 'play'), { recursive: true });
-{ const ver = (fs.readFileSync(path.join(root, 'android/app/build.gradle'), 'utf8').match(/versionName "([^"]+)"/) || [])[1], apk = path.join(root, '..', 'releases', `trust-issues-v${ver}.apk`); // the Android beta: /download/trust-issues.apk
+{ const ver = (fs.readFileSync(path.join(root, 'android/app/build.gradle'), 'utf8').match(/versionName "([^"]+)"/) || [])[1], rel = path.join(root, '..', 'releases'), want = path.join(rel, `trust-issues-v${ver}.apk`), newest = fs.readdirSync(rel).filter(n => /^trust-issues-v[\d.]+\.apk$/.test(n)).sort((a, b) => fs.statSync(path.join(rel, b)).mtimeMs - fs.statSync(path.join(rel, a)).mtimeMs)[0], apk = fs.existsSync(want) ? want : newest ? path.join(rel, newest) : want; // no APK built for this version: keep serving the newest one // the Android beta: /download/trust-issues.apk
   if (fs.existsSync(apk)) { fs.mkdirSync(path.join(out, 'download'), { recursive: true }); fs.copyFileSync(apk, path.join(out, 'download', 'trust-issues.apk')); console.log('apk:', path.basename(apk)); } else console.warn('no APK for v' + ver + ' in releases/: the download button will 404'); }
 fs.cpSync(path.join(root, 'web', 'api'), path.join(out, 'api'), { recursive: true });
 const pub = (fs.readFileSync(path.join(root, 'www', 'webmoney.js'), 'utf8').match(/const ADSENSE = '(ca-pub-\d+)'/) || [])[1]; // AdSense wants ads.txt at the root once ads are on
