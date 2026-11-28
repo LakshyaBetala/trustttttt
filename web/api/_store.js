@@ -17,7 +17,7 @@ const P = {
   deal_goat: { inr: 99, usd: 2.99, type: 'non-consumable' },
   deal_menace: { inr: 169, usd: 4.99, type: 'non-consumable' },
   deal_aura: { inr: 49, usd: 1.49, type: 'consumable' },
-  no_ads: { inr: 99, usd: 2.99, type: 'non-consumable' },
+  no_ads: { inr: 129, usd: 2.99, type: 'non-consumable' },
 };
 
 const env = () => ({ key: process.env.RAZORPAY_KEY_ID || '', secret: process.env.RAZORPAY_KEY_SECRET || '', intl: process.env.RAZORPAY_INTERNATIONAL === 'on' });

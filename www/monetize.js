@@ -28,7 +28,7 @@
     deal_goat: { aura: 1000, type: 'non-consumable', fallback: '₹99', skins: ['goat'], deal: true },
     deal_menace: { aura: 2000, type: 'non-consumable', fallback: '₹169', skins: ['menace'], deal: true },
     deal_aura: { aura: 600, type: 'consumable', fallback: '₹49', deal: true },
-    no_ads: { aura: 200, type: 'non-consumable', fallback: '₹99', adsFree: true }, // no break ads, and the 3 saves a run need no ad
+    no_ads: { aura: 200, type: 'non-consumable', fallback: '₹129', adsFree: true, lives: 3 }, // no break ads, the 3 saves a run need no ad, and 3 extra lives in the bank
     // retired in v2.34: no longer shown in the shop, kept so a purchase made before still restores and pays
     aura_starter: { aura: 690, type: 'consumable', fallback: '₹29', legacy: true },
     aura_670: { aura: 670, type: 'consumable', fallback: '₹67', legacy: true },

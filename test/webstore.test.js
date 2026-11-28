@@ -13,14 +13,14 @@ global.fetch = async (url, o) => { const u = url.replace('https://api.razorpay.c
   assert.strictEqual(S.currency('USD'), 'INR'); process.env.RAZORPAY_INTERNATIONAL = 'on'; assert.strictEqual(S.currency('USD'), 'USD'); delete process.env.RAZORPAY_INTERNATIONAL;
   // order: unknown product refused; a known one is priced by the server whatever the client says
   assert.strictEqual((await call(api('order'), 'POST', { sku: 'free_stuff' })).code, 400);
-  fake.orders = { id: 'order_1', amount: 9900, currency: 'INR' };
+  fake.orders = { id: 'order_1', amount: 12900, currency: 'INR' };
   const o = await call(api('order'), 'POST', { sku: 'no_ads', amount: 1 });
-  assert.strictEqual(o.code, 200); assert.strictEqual(calls.pop()[1].amount, 9900);
+  assert.strictEqual(o.code, 200); assert.strictEqual(calls.pop()[1].amount, 12900);
   // verify: a forged signature never reaches Razorpay
   calls = []; assert.strictEqual((await call(api('verify'), 'POST', { order_id: 'order_1', payment_id: 'pay_Ab12Cd34Ef56Gh', signature: 'f'.repeat(64) })).code, 400); assert.strictEqual(calls.length, 0);
   const sig = crypto.createHmac('sha256', 'shh').update('order_1|pay_Ab12Cd34Ef56Gh').digest('hex');
   // a genuine signature on a failed payment: refused
-  fake['payments/pay_Ab12Cd34Ef56Gh'] = { id: 'pay_Ab12Cd34Ef56Gh', order_id: 'order_1', status: 'failed', amount: 9900 }; fake['orders/order_1'] = { id: 'order_1', amount: 9900, currency: 'INR', notes: { sku: 'no_ads', game: 'trust-issues' } };
+  fake['payments/pay_Ab12Cd34Ef56Gh'] = { id: 'pay_Ab12Cd34Ef56Gh', order_id: 'order_1', status: 'failed', amount: 12900 }; fake['orders/order_1'] = { id: 'order_1', amount: 12900, currency: 'INR', notes: { sku: 'no_ads', game: 'trust-issues' } };
   assert.strictEqual((await call(api('verify'), 'POST', { order_id: 'order_1', payment_id: 'pay_Ab12Cd34Ef56Gh', signature: sig })).code, 402);
   // captured: granted, and the product is the order's, not the client's
   fake['payments/pay_Ab12Cd34Ef56Gh'].status = 'captured';

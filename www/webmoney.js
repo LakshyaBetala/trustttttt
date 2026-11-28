@@ -18,7 +18,7 @@
     deal_rizz: { aura: 500, type: 'non-consumable', skins: ['rizz'], deal: true }, deal_ghost: { aura: 750, type: 'non-consumable', skins: ['ghost'], deal: true },
     deal_goat: { aura: 1000, type: 'non-consumable', skins: ['goat'], deal: true }, deal_menace: { aura: 2000, type: 'non-consumable', skins: ['menace'], deal: true },
     deal_aura: { aura: 600, type: 'consumable', deal: true },
-    no_ads: { aura: 200, type: 'non-consumable', adsFree: true },
+    no_ads: { aura: 200, type: 'non-consumable', adsFree: true, lives: 3 },
   };
   const PAID = 'ti_money_paid', PENDING = 'ti_web_pending'; // the paid list survives the save wipe in index.html
   const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
@@ -55,6 +55,7 @@
 
   // ---------- store: Razorpay ----------
   const post = (url, b) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.json().catch(() => ({})));
+  const tok = () => { try { return (window.ONLINE && window.ONLINE.token()) || undefined; } catch (e) { return undefined; } };
   let rzp = null;
   const checkout = () => rzp || (rzp = new Promise((ok, no) => { if (window.Razorpay) return ok(); const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = () => { rzp = null; no(new Error('checkout blocked')); }; document.head.appendChild(s); }));
   function grant(sku, paymentId, restored) { // once per payment id, ever, on this browser
@@ -66,7 +67,7 @@
   }
   async function verify(r) { // { order_id, payment_id, signature }; kept as pending until the server says yes or no
     const pend = get(PENDING, []); if (!pend.some(p => p.payment_id === r.payment_id)) { pend.push(r); put(PENDING, pend); }
-    const v = await post('/api/verify', r).catch(() => null);
+    const v = await post('/api/verify', Object.assign({ token: tok() }, r)).catch(() => null); // the token links the purchase to the online account
     if (!v) return false; // offline: stays pending, retried on the next start
     put(PENDING, get(PENDING, []).filter(p => p.payment_id !== r.payment_id));
     return !!(v.ok && grant(v.sku, v.payment_id));
@@ -105,6 +106,7 @@
         get(PENDING, []).forEach(p => verify(p)); // a payment whose check never came back last time
         const q = new URLSearchParams(location.search).get('restore'); // support link: /play/?restore=pay_XXXX
         if (q) post('/api/restore', { payment_id: q }).then(v => { if (v && v.ok) grant(v.sku, v.payment_id, true); });
+        M.restoreAccount();
       }).catch(() => { /* offline or no functions: no store */ }).then(() => { if (!ADSENSE && !(cfg && cfg.store)) delete window.MONEY; }); // nothing to sell or show: play like the plain build
     },
     rewardedReady: () => adsReady && !adBusy && Date.now() >= notReadyUntil,
@@ -113,6 +115,9 @@
     showInterstitial: () => adBreak('next').then(() => {}),
     price: sku => { const a = amount(sku); return a ? fmt(a) : null; },
     amount, buy, onGrant: null,
+    restoreAccount() { // one-time buys made on another device under this online account (online.js calls it after a log-in too)
+      if (cfg && cfg.store && tok()) post('/api/restore', { token: tok() }).then(v => { if (v && v.ok) v.items.forEach(i => grant(i.sku, i.payment_id, true)); }).catch(() => {});
+    },
     privacyRequired: () => false, showPrivacyOptions: () => Promise.resolve(), // AdSense shows its own consent message (set up in AdSense > Privacy & messaging)
     gameplay() {}, happy() {},
   };

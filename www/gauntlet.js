@@ -401,6 +401,61 @@
       const a = id('a'); return { w: 18, lethal: 1, hazards: [e, beam(x + 9.5, 13, x + 9.5, 9.6, { fire: 1, fw: 12, id: a, on: 1.4, off: 2.0, wait: 0.6, wake: 8 })], tick: say('you again. still slow.'),
         bot: (v, i, s) => gate(v, i, s, a, x + 1.6, 'g') };
     },
+    // ===== more props per world (2026-11-28, second pass): each with its own tell, look and sound =====
+    // World 1: PIGEONS. A flock sits on the floor ahead. Pigeons never stand on a floor that is not there: the tiles they leave empty are
+    // a slab over a pit that drops when you land. k 0: read the birds, jump the empty stretch. k 1 (World 5): they learned too. They sit
+    // ONLY on the fake stretch now (they are light), and fly off when you come: remember where they were.
+    pigeons(x, k, id) {
+      const a = x + 6, b = x + 8, birds = k ? [a, a + 1, b] : [x + 2, x + 3, x + 4, x + 5, x + 9, x + 10, x + 11, x + 12];
+      return { w: 15, lethal: 1, map: m => { m.pit(a, b); m.fill(a, b, 13, 13, '#'); }, hazards: [{ type: 'birds', at: birds }],
+        tick: (s, v, G) => { if (!s.d && v.onGround && v.cx > a * T + 4 && v.cx < (b + 1) * T - 4 && v.cy < 13 * T) { s.d = 1; G.collapse(a, b, 13, 13); G.say(k ? 'the birds sat there because it is light. you are not light.' : 'the pigeons knew. pigeons always know.'); } },
+        bot: (v, i) => J(v, i, a - 1.4, a - 0.6) };
+    },
+    // World 1: the FAKE WIN. Mid-run, LEVEL COMPLETE: confetti, a fanfare, "you can stop now". Everyone stops on a win screen. Two
+    // crushers shake overhead where you would stop. There is no door. Keep walking.
+    fakewin(x, k, id) {
+      return { w: 12, lethal: 0, bot: () => {},
+        tick: (s, v, G) => { if (!s.a && v.cx > (x + 3) * T) { s.a = 1; G.card('LEVEL COMPLETE', 'gg. you can stop running now.'); G.confetti(x + 6, 9); G.crusher((x + 4.6) * T, 1.05); G.crusher((x + 6.9) * T, 1.05); G.later(1.6, () => G.say('the door is that way. also: there was no level complete.')); } } };
+    },
+    // World 2: the RAKE. A gap to jump, then grass, and in the grass a rake lying tines-up: only the tines show. Step on it and the
+    // handle smacks you straight back into the gap you just cleared. Hop the tuft with the metal in it.
+    rake(x, k, id) {
+      return { w: 16, lethal: 1, map: m => m.pit(x + 3, x + 5), hazards: [{ type: 'rake', x: x + 10, force: 1150 }],
+        tick: (s, v, G) => { if (!s.a && v.cx > (x + 6) * T) { s.a = 1; G.say('touch grass. go on. touch it.'); } },
+        bot: (v, i) => { J(v, i, x + 1.6, x + 2.4); J(v, i, x + 8.6, x + 9.3); } };
+    },
+    // World 2: FOOTBALLS. Two balls dribbling on the spot, out of step. Pass under one while it is up, stand between them, then the other.
+    football(x, k, id) {
+      const a = id('a'), b = id('b'), ball = (bx, ph, idv) => ({ type: 'bounce', id: idv, x: bx, per: 1.1, amp: 3.2, r: 17, ph });
+      return { w: 13, lethal: 1, hazards: [ball(x + 4, 0, a), ball(x + 8, 0.5, b)],
+        tick: (s, v, G) => { if (!s.a && v.cx > (x + 1) * T) { s.a = 1; G.say('ball is life. yours, specifically.'); } },
+        bot: (v, i) => { for (const id2 of [a, b]) { const h = hz(v, id2); if (!h || h.u === undefined) continue; const d = (h.x - v.cx) / T; if (d < 0.9 || d > 3.2) continue; // predict: will it still be up while you are under it? (hazards run at the world's tempo)
+          const per = 1.1 / (v.tempo || 1), ue = h.u + (d - 0.9) / 8.25 / per, ux = h.u + (d + 0.9) / 8.25 / per; if (!(ue > 0.16 && ux < 0.84)) stop(i); } } };
+    },
+    // World 3: NOTIFICATIONS. Cards slide in along the floor, one after another. Low ones (light) skim the floor: jump them. High ones
+    // (dark) fly at head height: walk under, do NOT jump into them. Wait outside the stream for a low one to pass, then go.
+    notif(x, k, id) {
+      const a = id('a');
+      return { w: 13, lethal: 1, hazards: [{ type: 'notif', id: a, x0: x + 2, x1: x + 12, speed: 5, every: 1.6, pat: 'LHH', wait: 0 }],
+        tick: (s, v, G) => { if (!s.a && v.cx > (x - 1) * T) { s.a = 1; G.say('the group chat is popping off. head down. or up. depends.'); } },
+        bot: (v, i, s) => { const h = hz(v, a); if (s.go) return; if (v.cx > (x + 1) * T) stop(i); if (h && (h.cards || []).some(c => c.low && c.x < (x + 2.5) * T)) s.lo = 1; else if (s.lo) s.go = 1; } };
+    },
+    // World 4: the GRILL. Grill bars over the floor, and a fire vent right after them. The vent makes you wait. The grill cooks whoever
+    // waits on it. Wait BEFORE the grill, then cross both in one go.
+    grill(x, k, id) {
+      const a = id('a');
+      return { w: 12, lethal: 1, hazards: [{ type: 'grill', x0: x + 3, x1: x + 7 }, beam(x + 9.5, 13, x + 9.5, 9.6, { fire: 1, fw: 12, id: a, on: 1.2, off: 1.8, wait: 0.5, wake: 9 })],
+        tick: (s, v, G) => { if (!s.a && v.cx > (x + 3) * T) { s.a = 1; G.say('stand there and wait for the fire. go on. it is fine.'); } },
+        bot: (v, i, s) => gate(v, i, s, a, x + 1.6, 'g') };
+    },
+    // World 5: the LAG SPIKE. Jump the gap, land in the static: the stream lags, you snap back to before the gap, and the lag ate a tile
+    // of the far floor. The second jump has to be a full one. Once only.
+    lag(x, k, id) {
+      const g = id('g');
+      return { w: 15, lethal: 0, map: m => { m.pit(x + 5, x + 8); m.fill(x + 8, x + 8, 13, 13, '#'); }, hazards: [{ type: 'glitch', id: g, x0: x + 8, x1: x + 11, y0: 10, y1: 12 }],
+        tick: (s, v, G) => { if (!s.l && v.onGround && v.cx > (x + 8) * T && v.cx < (x + 12) * T && v.cy < 13 * T) { s.l = 1; G.lag(0.35); G.later(0.36, () => { G.warp(x + 2, 12); G.set(x + 8, x + 8, 13, '.'); G.remove(g); G.say('lag. not my fault. the floor is your fault though.'); }); } },
+        bot: (v, i) => J(v, i, x + 3.6, x + 4.4) };
+    },
   };
 
   // ---- the door at the end of the run. e: 0 plain · 1 it runs once more · 2 it shuts and reopens behind you · 3 it blows up, the real one is
@@ -465,9 +520,12 @@
   }
 
   // ---- which traps go where. Fixed lists, written by a seeded shuffle: the same for every player, every time ----
-  const LETHAL = [['wake', 5], ['gum', 1], ['btn', 2], ['btn', 4], ['beam', 0], ['beam', 1], ['beam', 2], ['beam', 3], ['size', 0], ['size', 2], ['pillar', 1], ['saw', 2], ['saw', 3], ['saw', 4], ['boost', 0], ['bridge', 0], ['roll', 1], ['tele', 0], ['fakedoor', 0], ['crush', 0], ['collapse', 0], ['spikes', 0], ['walls', 1], ['walls', 2], ['press', 0], ['blastdoor', 0], ['glass', 0], ['glass', 1], ['island', 0], ['stretch', 0], ['gum', 0], ['crate', 0], ['crate', 1], ['ice', 1], ['drywall', 0], ['drywall', 1], ['sprinkler', 0], ['sprinkler', 1], ['flame', 0], ['flame', 1], ['echo', 1]];
-  const HONEST = [['wake', 1], ['wake', 2], ['wake', 3], ['wake', 4], ['btn', 0], ['btn', 1], ['btn', 3], ['size', 1], ['pillar', 0], ['saw', 0], ['saw', 1], ['bar', 0], ['tele', 1], ['walls', 0], ['stones', 0], ['stones', 2], ['press', 1], ['smash', 0], ['coin', 0], ['coin', 1], ['coin', 2], ['coin', 3], ['softwall', 0], ['softwall', 1], ['domino', 0], ['flipwalk', 0], ['coin', 4], ['wake', 0], ['crack', 0], ['fan', 0], ['fan', 1], ['ice', 0], ['drywall', 2], ['chat', 0], ['chat', 1], ['echo', 0]];
+  const LETHAL = [['wake', 5], ['gum', 1], ['btn', 2], ['btn', 4], ['beam', 0], ['beam', 1], ['beam', 2], ['beam', 3], ['size', 0], ['size', 2], ['pillar', 1], ['saw', 2], ['saw', 3], ['saw', 4], ['boost', 0], ['bridge', 0], ['roll', 1], ['tele', 0], ['fakedoor', 0], ['crush', 0], ['collapse', 0], ['spikes', 0], ['walls', 1], ['walls', 2], ['press', 0], ['blastdoor', 0], ['glass', 0], ['glass', 1], ['island', 0], ['stretch', 0], ['gum', 0], ['crate', 0], ['crate', 1], ['ice', 1], ['drywall', 0], ['drywall', 1], ['sprinkler', 0], ['sprinkler', 1], ['flame', 0], ['flame', 1], ['echo', 1], ['pigeons', 0], ['pigeons', 1], ['rake', 0], ['football', 0], ['notif', 0], ['grill', 0]];
+  const HONEST = [['wake', 1], ['wake', 2], ['wake', 3], ['wake', 4], ['btn', 0], ['btn', 1], ['btn', 3], ['size', 1], ['pillar', 0], ['saw', 0], ['saw', 1], ['bar', 0], ['tele', 1], ['walls', 0], ['stones', 0], ['stones', 2], ['press', 1], ['smash', 0], ['coin', 0], ['coin', 1], ['coin', 2], ['coin', 3], ['softwall', 0], ['softwall', 1], ['domino', 0], ['flipwalk', 0], ['coin', 4], ['wake', 0], ['crack', 0], ['fan', 0], ['fan', 1], ['ice', 0], ['drywall', 2], ['chat', 0], ['chat', 1], ['echo', 0], ['fakewin', 0], ['lag', 0]];
   const ROAST = {
+    pigeons0: ['the birds avoided that floor. you did not. be more pigeon.', 'pigeons: 1. unc: 0.'], pigeons1: ['they sat on the fake floor because they weigh nothing. you weigh something.', 'the birds changed the rules. like me.'],
+    rake0: ['stepped on a rake. in 2026. iconic.', 'the tines were showing. the grass was hiding the rest.'], football0: ['you walked into a bouncing ball. on purpose? be honest.', 'go under it when it goes UP.'],
+    notif0: ['low ones you jump. high ones you walk under. you invented a third option.', 'muted the chat? no. died to the chat.'], grill0: ['you waited on the grill. for the fire. on the grill.', 'medium well. wait BEFORE the bars.'],
     drywall0: ['it had a hairline crack. you had a deadline.', 'look down sometimes. the floor was talking.'], drywall1: ['you trusted the crack. the crack was a lie. growth.', 'clean floor. dirty trick.'],
     sprinkler0: ['you jumped into a sprinkler. a garden sprinkler.', 'the water said wait. you said go.'], sprinkler1: ['too wide to jump. you jumped. the water was RIGHT there.', 'you needed the sprinkler. you ghosted the sprinkler.'],
     flame0: ['it smoked. you walked. in that order.', 'the vent cleared its throat first.'], flame1: ['walk behind the wave, not in it.', 'three vents. one rhythm. zero patience.'], echo1: ['you waited inside the line. your shadow did not.', 'time it from outside the line. then never stop.'],
@@ -501,7 +559,7 @@
   const SAY = ['oh. you thought that was the level.', 'the door left. follow it. everything on the way is safe.', 'it keeps going. press every button. buttons are friends.', 'door moved. not far. the lasers are decorative.', 'you are doing great. that is why i made it longer.', 'that was the lobby. the level starts now.'];
   const rng = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   // Which lethal traps a world may use (the honest ones are always allowed). World 1: the ones you can read at a glance. Each world adds harder ones.
-  const FROM = { btn: [0, 0, 0, 0, 2], beam: [0, 0, 2, 2], size: [1, 9, 1], pillar: [9, 0], saw: [9, 9, 1, 0, 2], boost: [2], bridge: [0], roll: [9, 1], bar: [0], tele: [0], fakedoor: [0], crush: [0], collapse: [0], spikes: [0], walls: [9, 1, 2], stones: [0, 0, 0], press: [0, 0], blastdoor: [0], smash: [0], glass: [0, 0], coin: [0, 0, 0, 0, 0], softwall: [0, 0], domino: [0], island: [0], flipwalk: [0], stretch: [0], wake: [0, 1, 1, 1, 1, 2], crack: [0], gum: [0, 2], fan: [0, 0], crate: [0, 0], ice: [0, 0], drywall: [0, 4, 0], sprinkler: [1, 1], chat: [2, 2], flame: [3, 3], echo: [4, 4] }; // FROM[name][k] = first world (0-4) it appears in
+  const FROM = { btn: [0, 0, 0, 0, 2], beam: [0, 0, 2, 2], size: [1, 9, 1], pillar: [9, 0], saw: [9, 9, 1, 0, 2], boost: [2], bridge: [0], roll: [9, 1], bar: [0], tele: [0], fakedoor: [0], crush: [0], collapse: [0], spikes: [0], walls: [9, 1, 2], stones: [0, 0, 0], press: [0, 0], blastdoor: [0], smash: [0], glass: [0, 0], coin: [0, 0, 0, 0, 0], softwall: [0, 0], domino: [0], island: [0], flipwalk: [0], stretch: [0], wake: [0, 1, 1, 1, 1, 2], crack: [0], gum: [0, 2], fan: [0, 0], crate: [0, 0], ice: [0, 0], drywall: [0, 4, 0], sprinkler: [1, 1], chat: [2, 2], flame: [3, 3], echo: [4, 4], pigeons: [0, 4], fakewin: [0], rake: [1], football: [1], notif: [2], grill: [3], lag: [4] }; // FROM[name][k] = first world (0-4) it appears in
   // A mixture, fixed per level: one in five is short (one or two traps), one in four is long (two more than usual), the rest are
   // 4 traps in World 1 rising to 6 in World 5. At most two honest ones, never two of a kind in a row.
   // Every world by hand. A new idea in each of a world's first levels, then they are combined; short and long mixed; the same prop with a
@@ -510,85 +568,85 @@
     // World 1 · Warm-up · DRYWALL: hairline cracks you only see if you look (honest wall, then the floor that drops)
     '0:0': [[['drywall', 2]], 1], // a cracked wall. the crack means it breaks. walk through
     '0:1': [[['coin', 1], ['drywall', 0]], 0], // a button that helps, then a cracked floor over nothing
-    '0:2': [[['press', 1], ['drywall', 2], ['spikes', 0]], 0], // the crusher behind you, a cracked wall, spikes that moved
+    '0:2': [[['press', 1], ['pigeons', 0], ['spikes', 0]], 0], // press 1, PIGEONS, spikes
     '0:3': [[['wake', 0], ['coin', 4]], 0], // everything so far, and a bomb you can outrun
     '0:5': [[['crack', 0], ['glass', 0]], 0], // stand still and the floor goes; glass
-    '0:6': [[['pillar', 0], ['drywall', 0], ['press', 0], ['softwall', 1]], 2], // a pillar, a crack, a crusher, a wall with no crack that breaks anyway
-    '0:7': [[['softwall', 1], ['blastdoor', 0], ['drywall', 0]], 0], // the wall, the blast door, then the crack where you land
-    '0:10': [[['flipwalk', 0], ['drywall', 0], ['island', 0], ['stretch', 0]], 5], // walk the roof, land past the crack, the crusher island, mind your head
+    '0:6': [[['pillar', 0], ['drywall', 0], ['fakewin', 0], ['softwall', 1]], 2], // pillar, DRYWALL, FAKE WIN, softwall 1
+    '0:7': [[['softwall', 1], ['pigeons', 0], ['blastdoor', 0], ['drywall', 0]], 0], // softwall 1, PIGEONS, blastdoor, DRYWALL
+    '0:10': [[['flipwalk', 0], ['fakewin', 0], ['island', 0], ['stretch', 0]], 5], // flipwalk, FAKE WIN, island, stretch
     '0:11': [[['domino', 0]], 0], // one chain: the ball presses the button you cannot
-    '0:12': [[['fan', 0], ['drywall', 2], ['stones', 2], ['drywall', 0]], 0], // the fan, a cracked wall, the shy stone, a cracked floor
+    '0:12': [[['fan', 0], ['pigeons', 0], ['drywall', 2], ['stones', 2], ['drywall', 0]], 0], // fan, PIGEONS, DRYWALL, stones 2, DRYWALL
     // World 2 · Touch grass · SPRINKLER: water that shoves and never kills; what kills is where it shoves you
     '1:0': [[['sprinkler', 0]], 0], // the sprinkler sprays back over the pit: wait for it
     '1:1': [[['smash', 0], ['sprinkler', 1], ['roll', 1]], 1], // the twin: a pit too wide, and the water is the bridge
-    '1:3': [[['roll', 1], ['domino', 0], ['sprinkler', 0]], 1], // the ball from behind, the chain, the sprinkler
-    '1:4': [[['roll', 1], ['smash', 0], ['sprinkler', 1], ['collapse', 0]], 0], // balls, smash, ride the water, the floor goes
-    '1:7': [[['stones', 0], ['crate', 1], ['sprinkler', 0], ['island', 0], ['saw', 3]], 0], // stones, the crate, wait for the water, the island, the slam
+    '1:3': [[['roll', 1], ['rake', 0], ['sprinkler', 0]], 1], // roll 1, RAKE, SPRINKLER
+    '1:4': [[['football', 0], ['smash', 0], ['sprinkler', 1], ['collapse', 0]], 0], // FOOTBALLS, smash, SPRINKLER, collapse
+    '1:7': [[['stones', 0], ['rake', 0], ['sprinkler', 0], ['island', 0], ['football', 0]], 0], // stones, RAKE, SPRINKLER, island, FOOTBALLS
     '1:9': [[['crate', 1], ['island', 0]], 0], // the crate and the island
     '1:10': [[['sprinkler', 1]], 0], // one gap, one sprinkler: wait for the water
-    '1:12': [[['stretch', 0], ['wake', 1], ['sprinkler', 0]], 2], // tall, a sleeper, the sprinkler
-    '1:13': [[['btn', 3], ['blastdoor', 0], ['gum', 0], ['sprinkler', 1], ['roll', 1]], 4], // switch, blast door, gum, ride the water, a ball
+    '1:12': [[['stretch', 0], ['football', 0], ['sprinkler', 0]], 2], // stretch, FOOTBALLS, SPRINKLER
+    '1:13': [[['btn', 3], ['rake', 0], ['gum', 0], ['sprinkler', 1], ['roll', 1]], 4], // btn 3, RAKE, gum, SPRINKLER, roll 1
     // World 3 · Group chat · CHAT: messages you stand on, unsent once you land; one says it was deleted, and it was
-    '2:1': [[['beam', 0], ['chat', 0], ['beam', 3], ['stretch', 0]], 1], // a gate, the messages, two gates, mind your head
+    '2:1': [[['beam', 0], ['chat', 0], ['notif', 0], ['stretch', 0]], 1], // beam, CHAT, NOTIFICATIONS, stretch
     '2:2': [[['chat', 1]], 0], // read every message. one of them is gone
-    '2:3': [[['boost', 0], ['fan', 1], ['chat', 0], ['flipwalk', 0]], 2], // speed, the fan, the chat, the roof
-    '2:6': [[['flipwalk', 0], ['chat', 1], ['softwall', 1]], 1], // the roof, the deleted message, the wall
-    '2:8': [[['beam', 3], ['chat', 0], ['size', 2], ['island', 0]], 1], // two gates, the chat, big, the island
+    '2:3': [[['boost', 0], ['notif', 0], ['chat', 0], ['flipwalk', 0]], 2], // boost, NOTIFICATIONS, CHAT, flipwalk
+    '2:6': [[['flipwalk', 0], ['chat', 1], ['notif', 0], ['softwall', 1]], 1], // flipwalk, CHAT, NOTIFICATIONS, softwall 1
+    '2:8': [[['beam', 3], ['chat', 0], ['size', 2], ['notif', 0]], 1], // beam 3, CHAT, size 2, NOTIFICATIONS
     '2:9': [[['ice', 1], ['glass', 1]], 0], // ice, glass
-    '2:12': [[['chat', 0], ['glass', 0]], 0], // the chat, then glass
-    '2:13': [[['tele', 0], ['chat', 1], ['ice', 0], ['beam', 2]], 3], // a pad, the deleted one, ice, the falling laser
-    '2:15': [[['crush', 0], ['ice', 0], ['chat', 1], ['press', 0], ['walls', 2]], 1], // crusher, ice, the chat, a crusher behind, the wall from behind
+    '2:12': [[['notif', 0]], 0], // NOTIFICATIONS
+    '2:13': [[['tele', 0], ['chat', 1], ['ice', 0], ['notif', 0]], 3], // tele, CHAT, ice, NOTIFICATIONS
+    '2:15': [[['crush', 0], ['notif', 0], ['chat', 1], ['press', 0], ['walls', 2]], 1], // crush, NOTIFICATIONS, CHAT, press, walls 2
     // World 4 · Cooked · FIRE VENT: smoke, then flame; one vent, then a wave of three that starts on you
     '3:0': [[['flame', 0]], 0], // it smokes, then it fires. wait
-    '3:1': [[['size', 0], ['flame', 0], ['stretch', 0], ['saw', 2]], 2], // small, the vent, tall, the charging saw
+    '3:1': [[['size', 0], ['flame', 0], ['grill', 0], ['saw', 2]], 2], // size, FIRE VENT, GRILL, saw 2
     '3:3': [[['wake', 5], ['flame', 1], ['stretch', 0]], 1], // the sleeper, the wave, mind your head
-    '3:4': [[['walls', 2], ['flame', 0], ['gum', 0], ['press', 0], ['fakedoor', 0]], 2], // the wall from behind, the vent, gum, the crusher behind, a fake door
+    '3:4': [[['walls', 2], ['grill', 0], ['gum', 0], ['press', 0], ['fakedoor', 0]], 2], // walls 2, GRILL, gum, press, fakedoor
     '3:6': [[['flame', 1]], 0], // three vents, one rhythm
-    '3:8': [[['pillar', 0], ['flame', 0], ['glass', 1], ['bridge', 0]], 4], // a pillar, the vent, glass, the shy bridge
-    '3:10': [[['fakedoor', 0], ['flame', 1], ['coin', 4]], 2], // a fake door, the wave, the bomb
+    '3:8': [[['pillar', 0], ['grill', 0], ['glass', 1], ['flame', 1]], 4], // pillar, GRILL, glass 1, FIRE VENT
+    '3:10': [[['fakedoor', 0], ['flame', 1], ['grill', 0], ['coin', 4]], 2], // fakedoor, FIRE VENT, GRILL, coin 4
     '3:12': [[['saw', 4], ['flame', 0]], 0], // a bomb saw, then fire
     '3:13': [[['fan', 1], ['flame', 0]], 0], // the fan, then fire
-    '3:16': [[['crush', 0], ['flame', 0], ['island', 0], ['btn', 4], ['flame', 1]], 3], // crusher, vent, island, the runaway button, the wave
+    '3:16': [[['crush', 0], ['grill', 0], ['island', 0], ['btn', 4], ['flame', 1]], 3], // crush, GRILL, island, btn 4, FIRE VENT
     // World 5 · Final boss · ECHO, your own shadow, plus every world's signature again, and the cracks lie now
     '4:0': [[['echo', 0]], 0], // your shadow. keep moving
-    '4:4': [[['btn', 4], ['echo', 1], ['softwall', 1], ['boost', 0]], 1], // the runaway button, the shadow and the vent, the wall, speed
-    '4:5': [[['flipwalk', 0], ['drywall', 1], ['island', 0]], 1], // the roof, the lying crack, the island
-    '4:6': [[['tele', 1], ['tele', 0], ['echo', 0], ['flame', 1], ['beam', 3]], 4], // pads, the shadow, the wave, two gates
+    '4:4': [[['btn', 4], ['echo', 1], ['lag', 0], ['boost', 0]], 1], // btn 4, SHADOW, LAG SPIKE, boost
+    '4:5': [[['flipwalk', 0], ['drywall', 1], ['pigeons', 1], ['island', 0]], 1], // flipwalk, DRYWALL, PIGEONS, island
+    '4:6': [[['tele', 1], ['lag', 0], ['echo', 0], ['flame', 1], ['beam', 3]], 4], // tele 1, LAG SPIKE, SHADOW, FIRE VENT, beam 3
     '4:9': [[['fakedoor', 0], ['softwall', 1]], 5], // a fake door and the wall
-    '4:10': [[['saw', 4], ['drywall', 1], ['beam', 2], ['echo', 0], ['wake', 5]], 4], // bomb saw, the lying crack, the falling laser, the shadow, the sleeper
-    '4:12': [[['stretch', 0], ['echo', 1], ['press', 0]], 2], // tall, the shadow and the vent, the crusher behind
-    '4:14': [[['fakedoor', 0], ['fan', 1], ['chat', 1], ['gum', 0], ['echo', 1]], 4], // a fake door, the fan, the deleted message, gum, the shadow
+    '4:10': [[['saw', 4], ['drywall', 1], ['notif', 0], ['echo', 0], ['wake', 5]], 4], // saw 4, DRYWALL, NOTIFICATIONS, SHADOW, wake 5
+    '4:12': [[['stretch', 0], ['echo', 1], ['rake', 0]], 2], // stretch, SHADOW, RAKE
+    '4:14': [[['fakedoor', 0], ['football', 0], ['chat', 1], ['grill', 0], ['echo', 1]], 4], // fakedoor, FOOTBALLS, CHAT, GRILL, SHADOW
     '4:15': [[['coin', 4], ['drywall', 1]], 0], // a bomb, then the crack that lies
-    '4:16': [[['crush', 0], ['ice', 1], ['echo', 1], ['btn', 4], ['flame', 1]], 5], // crusher, ice, the shadow, the runaway button, the wave
-    '4:17': [[['beam', 3], ['sprinkler', 1], ['size', 0], ['echo', 0], ['walls', 2]], 2], // gates, ride the water, small, the shadow, the wall from behind
+    '4:16': [[['crush', 0], ['pigeons', 1], ['echo', 1], ['btn', 4], ['flame', 1]], 5], // crush, PIGEONS, SHADOW, btn 4, FIRE VENT
+    '4:17': [[['beam', 3], ['sprinkler', 1], ['lag', 0], ['echo', 0], ['walls', 2]], 2], // beam 3, SPRINKLER, LAG SPIKE, SHADOW, walls 2
   };
   // The continuous levels: 8 to 10 traps in Worlds 1 and 2, 11 to 13 from World 3 on (about 300 tiles from spawn to door in World 5).
   const BIG = {
     '4:19': [[['saw', 2], ['softwall', 1], ['walls', 1], ['coin', 1], ['pillar', 1], ['coin', 4], ['saw', 3], ['flipwalk', 0], ['tele', 0], ['wake', 4], ['stretch', 0], ['island', 0], ['fakedoor', 0], ['walls', 2]], 0], // the boss's canvas: fourteen traps he plants one by one (the longest level in the game), every one short enough to clear between two looks of his eyes
-    '0:4': [[['tele', 1], ['tele', 0], ['drywall', 0], ['btn', 0], ['softwall', 0], ['btn', 2], ['stones', 0], ['drywall', 2], ['crush', 0]], 0], // pads, the crack, the bridge button, drywall, the trapdoor button, stones, a cracked wall, the crusher
-    '0:8': [[['btn', 3], ['btn', 1], ['drywall', 0], ['blastdoor', 0], ['btn', 2], ['island', 0], ['glass', 1], ['drywall', 2], ['collapse', 0]], 2], // buttons that mean different things, with cracks between
-    '0:9': [[['saw', 0], ['drywall', 0], ['crush', 0], ['domino', 0], ['collapse', 0], ['tele', 0], ['bridge', 0], ['stones', 2]], 4], // a saw that does nothing, the crack, the crusher, the chain
-    '0:13': [[['press', 0], ['drywall', 0], ['beam', 0], ['blastdoor', 0], ['softwall', 1], ['glass', 1], ['drywall', 2], ['stretch', 0], ['coin', 4], ['island', 0], ['fakedoor', 0]], 1], // the exam: every lie on the rooftops
-    '1:2': [[['btn', 0], ['sprinkler', 0], ['size', 1], ['bar', 0], ['size', 2], ['gum', 0], ['sprinkler', 1], ['saw', 0], ['roll', 1]], 2], // the bridge, the sprinkler, small, the shove bar, big, gum, the water bridge
-    '1:5': [[['bridge', 0], ['sprinkler', 0], ['stones', 0], ['stones', 2], ['crush', 0], ['fan', 0], ['sprinkler', 1], ['roll', 1], ['size', 0]], 4], // the shy bridge, water, stones, the fan, ride the water
-    '1:8': [[['walls', 1], ['sprinkler', 1], ['island', 0], ['crush', 0], ['wake', 2], ['sprinkler', 0], ['saw', 2], ['btn', 2], ['size', 2], ['roll', 1]], 0], // a wall, the water bridge, the island, sleepers, the sprinkler
-    '1:11': [[['saw', 2], ['sprinkler', 0], ['pillar', 0], ['glass', 1], ['size', 1], ['size', 0], ['domino', 0], ['sprinkler', 1], ['btn', 1], ['bridge', 0]], 3], // charging saw, the sprinkler, pillars, size, the chain, the water bridge
-    '1:14': [[['size', 1], ['size', 0], ['sprinkler', 0], ['walls', 1], ['crush', 0], ['sprinkler', 1], ['tele', 1], ['tele', 0], ['stones', 2], ['roll', 1]], 2], // the park exam
-    '2:0': [[['chat', 0], ['beam', 0], ['beam', 3], ['wake', 4], ['chat', 1], ['beam', 2], ['saw', 0], ['bar', 0], ['walls', 2]], 1], // the chat, gates, a sleeper, the deleted message, the falling laser
-    '2:4': [[['tele', 0], ['tele', 1], ['chat', 0], ['beam', 2], ['boost', 0], ['btn', 4], ['chat', 1], ['softwall', 1], ['pillar', 1], ['fakedoor', 0]], 0], // pads, the chat, the laser, speed, the runaway button, the deleted one
-    '2:5': [[['stones', 0], ['chat', 0], ['bridge', 0], ['walls', 0], ['walls', 1], ['chat', 1], ['walls', 2], ['btn', 2], ['beam', 3]], 4], // stones, the chat, the walls three ways, the deleted one
-    '2:10': [[['saw', 2], ['chat', 1], ['wake', 3], ['bar', 0], ['size', 1], ['chat', 0], ['spikes', 0], ['fakedoor', 0], ['beam', 2], ['boost', 0]], 3], // saw, the deleted one, sleepers, the shove bar, small, the chat
-    '2:11': [[['size', 0], ['size', 2], ['chat', 0], ['glass', 0], ['beam', 3], ['flipwalk', 0], ['chat', 1], ['btn', 3], ['walls', 2]], 2], // size, the chat, glass, gates, the roof, the deleted one
-    '3:2': [[['btn', 4], ['flame', 0], ['boost', 0], ['beam', 2], ['flame', 1], ['saw', 3], ['spikes', 0], ['crush', 0], ['walls', 2], ['saw', 4]], 4], // the runaway button, the vent, speed, the laser, the wave, the slam
-    '3:5': [[['tele', 1], ['tele', 0], ['flame', 1], ['crack', 0], ['roll', 1], ['flame', 0], ['saw', 2], ['bridge', 0], ['collapse', 0], ['btn', 4]], 1], // pads, the wave, stand still and it drops, the ball, the vent
-    '3:9': [[['beam', 3], ['flame', 1], ['saw', 4], ['boost', 0], ['blastdoor', 0], ['flame', 0], ['crush', 0], ['press', 0], ['walls', 2], ['bridge', 0]], 0], // gates, the wave, bomb saw, speed, the vent, crushers
-    '3:11': [[['size', 1], ['flame', 0], ['size', 2], ['walls', 1], ['gum', 1], ['flame', 1], ['saw', 4], ['bridge', 0], ['collapse', 0], ['btn', 4]], 2], // size, the vent, gum with a saw, the wave, the bridge
-    '3:15': [[['crush', 0], ['flame', 1], ['btn', 4], ['domino', 0], ['flame', 0], ['beam', 3], ['boost', 0], ['walls', 2], ['pillar', 1], ['roll', 1]], 3], // the kitchen exam
-    '4:1': [[['fakedoor', 0], ['drywall', 0], ['echo', 0], ['sprinkler', 1], ['crush', 0], ['chat', 1], ['walls', 1], ['flame', 1], ['drywall', 1], ['btn', 4]], 2], // every world once more, then the crack that lies
-    '4:2': [[['boost', 0], ['flame', 1], ['echo', 1], ['saw', 4], ['btn', 4], ['walls', 2], ['sprinkler', 0], ['drywall', 1], ['island', 0], ['beam', 2]], 2], // speed, the wave, the shadow and the vent, the sprinkler, the lying crack
-    '4:3': [[['btn', 4], ['echo', 0], ['chat', 1], ['boost', 0], ['beam', 2], ['flame', 0], ['size', 0], ['drywall', 1], ['saw', 3], ['fakedoor', 0]], 1], // the shadow over the chat, speed, the vent, the lying crack
-    '4:8': [[['saw', 2], ['echo', 1], ['walls', 2], ['crush', 0], ['chat', 1], ['flame', 1], ['sprinkler', 1], ['drywall', 1], ['pillar', 1], ['beam', 0]], 3], // all of it, with your shadow
-    '4:11': [[['size', 1], ['echo', 0], ['size', 2], ['flame', 1], ['chat', 1], ['walls', 1], ['drywall', 1], ['sprinkler', 0], ['saw', 4], ['roll', 1]], 4], // the last exam before the tower
+    '0:4': [[['tele', 1], ['tele', 0], ['drywall', 0], ['btn', 0], ['pigeons', 0], ['softwall', 0], ['btn', 2], ['stones', 0], ['drywall', 2]], 0], // tele 1, tele, DRYWALL, btn, PIGEONS, softwall, btn 2, stones, DRYWALL
+    '0:8': [[['btn', 3], ['btn', 1], ['drywall', 0], ['blastdoor', 0], ['fakewin', 0], ['btn', 2], ['island', 0], ['pigeons', 0], ['collapse', 0]], 2], // btn 3, btn 1, DRYWALL, blastdoor, FAKE WIN, btn 2, island, PIGEONS, collapse
+    '0:9': [[['saw', 0], ['drywall', 0], ['crush', 0], ['pigeons', 0], ['domino', 0], ['collapse', 0], ['tele', 0], ['bridge', 0]], 4], // saw, DRYWALL, crush, PIGEONS, domino, collapse, tele, bridge
+    '0:13': [[['press', 0], ['drywall', 0], ['beam', 0], ['pigeons', 0], ['fakewin', 0], ['softwall', 1], ['glass', 1], ['drywall', 2], ['stretch', 0], ['coin', 4], ['fakedoor', 0]], 1], // press, DRYWALL, beam, PIGEONS, FAKE WIN, softwall 1, glass 1, DRYWALL, stretch, coin 4, fakedoor
+    '1:2': [[['btn', 0], ['sprinkler', 0], ['size', 1], ['rake', 0], ['size', 2], ['gum', 0], ['sprinkler', 1], ['football', 0], ['roll', 1]], 2], // btn, SPRINKLER, size 1, RAKE, size 2, gum, SPRINKLER, FOOTBALLS, roll 1
+    '1:5': [[['bridge', 0], ['sprinkler', 0], ['football', 0], ['stones', 2], ['crush', 0], ['rake', 0], ['sprinkler', 1], ['roll', 1]], 4], // bridge, SPRINKLER, FOOTBALLS, stones 2, crush, RAKE, SPRINKLER, roll 1
+    '1:8': [[['walls', 1], ['sprinkler', 1], ['rake', 0], ['crush', 0], ['football', 0], ['sprinkler', 0], ['saw', 2], ['btn', 2], ['roll', 1]], 0], // walls 1, SPRINKLER, RAKE, crush, FOOTBALLS, SPRINKLER, saw 2, btn 2, roll 1
+    '1:11': [[['saw', 2], ['sprinkler', 0], ['football', 0], ['glass', 1], ['rake', 0], ['size', 0], ['domino', 0], ['sprinkler', 1], ['bridge', 0]], 3], // saw 2, SPRINKLER, FOOTBALLS, glass 1, RAKE, size, domino, SPRINKLER, bridge
+    '1:14': [[['size', 1], ['rake', 0], ['sprinkler', 0], ['football', 0], ['walls', 1], ['crush', 0], ['sprinkler', 1], ['tele', 0], ['stones', 2], ['roll', 1]], 2], // size 1, RAKE, SPRINKLER, FOOTBALLS, walls 1, crush, SPRINKLER, tele, stones 2, roll 1
+    '2:0': [[['chat', 0], ['beam', 0], ['notif', 0], ['beam', 3], ['chat', 1], ['beam', 2], ['saw', 0], ['bar', 0], ['walls', 2]], 1], // CHAT, beam, NOTIFICATIONS, beam 3, CHAT, beam 2, saw, bar, walls 2
+    '2:4': [[['tele', 0], ['chat', 0], ['notif', 0], ['beam', 2], ['boost', 0], ['chat', 1], ['softwall', 1], ['pillar', 1], ['fakedoor', 0]], 0], // tele, CHAT, NOTIFICATIONS, beam 2, boost, CHAT, softwall 1, pillar 1, fakedoor
+    '2:5': [[['stones', 0], ['chat', 0], ['notif', 0], ['walls', 0], ['walls', 1], ['chat', 1], ['walls', 2], ['btn', 2], ['beam', 3]], 4], // stones, CHAT, NOTIFICATIONS, walls, walls 1, CHAT, walls 2, btn 2, beam 3
+    '2:10': [[['saw', 2], ['chat', 1], ['notif', 0], ['bar', 0], ['size', 1], ['chat', 0], ['spikes', 0], ['fakedoor', 0], ['beam', 2], ['boost', 0]], 3], // saw 2, CHAT, NOTIFICATIONS, bar, size 1, CHAT, spikes, fakedoor, beam 2, boost
+    '2:11': [[['size', 0], ['notif', 0], ['chat', 0], ['glass', 0], ['beam', 3], ['flipwalk', 0], ['chat', 1], ['btn', 3], ['walls', 2]], 2], // size, NOTIFICATIONS, CHAT, glass, beam 3, flipwalk, CHAT, btn 3, walls 2
+    '3:2': [[['btn', 4], ['flame', 0], ['grill', 0], ['boost', 0], ['beam', 2], ['flame', 1], ['saw', 3], ['spikes', 0], ['crush', 0], ['saw', 4]], 4], // btn 4, FIRE VENT, GRILL, boost, beam 2, FIRE VENT, saw 3, spikes, crush, saw 4
+    '3:5': [[['tele', 1], ['grill', 0], ['flame', 1], ['crack', 0], ['roll', 1], ['flame', 0], ['saw', 2], ['bridge', 0], ['collapse', 0]], 1], // tele 1, GRILL, FIRE VENT, crack, roll 1, FIRE VENT, saw 2, bridge, collapse
+    '3:9': [[['beam', 3], ['flame', 1], ['saw', 4], ['grill', 0], ['boost', 0], ['flame', 0], ['crush', 0], ['press', 0], ['walls', 2], ['bridge', 0]], 0], // beam 3, FIRE VENT, saw 4, GRILL, boost, FIRE VENT, crush, press, walls 2, bridge
+    '3:11': [[['size', 1], ['flame', 0], ['grill', 0], ['walls', 1], ['gum', 1], ['flame', 1], ['saw', 4], ['bridge', 0], ['collapse', 0], ['btn', 4]], 2], // size 1, FIRE VENT, GRILL, walls 1, gum 1, FIRE VENT, saw 4, bridge, collapse, btn 4
+    '3:15': [[['crush', 0], ['flame', 1], ['grill', 0], ['domino', 0], ['flame', 0], ['beam', 3], ['boost', 0], ['walls', 2], ['pillar', 1], ['roll', 1]], 3], // crush, FIRE VENT, GRILL, domino, FIRE VENT, beam 3, boost, walls 2, pillar 1, roll 1
+    '4:1': [[['fakedoor', 0], ['drywall', 0], ['echo', 0], ['sprinkler', 1], ['rake', 0], ['chat', 1], ['notif', 0], ['flame', 1], ['drywall', 1], ['grill', 0]], 2], // fakedoor, DRYWALL, SHADOW, SPRINKLER, RAKE, CHAT, NOTIFICATIONS, FIRE VENT, DRYWALL, GRILL
+    '4:2': [[['boost', 0], ['flame', 1], ['echo', 1], ['lag', 0], ['saw', 4], ['football', 0], ['sprinkler', 0], ['drywall', 1], ['pigeons', 1], ['beam', 2]], 2], // boost, FIRE VENT, SHADOW, LAG SPIKE, saw 4, FOOTBALLS, SPRINKLER, DRYWALL, PIGEONS, beam 2
+    '4:3': [[['btn', 4], ['echo', 0], ['chat', 1], ['notif', 0], ['beam', 2], ['flame', 0], ['size', 0], ['drywall', 1], ['saw', 3], ['fakewin', 0]], 1], // btn 4, SHADOW, CHAT, NOTIFICATIONS, beam 2, FIRE VENT, size, DRYWALL, saw 3, FAKE WIN
+    '4:8': [[['saw', 2], ['echo', 1], ['walls', 2], ['grill', 0], ['chat', 1], ['flame', 1], ['sprinkler', 1], ['pigeons', 1], ['lag', 0], ['beam', 0]], 3], // saw 2, SHADOW, walls 2, GRILL, CHAT, FIRE VENT, SPRINKLER, PIGEONS, LAG SPIKE, beam
+    '4:11': [[['size', 1], ['echo', 0], ['rake', 0], ['flame', 1], ['chat', 1], ['notif', 0], ['drywall', 1], ['sprinkler', 0], ['football', 0], ['lag', 0]], 4], // size 1, SHADOW, RAKE, FIRE VENT, CHAT, NOTIFICATIONS, DRYWALL, SPRINKLER, FOOTBALLS, LAG SPIKE
   };
   function plan(w, i) {
     const k = w + ':' + i, long = kind(w, i) !== 'door' && kind(w, i) !== 'solo';
@@ -608,7 +666,7 @@
   //   boss   the last level: after his screen, its door drops you into his canvas (see stage)
   // What he says over a solo level, where the level's own recorded line no longer fits what is there (text only: these have no voice).
   const SOLO_SAY = { '0:3': 'Hold JUMP for max height. Always. Trust.', '0:5': '99% of players quit here. Do not stop. Then stop.', '1:9': 'PR attempt. Move the box, twig. Then the heavy thing. Form matters.',
-    '2:9': 'gc: "the glass is permanent. the ice is decorative."', '3:13': 'Three things. No plan. The box knows what to do.', '0:11': 'one ball. one button you cannot reach. let it work.', '1:0': 'grass. sprinklers. vitamin d. the full package.', '1:10': 'too wide to jump. the water knows the way. you do not.', '2:2': 'read receipts on. read every message.', '2:12': 'the group chat is popping. you are not in it.', '3:0': 'it is warm in here. that is the vibe. walk.', '3:6': 'three vents. one rhythm. you have neither.', '3:12': 'saw, then fire. you will pick wrong.', '4:0': 'meet the new hire. it is you, a second ago.', '4:15': 'you learned the cracks. cute. i changed the rules.' };
+    '2:9': 'gc: "the glass is permanent. the ice is decorative."', '3:13': 'Three things. No plan. The box knows what to do.', '0:11': 'one ball. one button you cannot reach. let it work.', '1:0': 'grass. sprinklers. vitamin d. the full package.', '1:10': 'too wide to jump. the water knows the way. you do not.', '2:2': 'read receipts on. read every message.', '2:12': 'the group chat is popping off. low ones: jump. high ones: duck. you cannot duck.', '3:0': 'it is warm in here. that is the vibe. walk.', '3:6': 'three vents. one rhythm. you have neither.', '3:12': 'saw, then fire. you will pick wrong.', '4:0': 'meet the new hire. it is you, a second ago.', '4:15': 'you learned the cracks. cute. i changed the rules.' };
   const KIND = [
     { long: [5, 9, 10, 14], solo: [1, 4, 6, 12], door: [2, 3, 7, 8, 11, 13] },
     { long: [3, 6, 9, 12, 15], solo: [1, 10, 11], door: [2, 4, 5, 8, 13, 14] },

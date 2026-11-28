@@ -15,18 +15,30 @@
   <main class="doc">
     <div class="wrap">
       <h1>Privacy policy</h1>
-      <p><em>Last updated: 25 November 2026</em></p>
-      <p>Trust Issues is a single-player game for players aged 13 and over, made by an independent developer ("we"). We run no game servers and never receive your personal data. This policy covers the Android app, the browser version at playtrustissues.com/play and this website.</p>
+      <p><em>Last updated: 28 November 2026</em></p>
+      <p>Trust Issues is a single-player game for players aged 13 and over, made by an independent developer ("we"). The game works fully offline. If you choose to use the optional online features (leaderboards, the Hall of Shame), our server keeps the little described under <a href="#accounts">Accounts</a>. This policy covers the Android app, the browser version at playtrustissues.com/play and this website.</p>
       <ul>
-        <li><strong>No account, no sign-up.</strong> The game never asks for your name, email, contacts or precise location.</li>
+        <li><strong>No sign-up needed.</strong> The game never asks for your real name, email, contacts or precise location. A username for the leaderboards is optional.</li>
         <li><strong>Local save.</strong> Your progress (aura, skins, streaks, levels you made, purchases already delivered) is stored on your device only. Uninstalling the app, or clearing this site's data in your browser, deletes it.</li>
         <li><strong>Level links.</strong> A level you share is encoded inside the link itself (the part after <code>?c=</code>). We do not store it anywhere.</li>
       </ul>
 
+      <h2 id="accounts">Accounts and leaderboards</h2>
+      <p>When the game first goes online (for example to count your deaths for the Hall of Shame), our server creates an anonymous player record. Picking a username is optional and only needed to appear on the boards. We store:</p>
+      <ul>
+        <li>your <strong>username</strong>, if you pick one (shown publicly on the leaderboards);</li>
+        <li>your <strong>scores</strong>: best deaths and time per world, Daily results by date, and your lifetime death count;</li>
+        <li><strong>hashes</strong> (one-way fingerprints) of your device key and recovery code, never the key or code themselves, plus the platform (web, Android or iOS), when the record was created and last used, and the game version;</li>
+        <li>for web purchases made while online, the Razorpay payment ID and product, linked to your record so you can restore one-time purchases on another device;</li>
+        <li>short-lived counters to stop abuse (for example failed log-ins), keyed by your record or a hash of your IP address, deleted within a day.</li>
+      </ul>
+      <p>No email, no password, no real name. Your data is stored with Neon (a Postgres database host, servers in Singapore) and served through Vercel.</p>
+      <p><strong>Deleting your account.</strong> In the game, open Online › Account › Delete my account. Or, without the app, enter your username and recovery code at <a href="/account/delete/">playtrustissues.com/account/delete</a>. Deletion is immediate and permanent: your record and all its scores are removed. Payment records Razorpay or tax law require us to keep (payment ID, product, date) are kept without any link to you. If you lost your recovery code, email <a href="mailto:support@playtrustissues.com">support@playtrustissues.com</a>.</p>
+
       <h2>Browser version and this website</h2>
       <p>This website uses no analytics and no tracking of its own. It is hosted by Vercel, which processes your IP address and basic request details (such as the page and browser type) to deliver the pages and protect them from abuse. See <a href="https://vercel.com/legal/privacy-policy">Vercel's privacy policy</a>.</p>
       <p><strong>Ads in the browser version (Google AdSense).</strong> The game at playtrustissues.com/play may show ads from Google: optional rewarded ads (for a save or bonus aura) and an occasional short break between worlds. Google uses cookies and similar technology to serve and measure them, and may use your IP address to estimate your approximate location. Where the law requires it (for example in the EEA, UK and Switzerland), Google asks for your consent first. Ads in the game portals that host it (such as Poki or CrazyGames) are run by those portals under their own policies.</p>
-      <p><strong>Purchases in the browser version (Razorpay).</strong> Payments are handled by Razorpay on its own checkout. We never see your card or UPI details. Our server receives only the order and payment ID from Razorpay to confirm the payment was completed, and the game keeps the payment IDs of delivered purchases on your device so nothing is granted twice. See <a href="https://razorpay.com/privacy/">Razorpay's privacy policy</a>.</p>
+      <p><strong>Purchases in the browser version (Razorpay).</strong> Payments are handled by Razorpay on its own checkout. We never see your card or UPI details. Our server receives only the order and payment ID from Razorpay to confirm the payment was completed (and, if you use the online features, links the payment ID to your account as described above), and the game keeps the payment IDs of delivered purchases on your device so nothing is granted twice. See <a href="https://razorpay.com/privacy/">Razorpay's privacy policy</a>.</p>
 
       <h2>Ads in the Android app (Google AdMob)</h2>
       <p>The Android app shows ads from Google AdMob: optional rewarded videos and occasional full-screen ads (removed by the "No Ads" purchase). To serve and measure ads and to prevent fraud, Google's Mobile Ads SDK collects and processes:</p>

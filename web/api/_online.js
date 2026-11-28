@@ -1,0 +1,80 @@
+// Online layer rules (accounts, scores, anti-cheat) shared by player.js, score.js and board.js. Not a route.
+// Pure functions first (unit-tested in test/online.test.js without a network), then the request helpers.
+// Env: DATABASE_URL (Neon), ONLINE_VERSIONS optional comma list ("2.36,2.37"): when set, scores from other game versions are refused.
+'use strict';
+const crypto = require('crypto');
+
+// ---------- names ----------
+const RESERVED = new Set(['admin', 'administrator', 'mod', 'moderator', 'narrator', 'narr8r', 'support', 'unc', 'trustissues', 'trust_issues', 'official',
+  'staff', 'dev', 'developer', 'system', 'root', 'null', 'undefined', 'anonymous', 'anon', 'player', 'guest', 'help', 'owner', 'razorpay', 'google', 'poki']);
+// matched inside the name after leet folding and dropping underscores; kept to stems that rarely hide inside innocent words (grape, torpedo, peacock go to the exact list)
+const BLOCK_IN = ['fuck', 'fuk', 'shit', 'cunt', 'nigg', 'nigga', 'faggot', 'rapist', 'nazi', 'hitler', 'bitch', 'whore', 'slut', 'retard', 'porn',
+  'pussy', 'penis', 'vagina', 'chutiya', 'chutia', 'madarchod', 'bhenchod', 'behenchod', 'bhosdi', 'gandu', 'randi', 'lawda', 'lauda', 'kutta', 'harami'];
+const BLOCK_IS = ['ass', 'fag', 'kike', 'spic', 'chink', 'tranny', 'mc', 'bc', 'bsdk', 'kys', 'wtf', 'sex', 'cum', 'rape', 'dick', 'cock', 'pedo', 'lund']; // only when the whole name (folded) is one of these
+const fold = s => s.toLowerCase().replace(/_/g, '').replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't').replace(/8/g, 'b');
+// -> null when the name is fine, else the reason shown to the player
+function nameProblem(name) {
+  if (typeof name !== 'string' || !/^[A-Za-z0-9_]{3,16}$/.test(name)) return '3-16 letters, numbers or _';
+  const low = name.toLowerCase(), f = fold(name);
+  if (RESERVED.has(low) || RESERVED.has(f)) return 'that name is reserved';
+  if (BLOCK_IN.some(w => f.includes(w)) || BLOCK_IS.includes(f)) return 'pick a different name';
+  return null;
+}
+
+// ---------- secrets ----------
+const hash = s => crypto.createHash('sha256').update(String(s)).digest('hex');
+const newToken = () => crypto.randomBytes(32).toString('base64url'); // the device token: 256 bits, only its hash is stored
+const CODE_ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 symbols (no 0/O/1/I): 5 bits each, no modulo bias
+const newCode = () => Array.from(crypto.randomBytes(12), b => CODE_ABC[b & 31]).join(''); // 12 chars = 60 bits, shown once
+const cleanCode = s => (typeof s === 'string' ? s.toUpperCase().replace(/[^A-Z0-9]/g, '') : '');
+const sameHash = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+// ---------- anti-cheat ----------
+// Fastest plausible clear of a whole world, in ms. Levels per world [15,16,17,18,20] (counting the continuation parts generously)
+// times 2 s each: a deliberately low floor, well under what the solver bots need, so no human run is ever refused.
+// shortcut: flat per-level floor; upgrade by deriving each world's floor from the bots' fastest frame counts (test/run.js).
+const LEVELS = [15, 16, 17, 18, 20], FLOOR_MS = LEVELS.map(n => n * 2000), DAILY_FLOOR_MS = 4000, MAX_MS = 6 * 3600e3, MAX_DEATHS = 100000;
+const DEATHS_PER_MIN = 120; // one death every half second, nonstop: anything above is not a human
+const isInt = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
+const dayStr = d => d.toISOString().slice(0, 10);
+// each returns null when plausible, else the reason
+function worldProblem(s) {
+  if (!s || !isInt(s.world, 1, 5)) return 'world';
+  if (!isInt(s.deaths, 0, MAX_DEATHS)) return 'deaths';
+  if (!isInt(s.ms, FLOOR_MS[s.world - 1], MAX_MS)) return 'time';
+  return null;
+}
+function dailyProblem(s, now = new Date()) {
+  if (!s || typeof s.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.date)) return 'date';
+  const d = Date.parse(s.date + 'T00:00:00Z'), today = Date.parse(dayStr(now) + 'T00:00:00Z');
+  if (!(Math.abs(d - today) <= 864e5)) return 'date'; // the Daily is the player's local day: UTC-1 .. UTC+1 covers every time zone
+  if (!isInt(s.deaths, 0, MAX_DEATHS)) return 'deaths';
+  if (!isInt(s.ms, DAILY_FLOOR_MS, MAX_MS)) return 'time';
+  return null;
+}
+function versionOk(v, allow = process.env.ONLINE_VERSIONS) {
+  if (typeof v !== 'string' || !/^[0-9A-Za-z.\-]{1,16}$/.test(v)) return false;
+  return !allow || allow.split(',').map(x => x.trim()).includes(v);
+}
+// deaths already counted in this minute -> how many of `delta` to accept
+const deathsAccepted = (delta, totalInWindow) => Math.max(0, Math.min(delta, DEATHS_PER_MIN - (totalInWindow - delta)));
+
+// ---------- requests ----------
+const ORIGINS = ['https://playtrustissues.com', 'https://www.playtrustissues.com', 'https://localhost', 'capacitor://localhost', 'http://localhost'];
+function send(res, code, body, cache) {
+  res.statusCode = code; res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Cache-Control', cache || 'no-store'); res.end(JSON.stringify(body));
+}
+const fail = (status, error) => Object.assign(new Error(error), { status });
+const ip = req => String((req.headers && (req.headers['x-forwarded-for'] || req.headers['x-real-ip'])) || '').split(',')[0].trim() || 'unknown';
+// wraps a handler: CORS for the app's WebView origins, preflight, and errors as JSON
+const route = fn => async (req, res) => {
+  const o = req.headers && req.headers.origin;
+  if (o && ORIGINS.includes(o)) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type'); res.setHeader('Access-Control-Max-Age', '86400'); }
+  res.setHeader('Vary', 'Origin');
+  if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
+  try { await fn(req, res); } catch (e) { send(res, e.status || 500, { ok: false, error: e.status ? e.message : 'server error' }); if (!e.status) console.error(e.message); }
+};
+
+module.exports = { nameProblem, fold, hash, newToken, newCode, cleanCode, sameHash, worldProblem, dailyProblem, versionOk, deathsAccepted, dayStr,
+  FLOOR_MS, DAILY_FLOOR_MS, DEATHS_PER_MIN, CODE_ABC, ORIGINS, send, fail, ip, route };

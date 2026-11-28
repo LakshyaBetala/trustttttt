@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete your account · Trust Issues</title>
+  <meta name="description" content="Delete your Trust Issues online account: your name, scores and death count.">
+  <link rel="canonical" href="https://playtrustissues.com/account/delete/">
+  <meta name="theme-color" content="#120d22">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="bar"><div class="wrap"><a class="brand" href="/" aria-label="Trust Issues home"><img src="/img/logo.png" alt="Trust Issues" width="97" height="46"></a><nav aria-label="Main"><a class="btn btn-go btn-sm keep" href="/play/">Play free</a></nav></div></header>
+  <main class="doc">
+    <div class="wrap">
+      <h1>Delete your account</h1>
+      <p>This permanently deletes your Trust Issues online account: your username, every leaderboard score, your Daily results and your Hall of Shame death count. It cannot be undone. Your game progress on your phone or browser is not touched.</p>
+      <p>Enter your username and the recovery code you were shown when you picked the name. You can also delete from inside the game: <strong>Online › Account › Delete my account</strong>.</p>
+      <form class="form" id="del" novalidate>
+        <label>Username<input name="user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="16" required></label>
+        <label>Recovery code<input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX" required></label>
+        <label style="display:flex;gap:10px;align-items:center;color:var(--dim)"><input type="checkbox" name="sure" style="width:auto"> I understand this deletes everything and cannot be undone.</label>
+        <button class="btn btn-bad" type="submit">Delete forever</button>
+        <p class="note" id="note" role="status" aria-live="polite"></p>
+      </form>
+      <h2>Lost your recovery code?</h2>
+      <p>If you can still open the game on the device you use, make a new code under <strong>Online › Account</strong>, or delete from there. Otherwise email <a href="mailto:support@playtrustissues.com?subject=Delete%20my%20account">support@playtrustissues.com</a> with your username. Since accounts have no email or password, we may ask for something only the owner would know (for example a recent score) before deleting it.</p>
+      <p>What we store and why: <a href="/privacy/#accounts">privacy policy</a>.</p>
+    </div>
+  </main>
+  <footer><div class="wrap"><img src="/img/logo.png" alt="Trust Issues" width="72" height="34"><a href="/play/">Play</a><a href="/press/">Press kit</a><a href="/privacy/">Privacy</a><a href="mailto:support@playtrustissues.com">support@playtrustissues.com</a><span>© 2026 Trust Issues</span></div></footer>
+  <script>
+    (function () {
+      var f = document.getElementById('del'), note = document.getElementById('note'), btn = f.querySelector('button');
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = f.elements.user.value.trim(), code = f.elements.code.value.trim();
+        if (!name || !code) { note.textContent = 'Enter your username and recovery code.'; return; }
+        if (!f.elements.sure.checked) { note.textContent = 'Tick the box to confirm.'; return; }
+        btn.disabled = true; note.textContent = 'Deleting…';
+        fetch('/api/player', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', name: name, code: code }) })
+          .then(function (r) { return r.json().catch(function () { return {}; }); })
+          .then(function (j) {
+            if (j.ok) { f.reset(); note.textContent = 'Done. Your account and all its scores are deleted.'; return; }
+            note.textContent = j.error === 'wrong name or code' ? 'That username and recovery code do not match.' : (j.error || 'Something went wrong. Try again, or email support.');
+            btn.disabled = false;
+          }, function () { note.textContent = 'Could not reach the server. Check your connection and try again.'; btn.disabled = false; });
+      });
+    })();
+  </script>
+</body>
+</html>

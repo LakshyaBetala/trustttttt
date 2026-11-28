@@ -28,6 +28,7 @@ pays('aura_550', { restored: true }, 0, 'a "restored" consumable never pays');
 pays('starter_pack', {}, 500, 'the starter pays 500 + Touch Grass'); assert.ok(mine().includes('grass'), 'the starter unlocks Touch Grass'); assert.strictEqual(storage.get('ti_starterBought'), 'true', 'the starter offer closes once bought');
 pays('no_ads', { restored: false }, 200, 'NO ADS pays its 200 bonus once');
 pays('no_ads', { restored: true }, 0, 'restoring NO ADS on every launch pays nothing more');
+assert.strictEqual(storage.get('ti_bankLives'), '3', 'NO ADS banks 3 extra lives, once (a restore adds none)');
 assert.strictEqual(storage.get('ti_adsFree'), 'true', 'NO ADS turns ads off');
 pays('supporter', { restored: false }, 670, 'SUPPORTER pays its 670 once');
 pays('supporter', { restored: true }, 0, 'and restores pay nothing more');
@@ -55,12 +56,14 @@ pays('everything', { restored: true }, 0, 'and never again');
 pays('nonsense', {}, 0, 'unknown products pay nothing');
 // sponsor saves: 3 per world run from level 2, each an ad (instant with NO ADS); out of saves, a death restarts the world and refills them
 (async () => {
-  storage.set('ti_adsFree', 'false'); ti.start(ti.startOf(0)); ti.start(ti.startOf(0) + 2);
+  storage.set('ti_adsFree', 'false'); storage.set('ti_bankLives', '0'); ti.start(ti.startOf(0)); ti.start(ti.startOf(0) + 2); // an empty bank: the banked lives would take these deaths
   assert.strictEqual(ti.saves, 3, 'a world run starts with 3 saves');
   const dieThere = () => { ti.kill('spike'); for (let n = 0; n < 600 && ti.state !== 'continue' && ti.state !== 'play'; n++) ti.step(1); for (let n = 0; n < 120 && ti.state === 'continue' && ti.stateT < 0.9; n++) ti.step(1); };
   for (let k = 3; k > 0; k--) { dieThere(); assert.strictEqual(ti.state, 'continue', 'with saves left the death screen waits for a choice'); ti.useSave(); await new Promise(r => setTimeout(r, 0)); assert.strictEqual(ti.saves, k - 1, 'a save is spent'); assert.strictEqual(ti.subOf(ti.li), 2, 'and you retry the same level'); assert.strictEqual(ti.state, 'play'); }
   dieThere(); for (let n = 0; n < 240 && ti.state !== 'play'; n++) ti.step(1);
   assert.strictEqual(ti.subOf(ti.li), 0, 'out of saves: back to the start of the world'); assert.strictEqual(ti.saves, 3, 'and the saves refill');
   ti.start(ti.startOf(0)); dieThere(); assert.notStrictEqual(ti.state, 'continue', 'no save offered on level 1');
-  console.log('ok: honest catalogue, 3 saves a run');
+  storage.set('ti_bankLives', '1'); ti.start(ti.startOf(0)); ti.start(ti.startOf(0) + 2); ti.kill('spike'); for (let n = 0; n < 30; n++) ti.step(1);
+  assert.strictEqual(ti.state, 'play', 'a banked life takes the death'); assert.strictEqual(storage.get('ti_bankLives'), '0', 'and is spent');
+  console.log('ok: honest catalogue, 3 saves a run, NO ADS banks 3 lives');
 })().catch(e => { console.error(e); process.exit(1); });
