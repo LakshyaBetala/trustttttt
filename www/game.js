@@ -146,16 +146,16 @@
     canon: ['first death. canon event. i cannot interfere.', '[solemn] First death. Canon event. I cannot interfere.', 'pehli death. canon event. main beech mein nahi aa sakta.', '[solemn] पहली death. Canon event. मैं बीच में नहीं आ सकता.'],
     crash: ['he is about to crash out. chat, back up.', '[whispers] He is about to crash out. Chat, back up.', 'ye crash out karne wala hai. chat, peeche hato.', '[whispers] ये crash out करने वाला है. चैट, पीछे हटो.'],
     // roasts: a shuffled pool for the deaths nothing more specific claims
-    r1: ['that jump was chopped.', '[deadpan] That jump was chopped.', 'ye jump ekdum chopped thi.', '[deadpan] ये jump एकदम chopped थी.'],
+    r1: ["that jump was so bad the floor apologised.", "[deadpan] That jump was so bad... the floor apologised.", "jump itni bekaar thi ki floor ne sorry bola.", "[deadpan] जंप इतनी बेकार थी कि फ़्लोर ने सॉरी बोला."],
     r2: ['he is so cooked. well done. literally.', '[amused] He is so cooked. Well done. Literally.', 'ye toh poora cooked hai. well done. sach mein.', '[amused] ये तो पूरा cooked है. Well done. सच में.'],
-    r3: ['unc is washed. double rinse.', '[dry chuckle] Unc is washed. Double rinse.', 'unc dhul gaya. double rinse.', '[dry chuckle] अंक धुल गया. Double rinse.'],
+    r3: ["unc is so washed he's dry clean only now.", "[amused] Unc is so washed... he's dry clean only now.", "unc itna washed hai ki ab sirf dry clean hota hai.", "[मज़े से] अंकल इतना वॉश्ड है कि अब सिर्फ़ ड्राई क्लीन होता है."],
     r4: ['you thought that would work? delulu.', '[amused] You thought that would work? Delulu.', 'laga tha ho jayega? delulu.', '[amused] लगा था हो जाएगा? Delulu.'],
     r5: ["i'm not glazing, but that was your best death yet.", "[mock sincere] I'm not glazing, but that was your best death yet.", 'glaze nahi kar raha, par ye teri best death thi.', '[mock sincere] Glaze नहीं कर रहा, पर ये तेरी best death थी.'],
-    r7: ['that was a choice.', '[flat] That was a choice.', 'ye bhi ek choice thi.', '[flat] ये भी एक choice थी.'],
+    r7: ["that was a choice. a wrong one. but a choice.", "[slowly] That was a choice. A wrong one. But a choice.", "ye ek choice thi. galat thi. par choice thi.", "[धीरे से] ये एक चॉइस थी. ग़लत थी. पर चॉइस थी."],
     r8: ['noted. clipped. posted.', '[brisk] Noted. Clipped. Posted.', 'note kiya. clip kiya. post bhi kar diya.', '[brisk] Note किया. Clip किया. Post भी कर दिया.'],
-    r9: ["it's giving tutorial.", "[amused] It's giving tutorial.", 'poori tutorial wali vibe aa rahi hai.', '[amused] पूरी tutorial वाली vibe आ रही है.'],
-    r10: ['unc. buddy. my guy.', '[sighs] Unc. Buddy. My guy.', 'unc. bhai. mere bhai.', '[sighs] अंक. भाई. मेरे भाई.'],
-    r11: ["the trap didn't even try.", '[amused] The trap did not even try.', 'trap ne toh mehnat bhi nahi ki.', '[amused] Trap ने तो मेहनत भी नहीं की.'],
+    r9: ["this is the tutorial level. and you're losing to it.", "[gently] This is the tutorial level... And you're losing to it.", "tutorial level hai bhai. aur tu haar raha hai.", "[प्यार से] ट्यूटोरियल लेवल है भाई... और तू हार रहा है."],
+    r10: ["unc. buddy. my guy. spikes are pointy. we've talked about this.", "[tired] Unc. Buddy. My guy. Spikes are pointy. We've talked about this.", "unc. bhai. mere bhai. spikes nukeele hote hain. baat ho chuki hai.", "[थका हुआ] अंकल. भाई. मेरे भाई. स्पाइक्स नुकीले होते हैं. बात हो चुकी है."],
+    r11: ["the trap didn't even try. it was on its lunch break.", "[chuckles] The trap didn't even try. It was on its lunch break.", "trap ne mehnat bhi nahi ki. wo lunch break pe tha.", "[हँसते हुए] ट्रैप ने मेहनत भी नहीं की. वो लंच ब्रेक पे था."],
     r12: ['chat, be nice. he is thirty-one.', '[mock gentle] Chat, be nice. He is thirty-one.', 'chat, pyaar se. ikattees ka hai ye.', '[mock gentle] चैट, प्यार से. इकत्तीस का है ये.'],
     st1: ["okay. okay. he's cooking.", '[impressed] Okay. Okay. He is cooking.', 'okay. okay. ye toh cook kar raha hai.', '[impressed] Okay. Okay. ये तो cook कर रहा है.'],
     st2: ["don't get comfortable.", '[low] Do not get comfortable.', 'zyada comfortable mat ho.', '[low] ज़्यादा comfortable मत हो.'],
@@ -166,7 +166,7 @@
     r15: ['you jump like you pay taxes.', '[dry] You jump like you pay taxes.', 'tu aise jump karta hai jaise EMI bharta ho.', '[dry] तू ऐसे jump करता है जैसे EMI भरता हो.'],
     r16: ["chat's grandma cleared this. blindfolded.", "[amused] Chat's grandma cleared this. Blindfolded.", 'chat ki dadi ne ye clear kiya tha. aankh band karke.', '[amused] चैट की दादी ने ये clear किया था. आँख बंद करके.'],
     r17: ['the floor took that personally.', '[amused] The floor took that personally.', 'floor ne dil pe le liya.', '[amused] Floor ने दिल पे ले लिया.'],
-    r18: ['certified unc moment.', '[deadpan] Certified unc moment.', 'ekdum certified unc moment.', '[deadpan] एकदम certified अंक moment.'],
+    r18: ["certified unc moment. someone check his blood pressure.", "[laughing] Certified unc moment. Someone check his blood pressure.", "certified unc moment. koi iska BP check karo.", "[हँसते हुए] सर्टिफ़ाइड अंकल मोमेंट. कोई इसका बी-पी चेक करो."],
     r19: ['screenshot that. frame it. cry.', '[brisk] Screenshot that. Frame it. Cry.', 'screenshot le. frame kara. phir ro.', '[brisk] Screenshot ले. Frame करा. फिर रो.'],
     r20: ['a loading screen plays better.', '[dry] A loading screen plays better.', 'loading screen tujhse accha khelti hai.', '[dry] Loading screen तुझसे अच्छा खेलती है.'],
     r21: ['bold strategy. wrong, but bold.', '[mock impressed] Bold strategy. Wrong, but bold.', 'bold strategy thi. galat thi, par bold.', '[mock impressed] Bold strategy थी. ग़लत थी, पर bold.'],
@@ -176,7 +176,7 @@
     r26: ["mogged. by a floor tile.", "[deadpan] Mogged. By a floor tile.", "floor tile ne mog kar diya. gajab bezzati hai.", "[deadpan] Floor tile ने mog कर दिया. गज़ब बेइज़्ज़ती है."],
     r27: ["emotional damage. 💀", "[shouting] Emotional damage!", "emotional damage. bas kar pagle, rulayega kya. 💀", "[fake crying] Emotional damage. बस कर पगले, रुलाएगा क्या."],
     r28: ["he's in his flop era.", "[mock sad] He's in his flop era.", "bhai ka flop era chal raha hai. picture abhi baaki hai.", "[mock sad] भाई का flop era चल रहा है. पिक्चर अभी बाकी है."],
-    r29: ["i got so mad i died. oh wait. that was you.", "[fake angry, then amused] I got so mad I died. Oh wait. That was you.", "itna gussa aaya ki mar gaya. oh wait. wo tu tha.", "[fake angry, then amused] इतना गुस्सा आया कि मर गया. Oh wait. वो तू था."],
+    r29: ["you died so fast the respawn button got whiplash.", "[wheezing laugh] You died so fast the respawn button got whiplash.", "itni jaldi mara ki respawn button ki gardan mud gayi.", "[हँसी रोकते हुए] इतनी जल्दी मरा कि रिस्पॉन बटन की गर्दन मुड़ गई."],
     r30: ["you paid the trap no mind. it paid you back.", "[sing-song] You paid the trap no mind. It paid you back.", "trap ko ignore kiya. trap ne byaaj samet lauta diya.", "[sing-song] Trap को ignore किया. Trap ने ब्याज समेत लौटा दिया."],
     r31: ["lowkey the trap's best work. highkey your worst.", "[amused] Lowkey the trap's best work. Highkey your worst.", "ye dukh kaahe khatam nahi hota hai be.", "[exasperated] ये दुख काहे ख़तम नहीं होता है बे."],
     r32: ["main character energy. side character skills.", "[dry] Main character energy. Side character skills.", "main character wali energy. extra wali skills.", "[dry] Main character वाली energy. Extra वाली skills."],
@@ -184,18 +184,18 @@
     r34: ["npc behaviour. walked straight into it.", "[flat] NPC behaviour. Walked straight into it.", "NPC wali harkat. seedha ghus gaya.", "[flat] NPC वाली हरकत. सीधा घुस गया."],
     r35: ["just a chill guy. who died. again.", "[chill] Just a chill guy. Who died. Again.", "bas ek chill guy. jo phir se mar gaya.", "[chill] बस एक chill guy. जो फिर से मर गया."],
     r36: ["respawn speedrun. any percent. world record pace.", "[sports commentator] Respawn speedrun. Any percent. World record pace.", "respawn ka speedrun. ek number. world record.", "[sports commentator] Respawn का speedrun. एक नंबर. World record."],
-    r37: ["unc locked in. the door locked him out.", "[dry chuckle] Unc locked in. The door locked him out.", "kuchu puchu, tum kahan ho? aah. wahan. spikes pe.", "[sing-song] कुचु पुचु, तुम कहाँ हो? आह. वहाँ. Spikes पे."],
+    r37: ["you locked in so hard you forgot to jump.", "[deadpan] You locked in so hard... you forgot to jump.", "itna lock in hua ki jump karna hi bhool gaya.", "[deadpan] इतना लॉक इन हुआ कि जंप करना ही भूल गया."],
     r38: ["ate. left no crumbs. the trap, i mean.", "[amused] Ate. Left no crumbs. The trap, I mean.", "trap ne khaya. ek crumb nahi chhoda.", "[amused] Trap ने खाया. एक crumb नहीं छोड़ा."],
     r39: ["peak brainrot gameplay. i love it here.", "[delighted] Peak brainrot gameplay. I love it here.", "ekdum brainrot gameplay. mujhe toh swaad aa gaya.", "[delighted] एकदम brainrot gameplay. मुझे तो स्वाद आ गया."],
     r40: ["your controller is pressing charges.", "[deadpan] Your controller is pressing charges.", "tera phone tujhpe FIR karne wala hai.", "[deadpan] तेरा phone तुझपे FIR करने वाला है."],
-    r24: ['L. just... L.', '[flat] L. Just... L.', 'L. bas... L.', '[flat] L. बस... L.'],
+    r24: ["that's an L. a big one. the whole alphabet is embarrassed.", "[sighs] That's an L. A big one. The whole alphabet is embarrassed.", "L. bada wala L. poori ABCD sharminda hai.", "[आह भरते हुए] एल. बड़ा वाला एल. पूरी ए-बी-सी-डी शर्मिंदा है."],
     idle: ['you good, unc? blink twice.', '[concerned] You good, unc? Blink twice.', 'theek hai unc? do baar palak jhapka.', '[concerned] ठीक है अंक? दो बार पलक झपका.'],
     farm: ['stop aura farming and move.', '[deadpan] Stop aura farming and move.', 'aura farming band kar. chal aage.', '[deadpan] Aura farming बंद कर. चल आगे.'],
-    l1: ["chat, he is locked in. give it ten seconds.", "[whispers] Chat, he is locked in. Give it ten seconds.", "chat, ye lock in hai. das second de do.", "[whispers] चैट, ये lock in है. दस second दे दो."],
+    l1: ["chat, he's locked in. give it ten seconds. ...he'll be dead in five.", "[whispers] Chat, he's locked in. Give it ten seconds... He'll be dead in five.", "chat, ye lock in hai. das second do. paanch mein mar jayega.", "[फुसफुसाते हुए] चैट, ये लॉक इन है. दस सेकंड दो... पाँच में मर जाएगा."],
     l2: ["unc is moving like it is a monday.", "[amused] Unc is moving like it is a Monday.", "unc aise chal raha hai jaise monday ho.", "[amused] अंक ऐसे चल रहा है जैसे Monday हो."],
     l3: ["chat is betting on the floor. bold of them. correct, though.", "[amused] Chat is betting on the floor. Bold of them. Correct, though.", "chat floor pe bet laga rahi hai. sahi bet hai.", "[amused] चैट floor पे bet लगा रही है. सही bet है."],
     l4: ["i can hear his knees from here.", "[amused] I can hear his knees from here.", "yahan tak iske ghutno ki awaaz aa rahi hai.", "[amused] यहाँ तक इसके घुटनों की आवाज़ आ रही है."],
-    l5: ["fun fact: none of this is safe.", "[cheerful] Fun fact: none of this is safe.", "fun fact: isme kuch bhi safe nahi hai.", "[cheerful] Fun fact: इसमें कुछ भी safe नहीं है."],
+    l5: ["fun fact: none of this is safe. not fun. just a fact.", "[cheerful] Fun fact: none of this is safe. [flat] Not fun. Just a fact.", "fun fact: yahan kuch bhi safe nahi hai. fun nahi hai. bas fact hai.", "[ख़ुशी से] फ़न फ़ैक्ट: यहाँ कुछ भी सेफ़ नहीं है. [सपाट] फ़न नहीं है. बस फ़ैक्ट है."],
     l6: ["he thinks he is him. he is not him.", "[deadpan] He thinks he is him. He is not him.", "isko lagta hai ye hero hai. ye side actor hai.", "[deadpan] इसको लगता है ये hero है. ये side actor है."],
     l7: ["aura check. ...still loading.", "[mock suspense] Aura check. ...Still loading.", "aura check. ...abhi tak loading.", "[mock suspense] Aura check. ...अभी तक loading."],
     l8: ["every step he takes, i am clipping.", "[sing-song] Every step he takes, I am clipping.", "har step pe clip kar raha hoon. thumbnail ready hai.", "[sing-song] हर step पे clip कर रहा हूँ. Thumbnail ready है."],
@@ -218,6 +218,13 @@
     b3: ['you are doing great. for a tutorial.', '[mock sweet] You are doing great. For a tutorial.', 'bahut badhiya. tutorial ke hisaab se.', '[mock sweet] बहुत बढ़िया. Tutorial के हिसाब से.'],
     b4: ['my words hit harder than your jumps.', 'My words hit harder than your jumps.', 'mere shabd teri jump se zyada lagte hain.', 'मेरे शब्द तेरी jump से ज़्यादा लगते हैं.'],
     b5: ['still here? okay. respect. a tiny bit.', '[grudging] Still here? Okay. Respect. A tiny bit.', 'abhi bhi yahin? theek hai. thodi si izzat.', '[grudging] अभी भी यहीं? ठीक है. थोड़ी सी इज़्ज़त.'],
+    wb1: ['oh. that is a wrecking ball. RUN. to the booth. THE BOOTH.', '[panicking] Oh. That is a wrecking ball. RUN! To the booth! THE BOOTH!', 'arre. ye toh wrecking ball hai. BHAAG. booth mein. BOOTH MEIN.', '[घबराते हुए] अरे. ये तो रेकिंग बॉल है. भाग! बूथ में! बूथ में!'],
+    hy1: ['unc found a 2 AM energy drink. this is his final form.', '[hyped] Unc found a two A.M. energy drink. This is his final form!', 'unc ko raat 2 baje ki energy drink mil gayi. ye iska final form hai.', '[जोश में] अंकल को रात दो बजे की एनर्जी ड्रिंक मिल गई. ये इसका फ़ाइनल फ़ॉर्म है!'],
+    bn1: ['he jumps when you jump. he is very committed to the bit.', '[amused] He jumps when you jump. He is very committed to the bit.', 'tu kooda toh wo bhi kooda. bouncer full commitment mein hai.', '[मज़े से] तू कूदा तो वो भी कूदा. बाउंसर फुल कमिटमेंट में है.'],
+    sw1: ['the saw is coming back. it forgot something. you.', '[nervous laugh] The saw is coming back. It forgot something... You.', 'aari wapas aa rahi hai. kuch bhool gayi thi. tujhe.', '[घबराई हँसी] आरी वापस आ रही है. कुछ भूल गई थी... तुझे.'],
+    sg1: ['it said JUMP HERE. you jumped. here. reading pays off.', '[impressed] It said jump here. You jumped. Here. Reading pays off.', 'likha tha JUMP HERE. tu yahin kooda. padhai kaam aayi.', '[हैरानी से] लिखा था जंप हियर. तू यहीं कूदा. पढ़ाई काम आई.'],
+    dnp: ['you pressed the DO NOT PRESS button. of course you did. ...it was the door.', '[exasperated] You pressed the do-not-press button. Of course you did... [sighs] It was the door.', 'DO NOT PRESS daba diya. obviously. ...wahi darwaza tha.', '[झुँझलाते हुए] डू नॉट प्रेस दबा दिया. ज़ाहिर है... [आह] वही दरवाज़ा था.'],
+    pl1: ['a banana peel. in 2026. you slipped on a cartoon.', '[wheezing laugh] A banana peel. In twenty twenty-six. You slipped on a cartoon.', 'kele ka chhilka. 2026 mein. tu cartoon pe phisal gaya.', '[हँसते हुए] केले का छिलका. दो हज़ार छब्बीस में. तू कार्टून पे फिसल गया.'],
     fin1: ['FINALLY. chat, clip that. CLIP IT.', '[screaming] FINALLY! Chat, clip that! Clip it!', 'FINALLY. chat, clip karo. CLIP KARO.', '[चिल्लाते हुए] फ़ाइनली! चैट, क्लिप करो! क्लिप करो!'],
     fin2: ['after ALL that?? ok. that was actually cold.', '[stunned] After ALL that? ...Okay. That was actually cold.', 'itne attempts ke baad?? theek hai. ye sach mein cold tha.', '[stunned] इतने अटेम्प्ट्स के बाद? ...ठीक है. ये सच में कोल्ड था.'],
     bsp: ['quick word from our sponsor: your knees. they are not doing well.', '[ad-read voice] Quick word from our sponsor: your knees. They are not doing well.', 'ek chhota sa break. sponsor: tere ghutne. haalat kharab hai.', '[ad-read voice] एक छोटा सा break. Sponsor: तेरे घुटने. हालत ख़राब है.'],
@@ -269,9 +276,9 @@
     uk: {
       idle: ['you alright, unc? blink twice.', '[concerned] You alright, unc? Blink twice.'],
       r13: ['skill issue. diagnosed, mate.', '[deadpan] Skill issue. Diagnosed, mate.'],
-      r18: ['certified unc moment, that.', '[deadpan] Certified unc moment, that.'],
-      r7: ['that was a choice, bruv.', '[flat] That was a choice, bruv.'],
-      r10: ['unc. mate. come on.', '[sighs] Unc. Mate. Come on.'],
+      r18: ["certified unc moment, that. someone check his blood pressure.", "[deadpan] Certified unc moment, that. Someone check his blood pressure."],
+      r7: ["that was a choice, bruv. a wrong one. but a choice.", "[flat] That was a choice, bruv. A wrong one. But a choice."],
+      r10: ["unc. mate. the spikes are pointy. we've been over this.", "[sighs] Unc. Mate. The spikes are pointy. We've been over this."],
       r12: ["chat, be nice. he's thirty-one, bless him.", "[mock gentle] Chat, be nice. He's thirty-one, bless him."],
       st1: ["go on then. he's cooking.", "[impressed] Go on then. He's cooking."],
       c_slice: ['the saw was right there, bruv. spinning. loudly. 💀', '[dry chuckle] The saw was right there, bruv. Spinning. Loudly.'],
@@ -282,7 +289,7 @@
       c_fall: ['gravity check. gravity won. unlucky.', '[deadpan] Gravity check. Gravity won. Unlucky.'],
       c_flat: ['flattened. he is a pancake now. tragic.', '[amused] Flattened. He is a pancake now. Tragic.'],
       n3: ["three. right. it's a pattern now.", "Three. Right. It's a pattern now."],
-      r1: ['that jump was peak.', '[deadpan] That jump was peak.'],
+      r1: ["that jump was so bad the floor said sorry. proper polite floor.", "[deadpan] That jump was so bad the floor said sorry. Proper polite floor."],
       r4: ["you thought that would work? don't get gassed.", "[amused] You thought that would work? Don't get gassed."],
       n12: ["twelve. here's a hint, mate: skill issue.", "[deadpan] Twelve. Here's a hint, mate: skill issue."],
       n25: ['twenty-five. uninstalling is also a shout.', '[gently] Twenty-five. Uninstalling is also a shout.'],
@@ -295,12 +302,12 @@
       wc2: ['world done. my mum is going to hear about this.', 'World done. My mum is going to hear about this.'],
       r25: ["rate that jump? six... seven. bare generous, that.", "[sing-song] Rate that jump? Six... seven. Bare generous, that."],
       r26: ["mogged, bruv. by a floor tile. peak.", "[deadpan] Mogged, bruv. By a floor tile. Peak."],
-      r29: ["i got so mad i... nah, fairs. that one's on you.", "[fake angry, then calm] I got so mad I... nah, fairs. That one's on you."],
+      r29: ["you died so fast the respawn button's got whiplash, mate.", "[wheezing laugh] You died so fast the respawn button's got whiplash, mate."],
       r31: ["lowkey bare embarrassing, that.", "[wincing] Lowkey bare embarrassing, that."],
       r33: ["that one's living rent free, innit.", "[delighted] That one's living rent free, innit."],
       r34: ["npc behaviour. absolute shambles.", "[flat] NPC behaviour. Absolute shambles."],
       r35: ["just a chill guy. who's proper cooked, mate.", "[chill] Just a chill guy. Who's proper cooked, mate."],
-      r37: ["locked in? the door said allow it.", "[dry chuckle] Locked in? The door said allow it."],
+      r37: ["locked in so hard you forgot to jump, bruv.", "[deadpan] Locked in so hard you forgot to jump, bruv."],
       r40: ["your controller's ringing a solicitor.", "[deadpan] Your controller's ringing a solicitor."],
       l2: ["unc's moving like it's a monday on the tube.", "[amused] Unc's moving like it's a Monday on the tube."],
       l4: ["i can hear his knees from here, bless.", "[amused] I can hear his knees from here, bless."],
@@ -319,7 +326,7 @@
       l4: ["i can hear his knees from here. full creak.", "[amused] I can hear his knees from here. Full creak."],
       r15: ['you jump like you are paying EMI.', '[dry] You jump like you are paying EMI.'],
       r16: ["chat's dadi cleared this. blindfolded.", "[amused] Chat's दादी cleared this. Blindfolded."],
-      r10: ['unc. boss. my guy.', '[sighs] Unc. Boss. My guy.'],
+      r10: ["unc. boss. my guy. spikes are pointy. we discussed this.", "[sighs] Unc. Boss. My guy. Spikes are pointy. We discussed this."],
       r12: ['chat, be nice yaar. he is thirty-one.', '[mock gentle] Chat, be nice यार. He is thirty-one.'],
       st3: ['who gave unc the cheat codes, yaar?', '[suspicious] Who gave unc the cheat codes, यार?'],
       // memes India actually says, each tied to its moment (Hindi words are in Devanagari for the voice)
@@ -1040,7 +1047,7 @@
       perk: 'CHARM: lasers and acid start half a second late, cannons fire slower.|Hearts and a timer ring show the traps hesitating.' },
     ghost: { tieS: 'SEES LIES: lying signs say LIE', pop: '#d9e2ff', tie: 'SEES LIES: lying JUMP HERE signs turn see-through, with LIE stamped on them.', name: 'Ghost', price: 750, tier: 'SEES LIES', tierCol: '#cfd3da', ink: '#2a3050', head: '#eef1ff', face: '#2a3050', hood: '#c9d2ff', limb: '#dfe4ff', glow: 'cyan', spirit: true, fx: 'ghost', perks: { ghost: 1 }, rank: 3,
       blurb: 'Died so often it stuck.|Fake portals, fake coins and ice that will|never fall look faint to him. Only to him.', effect: 'see-through · hovers · a pale trail',
-      perk: 'SEES LIES: fake portals, fake coins and icicles that never fall are see-through.|The real ones look solid.' },
+      perk: 'SEES LIES: fake doors, trap buttons, fake coins and fake icicles get a 👻 stamp.|Icicles that really fall are stamped FALLS.' },
     goat: { tieS: 'GOAT: footballs bounce off him', pop: '#ffd23f', tie: 'GOAT: footballs bounce off him. they know who the GOAT is.', name: 'GOAT', price: 1000, tier: 'EXTRA LIFE', tierCol: '#f2c400', ink: '#e9eefc', head: '#ffffff', face: '#3d4a8a', acc: 'halo', glow: 'gold', chain: true, fx: 'goat', perks: { lives: 1 }, rank: 4,
       blurb: 'Touched grass. Came back with a halo.|The halo eats one hit per world run|so the GOAT never dies on the first mistake.', effect: 'gold light trail while you move',
       perk: 'HALO: one free hit every world run. Falls respawn you on the spot.|A save slows time for a beat. The halo dims once it is used.' },
@@ -1527,7 +1534,7 @@
   // Painted backdrops (Higgsfield art, 2026-11-25): a far picture per world (tex/paint/sky_wN.webp) and a near rooftop row with a clear
   // sky (row_wN.webp) that repeats as the camera moves. Loaded only when a world needs it; a missing file keeps the drawn scene below.
   const painted = n => { let im = TEX[n]; if (!im && typeof Image !== 'undefined') { im = TEX[n] = new Image(); im.onload = () => { if (/^(sky|row)_w/.test(n)) bgLayer = renderBg(); else if (/^(ground|body|edge)_/.test(n)) tilesDirty = true; else if (n.startsWith('spk_')) spikeSprite = renderSpike(); }; im.src = `tex/paint/${n}.webp`; } return texOk(im) ? im : null; };
-  const PROP_ART = new Set(['prop_pigeon', 'prop_rake', 'prop_football', 'prop_grill', 'prop_sprinkler', 'prop_vent', 'tw_broom', 'tw_drum', 'tw_mower', 'tw_card', 'tw_phone', 'tw_pan', 'tw_cylinder', 'tw_hand', ...[1, 2, 3, 4, 5].flatMap(w => ['spk_w' + w, 'saw_w' + w])]); // spk/saw: each world's own spikes and saw // Higgsfield, 2026-11-28 // filled as the painted props land in tex/paint
+  const PROP_ART = new Set(['prop_plank2', 'prop_button2', 'prop_bouncer2', 'prop_sign2', 'prop_wreck', 'prop_booth', 'prop_can', 'prop_peel', 'prop_pigeon', 'prop_rake', 'prop_football', 'prop_grill', 'prop_sprinkler', 'prop_vent', 'tw_broom', 'tw_drum', 'tw_mower', 'tw_card', 'tw_phone', 'tw_pan', 'tw_cylinder', 'tw_hand', ...[1, 2, 3, 4, 5].flatMap(w => ['spk_w' + w, 'saw_w' + w])]); // spk/saw: each world's own spikes and saw // Higgsfield, 2026-11-28 // filled as the painted props land in tex/paint
   const propArt = n => { if (!PROP_ART.has(n)) return null; const im = painted(n); return im && im.complete && im.naturalWidth ? im : null; };
   function groundPaint(x) { // a repeating fill for the tile layer, or null: 300 units wide; the picture's edges already meet
     const im = painted('ground_w' + (themeIdx + 1)); if (!im || typeof DOMMatrix === 'undefined') return null;
@@ -2257,6 +2264,7 @@
   }
   let finT = 0; // a FINALLY clear holds the win a little longer: the comeback is the moment
   let shake = 0, flash = 0, flashCol = '255,46,99', fade = 0, cardT = 9, cardText = null, hudHidden = false, fakeT = -9; // fakeT: when the last fake death began
+  let jumpMult = 1, hyperT = 0, dizzyT = 0; // v2.47: HYPER (the 2 AM energy drink: faster, higher) and dizzy (after a bouncer shove or a rake: he sways, a little slower)
   let runMult = 1, lagT = 0, lagShown = false, flipT = 0, darkT = 0;
   const once = new Set();
   let ghostPrev = null, ghostCur = [], ghostI = 0;
@@ -2290,7 +2298,7 @@
       cx, cy, tx: Math.floor(cx / T), ty: Math.floor(cy / T), onGround: p.onGround, vx: p.vx, vy: p.vy, inv: inverted, tempo: tempo(), win: winOn(),
       wall: p.onGround ? 0 : wallSide(0), riding: !!p.ride, movers: movers.map(m => ({ x: m.x, y: m.y, w: m.w, dir: Math.sign(m.dx) })),
       blocks: blocks.map(b => ({ x: b.x, w: b.w, top: b.y, st: b.st, kind: b.kind })),
-      hazards: hazards.map(h => ({ type: h.type, x: h.bx, y: h.by, tile: h.x !== undefined ? h.x : h.x0, pop: !!h.pop, rest: h.rest > 0, home: h.pop ? h.x0 * T : 0, lethal: h.lethal === true, id: h.id, down: !!h.down, y0: h.y0, y1: h.y1, live: !!h.live, ex: h.ex, ey: h.ey, fire: h.fire === true, aim: !!h.aim, u: h.u, cards: h.cards })), size: p.w, bubbles: crushers.filter(c => c.text).map(c => ({ x: c.x, w: c.w, wait: c.wait })), bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx })),
+      hazards: hazards.map(h => ({ type: h.type, x: h.bx, y: h.by, tile: h.x !== undefined ? h.x : h.x0, pop: !!h.pop, rest: h.rest > 0, home: h.pop ? h.x0 * T : 0, lethal: h.lethal === true, id: h.id, down: !!h.down, y0: h.y0, y1: h.y1, live: !!h.live, ex: h.ex, ey: h.ey, fire: h.fire === true, aim: !!h.aim, u: h.u, cards: h.cards, jy: h.jy, ret: !!h.ret, saw: !!h.saw, on: !!h.on, th: h.th, om: h.om })), size: p.w, bubbles: crushers.filter(c => c.text).map(c => ({ x: c.x, w: c.w, wait: c.wait })), bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx })),
     };
   };
 
@@ -2431,6 +2439,8 @@
     confetti(tx, ty) { for (let k = 0; k < 5; k++) burst((tx + k * 0.9 - 1.8) * T, ty * T, 22, ['#f2c400', '#ff2e63', '#3ef2ff', '#7cff6b', '#ffffff']); if (!sample('fanfare', 0.6)) sfx.win(); },
     later(sec, fn) { timers.push({ t: sec, fn }); },
     card(big, small) { cardText = { big, small }; cardT = 0; },
+    poke(id) { const h = hazards.find(q => q.id === id); if (h) h.poked = clock; }, // a trap's switch: a button tells its prop to go
+    voice: k => comment(k, 0.1, true),
     fakeDeath() { fakeT = clock; shake = Math.max(shake, 0.45); buzz(40); if (!sample('fakedeath', 0.65)) sfx.boom(); }, // the stream says you died. you did not
     say(text) { say(text); if (state === 'play' && stateT > 0.4) mood('sus', 1.6); },
   };
@@ -2506,7 +2516,7 @@
     });
     Object.assign(p, { w: 26, h: 26, vx: 0, vy: 0, onGround: false, coyote: 0, buffer: 0, face: 1, sx: 1, sy: 1, trail: [], ride: null, lock: 0, wc: 0, lastWall: 0, jumps: A.doubleJump ? 2 : 1, jumpsLeft: 0 });
     grav = 1; inverted = false; invT = 0; gravT = 0; laser = null; riser = null; debris = []; crushers = []; blocks = []; timers = []; s = {};
-    runMult = 1; lagT = 0; flipT = 0; darkT = 0; moved = false; pendingChasers = []; lockT = 99; shieldT = 0;
+    runMult = 1; jumpMult = 1; hyperT = 0; dizzyT = 0; lagT = 0; flipT = 0; darkT = 0; moved = false; pendingChasers = []; lockT = 99; shieldT = 0;
     narr.hidden = false; hudHidden = false; ghostCur = []; ghostI = 0;
     if (blackout()) darkT = 99;
     spikeAnim.clear(); crumbles.clear(); springAnim.clear(); hairline.clear(); rebuildSpikes(); tilesDirty = true;
@@ -2589,17 +2599,17 @@
     shieldT = Math.max(0, shieldT - dt); lockT += dt; charmT = Math.max(0, charmT - dt);
     if (p.lock > 0) p.lock -= dt;
     else {
-      const target = dir * PH.run * runMult, acc = (p.onGround ? PH.accG : PH.accA) * dt; // physics stays exactly as the 138 bot routes were tuned
+      const target = dir * PH.run * runMult * (dizzyT > 0 ? 0.82 : 1), acc = (p.onGround ? PH.accG : PH.accA) * dt; // physics stays exactly as the 138 bot routes were tuned
       p.vx = p.vx < target ? Math.min(target, p.vx + acc) : Math.max(target, p.vx - acc);
       if (dir) p.face = dir;
     }
     const wall = p.onGround ? 0 : wallSide(dir);
     if (wall) { p.wc = PH.wallCoyote; p.lastWall = wall; } else p.wc = Math.max(0, p.wc - dt);
     p.coyote = p.onGround ? PH.coyote * (PK().grass ? 1.5 : 1) : Math.max(0, p.coyote - dt); // Touch Grass: a longer moment in which a jump off a ledge still counts
-    if (p.buffer > 0 && p.coyote <= 0 && p.wc <= 0 && p.jumpsLeft > 0 && input.jPressed) { p.jumpsLeft--; p.vy = -PH.jv * 0.92 * grav; p.buffer = 0; p.sx = 0.72; p.sy = 1.32; sfx.wall(); for (let i = 0; i < 8; i++) parts.push({ x: p.x + p.w / 2 + (Math.random() - 0.5) * 24, y: p.y + p.h, vx: (Math.random() - 0.5) * 80, vy: 30 + Math.random() * 60, life: 0.4, max: 0.4, sz: 2 + Math.random() * 2, col: '#cfe9ff', g: 0 }); }
+    if (p.buffer > 0 && p.coyote <= 0 && p.wc <= 0 && p.jumpsLeft > 0 && input.jPressed) { p.jumpsLeft--; p.vy = -PH.jv * 0.92 * grav * jumpMult; p.buffer = 0; p.sx = 0.72; p.sy = 1.32; sfx.wall(); for (let i = 0; i < 8; i++) parts.push({ x: p.x + p.w / 2 + (Math.random() - 0.5) * 24, y: p.y + p.h, vx: (Math.random() - 0.5) * 80, vy: 30 + Math.random() * 60, life: 0.4, max: 0.4, sz: 2 + Math.random() * 2, col: '#cfe9ff', g: 0 }); }
     if (p.onGround) p.jumpsLeft = (p.jumps || 1) - 1;
     if (p.buffer > 0 && (p.coyote > 0 || p.wc > 0)) {
-      if (p.coyote > 0) { p.vy = -PH.jv * grav; sfx.jump(); if (skin === 'delulu') for (let i = 0; i < 7; i++) texts.push({ t: '✦', x: p.x + p.w / 2 + (Math.random() - 0.5) * 36, y: p.y + p.h - Math.random() * 10, life: 0.7, col: ['#ffa6e8', '#c9b6ff', '#fff6a6'][i % 3], size: 10 + Math.random() * 10, vy: -40 - Math.random() * 60 }); }
+      if (p.coyote > 0) { p.vy = -PH.jv * grav * jumpMult; sfx.jump(); if (skin === 'delulu') for (let i = 0; i < 7; i++) texts.push({ t: '✦', x: p.x + p.w / 2 + (Math.random() - 0.5) * 36, y: p.y + p.h - Math.random() * 10, life: 0.7, col: ['#ffa6e8', '#c9b6ff', '#fff6a6'][i % 3], size: 10 + Math.random() * 10, vy: -40 - Math.random() * 60 }); }
       else { p.vy = -PH.wjy * grav; p.vx = -p.lastWall * PH.wjx; p.lock = PH.wjLock; p.face = -p.lastWall; sfx.wall(); }
       p.buffer = 0; p.coyote = 0; p.wc = 0; p.onGround = false; p.ride = null; p.sx = 0.72; p.sy = 1.32;
       puff(p.x + p.w / 2, grav > 0 ? p.y + p.h : p.y, 5);
@@ -2781,7 +2791,7 @@
       else if (h.type === 'rake') { // a rake lying tines-up in the grass at tile x. Step on it and the handle swings up and smacks you back the way you came
         h.bx = (h.x + 0.5) * T; h.by = 13 * T; h.k = h.k || 0;
         if (TIE('grass') && !h.sw && Math.abs(p.x - h.bx) < 6 * T) tieSay('grass', 'how did you see that rake. oh. you touch grass. right.', 'grass skin spotted the rake 🌱');
-        if (!h.sw && state === 'play' && p.onGround && Math.abs(p.x + p.w / 2 - h.bx) < 15 && Math.abs(p.y + p.h - 13 * T) < 6) { const sg = TIE('sigma'); h.sw = clock; h.k = sg ? 0 : h.dur || 0.34; if (sg) tieSay('sigma', 'the rake hit him. he did not take the feedback.', 'SIGMA DOESNT TAKE FEEDBACK 💀'); else { p.vy = -300; p.onGround = false; } shake = Math.max(shake, 0.4); at(h.bx, h.by, () => { if (!sample('bonk', 0.75)) sfx.boom(); }, 900); }
+        if (!h.sw && state === 'play' && p.onGround && Math.abs(p.x + p.w / 2 - h.bx) < 15 && Math.abs(p.y + p.h - 13 * T) < 6) { const sg = TIE('sigma'); h.sw = clock; h.k = sg ? 0 : h.dur || 0.34; if (sg) tieSay('sigma', 'the rake hit him. he did not take the feedback.', 'SIGMA DOESNT TAKE FEEDBACK 💀'); else { p.vy = -300; p.onGround = false; dizzyT = 1.2; } shake = Math.max(shake, 0.4); at(h.bx, h.by, () => { if (!sample('bonk', 0.75)) sfx.boom(); }, 900); }
         if (h.k > 0) { h.k -= dt; moveX(-(h.force || 820) * dt); }
       }
       else if (h.type === 'bounce') { // a football bouncing in place at tile x: up to amp tiles high, once every per seconds (ph shifts it)
@@ -2806,19 +2816,42 @@
         if (on && (h.sz = (h.sz || 0) - dt) <= 0) { h.sz = 0.3; at(cx, 13 * T, () => { if (!sample('sizzle', 0.4)) sfx.tick(); }, 600); }
         h.hit = h.heat > (h.max || 0.9) ? 1 : 0; h.cause = 'fire';
       }
-      else if (h.type === 'bouncer') { // a bouncer behind a velvet rope at tile x, 2.4 tiles tall: walk into him and he shoves you back down the street
-        h.bx = (h.x + 0.6) * T; h.by = 12 * T; h.k = h.k || 0; const x0 = h.x * T, x1 = (h.x + 1.2) * T, top = 13 * T - 2.4 * T;
+      else if (h.type === 'wreck') { // v2.47 THE WRECKING BALL: cocked back on its chain until you pass tile trig, then it swings for ever through a pivot over the phone booth at tile x. Inside the booth it cannot touch you
+        const px = (h.x + 0.8) * T, py = T, L = h.L * T, R = h.R * T;
+        if (!h.on && state === 'play' && p.x + p.w / 2 > h.trig * T) { h.on = clock; shake = Math.max(shake, 0.5); buzz(60); if (!sample('charge', 0.5)) sfx.whoosh(); comment('wb1', 0.05, true); }
+        const u = h.on ? clock - h.on : 0, th = -h.A * Math.cos(h.w * u); h.th = th; h.om = h.on ? h.A * h.w * Math.sin(h.w * u) : 0;
+        h.px = px; h.py = py; h.bx = px + Math.sin(th) * L; h.by = py + Math.cos(th) * L;
+        const cx = p.x + p.w / 2, booth = cx > h.x * T + 6 && cx < (h.x + 1.6) * T - 6 && p.y > 10.5 * T;
+        h.hit = 0; if (h.on && state === 'play' && !booth && Math.hypot(h.bx - cx, h.by - (p.y + p.h / 2)) < R + 10) { h.hit = 1; h.cause = 'flat'; }
+        if (h.on && Math.abs(th) < 0.15 && !h.wh) { h.wh = 1; at(h.bx, h.by, sfx.whoosh, 900); shake = Math.max(shake, 0.2); } if (Math.abs(th) > 0.4) h.wh = 0;
+      }
+      else if (h.type === 'peel') { // v2.47 a banana peel on the floor at tile x: step on it and you skid the way you were going (fast, half a second, you can still jump)
+        h.bx = (h.x + 0.5) * T; h.by = 13 * T - 6;
+        if (!h.got && state === 'play' && p.onGround && Math.abs(p.x + p.w / 2 - h.bx) < 14 && p.y + p.h > 13 * T - 8) { h.got = clock; h.dir = p.face || 1; dizzyT = 1.1; if (!sample('scratch', 0.5)) sfx.whoosh(); comment('pl1', 0.05, true); }
+        if (h.got && clock - h.got < 0.55 && state === 'play') { moveX(h.dir * 620 * dt); p.sx = 1.25; p.sy = 0.8; }
+      }
+      else if (h.type === 'can') { // v2.47 the 2 AM energy drink on the floor at tile x: walk over it and he chugs it. HYPER for 2.4 s: faster, higher, legs everywhere
+        h.bx = (h.x + 0.5) * T; h.by = 13 * T - 20;
+        if (!h.got && state === 'play' && Math.abs(p.x + p.w / 2 - h.bx) < 16 && p.y + p.h > 13 * T - 44) { h.got = clock; hyperT = 2.4; runMult = 1.45; jumpMult = 1.16; burst(h.bx, h.by, 14, ['#b8ff2e', '#1a1a1a', '#ffffff']); sfx.flip(); floatText('⚡ HYPER', '#b8ff2e'); comment('hy1', 0.05, true); }
+      }
+      else if (h.type === 'bouncer') { // a bouncer behind a velvet rope at tile x, 2.4 tiles tall: walk into him and he shoves you back down the street.
+        // v2.47: he copies your jumps. Jump in front of him and he jumps too, so over his head is closed. Bait him: hop, then run under him while he is up
+        h.bx = (h.x + 0.6) * T; h.k = h.k || 0; h.jy = h.jy || 0; h.jv = h.jv || 0; const x0 = h.x * T, x1 = (h.x + 1.2) * T, bot = 13 * T - h.jy, top = bot - 2.4 * T; h.by = bot - 1.2 * T;
+        if (!h.jy && !h.jt && state === 'play' && p.vy * grav < -400 && p.x + p.w < x0 + 6 && p.x + p.w > x0 - 5 * T && !TIE('rizz')) h.jt = clock + 0.12; // you jumped in front of him: he comes with you
+        if (h.jt && clock >= h.jt) { h.jt = 0; h.jv = 640; h.jumps = (h.jumps || 0) + 1; at(h.bx, bot, sfx.whoosh, 700); if (h.jumps === 1) comment('bn1', 0.05, true); }
+        if (h.jv || h.jy > 0) { h.jy += h.jv * dt; h.jv -= 1450 * dt; if (h.jy <= 0) { h.jy = 0; h.jv = 0; shake = Math.max(shake, 0.25); at(h.bx, 13 * T, () => { if (!sample('bonk', 0.3)) sfx.boom(); }, 800); } }
         if (TIE('rizz')) { if (p.x + p.w > x0 - 2 * T && p.x < x1) { h.open = 1; tieSay('rizz', "he's on the list. of course he's on the list.", 'BOUNCER LET RIZZ IN 😭😭'); } } // Rizz: the rope comes down
-        else if (!(h.k > 0) && state === 'play' && p.x + p.w > x0 + 4 && p.x < x1 - 4 && p.y + p.h > top + 6) { h.k = 0.4; h.shove = clock; p.vy = -240; p.onGround = false; shake = Math.max(shake, 0.3); at(h.bx, h.by, () => { if (!sample('bonk', 0.45)) sfx.boom(); }, 900); say(['not on the list.', 'dress code, unc.', 'members only. you are not a member.', 'he said no. respect it.'][(h.n = (h.n || 0) + 1) % 4]); }
+        else if (!(h.k > 0) && state === 'play' && p.x + p.w > x0 + 4 && p.x < x1 - 4 && p.y + p.h > top + 6 && p.y < bot - 4) { h.k = 0.4; h.shove = clock; dizzyT = 1.4; p.vy = -240; p.onGround = false; shake = Math.max(shake, 0.3); at(h.bx, h.by, () => { if (!sample('bonk', 0.45)) sfx.boom(); }, 900); say(['not on the list.', 'dress code, unc.', 'members only. you are not a member.', 'he said no. respect it.'][(h.n = (h.n || 0) + 1) % 4]); }
         if (h.k > 0) { h.k -= dt; moveX(-950 * dt); }
       }
       else if (h.type === 'plank') { // a plank over a gap on two ropes; once you come, a saw flies in at plank height, cuts both ropes, and the plank drops into a bridge
         h.bx = (h.x0 + h.x1 + 1) / 2 * T; h.by = 8.5 * T;
-        if (!h.go && state === 'play' && p.x > (h.x0 - 4) * T) { h.go = clock; at(h.from * T, h.by, () => { if (!sample('charge', 0.25)) sfx.whoosh(); }, 1100); }
+        if (!h.go && state === 'play' && (h.wait ? h.poked : p.x > (h.x0 - 4) * T)) { h.go = clock; at(h.from * T, h.by, () => { if (!sample('charge', 0.25)) sfx.whoosh(); }, 1100); }
         if (h.go) { h.sx = (h.from - 4 * (clock - h.go)) * T;
           if (!h.c1 && h.sx <= (h.x1 + 0.7) * T) { h.c1 = clock; sfx.shink && sfx.shink(); }
           if (!h.c2 && h.sx <= (h.x0 + 0.3) * T) { h.c2 = clock; sfx.shink && sfx.shink(); }
-          if (h.c2 && !h.down && clock - h.c2 > 0.35) { h.down = 1; G.set(h.x0, h.x1, 13, '#'); shake = Math.max(shake, 0.3); sfx.collapse(); } }
+          if (h.c2 && !h.down && clock - h.c2 > 0.35) { h.down = clock; G.set(h.x0, h.x1, 13, '#'); shake = Math.max(shake, 0.3); sfx.collapse(); }
+          if (h.back && h.down && !h.ret && clock - h.down > 0.5) { h.ret = 1; hazards.push(makeHazard({ type: 'roll', saw: 1, r: 20, x0: h.from, x1: h.x0 - 9, y: 13, speed: 5.5, gap: 99 })); comment('sw1', 0.05, true); } } // it hits the wall and comes back along your new bridge
       }
       else if (h.type === 'sign') { h.bx = (h.x + 0.5) * T; h.by = 12 * T; if (TIE('ghost') && Math.abs(p.x - h.bx) < 7 * T) tieSay('ghost', 'you can see the sign is lying. that is so unfair. to me.', 'ghost sees the lies 👻'); } // a sign on a post; it falls with the floor it stands on
       else if (h.type === 'dish') { h.bx = (h.x + 0.5) * T; h.by = h.y * T; const b = hazards.find(q => q.id === h.beam); const aim = b && (b.woke || !b.wake) ? 1 : 0; h.aim = (h.aim || 0) + (aim - (h.aim || 0)) * Math.min(1, dt * 5); if (b && b.pre && !h.charged) { h.charged = 1; at(h.bx, h.by, () => { if (!sample('charge', 0.3)) sfx.tick(); }, 900); } if (b && b.live) h.charged = 0; }
@@ -3029,7 +3062,7 @@
     const grazed = (cx, cy, r) => { if (!lk) return false; const gx = p.x + 3, gy = p.y + 3, hx = p.x + p.w - 3, hy = p.y + p.h - 3, dx = cx - clamp(cx, gx, hx), dy = cy - clamp(cy, gy, hy); return dx * dx + dy * dy < r * r; };
     const mg = PERK.lockMargin, circleG = (cx, cy, r, k) => { if (!gOn(k) || sc === 'all') return circle(cx, cy, r); const gx = p.x + mg, gy = p.y + mg, hx = p.x + p.w - mg, hy = p.y + p.h - mg, dx = cx - clamp(cx, gx, hx), dy = cy - clamp(cy, gy, hy); return dx * dx + dy * dy < r * r; };
     { const hh = hazards.find(h => h.hit && h.type !== 'gone' && (h.type === 'echo' || h.cause)); if (hh) { hh.hit = 0; return die(hh.cause || hh.type); } } // spent: a shield or a banked life takes one hit, not one per frame // props that kill by their own rule: the echo, notifications, the grill
-    for (const h of hazards) if (h.r && !(h.gone > clock) && h.lethal !== false) { if (circleG(h.bx, h.by, h.r, 'swing')) { if (TIE('goat') && (h.type === 'bounce' || h.skin === 'football')) { h.gone = clock + 1.5; burst(h.bx, h.by, 14, ['#ffd23f', '#ffffff']); sample('boing', 0.5); tieSay('goat', 'the ball bounced off him. footballs know who the GOAT is.', 'GOAT JUGGLED IT ⚽🐐'); continue; } return die(h.type === 'roll' ? 'ball' : h.type); } if (gOn('swing') && grazed(h.bx, h.by, h.r)) perkSave('LOCK IN'); nearMiss(h.bx, h.by, h.r, 'h' + hazards.indexOf(h)); }
+    for (const h of hazards) if (h.r && !(h.gone > clock) && h.lethal !== false) { if (circleG(h.bx, h.by, h.r, 'swing')) { if (TIE('goat') && (h.type === 'bounce' || h.skin === 'football')) { h.gone = clock + 1.5; burst(h.bx, h.by, 14, ['#ffd23f', '#ffffff']); sample('boing', 0.5); tieSay('goat', 'the ball bounced off him. footballs know who the GOAT is.', 'GOAT JUGGLED IT ⚽🐐'); continue; } return die(h.saw ? 'saw' : h.type === 'roll' ? 'ball' : h.type); } if (gOn('swing') && grazed(h.bx, h.by, h.r)) perkSave('LOCK IN'); nearMiss(h.bx, h.by, h.r, 'h' + hazards.indexOf(h)); }
     for (const h of hazards) {
       if (h.type === 'drop' && h.st === 1) { const hx = (h.x + 0.5) * T; if (hit(hx - 7, h.py - 30, hx + 7, h.py + 2)) return die('drop'); }
       else if ((h.type === 'cam' || (h.type === 'beam' && h.live)) && h.ex !== undefined) {
@@ -3586,6 +3619,7 @@
     if (state === 'play') {
       if (invT > 0 && (invT -= dt) <= 0) { inverted = false; sfx.flip(); }
       if (gravT > 0 && (gravT -= dt) <= 0) { grav = 1; p.onGround = false; p.coyote = 0; p.ride = null; sfx.flip(); }
+      if (hyperT > 0 && (hyperT -= dt) <= 0) { runMult = 1; jumpMult = 1; floatText('crash. the energy drink wore off.', '#9aa0aa', false); } if (dizzyT > 0) dizzyT -= dt;
     }
     clock += dt; stateT += dt; cardT += dt;
     shake = Math.max(0, shake - dt * 1.8); flash = Math.max(0, flash - dt * 2.8);
@@ -3747,7 +3781,8 @@
       if (spawnFx.a !== attemptStart) spawnFx = { a: attemptStart, x: ix + p.w / 2, y: iy + p.h / 2 };
       const born = clamp((clock - attemptStart) / 0.42, 0, 1); // the first moments of an attempt: a portal drops you and shuts
       if (born < 1) drawVortex(spawnFx.x, spawnFx.y - 8, 1 - born * born);
-      drawTrail(); drawPlayer(ix + p.w / 2, iy + p.h / 2, born < 1 ? 0.35 + 0.65 * (1 - (1 - born) * (1 - born)) : 1, born < 1 ? (1 - born) * -5 : 0);
+      drawTrail(); if (hyperT > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55; ctx.drawImage(popGlow('#b8ff2e'), ix + p.w / 2 - 44, iy + p.h / 2 - 50, 88, 88); ctx.restore(); } drawPlayer(ix + p.w / 2, iy + p.h / 2, born < 1 ? 0.35 + 0.65 * (1 - (1 - born) * (1 - born)) : 1, born < 1 ? (1 - born) * -5 : 0);
+      if (dizzyT > 0) { ctx.save(); ctx.font = `900 15px ${FONT}`; ctx.fillStyle = '#ffe14d'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; for (let q = 0; q < 3; q++) { const a = clock * 6 + q * 2.1; ctx.fillText('★', ix + p.w / 2 + Math.cos(a) * 17, iy - 12 + Math.sin(a) * 5); } ctx.restore(); } // dizzy stars
       if (inverted && state === 'play') { // controls flipped: a ⇄ tag rides above the hero (below it on the ceiling)
         const ty = grav < 0 ? iy + p.h + 26 : iy - 30, pu = 1 + Math.sin(clock * 8) * 0.08; ctx.save(); ctx.translate(ix + p.w / 2, ty); ctx.scale(pu, pu);
         rr(ctx, -17, -11, 34, 22, 11); ctx.fillStyle = 'rgba(178,107,255,0.92)'; ctx.fill(); ctx.font = `900 15px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText('⇄', 0, 1);
@@ -3882,6 +3917,8 @@
     ctx.save(); ctx.translate(cx, cy); if (rot) ctx.rotate(rot); if (inPlay && grav < 0) ctx.scale(1, -1);
     if (sk.glitch && Math.sin(clock * 9.3) > 0.9) { ctx.translate((Math.random() - 0.5) * 7, 0); ctx.scale(1 + (Math.random() - 0.5) * 0.12, 1); }
     if (inPlay) ctx.scale(p.sx, p.sy);
+    if (inPlay && dizzyT > 0) ctx.rotate(Math.sin(clock * 7) * 0.28 * Math.min(1, dizzyT)); // dizzy: he sways like it is 3 AM
+    if (inPlay && hyperT > 0) { ctx.translate((Math.random() - 0.5) * 2.5, 0); ctx.scale(0.88, 1.22); } // HYPER: legs for days, and a buzz
     if (inPlay && tallT > 0) { const k2 = 1 + clamp(tallT / 0.15, 0, 1) * clamp((tallMax - tallT) / 0.15, 0, 1); ctx.translate(0, p.h / 2); ctx.scale(1 - 0.1 * (k2 - 1), k2); ctx.translate(0, -p.h / 2); }
     if (inPlay && p.onGround) { ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(0, foot + 1, 10 * sc, 2.5 * sc, 0, 0, Math.PI * 2); ctx.fill(); }
     if (inPlay) { const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * 0.3; ctx.drawImage(haloDark, -h * 0.8, foot - h * 1.3, h * 1.6, h * 1.6); ctx.globalAlpha = a0; } // a soft shade behind him: he reads on the brightest sky
@@ -4541,8 +4578,13 @@
     ctx.globalAlpha = a0; ctx.restore();
   }
   let spawnFx = { a: -1, x: 0, y: 0 }, tallT = 0, tallMax = 1, starUsed = false; // where this attempt began (the portal that drops you there); seconds of being stretched tall
+  function ghostTag(x, y, txt, col = '#bfe3ff') { // Ghost (SEES LIES, v2.47): a stamp over anything that lies, and over the icicles that really fall
+    ctx.save(); ctx.globalAlpha = 0.8 + 0.2 * Math.sin(clock * 5); ctx.font = `900 13px ${FONT}`; const w = ctx.measureText(txt).width + 34; rr(ctx, x - w / 2, y - 12, w, 24, 12); ctx.fillStyle = 'rgba(10,12,24,0.88)'; ctx.fill();
+    ctx.setLineDash([4, 3]); ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('👻 ' + txt, x, y + 1); ctx.restore();
+  }
   function drawPortal(q) {
-    ctx.save(); ctx.translate(q.x, q.y - (q.md > 0 ? 9 : 0)); if (q.fake && PK().ghost) ctx.globalAlpha *= 0.4;
+    if (q.fake && PK().ghost) ghostTag(q.x, q.y - 74, 'FAKE DOOR', '#ff7a95');
+    ctx.save(); ctx.translate(q.x, q.y - (q.md > 0 ? 9 : 0)); if (q.fake && PK().ghost) ctx.globalAlpha *= 0.3;
     if (q.md > 0 || q.fly) { // a door on the move has legs; one that hovers has wings
       ctx.strokeStyle = '#2b2e34'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
       if (q.md > 0) { const a = Math.sin(clock * 30) * 7; ctx.moveTo(-7, 20); ctx.lineTo(-7 - a, 30); ctx.moveTo(7, 20); ctx.lineTo(7 + a, 30); }
@@ -4695,17 +4737,29 @@
       if (h.type === 'sign') { // a road sign on a post: a yellow board, a confident message, an arrow
         let x = h.bx, y = 13 * T; const gone = tileAt(h.x, 13) === '.'; if (gone) { h.fall = h.fall || clock; const t = clock - h.fall; y += t * t * 900; if (t > 1.5) continue; }
         ctx.save(); ctx.translate(x, y); if (gone) ctx.rotate(Math.min(1.2, (clock - h.fall) * 3)); const lie = TIE('ghost'); if (lie) ctx.globalAlpha *= 0.4; // Ghost sees through it
-        ctx.strokeStyle = '#15161c'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -58); ctx.stroke(); ctx.strokeStyle = '#8b6a43'; ctx.lineWidth = 3; ctx.stroke();
-        rr(ctx, -40, -96, 80, 40, 6); paint(ctx, '#f2c400', 3); ctx.font = `800 13px ${FONT}`; ctx.fillStyle = '#15121f'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(h.text, 0, -83, 70);
+        if (h.poked) { const u = Math.min(1, (clock - h.poked) / 0.4); ctx.rotate(u * u * Math.PI / 2); ctx.scale(1 + 0.6 * u, 1 + 0.6 * u); } // headbutted: it falls over the pit
+        { const sim = propArt('prop_sign2'); if (sim) ctx.drawImage(sim, -46, -120, 92, 121); else { ctx.strokeStyle = '#15161c'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -58); ctx.stroke(); ctx.strokeStyle = '#8b6a43'; ctx.lineWidth = 3; ctx.stroke();
+        rr(ctx, -40, -96, 80, 40, 6); paint(ctx, '#f2c400', 3); } } ctx.font = `800 13px ${FONT}`; ctx.fillStyle = '#15121f'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(h.text, 0, -83, 70);
         if (h.arrow) { const b = Math.sin(clock * 6) * 2; ctx.beginPath(); ctx.moveTo(-8, -72 + b); ctx.lineTo(8, -72 + b); ctx.lineTo(0, -62 + b); ctx.closePath(); ctx.fill(); }
         if (lie) { ctx.globalAlpha = 1; ctx.rotate(-0.25); rr(ctx, -30, -98, 60, 26, 5); ctx.strokeStyle = '#ff2e4d'; ctx.lineWidth = 3.5; ctx.stroke(); ctx.font = `900 18px ${FONT}`; ctx.fillStyle = '#ff2e4d'; ctx.fillText('LIE', 0, -84); }
         ctx.restore(); continue;
       }
+      if (h.type === 'wreck') { // the chain from its pivot, the ball, then the phone booth in front of the ball (the hero is drawn after: he is inside)
+        const R = h.R * T; ctx.strokeStyle = '#25262c'; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(h.px, h.py - 260); ctx.lineTo(h.px, h.py); ctx.lineTo(h.bx, h.by); ctx.stroke();
+        ctx.strokeStyle = '#7c808b'; ctx.lineWidth = 3; ctx.setLineDash([9, 7]); ctx.beginPath(); ctx.moveTo(h.px, h.py); ctx.lineTo(h.bx, h.by); ctx.stroke(); ctx.setLineDash([]);
+        const im = propArt('prop_wreck'); if (im) { const s2 = 2 * R / 300; ctx.save(); ctx.translate(h.bx, h.by); ctx.rotate(-h.th); ctx.drawImage(im, -150 * s2, -298 * s2, 300 * s2, 448 * s2); ctx.restore(); } else { ctx.beginPath(); ctx.arc(h.bx, h.by, R, 0, Math.PI * 2); paint(ctx, '#2a2a30', 4); }
+        const bm = propArt('prop_booth'), bw = 1.6 * T + 10, bh = bm ? bw * 370 / 150 : 3.4 * T, bx = h.x * T - 5; if (bm) ctx.drawImage(bm, bx, 13 * T - bh, bw, bh); else { rr(ctx, bx, 13 * T - bh, bw, bh, 6); paint(ctx, '#c0182a', 3); }
+        ctx.font = `900 13px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; rr(ctx, bx + bw / 2 - 46, 13 * T - bh - 30, 92, 22, 11); ctx.fillStyle = 'rgba(10,12,22,0.85)'; ctx.fill(); ctx.fillStyle = '#7dff5a'; ctx.fillText('SAFE SPACE', bx + bw / 2, 13 * T - bh - 18.5);
+        continue;
+      }
+      if (h.type === 'peel') { const im = propArt('prop_peel'), u = h.got ? Math.min(1, (clock - h.got) / 0.7) : 0, x = h.bx + (h.dir || 1) * u * 60, y = 13 * T - 2 - Math.sin(u * Math.PI) * 50; if (u < 1) { ctx.save(); ctx.translate(x, y); ctx.rotate(u * 9); if (im) ctx.drawImage(im, -24, -12, 48, 22); else { ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.ellipse(0, -4, 18, 6, 0, 0, Math.PI * 2); ctx.fill(); } ctx.restore(); } continue; } // it flies off when you step on it
+      if (h.type === 'can') { if (h.got) continue; const im = propArt('prop_can'), b = Math.sin(clock * 3) * 2; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35; ctx.drawImage(popGlow('#b8ff2e'), h.bx - 30, 13 * T - 56, 60, 60); ctx.restore(); if (im) ctx.drawImage(im, h.bx - 9, 13 * T - 46 + b, 18, 46); else { rr(ctx, h.bx - 8, 13 * T - 30 + b, 16, 30, 4); paint(ctx, '#3cdc5a', 2.5); } continue; }
       if (h.type === 'bouncer') { // a big man in a black suit and sunglasses, arms crossed, behind a velvet rope on two brass posts
         const x = h.bx, y = 13 * T, sh = h.shove && clock - h.shove < 0.25 ? Math.sin((clock - h.shove) * 40) * 4 : 0;
         for (const px of [x - 34, x - 4]) { rr(ctx, px - 3, y - 30, 6, 30, 2); paint(ctx, '#d4a73a', 2); ctx.beginPath(); ctx.arc(px, y - 31, 5, 0, Math.PI * 2); paint(ctx, '#e8c25a', 2); }
         ctx.strokeStyle = '#c0182a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - 34, y - 28); if (h.open) ctx.quadraticCurveTo(x - 38, y - 14, x - 32, y - 2); else ctx.quadraticCurveTo(x - 19, y - 16, x - 4, y - 28); ctx.stroke(); // Rizz: the rope hangs open
-        ctx.save(); ctx.translate(x + 10 + sh + (h.open ? 26 : 0), y);
+        ctx.save(); ctx.translate(x + 10 + sh + (h.open ? 26 : 0), y - (h.jy || 0));
+        { const bm = propArt('prop_bouncer2'); if (bm) { const hh = 2.75 * T, ww = hh * 260 / 535; ctx.drawImage(bm, -ww / 2, -hh, ww, hh); ctx.restore(); continue; } } // painted (Higgsfield, v2.47)
         rr(ctx, -18, -64, 36, 64, 10); paint(ctx, '#1d1d24', 3); rr(ctx, -5, -60, 10, 22, 3); ctx.fillStyle = '#e9e6df'; ctx.fill(); ctx.fillStyle = '#c0182a'; ctx.fillRect(-2, -58, 4, 16); // suit, shirt, tie
         rr(ctx, -22, -46, 44, 12, 6); paint(ctx, '#26262e', 2.5); // crossed arms
         ctx.beginPath(); ctx.arc(0, -78, 15, 0, Math.PI * 2); paint(ctx, '#b07a56', 3); rr(ctx, -13, -84, 26, 8, 3); ctx.fillStyle = '#0b0b10'; ctx.fill(); // head, sunglasses
@@ -4715,10 +4769,12 @@
       if (h.type === 'plank') { // the plank on its ropes, and the saw that comes for the ropes (not for you)
         const x0 = h.x0 * T, x1 = (h.x1 + 1) * T, fall = h.c2 ? Math.min(1, (clock - h.c2) / 0.35) : 0, tilt = h.c1 && !h.c2 ? 0.12 : 0, y = h.by + fall * fall * (13 * T - h.by);
         if (!h.down) {
-          ctx.strokeStyle = '#8b6a43'; ctx.lineWidth = 3; if (!h.c2) { ctx.beginPath(); ctx.moveTo(x0 + 12, 0); ctx.lineTo(x0 + 12, y); ctx.stroke(); } if (!h.c1) { ctx.beginPath(); ctx.moveTo(x1 - 12, 0); ctx.lineTo(x1 - 12, y); ctx.stroke(); }
-          ctx.save(); ctx.translate(x0, y); ctx.rotate(tilt + fall * 0); rr(ctx, 0, -8, x1 - x0, 16, 4); paint(ctx, '#a8763f', 3); ctx.strokeStyle = 'rgba(21,22,28,0.35)'; ctx.lineWidth = 1.5; for (let q = 40; q < x1 - x0; q += 40) { ctx.beginPath(); ctx.moveTo(q, -7); ctx.lineTo(q, 7); ctx.stroke(); } ctx.restore();
-        }
-        if (h.go && h.sx > (h.x0 - 3) * T) { const r = 20; ctx.save(); ctx.translate(h.sx, h.by - 2); ctx.rotate(-clock * 18); ctx.beginPath(); for (let q = 0; q < 16; q++) { const a = q / 16 * Math.PI * 2, rr2 = q % 2 ? r : r * 0.78; ctx.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2); } ctx.closePath(); paint(ctx, '#c9ced6', 2.5); ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fillStyle = '#15161c'; ctx.fill(); ctx.restore(); }
+          ctx.strokeStyle = '#c9a66b'; ctx.lineWidth = 5; if (!h.c2) { ctx.beginPath(); ctx.moveTo(x0 + 12, 0); ctx.lineTo(x0 + 12, y); ctx.stroke(); } if (!h.c1) { ctx.beginPath(); ctx.moveTo(x1 - 12, 0); ctx.lineTo(x1 - 12, y); ctx.stroke(); }
+          const pim = propArt('prop_plank2'); if (pim) { ctx.save(); ctx.translate(x0, y); ctx.rotate(tilt); ctx.drawImage(pim, 0, 228, 520, 72, -8, -16, x1 - x0 + 16, 30); ctx.restore(); } else { // painted: the board strip of the Higgsfield plank; the ropes are drawn above
+          ctx.save(); ctx.translate(x0, y); ctx.rotate(tilt + fall * 0); rr(ctx, 0, -8, x1 - x0, 16, 4); paint(ctx, '#a8763f', 3); ctx.strokeStyle = 'rgba(21,22,28,0.35)'; ctx.lineWidth = 1.5; for (let q = 40; q < x1 - x0; q += 40) { ctx.beginPath(); ctx.moveTo(q, -7); ctx.lineTo(q, 7); ctx.stroke(); } ctx.restore(); }
+        } else { const pim = propArt('prop_plank2'); if (pim) ctx.drawImage(pim, 0, 228, 520, 72, x0 - 8, 13 * T - 14, x1 - x0 + 16, 30); } // fallen: it lies on the bridge it became
+        if (h.go && h.sx > (h.x0 - 3) * T && texOk(TEX.saw)) { ctx.save(); ctx.translate(h.sx, h.by - 2); ctx.rotate(-clock * 18); ctx.drawImage(TEX.saw, -26, -26, 52, 52); ctx.restore(); } // the world's own saw
+        else if (h.go && h.sx > (h.x0 - 3) * T) { const r = 20; ctx.save(); ctx.translate(h.sx, h.by - 2); ctx.rotate(-clock * 18); ctx.beginPath(); for (let q = 0; q < 16; q++) { const a = q / 16 * Math.PI * 2, rr2 = q % 2 ? r : r * 0.78; ctx.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2); } ctx.closePath(); paint(ctx, '#c9ced6', 2.5); ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fillStyle = '#15161c'; ctx.fill(); ctx.restore(); }
         continue;
       }
       if (h.type === 'fan' && h.style === 'water') { // a park fountain: a stone basin at the bottom of the pit and a column of water that carries you
@@ -4805,7 +4861,8 @@
       }
       if (h.type === 'coin') { // every coin is drawn the same: the real one, the fake one and the one you can stand on
         const sq = h.solid ? 1 : Math.abs(Math.cos(clock * 2.4 + h.x)), gl = ((clock * 0.9 + h.x * 0.37) % 1.6) / 0.5;
-        ctx.save(); ctx.translate(h.bx, h.by); ctx.scale(0.22 + 0.78 * sq, 1); if (h.fake && PK().ghost) ctx.globalAlpha *= 0.4; // Ghost sees through the fakes
+        if ((h.fake || h.lie) && PK().ghost) ghostTag(h.bx, h.by - 34, h.lie ? 'TRAP' : 'FAKE', h.lie ? '#ff7a95' : '#bfe3ff');
+        ctx.save(); ctx.translate(h.bx, h.by); ctx.scale(0.22 + 0.78 * sq, 1); if (h.fake && PK().ghost) ctx.globalAlpha *= 0.3; // Ghost sees through the fakes
         ctx.beginPath(); ctx.arc(0, 2, 17, 0, Math.PI * 2); paint(ctx, '#a87f00', 0); ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); paint(ctx, YEL, 3);
         ctx.beginPath(); ctx.arc(0, 0, 11.5, 0, Math.PI * 2); ctx.fillStyle = '#ffdf4a'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#b89400'; ctx.stroke();
         ctx.font = `400 17px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#8a6a00'; ctx.fillText('A', 0, 1.5);
@@ -4826,8 +4883,9 @@
       if (h.type === 'drop') {
         if (h.st === 2) continue;
         const hx = (h.x + 0.5) * T, top = h.st ? h.py - 34 : (h.y + 1) * T, near = Math.abs(p.x + p.w / 2 - hx), wob = !h.st && near < 140 ? Math.sin(clock * 30) * 1.5 : 0;
-        if (!h.st && near >= 170) continue; // hidden: it is only there once you are close enough for it to matter
-        ctx.save(); ctx.translate(hx + wob, top); if (!h.st) ctx.globalAlpha *= clamp((170 - near) / 30, 0, 1) * (h.dud && PK().ghost ? 0.4 : 1);
+        if (!h.st && near >= 170 && !PK().ghost) continue; // hidden: it is only there once you are close enough for it to matter (Ghost sees them all)
+        if (!h.st && PK().ghost) ghostTag(hx, top - 18, h.dud ? 'FAKE' : 'FALLS', h.dud ? '#bfe3ff' : '#ff7a95');
+        ctx.save(); ctx.translate(hx + wob, top); if (!h.st) ctx.globalAlpha *= (PK().ghost ? 1 : clamp((170 - near) / 30, 0, 1)) * (h.dud && PK().ghost ? 0.3 : 1);
         if (texOk(TEX.icicle)) ctx.drawImage(TEX.icicle, -9, 0, 18, 34); else {
         ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(9, 0); ctx.lineTo(3, 18); ctx.lineTo(0, 34); ctx.lineTo(-3, 18); ctx.closePath(); paint(ctx, '#cfeeff', 2.5);
         ctx.fillStyle = RED; ctx.beginPath(); ctx.moveTo(-1.7, 25); ctx.lineTo(0, 34); ctx.lineTo(1.7, 25); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(-5, 3, 2, 12); }
@@ -4894,6 +4952,9 @@
         ctx.restore();
       } else if (h.type === 'button') { // a yellow cap on a dark base; pressed, it dips and rebounds once so the press reads as a hit
         const t = clock - h.down, up = h.down ? 3.5 * (1 - 0.5 * Math.exp(-t * 14) * Math.cos(t * 34)) : 10, x = h.bx, y = h.y * T;
+        if (h.big && !h.down) { ctx.font = `900 13px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(h.big).width + 22, b = Math.sin(clock * 5) * 2; rr(ctx, x - w / 2, y - 66 + b, w, 24, 12); ctx.fillStyle = '#ff2e4d'; ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(h.big, x, y - 53.5 + b); ctx.beginPath(); ctx.moveTo(x - 6, y - 42 + b); ctx.lineTo(x + 6, y - 42 + b); ctx.lineTo(x, y - 34 + b); ctx.fillStyle = '#ff2e4d'; ctx.fill(); }
+        if (h.lie && !h.down && PK().ghost) ghostTag(x, y - 44, 'TRAP', '#ff7a95');
+        { const im = propArt('prop_button2'); if (im) { const sq = h.down ? 0.55 + 0.1 * Math.exp(-t * 10) : 1; ctx.drawImage(im, x - 21, y + 2 - 39 * sq, 42, 39 * sq); continue; } } // painted (Higgsfield)
         rr(ctx, x - 12, y - 4 - up, 24, up + 3, 4); paint(ctx, h.down ? '#b89400' : YEL, 2.5);
         if (!h.down) { ctx.fillStyle = 'rgba(255,255,255,0.6)'; rr(ctx, x - 8, y - 11.5, 16, 2.5, 1.2); ctx.fill(); }
         rr(ctx, x - 17, y - 5, 34, 6, 2.5); paint(ctx, IRON, 2.5);
@@ -4904,6 +4965,7 @@
         ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); paint(ctx, '#06141c', 0); ctx.save(); ctx.clip();
         for (let q = 0; q < 2; q++) { ctx.strokeStyle = q ? '#f4f1ea' : '#3ef2ff'; ctx.lineWidth = 2.6 - q; ctx.beginPath(); for (let t = 0; t <= 1.001; t += 0.08) { const r = 15 * (1 - t), an = clock * 3.4 + q * Math.PI + t * 5; ctx.lineTo(Math.cos(an) * r, Math.sin(an) * r); } ctx.stroke(); }
         ctx.restore(); ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.lineWidth = 7; ctx.strokeStyle = OL; ctx.stroke(); ctx.lineWidth = 3.4; ctx.strokeStyle = '#3ef2ff'; ctx.stroke(); ctx.restore();
+      } else if (h.type === 'roll' && h.saw) { if (h.bx > -900) { ctx.save(); ctx.translate(h.bx, h.by); ctx.rotate(-clock * 16); if (texOk(TEX.saw)) ctx.drawImage(TEX.saw, -h.r - 7, -h.r - 7, 2 * h.r + 14, 2 * h.r + 14); else ctx.drawImage(sawSprite, -h.r - 6, -h.r - 6, 2 * h.r + 12, 2 * h.r + 12); ctx.restore(); }
       } else if (h.type === 'roll' && h.skin && propArt(h.skin === 'football' ? 'prop_football' : 'tw_' + h.skin)) { // a tower's roller dressed as its world's thing: a drum, a football, a phone, a gas cylinder, a skull
         const im = propArt(h.skin === 'football' ? 'prop_football' : 'tw_' + h.skin), r = h.r + 3; ctx.save(); ctx.translate(h.bx, h.by); ctx.rotate(h.bx / Math.max(8, h.r)); ctx.drawImage(im, -r, -r, r * 2, r * 2); ctx.restore();
       } else if (h.type === 'roll') { // an iron ball (the rubber one that only shoves is red), with a stripe so you see it turn
@@ -5791,7 +5853,7 @@
     kill: reason => die(reason), get cheat() { return cheat; }, get cam() { return { x: camX, y: camY, z: zm }; }, get starUsed() { return starUsed; }, toTitle, // tests: die of a given cause (death animations) // tests: clear the current level from where the hero stands
     endNow: (sting = false) => { state = 'end'; stateT = 0; fade = 1; endBurst = 0; endStamped = false; endAt = sting ? -1 : 0; stingCue = {}; },
     get hero() { return { x: p.x, y: p.y, tx: Math.floor((p.x + p.w / 2) / T), ty: Math.floor((p.y + p.h / 2) / T) }; },
-    get clip() { return { frames: CLIP.frames.length, moment: CLIP.moment, ui: CLIP.ui && { st: CLIP.ui.st, size: CLIP.ui.blob ? CLIP.ui.blob.size : 0, type: CLIP.ui.blob ? CLIP.ui.blob.type : '' }, ok: clipOk() }; }, openClip: () => openClip(), get crashAt() { return crashAt(); }, openCode: c => openCode(c), get challenge() { return challenge; }, get aura() { return aura; }, // tests: CLIP IT and the fake crash
+    get clip() { return { frames: CLIP.frames.length, moment: CLIP.moment, ui: CLIP.ui && { st: CLIP.ui.st, size: CLIP.ui.blob ? CLIP.ui.blob.size : 0, type: CLIP.ui.blob ? CLIP.ui.blob.type : '' }, ok: clipOk() }; }, openClip: () => openClip(), get crashAt() { return crashAt(); }, openCode: c => openCode(c), get challenge() { return challenge; }, get ties() { return [...once].filter(k => k.startsWith('tie_')); }, get aura() { return aura; }, // tests: CLIP IT and the fake crash
   };
 
   // ---------- level links ----------
