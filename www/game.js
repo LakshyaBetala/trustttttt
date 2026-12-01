@@ -1150,7 +1150,7 @@
   let vScale = 1; // positional one-shots: at() scales every tone/noise it triggers by the source's distance from the hero
   // Recorded props: Kenney "Impact Sounds" (CC0, www/sfx/LICENSE-kenney.txt), decoded once on the first touch.
   // Each play picks a random take and nudges the pitch so repeats never sound copy-pasted.
-  const SAMPLES = { fakedeath: ['p_fakedeath'], charge: ['p_charge'], flutter: ['p_flutter'], bonk: ['p_bonk'], boing: ['p_boing'], ding: ['p_ding'], sizzle: ['p_sizzle'], fanfare: ['p_fanfare'], spray: ['p_spray'], ignite: ['p_ignite'], msgpop: ['p_msgpop'], unsend: ['p_unsend'], shadow: ['p_shadow'], lagspike: ['p_lagspike'], drywall: ['p_drywall'], stone: [0, 1, 2, 3, 4].map(n => 'impactMining_00' + n), metal: [0, 1, 2].map(n => 'impactMetal_light_00' + n), metalH: [0, 1, 2].map(n => 'impactMetal_heavy_00' + n), glass: [0, 1, 2].map(n => 'impactGlass_light_00' + n), thud: [0, 1, 2].map(n => 'impactPunch_heavy_00' + n), plate: [0, 1, 2].map(n => 'impactPlate_heavy_00' + n), step: [0, 1, 2, 3, 4].map(n => 'footstep_concrete_00' + n), soft: [0, 1, 2].map(n => 'impactSoft_medium_00' + n),
+  const SAMPLES = { meow: ['p_meow'], moo: ['p_moo'], beep: ['p_beep'], squeak: ['p_squeak'], fakedeath: ['p_fakedeath'], charge: ['p_charge'], flutter: ['p_flutter'], bonk: ['p_bonk'], boing: ['p_boing'], ding: ['p_ding'], sizzle: ['p_sizzle'], fanfare: ['p_fanfare'], spray: ['p_spray'], ignite: ['p_ignite'], msgpop: ['p_msgpop'], unsend: ['p_unsend'], shadow: ['p_shadow'], lagspike: ['p_lagspike'], drywall: ['p_drywall'], stone: [0, 1, 2, 3, 4].map(n => 'impactMining_00' + n), metal: [0, 1, 2].map(n => 'impactMetal_light_00' + n), metalH: [0, 1, 2].map(n => 'impactMetal_heavy_00' + n), glass: [0, 1, 2].map(n => 'impactGlass_light_00' + n), thud: [0, 1, 2].map(n => 'impactPunch_heavy_00' + n), plate: [0, 1, 2].map(n => 'impactPlate_heavy_00' + n), step: [0, 1, 2, 3, 4].map(n => 'footstep_concrete_00' + n), soft: [0, 1, 2].map(n => 'impactSoft_medium_00' + n),
     // ElevenLabs (scripts/sounds.js): one sound per way to die, the stream's reactions, the narrator (19, streamer), the unc (31)
     ...Object.fromEntries(['d_slice', 'd_impale', 'd_zap', 'd_melt', 'd_ice', 'd_blast', 'd_fall', 'd_flat', 'd_glitch', 's_airhorn', 's_scratch', 's_ooh', 's_cheer', 's_crt'].map(n => [n, [n]])),
     n_l: [1, 2, 3, 4, 5].map(n => 'n_l' + n), u_g: [3, 4, 5, 6].map(n => 'u_g' + n), u_l: [1, 2, 3, 4, 5, 6].map(n => 'u_' + n) };
@@ -1530,7 +1530,7 @@
   // Painted backdrops (Higgsfield art, 2026-11-25): a far picture per world (tex/paint/sky_wN.webp) and a near rooftop row with a clear
   // sky (row_wN.webp) that repeats as the camera moves. Loaded only when a world needs it; a missing file keeps the drawn scene below.
   const painted = n => { let im = TEX[n]; if (!im && typeof Image !== 'undefined') { im = TEX[n] = new Image(); im.onload = () => { if (/^(sky|row)_w/.test(n)) bgLayer = renderBg(); else if (/^(ground|body|edge)_/.test(n)) tilesDirty = true; else if (n.startsWith('spk_')) spikeSprite = renderSpike(); }; im.src = `tex/paint/${n}.webp`; } return texOk(im) ? im : null; };
-  const PROP_ART = new Set(['w1_tank', 'w1_dish', 'w2_palm', 'w2_board', 'w3_fridge', 'w3_chairs', 'w4_lpg', 'w4_pots', 'w5_chair', 'w5_pc', 'w1_wball', 'w2_log', 'w3_ac', 'w4_cooker', 'w5_monitor', 'w1_ladder', 'w2_lamp', 'w3_rack', 'w4_pole', 'w5_ring', 'w1_cball', 'w2_fball', 'w3_chappal', 'w4_belan', 'w5_pad', 'x_peel', 'x_can', 'prop_pigeon', 'prop_rake', 'prop_football', 'prop_grill', 'prop_sprinkler', 'prop_vent', 'tw_broom', 'tw_drum', 'tw_mower', 'tw_card', 'tw_phone', 'tw_pan', 'tw_cylinder', 'tw_hand', ...[1, 2, 3, 4, 5].flatMap(w => ['spk_w' + w, 'saw_w' + w])]); // spk/saw: each world's own spikes and saw // Higgsfield, 2026-11-28 // filled as the painted props land in tex/paint
+  const PROP_ART = new Set(['pw_chai', 'pw_shake', 'pw_phone', 'pw_chilli', 'pw_headset', 'cr_squirrel', 'cr_cat', 'cr_cow', 'cr_vacuum', 'x_switch', 'w1_tank', 'w1_dish', 'w2_palm', 'w2_board', 'w3_fridge', 'w3_chairs', 'w4_lpg', 'w4_pots', 'w5_chair', 'w5_pc', 'w1_wball', 'w2_log', 'w3_ac', 'w4_cooker', 'w5_monitor', 'w1_ladder', 'w2_lamp', 'w3_rack', 'w4_pole', 'w5_ring', 'w1_cball', 'w2_fball', 'w3_chappal', 'w4_belan', 'w5_pad', 'x_peel', 'x_can', 'prop_pigeon', 'prop_rake', 'prop_football', 'prop_grill', 'prop_sprinkler', 'prop_vent', 'tw_broom', 'tw_drum', 'tw_mower', 'tw_card', 'tw_phone', 'tw_pan', 'tw_cylinder', 'tw_hand', ...[1, 2, 3, 4, 5].flatMap(w => ['spk_w' + w, 'saw_w' + w])]); // spk/saw: each world's own spikes and saw // Higgsfield, 2026-11-28 // filled as the painted props land in tex/paint
   // v2.50: props painted from each world's own backdrop (Higgsfield, the backdrop as style reference), then graded into that world's haze once,
   // so they sit in the scene: W1 rooftops, W2 park, W3 balconies, W4 market, W5 streamer room
   const WART = { drop: ['w1_wball', 'w2_log', 'w3_ac', 'w4_cooker', 'w5_monitor'], pole: ['w1_ladder', 'w2_lamp', 'w3_rack', 'w4_pole', 'w5_ring'], pj: ['w1_cball', 'w2_fball', 'w3_chappal', 'w4_belan', 'w5_pad'], d1: ['w1_tank', 'w2_palm', 'w3_fridge', 'w4_lpg', 'w5_chair'], d2: ['w1_dish', 'w2_board', 'w3_chairs', 'w4_pots', 'w5_pc'] }; // d1/d2: the dominoes before the bridge
@@ -2266,7 +2266,24 @@
   }
   let finT = 0; // a FINALLY clear holds the win a little longer: the comeback is the moment
   let shake = 0, flash = 0, flashCol = '255,46,99', fade = 0, cardT = 9, cardText = null, hudHidden = false, fakeT = -9; // fakeT: when the last fake death began
-  let jumpMult = 1, hyperT = 0, dizzyT = 0, gravMult = 1, moonT = 0; // moonT/gravMult: MOON BOOTS (v2.51) // v2.47: HYPER (the 2 AM energy drink: faster, higher) and dizzy (after a bouncer shove or a rake: he sways, a little slower)
+  let jumpMult = 1, hyperT = 0, dizzyT = 0, gravMult = 1, moonT = 0;
+  let powK = '', powT = 0, powLag = 0; // v2.52 the power-up you are on (one at a time) and its seconds left; powLag: the headset's next hiccup
+  const POW = { // every power-up has an upside and a stupid downside; typed by the narrator, never voiced
+    chai: { icon: '☕', name: 'DOUBLE JUMP', art: 'pw_chai', col: '#e8c27a', t: 6, say: '☕ cutting chai. double jump unlocked. the shaking is free.', sayIn: '☕ cutting chai. double jump. haath kaanp rahe hain, normal hai.' },
+    shake: { icon: '💪', name: 'UNPUSHABLE', art: 'pw_shake', col: '#c9a27a', t: 7, say: '💪 protein shake. nothing can push you now. you also walk like a fridge.', sayIn: '💪 protein shake. ab koi dhakka nahi de sakta. chal fridge jaisi rahi hai.' },
+    phone: { icon: '📱', name: 'SLOW-MO', art: 'pw_phone', col: '#ff6b6b', t: 4, say: '📱 phone on 1%. everything slows down. so does your phone.', sayIn: '📱 phone 1% pe. sab slow ho gaya. phone bhi.' },
+    chilli: { icon: '🌶️', name: 'FIRE-PROOF', art: 'pw_chilli', col: '#7dff5a', t: 5, say: '🌶️ green chilli. fire cannot touch you. you cannot stop running.', sayIn: '🌶️ hari mirch. aag kuch nahi karegi. tu ruk nahi payega.' },
+    headset: { icon: '🎧', name: 'SEES LIES', art: 'pw_headset', col: '#3ee8ff', t: 7, say: '🎧 RGB headset. you can see the fake stuff. your wifi cannot.', sayIn: '🎧 RGB headset. fake cheezein dikhengi. wifi nahi chalega.' },
+    moon: { icon: '🌙', name: 'MOON BOOTS', col: '#cfd8ff', t: 4.5, say: '🌙 moon boots. now you can fail in low gravity.', sayIn: '🌙 moon boots. ab tu chaand pe hai. wahan bhi fail hoga.' },
+    drink: { icon: '⚡', name: 'HYPER', art: 'x_can', col: '#b8ff2e', t: 3.4, say: '⚡ 2 AM energy drink. unc has entered his final form.', sayIn: '⚡ raat 2 baje ki energy drink. unc ka final form.' },
+  };
+  function powEnd() { if (powK === 'chai') p.jumps = 1; if (powK === 'shake') runMult = 1; if (powK === 'moon') { gravMult = 1; moonT = 0; } if (powK === 'drink') { runMult = 1; jumpMult = 1; hyperT = 0; } powK = ''; powT = 0; }
+  function powStart(k) {
+    if (powK) powEnd(); const P = POW[k]; powK = k; powT = P.t; powLag = 1.2;
+    if (k === 'chai') { p.jumps = 2; p.jumpsLeft = p.onGround ? 1 : Math.max(p.jumpsLeft || 0, 1); } else if (k === 'shake') runMult = 0.85; else if (k === 'moon') { gravMult = 0.55; moonT = P.t; } else if (k === 'drink') { runMult = 1.45; jumpMult = 1.16; hyperT = P.t; }
+    burst(p.x + p.w / 2, p.y + p.h / 2, 16, [P.col, '#ffffff']); sfx.flip(); floatText(P.icon + ' ' + P.name, P.col); say(lang === 'in' ? P.sayIn : P.say); narr.hidden = false; narr.restoreAt = clock + 2.6;
+  }
+  const SEES = () => !!PK().ghost || powK === 'headset'; // Ghost's eyes, or the headset's // moonT/gravMult: MOON BOOTS (v2.51) // v2.47: HYPER (the 2 AM energy drink: faster, higher) and dizzy (after a bouncer shove or a rake: he sways, a little slower)
   let runMult = 1, lagT = 0, lagShown = false, flipT = 0, darkT = 0;
   const once = new Set();
   let ghostPrev = null, ghostCur = [], ghostI = 0;
@@ -2300,7 +2317,7 @@
       cx, cy, tx: Math.floor(cx / T), ty: Math.floor(cy / T), onGround: p.onGround, vx: p.vx, vy: p.vy, inv: inverted, tempo: tempo(), win: winOn(),
       wall: p.onGround ? 0 : wallSide(0), riding: !!p.ride, movers: movers.map(m => ({ x: m.x, y: m.y, w: m.w, dir: Math.sign(m.dx) })),
       blocks: blocks.map(b => ({ x: b.x, w: b.w, top: b.y, st: b.st, kind: b.kind })),
-      hazards: hazards.map(h => ({ type: h.type, x: h.bx, y: h.by, tile: h.x !== undefined ? h.x : h.x0, pop: !!h.pop, rest: h.rest > 0, home: h.pop ? h.x0 * T : 0, lethal: h.lethal === true, id: h.id, down: !!h.down, y0: h.y0, y1: h.y1, live: !!h.live, ex: h.ex, ey: h.ey, fire: h.fire === true, aim: !!h.aim, u: h.u, cards: h.cards, jy: h.jy, ret: !!h.ret, saw: !!h.saw, on: !!h.on, th: h.th, om: h.om, pj: !!h.pj, done: !!h.done, sunk: !!h.sunk, stop: h.stop, ready: !!h.ready, gone: !!h.gone })), size: p.w, bubbles: crushers.filter(c => c.text).map(c => ({ x: c.x, w: c.w, wait: c.wait })), bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx })),
+      hazards: hazards.map(h => ({ type: h.type, x: h.bx, y: h.by, tile: h.x !== undefined ? h.x : h.x0, pop: !!h.pop, rest: h.rest > 0, home: h.pop ? h.x0 * T : 0, lethal: h.lethal === true, id: h.id, down: !!h.down, y0: h.y0, y1: h.y1, live: !!h.live, ex: h.ex, ey: h.ey, fire: h.fire === true, aim: !!h.aim, u: h.u, cards: h.cards, jy: h.jy, ret: !!h.ret, saw: !!h.saw, on: !!h.on, th: h.th, om: h.om, pj: !!h.pj, done: !!h.done, sunk: !!h.sunk, bridge: !!h.bridge, st: h.st, stop: h.stop, ready: !!h.ready, gone: !!h.gone })), size: p.w, bubbles: crushers.filter(c => c.text).map(c => ({ x: c.x, w: c.w, wait: c.wait })), bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx })),
     };
   };
 
@@ -2512,13 +2529,17 @@
       }
     }
     hazards = (A.props ? A.props() : A.hazards || []).map(makeHazard).filter(h => !mercy || h.type === 'npc'); bullets = [];
+    if (li >= 0 && !endless && !(L && (L.tower || L.outro === 'end' || L.absent)) && (li * 7 + 3) % 3 !== 0) { // v2.52: a power-up in two levels of three, the same spot every time: a few tiles in, on solid floor
+      const sx = Math.floor((p.x + p.w / 2) / T), w = worldOf(li), kinds = [['chai', 'drink', 'moon'], ['shake', 'chai', 'drink'], ['phone', 'headset', 'moon'], ['chilli', 'shake', 'drink'], ['headset', 'phone', 'moon']][w], k = kinds[(li * 5 + 1) % 3];
+      for (let x = sx + 5; x < Math.min(COLS - 2, sx + 18); x++) if (solid(x, 13) && !solid(x, 12) && !solid(x, 11) && !solid(x - 1, 12) && !hazards.some(h => h.x !== undefined && Math.abs(h.x - x) < 2)) { hazards.push(makeHazard({ type: 'pow', x, k })); break; }
+    }
     movers = (A.movers || []).map(m => {
       const ax = m.x0 * T, ay = m.y * T, bx = m.x1 * T, by = (m.y1 === undefined ? m.y : m.y1) * T;
       return { ax, ay, bx, by, x: ax, y: ay, py: ay, w: m.w * T, h: 14, speed: m.speed, d: 0, dir: 1, dx: 0, dy: 0 };
     });
     Object.assign(p, { w: 26, h: 26, vx: 0, vy: 0, onGround: false, coyote: 0, buffer: 0, face: 1, sx: 1, sy: 1, trail: [], ride: null, lock: 0, wc: 0, lastWall: 0, jumps: A.doubleJump ? 2 : 1, jumpsLeft: 0 });
     grav = 1; inverted = false; invT = 0; gravT = 0; laser = null; riser = null; debris = []; crushers = []; blocks = []; timers = []; s = {};
-    runMult = 1; jumpMult = 1; hyperT = 0; dizzyT = 0; gravMult = 1; moonT = 0; lagT = 0; flipT = 0; darkT = 0; moved = false; pendingChasers = []; lockT = 99; shieldT = 0;
+    runMult = 1; jumpMult = 1; hyperT = 0; dizzyT = 0; gravMult = 1; moonT = 0; powK = ''; powT = 0; lagT = 0; flipT = 0; darkT = 0; moved = false; pendingChasers = []; lockT = 99; shieldT = 0;
     narr.hidden = false; hudHidden = false; ghostCur = []; ghostI = 0;
     if (blackout()) darkT = 99;
     spikeAnim.clear(); crumbles.clear(); springAnim.clear(); hairline.clear(); rebuildSpikes(); tilesDirty = true;
@@ -2593,6 +2614,7 @@
     for (const m of movers) moveMover(m, dt);
     if (p.ride) { moveX(p.ride.dx); p.y = p.ride.y - p.h; }
     let dir = input.l && input.r ? lastDir : (input.r ? 1 : 0) - (input.l ? 1 : 0);
+    if (powK === 'chilli' && state === 'play') dir = p.face || 1; // the chilli: you cannot stop running
     if (inverted) dir = -dir;
     p.buffer = input.jPressed ? PH.buffer : Math.max(0, p.buffer - dt);
     if (p.buffer > 0 && p.onGround && hazards.some(h => h.type === 'gum' && p.x + p.w / 2 > h.x0 * T && p.x + p.w / 2 < (h.x1 + 1) * T && Math.abs(p.y + p.h - h.y * T) < 6)) { // gum: the jump does not happen. he strains and stays
@@ -2788,12 +2810,12 @@
       else if (h.type === 'gum') { h.bx = (h.x0 + h.x1 + 1) / 2 * T; h.by = h.y * T; } // a strip of gum on floor row y, tiles x0..x1: see the jump code
       else if (h.type === 'birds') { // pigeons sitting on the floor, one on each tile listed in `at`; they all take off when you come within 3.5 tiles. They never sit on a floor that is not there
         h.bx = (h.at[0] + h.at[h.at.length - 1] + 1) / 2 * T; h.by = 13 * T;
-        if (!h.off && state === 'play' && h.at.some(t => Math.abs((t + 0.5) * T - (p.x + p.w / 2)) < 3.5 * T)) { h.off = clock; at(h.bx, h.by, () => { if (!sample('flutter', 0.55)) sfx.whoosh(); }, 900); }
+        if (!h.off && state === 'play' && h.at.some(t => Math.abs((t + 0.5) * T - (p.x + p.w / 2)) < 3.5 * T)) { h.off = clock; at(h.bx, h.by, () => { if (!sample(['flutter', 'squeak', 'meow', 'moo', 'beep'][Math.max(0, Math.min(4, themeIdx))], 0.55)) sfx.whoosh(); }, 900); }
       }
       else if (h.type === 'rake') { // a rake lying tines-up in the grass at tile x. Step on it and the handle swings up and smacks you back the way you came
         h.bx = (h.x + 0.5) * T; h.by = 13 * T; h.k = h.k || 0;
         if (TIE('grass') && !h.sw && Math.abs(p.x - h.bx) < 6 * T) tieSay('grass', 'how did you see that rake. oh. you touch grass. right.', 'grass skin spotted the rake 🌱');
-        if (!h.sw && state === 'play' && p.onGround && Math.abs(p.x + p.w / 2 - h.bx) < 15 && Math.abs(p.y + p.h - 13 * T) < 6) { const sg = TIE('sigma'); h.sw = clock; h.k = sg ? 0 : h.dur || 0.34; if (sg) tieSay('sigma', 'the rake hit him. he did not take the feedback.', 'SIGMA DOESNT TAKE FEEDBACK 💀'); else { p.vy = -300; p.onGround = false; dizzyT = 1.2; } shake = Math.max(shake, 0.4); at(h.bx, h.by, () => { if (!sample('bonk', 0.75)) sfx.boom(); }, 900); }
+        if (!h.sw && state === 'play' && p.onGround && Math.abs(p.x + p.w / 2 - h.bx) < 15 && Math.abs(p.y + p.h - 13 * T) < 6) { const sg = TIE('sigma') || powK === 'shake'; h.sw = clock; h.k = sg ? 0 : h.dur || 0.34; if (sg) tieSay('sigma', 'the rake hit him. he did not take the feedback.', 'SIGMA DOESNT TAKE FEEDBACK 💀'); else { p.vy = -300; p.onGround = false; dizzyT = 1.2; } shake = Math.max(shake, 0.4); at(h.bx, h.by, () => { if (!sample('bonk', 0.75)) sfx.boom(); }, 900); }
         if (h.k > 0) { h.k -= dt; moveX(-(h.force || 820) * dt); }
       }
       else if (h.type === 'bounce') { // a football bouncing in place at tile x: up to amp tiles high, once every per seconds (ph shifts it)
@@ -2838,6 +2860,35 @@
         if (h.hitT) { const u = clamp((clock - h.hitT) / 0.7, 0, 1); h.ang = u * u * Math.PI / 2; if (u >= 1 && !h.down) { h.down = clock; G.set(h.x0, h.x1, 13, '#'); shake = Math.max(shake, 0.45); sfx.collapse(); } }
         if (h.down && !h.ret && clock - h.down > 0.4) { h.ret = 1; hazards.push(makeHazard({ type: 'roll', pj: 1, r: 18, x0: h.base + 0.5, x1: h.x0 - 9, y: 13, speed: 5.5, gap: 99 })); }
       }
+      else if (h.type === 'pow') { // a power-up floating over the floor at tile x (kind k). Bots never take them: every level is beatable without
+        h.bx = (h.x + 0.5) * T; h.by = 12.2 * T + Math.sin(clock * 3 + h.x) * 5;
+        if (!h.got && state === 'play' && !window.__tiBot && Math.abs(p.x + p.w / 2 - h.bx) < 22 && Math.abs(p.y + p.h / 2 - h.by) < 34) { h.got = clock; powStart(h.k); }
+      }
+      else if (h.type === 'kick') { // v2.52 THE KICK: a ball (this world's thing) at tile x. Walk into it and it rolls ahead through the whole stretch: it hits the pole on
+        // the near side of the gap (the pole falls over it: a bridge), presses the button that opens the wall, and drops into the last pit and fills it.
+        // Do not kick it and the gap is too wide: walk back and kick it. Nothing here can lock you out
+        const R = 0.5 * T; if (h.cx === undefined) h.cx = (h.x + 0.5) * T;
+        if (!h.on && state === 'play' && Math.abs(p.x + p.w / 2 - h.cx) < R + 12 && p.y + p.h > 12.4 * T) { h.on = clock; sfx.wall(); buzz(30); say(['you kicked it. no reason. just vibes.', 'kicked it like it owed you money.'][deaths % 2]); }
+        if (h.on && !h.sunk) {
+          const stopAt = (h.pole * T) - R;
+          if (!h.bridge && h.cx >= stopAt) { h.cx = stopAt; if (!h.poleHit) { h.poleHit = clock; sfx.wall(); shake = Math.max(shake, 0.25); } }
+          else h.cx += 6.2 * T * dt;
+          for (const b of hazards) if (b.type === 'button' && !b.down && Math.abs(b.bx - h.cx) < 16) press(b);
+          if (h.cx >= ((h.p0 + h.p1 + 1) / 2) * T) { h.sunk = clock; G.set(h.p0, h.p1, 13, '#'); shake = Math.max(shake, 0.5); sfx.boom(); burst(h.cx, 13 * T, 14, ['#8a7a6a', '#5a5048']); }
+        }
+        if (h.poleHit && !h.bridge) { const u = clamp((clock - h.poleHit) / 0.7, 0, 1); h.ang = u * u * Math.PI / 2; if (u >= 1) { h.bridge = clock; G.set(h.g0, h.g1, 13, '#'); shake = Math.max(shake, 0.4); sfx.collapse(); } }
+        h.bx = h.cx; h.by = 13 * T - R + (h.sunk ? Math.min(1, (clock - h.sunk) / 0.3) * R * 1.6 : 0);
+      }
+      else if (h.type === 'flip') { // v2.52 THE FLIP: two sets of platforms over one long pit, only one set real at a time (A at first). Headbutt a switch and the sets swap:
+        // the one under you goes, the next one comes. Flip when you are already in the air. Wrong flip? flip again (until you fall, anyway)
+        h.st = h.st || 'a'; h.bx = (h.A[0][0] + h.B[h.B.length - 1][1]) / 2 * T; h.by = 12 * T; const cx = p.x + p.w / 2;
+        for (const sw of h.sw) if (state === 'play' && p.vy * grav < 0 && cx > sw * T - 4 && cx < (sw + 1) * T + 4 && p.y < 11 * T + 2 && p.y > 10 * T - 12 && clock - (h.cool || -9) > 0.35) {
+          h.cool = clock; h.st = h.st === 'a' ? 'b' : 'a'; h.flips = (h.flips || 0) + 1; h.swAt = sw;
+          for (const [a, b] of h.st === 'a' ? h.A : h.B) G.set(a, b, 13, '#'); for (const [a, b] of h.st === 'a' ? h.B : h.A) G.set(a, b, 13, '.');
+          sfx.tick(); sfx.flip(); shake = Math.max(shake, 0.15); if (h.flips === 1) say(['click. the floor moved. you did that.', 'oh you found the switch. the floor did not consent.'][deaths % 2]);
+        }
+      }
+      else if (h.type === 'tell') { h.bx = (h.x + 0.5) * T; h.by = h.y * T; } // a world's tell animal sitting by the real door (THE FORK)
       else if (h.type === 'chaser') { // v2.51 THE CHASE: past tile trig a giant one of this world's things (a cricket ball, a football, mom's chappal, a belan, a controller) rolls in
         // from tile start behind you, too big to jump. A small hole waits in the floor; a pit too wide to jump at p0..p1. Hide in the hole: it rolls over you, drops into the pit, and fills it
         const R = h.R * T;
@@ -2875,7 +2926,7 @@
         if (h.jt && clock >= h.jt) { h.jt = 0; h.jv = 640; h.jumps = (h.jumps || 0) + 1; at(h.bx, bot, sfx.whoosh, 700); }
         if (h.jv || h.jy > 0) { h.jy += h.jv * dt; h.jv -= 1450 * dt; if (h.jy <= 0) { h.jy = 0; h.jv = 0; shake = Math.max(shake, 0.25); at(h.bx, 13 * T, () => { if (!sample('bonk', 0.3)) sfx.boom(); }, 800); } }
         if (TIE('rizz')) { if (p.x + p.w > x0 - 2 * T && p.x < x1) { h.open = 1; tieSay('rizz', "he's on the list. of course he's on the list.", 'BOUNCER LET RIZZ IN 😭😭'); } } // Rizz: the rope comes down
-        else if (!(h.k > 0) && state === 'play' && p.x + p.w > x0 + 4 && p.x < x1 - 4 && p.y + p.h > top + 6 && p.y < bot - 4) { h.k = 0.4; h.shove = clock; dizzyT = 1.4; p.vy = -240; p.onGround = false; shake = Math.max(shake, 0.3); at(h.bx, h.by, () => { if (!sample('bonk', 0.45)) sfx.boom(); }, 900); say(['not on the list.', 'dress code, unc.', 'members only. you are not a member.', 'he said no. respect it.'][(h.n = (h.n || 0) + 1) % 4]); }
+        else if (!(h.k > 0) && state === 'play' && powK !== 'shake' && p.x + p.w > x0 + 4 && p.x < x1 - 4 && p.y + p.h > top + 6 && p.y < bot - 4) { h.k = 0.4; h.shove = clock; dizzyT = 1.4; p.vy = -240; p.onGround = false; shake = Math.max(shake, 0.3); at(h.bx, h.by, () => { if (!sample('bonk', 0.45)) sfx.boom(); }, 900); say(['not on the list.', 'dress code, unc.', 'members only. you are not a member.', 'he said no. respect it.'][(h.n = (h.n || 0) + 1) % 4]); }
         if (h.k > 0) { h.k -= dt; moveX(-950 * dt); }
       }
       else if (h.type === 'plank') { // a plank over a gap on two ropes; once you come, a saw flies in at plank height, cuts both ropes, and the plank drops into a bridge
@@ -2896,7 +2947,7 @@
         h.live = tt >= 0 && (!h.wake || !!h.woke) && (!h.on || u < h.on); h.pre = !h.live && (!h.wake || !!h.woke) && !!h.on && (tt < 0 ? -tt < 0.55 : h.on + h.off - u < 0.55); h.bx = (h.x + 0.5) * T; h.by = (h.y + 0.6) * T;
         const a = h.dir > 0 ? (h.x + 0.5) * T : (h.x + 0.5 - h.len) * T, b = a + h.len * T, cx = p.x + p.w / 2;
         if (h.live && !h.was) at(h.bx, h.by, () => { if (!sample('spray', 0.5)) sfx.whoosh(); }, 900); h.was = h.live;
-        if (h.live && state === 'play' && cx > a && cx < b && p.y + p.h > (h.y + 1 - (h.hgt || 3)) * T && p.y < (h.y + 1) * T) moveX(h.dir * (h.force || 520) * dt);
+        if (h.live && state === 'play' && powK !== 'shake' && cx > a && cx < b && p.y + p.h > (h.y + 1 - (h.hgt || 3)) * T && p.y < (h.y + 1) * T) moveX(h.dir * (h.force || 520) * dt);
       }
       else if (h.type === 'msg') { // a chat message you can stand on: cells x0..x1 of row y. "typing…" once you pass tile `from`, then it is there; `life` s after you first stand on it, it is unsent (del: at once)
         h.bx = (h.x0 + h.x1 + 1) / 2 * T; h.by = h.y * T; const cx = p.x + p.w / 2;
@@ -3238,6 +3289,7 @@
     return kind;
   }
   function die(reason) {
+    if (powK === 'chilli' && reason === 'fire' && state === 'play') return; // the chilli: fire cannot touch you
     if (cheat.god && state === 'play') return;
     if (shieldT > 0 && !WALL.has(reason) && state === 'play') return; // shield: nothing lethal lands, whoever asks
     const bank = store.get('bankLives', 0) | 0; // extra lives bought with NO ADS: used once the run's own life is gone
@@ -3653,6 +3705,8 @@
     if (state === 'play') {
       if (invT > 0 && (invT -= dt) <= 0) { inverted = false; sfx.flip(); }
       if (gravT > 0 && (gravT -= dt) <= 0) { grav = 1; p.onGround = false; p.coyote = 0; p.ride = null; sfx.flip(); }
+      if (powK && (powT -= dt) <= 0) { const k = powK; powEnd(); floatText(k === 'phone' ? 'phone died. back to normal.' : k === 'chai' ? 'chai wore off. sleepy now.' : 'power-up over. back to being you.', '#9aa0aa', false); }
+      if (powK === 'headset' && (powLag -= dt) <= 0) { powLag = 1.7; lagT = 0.14; lagShown = false; } // the headset's wifi: the picture hiccups
       if (moonT > 0 && (moonT -= dt) <= 0) { gravMult = 1; floatText('back to earth. sadly.', '#9aa0aa', false); }
       if (hyperT > 0 && (hyperT -= dt) <= 0) { runMult = 1; jumpMult = 1; floatText('crash. the energy drink wore off.', '#9aa0aa', false); } if (dizzyT > 0) dizzyT -= dt;
     }
@@ -3817,6 +3871,8 @@
       const born = clamp((clock - attemptStart) / 0.42, 0, 1); // the first moments of an attempt: a portal drops you and shuts
       if (born < 1) drawVortex(spawnFx.x, spawnFx.y - 8, 1 - born * born);
       drawTrail(); if (hyperT > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55; ctx.drawImage(popGlow('#b8ff2e'), ix + p.w / 2 - 44, iy + p.h / 2 - 50, 88, 88); ctx.restore(); } drawPlayer(ix + p.w / 2, iy + p.h / 2, born < 1 ? 0.35 + 0.65 * (1 - (1 - born) * (1 - born)) : 1, born < 1 ? (1 - born) * -5 : 0);
+      if (powK === 'chilli') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45; ctx.drawImage(popGlow('#ff6a3d'), ix + p.w / 2 - 40, iy + p.h / 2 - 46, 80, 80); ctx.restore(); }
+      if (powK === 'headset') { ctx.save(); ctx.strokeStyle = `hsl(${(clock * 300) % 360},90%,60%)`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(ix + p.w / 2, iy - 9, 11, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); ctx.restore(); } // RGB cans on his head
       if (moonT > 0) { ctx.save(); ctx.beginPath(); ctx.arc(ix + p.w / 2, iy - 8, 15, 0, Math.PI * 2); ctx.fillStyle = 'rgba(190,215,255,0.16)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(230,240,255,0.7)'; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(ix + p.w / 2 - 9, iy - 17, 4, 3); ctx.restore(); } // an astronaut bubble on his head
       if (dizzyT > 0) { ctx.save(); ctx.font = `900 15px ${FONT}`; ctx.fillStyle = '#ffe14d'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; for (let q = 0; q < 3; q++) { const a = clock * 6 + q * 2.1; ctx.fillText('★', ix + p.w / 2 + Math.cos(a) * 17, iy - 12 + Math.sin(a) * 5); } ctx.restore(); } // dizzy stars
       if (inverted && state === 'play') { // controls flipped: a ⇄ tag rides above the hero (below it on the ceiling)
@@ -3955,6 +4011,8 @@
     if (inPlay) ctx.scale(p.sx, p.sy);
     if (inPlay && dizzyT > 0) ctx.rotate(Math.sin(clock * 7) * 0.28 * Math.min(1, dizzyT)); // dizzy: he sways like it is 3 AM
     if (inPlay && hyperT > 0) { ctx.translate((Math.random() - 0.5) * 2.5, 0); ctx.scale(0.88, 1.22); } // HYPER: legs for days, and a buzz
+    if (inPlay && powK === 'chai') ctx.translate((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 2); // chai: the shakes
+    if (inPlay && powK === 'shake') ctx.scale(1.32, 1.08); // protein shake: built like a fridge
     if (inPlay && tallT > 0) { const k2 = 1 + clamp(tallT / 0.15, 0, 1) * clamp((tallMax - tallT) / 0.15, 0, 1); ctx.translate(0, p.h / 2); ctx.scale(1 - 0.1 * (k2 - 1), k2); ctx.translate(0, -p.h / 2); }
     if (inPlay && p.onGround) { ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(0, foot + 1, 10 * sc, 2.5 * sc, 0, 0, Math.PI * 2); ctx.fill(); }
     if (inPlay) { const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * 0.3; ctx.drawImage(haloDark, -h * 0.8, foot - h * 1.3, h * 1.6, h * 1.6); ctx.globalAlpha = a0; } // a soft shade behind him: he reads on the brightest sky
@@ -4619,8 +4677,8 @@
     ctx.setLineDash([4, 3]); ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('👻 ' + txt, x, y + 1); ctx.restore();
   }
   function drawPortal(q) {
-    if (q.fake && PK().ghost) ghostTag(q.x, q.y - 74, 'FAKE DOOR', '#ff7a95');
-    ctx.save(); ctx.translate(q.x, q.y - (q.md > 0 ? 9 : 0)); if (q.fake && PK().ghost) ctx.globalAlpha *= 0.3;
+    if (q.fake && SEES()) ghostTag(q.x, q.y - 74, 'FAKE DOOR', '#ff7a95');
+    ctx.save(); ctx.translate(q.x, q.y - (q.md > 0 ? 9 : 0)); if (q.fake && SEES()) ctx.globalAlpha *= 0.3;
     if (q.md > 0 || q.fly) { // a door on the move has legs; one that hovers has wings
       ctx.strokeStyle = '#2b2e34'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
       if (q.md > 0) { const a = Math.sin(clock * 30) * 7; ctx.moveTo(-7, 20); ctx.lineTo(-7 - a, 30); ctx.moveTo(7, 20); ctx.lineTo(7 + a, 30); }
@@ -4717,6 +4775,12 @@
         for (const [x, y] of [[h.bx, h.by], [h.ex, h.ey]]) { ctx.fillStyle = '#15161c'; ctx.beginPath(); ctx.arc(x, y, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = h.live || h.pre ? '#ff2e63' : '#5b6069'; ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill(); }
         continue;
       }
+      if (h.type === 'birds' && themeIdx > 0) { // v2.52: each world's own tell. Squirrels (park), cats (balconies), cows (market), robot vacuums (stream room): they sit only where the floor is real, and bolt when you come close
+        const wi = Math.max(1, Math.min(4, themeIdx)), im = worldArt(['', 'cr_squirrel', 'cr_cat', 'cr_cow', 'cr_vacuum'][wi]), hh = [0, 24, 30, 36, 13][wi], step = [0, 2, 2, 4, 3][wi];
+        if (im) for (const [j, t] of h.at.entries()) { if (j % step) continue; const f = h.off ? clock - h.off : 0; if (f > 2.5) continue; const dir = j % 2 ? 1 : -1, ww = hh * im.width / im.height, x = (t + 0.5) * T + dir * f * 300, y = 13 * T - (wi === 1 && h.off ? Math.abs(Math.sin(f * 14)) * 10 : 0);
+          ctx.save(); ctx.translate(x, y); if (dir < 0) ctx.scale(-1, 1); ctx.drawImage(im, -ww / 2, -hh, ww, hh); ctx.restore(); }
+        continue;
+      }
       if (h.type === 'birds') { // pigeons: pecking about, then off they go when you come close
         const im = propArt('prop_pigeon');
         for (const [j, t] of h.at.entries()) {
@@ -4804,6 +4868,23 @@
           ctx.save(); ctx.translate(x, y); ctx.rotate(-clock * 12); if (pj) { const d = 36, dh = d * pj.height / pj.width; ctx.drawImage(pj, -d / 2, -dh / 2, d, dh); } else { ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); paint(ctx, '#c0392b', 3); } ctx.restore(); }
         continue;
       }
+      if (h.type === 'pow') { if (h.got) continue; const P = POW[h.k], im = P.art ? worldArt(P.art) : null; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45; ctx.drawImage(popGlow(P.col), h.bx - 34, h.by - 34, 68, 68); ctx.restore(); // a power-up: glowing, bobbing
+        ctx.beginPath(); ctx.arc(h.bx, h.by, 18, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = P.col; ctx.globalAlpha = 0.8; ctx.stroke(); ctx.globalAlpha = 1;
+        if (h.k === 'moon') { ctx.fillStyle = '#f4f1ea'; ctx.beginPath(); ctx.arc(h.bx, h.by, 9, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(40,50,90,0.95)'; ctx.beginPath(); ctx.arc(h.bx + 5, h.by - 3, 8, 0, Math.PI * 2); ctx.fill(); } else if (im) { const hh = 30, ww = hh * im.width / im.height; ctx.drawImage(im, h.bx - Math.min(ww, 30) / 2, h.by - hh / 2, Math.min(ww, 30), hh * Math.min(1, 30 / ww)); } else { ctx.font = `22px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(P.icon, h.bx, h.by + 1); }
+        continue; }
+      if (h.type === 'kick') { // the pole on the near side (falls right, over the gap) and the ball
+        const im = wa('pole'), H = (h.g1 - h.pole + 1.6) * T, a = h.ang || 0;
+        if (im) { const w = Math.min(H * im.width / im.height, 1.6 * T); ctx.save(); ctx.translate(h.pole * T, 13 * T - Math.sin(a) * Math.min(w, 34) / 2); ctx.rotate(a); ctx.drawImage(im, -w / 2, -H, w, H); ctx.restore(); }
+        const pj = wa('pj'), R = 0.5 * T; ctx.save(); ctx.translate(h.bx, h.by); ctx.rotate(h.bx / R); if (pj) { const d = 2 * R + 6, dh = d * pj.height / pj.width; ctx.drawImage(pj, -d / 2, -dh / 2, d, dh); } else { ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); paint(ctx, '#c0392b', 3); } ctx.restore();
+        continue; }
+      if (h.type === 'flip') { // the switches hanging on their cables; the platforms that are not there right now, as dashed outlines
+        const off = h.st === 'b' ? h.A : h.B; ctx.save(); ctx.setLineDash([6, 5]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(244,241,234,0.45)'; for (const [a, b] of off) ctx.strokeRect(a * T + 2, 13 * T + 2, (b - a + 1) * T - 4, T - 4); ctx.restore();
+        const sim = worldArt('x_switch');
+        for (const sw of h.sw) { const x = (sw + 0.5) * T, y = 10 * T, hit = h.swAt === sw && clock - h.cool < 0.25 ? Math.sin((clock - h.cool) * 40) * 3 : 0;
+          ctx.strokeStyle = 'rgba(20,20,26,0.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, y + 2); ctx.stroke();
+          if (sim) { const ww = 26, hh = ww * sim.height / sim.width; ctx.save(); ctx.translate(x, y + hit); if (h.st === 'b') ctx.scale(-1, 1); ctx.drawImage(sim, -ww / 2, 0, ww, Math.min(hh, 46)); ctx.restore(); } else { rr(ctx, x - 12, y + hit, 24, 30, 4); paint(ctx, '#7c808b', 2.5); } }
+        continue; }
+      if (h.type === 'tell') { const im = worldArt(['prop_pigeon', 'cr_squirrel', 'cr_cat', 'cr_cow', 'cr_vacuum'][Math.max(0, Math.min(4, themeIdx))]); if (im) { const hh = [30, 26, 34, 40, 14][Math.max(0, Math.min(4, themeIdx))], ww = hh * im.width / im.height; ctx.drawImage(im, h.bx - ww / 2, h.by - hh, ww, hh); } continue; }
       if (h.type === 'chaser') { if (!h.on) continue; const R = h.R * T, im = wa('pj'); // the giant: this world's thing, tumbling
         ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(h.bx, 13 * T + 3, R * 0.9, 8, 0, 0, Math.PI * 2); if (!h.sunk) ctx.fill();
         ctx.save(); ctx.translate(h.bx, h.by); ctx.rotate(h.bx / R); if (im) { const d = 2 * R + 14, dh = d * im.height / im.width; ctx.drawImage(im, -d / 2, -dh / 2, d, dh); } else { ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); paint(ctx, '#c0392b', 4); } ctx.restore();
@@ -4929,8 +5010,8 @@
       }
       if (h.type === 'coin') { // every coin is drawn the same: the real one, the fake one and the one you can stand on
         const sq = h.solid ? 1 : Math.abs(Math.cos(clock * 2.4 + h.x)), gl = ((clock * 0.9 + h.x * 0.37) % 1.6) / 0.5;
-        if ((h.fake || h.lie) && PK().ghost) ghostTag(h.bx, h.by - 34, h.lie ? 'TRAP' : 'FAKE', h.lie ? '#ff7a95' : '#bfe3ff');
-        ctx.save(); ctx.translate(h.bx, h.by); ctx.scale(0.22 + 0.78 * sq, 1); if (h.fake && PK().ghost) ctx.globalAlpha *= 0.3; // Ghost sees through the fakes
+        if ((h.fake || h.lie) && SEES()) ghostTag(h.bx, h.by - 34, h.lie ? 'TRAP' : 'FAKE', h.lie ? '#ff7a95' : '#bfe3ff');
+        ctx.save(); ctx.translate(h.bx, h.by); ctx.scale(0.22 + 0.78 * sq, 1); if (h.fake && SEES()) ctx.globalAlpha *= 0.3; // Ghost sees through the fakes
         ctx.beginPath(); ctx.arc(0, 2, 17, 0, Math.PI * 2); paint(ctx, '#a87f00', 0); ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); paint(ctx, YEL, 3);
         ctx.beginPath(); ctx.arc(0, 0, 11.5, 0, Math.PI * 2); ctx.fillStyle = '#ffdf4a'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#b89400'; ctx.stroke();
         ctx.font = `400 17px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#8a6a00'; ctx.fillText('A', 0, 1.5);
@@ -4951,9 +5032,9 @@
       if (h.type === 'drop') {
         if (h.st === 2) continue;
         const hx = (h.x + 0.5) * T, top = h.st ? h.py - 34 : (h.y + 1) * T, near = Math.abs(p.x + p.w / 2 - hx), wob = !h.st && near < 140 ? Math.sin(clock * 30) * 1.5 : 0;
-        if (!h.st && near >= 170 && !PK().ghost) continue; // hidden: it is only there once you are close enough for it to matter (Ghost sees them all)
-        if (!h.st && PK().ghost) ghostTag(hx, top - 18, h.dud ? 'FAKE' : 'FALLS', h.dud ? '#bfe3ff' : '#ff7a95');
-        ctx.save(); ctx.translate(hx + wob, top); if (!h.st) ctx.globalAlpha *= (PK().ghost ? 1 : clamp((170 - near) / 30, 0, 1)) * (h.dud && PK().ghost ? 0.3 : 1);
+        if (!h.st && near >= 170 && !SEES()) continue; // hidden: it is only there once you are close enough for it to matter (Ghost sees them all)
+        if (!h.st && SEES()) ghostTag(hx, top - 18, h.dud ? 'FAKE' : 'FALLS', h.dud ? '#bfe3ff' : '#ff7a95');
+        ctx.save(); ctx.translate(hx + wob, top); if (!h.st) ctx.globalAlpha *= (SEES() ? 1 : clamp((170 - near) / 30, 0, 1)) * (h.dud && SEES() ? 0.3 : 1);
         if (texOk(TEX.icicle)) ctx.drawImage(TEX.icicle, -9, 0, 18, 34); else {
         ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(9, 0); ctx.lineTo(3, 18); ctx.lineTo(0, 34); ctx.lineTo(-3, 18); ctx.closePath(); paint(ctx, '#cfeeff', 2.5);
         ctx.fillStyle = RED; ctx.beginPath(); ctx.moveTo(-1.7, 25); ctx.lineTo(0, 34); ctx.lineTo(1.7, 25); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(-5, 3, 2, 12); }
@@ -5020,7 +5101,7 @@
         ctx.restore();
       } else if (h.type === 'button') { // a yellow cap on a dark base; pressed, it dips and rebounds once so the press reads as a hit
         const t = clock - h.down, up = h.down ? 3.5 * (1 - 0.5 * Math.exp(-t * 14) * Math.cos(t * 34)) : 10, x = h.bx, y = h.y * T;
-        if (h.lie && !h.down && PK().ghost) ghostTag(x, y - 44, 'TRAP', '#ff7a95');
+        if (h.lie && !h.down && SEES()) ghostTag(x, y - 44, 'TRAP', '#ff7a95');
         rr(ctx, x - 12, y - 4 - up, 24, up + 3, 4); paint(ctx, h.down ? '#b89400' : YEL, 2.5);
         if (!h.down) { ctx.fillStyle = 'rgba(255,255,255,0.6)'; rr(ctx, x - 8, y - 11.5, 16, 2.5, 1.2); ctx.fill(); }
         rr(ctx, x - 17, y - 5, 34, 6, 2.5); paint(ctx, IRON, 2.5);
@@ -5483,6 +5564,8 @@
 
   function drawHud() {
     ctx.font = `800 22px ${FONT}`; ctx.textBaseline = 'middle';
+    if (state === 'play' && powK) { const P = POW[powK], u = clamp(powT / P.t, 0, 1), w = 210, x = W - 46 - w, y = 74; rr(ctx, x, y, w, 26, 13); ctx.fillStyle = 'rgba(20,22,28,0.7)'; ctx.fill(); rr(ctx, x, y, w * u, 26, 13); ctx.fillStyle = P.col + '55'; ctx.fill(); ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(`${P.icon} ${P.name} · ${powT.toFixed(1)}s`, x + 12, y + 13.5); } // the power-up you are on
+    if (state === 'play' && powK === 'phone') { ctx.fillStyle = `rgba(0,0,0,${0.25 * (1 - clamp(powT / POW.phone.t, 0, 1))})`; ctx.fillRect(0, 0, W, H); } // the battery dying: the screen dims
     // pause button (top-left), then the level label
     if (state === 'play') {
       rr(ctx, 44, 30, 40, 36, 8); ctx.fillStyle = 'rgba(20,22,28,0.6)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.stroke();
@@ -5920,7 +6003,7 @@
     kill: reason => die(reason), get cheat() { return cheat; }, get cam() { return { x: camX, y: camY, z: zm }; }, get starUsed() { return starUsed; }, toTitle, // tests: die of a given cause (death animations) // tests: clear the current level from where the hero stands
     endNow: (sting = false) => { state = 'end'; stateT = 0; fade = 1; endBurst = 0; endStamped = false; endAt = sting ? -1 : 0; stingCue = {}; },
     get hero() { return { x: p.x, y: p.y, tx: Math.floor((p.x + p.w / 2) / T), ty: Math.floor((p.y + p.h / 2) / T) }; },
-    get clip() { return { frames: CLIP.frames.length, moment: CLIP.moment, ui: CLIP.ui && { st: CLIP.ui.st, size: CLIP.ui.blob ? CLIP.ui.blob.size : 0, type: CLIP.ui.blob ? CLIP.ui.blob.type : '' }, ok: clipOk() }; }, openClip: () => openClip(), get crashAt() { return crashAt(); }, openCode: c => openCode(c), get challenge() { return challenge; }, get ties() { return [...once].filter(k => k.startsWith('tie_')); }, get aura() { return aura; }, // tests: CLIP IT and the fake crash
+    get clip() { return { frames: CLIP.frames.length, moment: CLIP.moment, ui: CLIP.ui && { st: CLIP.ui.st, size: CLIP.ui.blob ? CLIP.ui.blob.size : 0, type: CLIP.ui.blob ? CLIP.ui.blob.type : '' }, ok: clipOk() }; }, openClip: () => openClip(), get crashAt() { return crashAt(); }, openCode: c => openCode(c), get challenge() { return challenge; }, get ties() { return [...once].filter(k => k.startsWith('tie_')); }, pow: k => powStart(k), get powK() { return powK; }, // tests: power-ups get aura() { return aura; }, // tests: CLIP IT and the fake crash
   };
 
   // ---------- level links ----------
@@ -6174,7 +6257,8 @@
     last = now;
     if (hitStop > 0) { hitStop -= dt; dt = 0; } // impact freeze, then the slow-mo
     if (state === 'dead' && stateT < (soClose ? 0.55 : 0.3)) dt *= soClose ? 0.3 : 0.35; // slow-motion death: the clip moment (longer when you were this close)
-    if (slowT > 0) { slowT -= dt; dt *= 0.4; } // GOAT moment after a halo save
+    if (slowT > 0) { slowT -= dt; dt *= 0.4; }
+    if (powK === 'phone' && state === 'play') dt *= 0.55; // the phone on 1%: slow motion (the timer runs on game time, so it lasts longer for real) // GOAT moment after a halo save
     if (bossKO && state === 'win' && clock - bossKO > 0.25 && clock - bossKO < 1.5) dt *= 0.45; // the knockout plays in slow motion
     acc += dt;
     if (touchMode && touches.size) syncTouch(); // a held finger survives pauses, scenes and load wipes without a re-press

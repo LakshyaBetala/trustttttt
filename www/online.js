@@ -3,7 +3,7 @@
 // and nothing in here throws into the game loop. Server side: web/api (player.js, score.js, board.js); see web/ONLINE.md.
 (function (root) {
   'use strict';
-  const VERSION = '2.51'; // the game version sent with scores; test/online.test.js fails when it drifts from android versionName
+  const VERSION = '2.52'; // the game version sent with scores; test/online.test.js fails when it drifts from android versionName
   const KEY = 'trustissues_online'; // not 'ti_': the SAVE_VER wipe in index.html clears ti_* keys and must not sign anyone out
   const MAX_QUEUE = 40, DEATH_BATCH = 120, DEATH_WAIT = 30e3, RETRY = 60e3;
   const loc = root.location || {}, cap = root.Capacitor;

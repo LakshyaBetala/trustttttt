@@ -46,6 +46,7 @@ const LIST = {
   p_ignite: fx(0.8, 'Gas flame jet igniting from a floor vent, a sharp whoomp then a roaring burner flame, punchy'),
   p_msgpop: fx(0.5, 'A very soft, warm, low bubble blip, like a gentle water droplet, quiet and round, no high frequencies, very short'),
   p_unsend: fx(0.5, 'A soft airy whoosh that fades out quickly, gentle and low, like a page sliding away, no hiss, short'),
+  p_meow: fx(0.8, 'A single short annoyed cat meow, close, no music'), p_moo: fx(1.2, 'A single loud cow moo, short, outdoors, no music'), p_beep: fx(0.8, 'A robot vacuum cleaner chirping a cheerful beep boop, short, no music'), p_squeak: fx(0.7, 'A small squirrel chittering squeak, short, no music'),
   p_shadow: fx(1.0, 'Dark shadow clone appearing, a reversed reverb swell into a low distorted whisper hit, eerie and short'),
   p_lagspike: fx(0.8, 'Internet lag glitch, digital stutter with buffer skipping and a harsh bitcrushed freeze, video game'),
   d_flat: fx(0.8, 'Massive stone block slamming down, deep heavy thud with a comedic cartoon squash splat'),
