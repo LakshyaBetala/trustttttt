@@ -32,29 +32,29 @@
       { who: 'mc', t: '2 AM. 24/7 store wi-fi. third energy drink. my back hurts and i am just STANDING.' },
       { who: 'mc', t: 'ooh. "FREE FLASH GAMES. like 2009." best year of my life. *tap*', fx: 'tap' },
       { who: 'sys', t: 'CONNECTED · lowkey_narr8r IS LIVE', fx: 'live' },
-      { who: 'narr', t: 'chat. CHAT. someone actually tapped the ad. we are so back.' },
-      { who: 'narr', t: 'ok let me read him. hoodie from 2014. holding his back. while STANDING.' },
+      { who: 'narr', t: "chat. CHAT. someone actually tapped the ad. we are SO back. the haters said it couldn't be done." },
+      { who: 'narr', t: 'ok let me read him. hoodie from 2014. holding his lower back. while STANDING. bro is buffering irl.' },
       { who: 'narr', t: "AGE SCAN. calling it now, chat: this man is FORTY. minimum.", fx: 'scan' },
       { who: 'mc', t: 'FORTY?? i am 31. THIRTY. ONE. i have a skincare routine. it is water.', fx: 'age31' },
-      { who: 'narr', t: "31?? and he looks like THAT? damn. not 40, chat. worse. he's UNC.", fx: 'unc', m: 'laugh' },
-      { who: 'mc', t: 'who said that. why is my phone talking. is this a tiktok live?' },
-      { who: 'narr', t: "it's a stream, unc. three viewers. two bots and my mom. say hi." },
+      { who: 'narr', t: "31?? and he looks like THAT? nah chat. not 40. worse. he's UNC. certified. laminated. UNC.", fx: 'unc', m: 'laugh' },
+      { who: 'mc', t: 'who said that. why is my phone talking. is this a tiktok live? do i have to send a rose?' },
+      { who: 'narr', t: "it's a stream, unc. three viewers. two bots and my mom. mom's the one typing in all caps." },
       { who: 'narr', t: "if tonight doesn't go viral, mom takes the ring light back. so. sorry in advance.", fx: 'capture' },
-      { who: 'mc', t: 'why is the floor made of TILES. why is my body a stick.' },
+      { who: 'mc', t: "why is the floor TILES. why is my body a STICK. …why does the stick's BACK hurt." },
       { who: 'narr', t: 'welcome to my game. five worlds. no checkpoints. i give tips. you trust me.' },
       { who: 'mc', t: 'last time someone said "trust me" i bought crypto. at the top.' },
-      { who: 'narr', t: 'lost money AND aura in one move. iconic. unc behaviour.', m: 'laugh' },
+      { who: 'narr', t: 'lost money AND aura in one move. he is in aura debt. unc behaviour.', m: 'laugh' },
       { who: 'narr', t: 'but this game is fair. no cap.' },
       { who: 'mc', t: 'no cap? what is no cap. is it a hat thing? should i be wearing a hat?' },
       { who: 'narr', t: 'OMG this UNCCCCC!!! 😭😭', fx: 'omg', m: 'shock' },
-      { who: 'narr', t: 'no cap = no lie. NO. LIE. it is not a hat. bro. BRO. it is 2026.', m: 'sus' },
+      { who: 'narr', t: 'no cap = no lie. NO. LIE. it is not a hat. bro. BRO. it is 2026. even my MOM knows this one.', m: 'sus' },
       { who: 'mc', t: 'ok. no lie. fine. i beat every flash game in 2009. ask anyone. from 2009.' },
-      { who: 'narr', t: "he said 2009. chat, clip that. it's giving final words." },
+      { who: 'narr', t: "he said 2009 AGAIN. chat, clip that. it's giving final words. it's giving obituary." },
       { who: 'narr', t: "here's the deal, unc: clear all 5 worlds and i let you go. die, and that world starts over." },
       { who: 'narr', t: 'oh. and that number in the corner? that is your aura. you start with 20.' }, // the aura rules, told as part of the deal
       { who: 'mc', t: 'aura. like… a vibe score?' },
       { who: 'narr', t: 'every death costs one. clearing levels earns it back. skins cost aura.' },
-      { who: 'narr', t: 'go below zero and the shop stops talking to you.', m: 'laugh' },
+      { who: 'narr', t: 'go below zero and the shop leaves you on read.', m: 'laugh' },
       { who: 'mc', t: 'so it is a credit score.' },
       { who: 'narr', t: '…yeah. it is a credit score, unc.', m: 'sus' },
       { who: 'sys', t: 'GOAL · CLEAR 5 WORLDS · ESCAPE THE STREAM', fx: 'goal' },
@@ -354,35 +354,38 @@
   // the हिंदी bubble]. null = the line stays as it is (system cards). Written the way urban Hinglish is spoken (English nouns and verbs
   // stay English: "password change kar diya"), not translated word for word. How each line is acted is in scripts/sounds.js (DIR). Jokes are localised:
   // "no cap" becomes a topi, the credit score becomes a CIBIL score, 1.2 million becomes 12 lakh. Voice: sfx/hi_v_<scene>_<line>.ogg.
+  const STORY_UK = { // the UK narrator's own lines (index = SCENES line); the rest he reads from the US script
+    intro: { 4: "chat. CHAT. someone's actually tapped the ad. we are SO back, innit.", 8: "31?? and he looks like THAT? nah, chat. not 40. worse. he's a proper UNC, bruv.", 10: "it's a stream, unc. three viewers. two bots and me mum. mum's the one typing in capitals.", 15: 'lost his money AND his aura in one go. absolute scenes. unc behaviour.', 19: "no cap means no lie. NO. LIE. it's not a hat, bruv. it's 2026. even me MUM knows this one.", 21: "he's said 2009 again. chat, clip it. that's his final words, that is.", 26: 'go below zero and the shop leaves you on read, mate.', 28: "…yeah. it's a credit score, bruv." },
+  };
   const STORY_HI = {
     intro: [
       ["landlord ne phir se wi-fi ka password change kar diya. bolta hai pehle rent do. bada aaya.", "Landlord ने फिर से wi-fi का password change कर दिया. बोलता है पहले rent दो. बड़ा आया."],
       ["raat ke do baj rahe hain. dukaan ka free wi-fi. teesri energy drink. aur kamar aise dukh rahi hai jaise maine kuch kiya ho. main bas KHADA hoon.", "रात के दो बज रहे हैं. दुकान का free wi-fi. तीसरी energy drink. और कमर ऐसे दुख रही है जैसे मैंने कुछ किया हो. मैं बस खड़ा हूँ."],
       ["arre waah. \"FREE FLASH GAMES. bilkul 2009 jaise.\" kya saal tha yaar. *tap*", "अरे वाह. Free flash games. बिल्कुल 2009 जैसे. क्या साल था यार."],
       null,
-      ["chat. CHAT! kisi ne sach mein ad pe click kar diya. we are so back.", "चैट. चैट! किसी ने सच में ad पे click कर दिया. We are so back."],
-      ["ruk ruk, isko dekhne de. 2014 wali hoodie. kamar pakad ke khada hai. KHADE khade thak gaya ye.", "रुक रुक, इसको देखने दे. 2014 वाली hoodie. कमर पकड़ के खड़ा है. खड़े खड़े थक गया ये."],
+      ["chat. CHAT! kisi ne sach mein ad pe click kar diya. we are so back. haters, dekh lo aaj ka din.","चैट. चैट! किसी ने सच में ऐड पे क्लिक कर दिया. We are so back. हेटर्स, देख लो आज का दिन."],
+      ["ruk ruk, isko scan karne de. 2014 wali hoodie. kamar pakad ke khada hai. KHADE khade. bhai ka network hi slow hai.","रुक रुक, इसको स्कैन करने दे. दो हज़ार चौदह वाली हुडी. कमर पकड़ के खड़ा है. खड़े खड़े. भाई का नेटवर्क ही स्लो है."],
       ["AGE SCAN. chat, likh ke le lo: ye banda CHAALIS ka hai. minimum.", "एज स्कैन. चैट, लिख के ले लो: ये बंदा चालीस का है. Minimum."],
       ["CHAALIS?? abe main 31 ka hoon. IKATTIS. mera proper skincare routine hai. paani peeta hoon.", "चालीस?? अबे मैं इकत्तीस का हूँ. इकत्तीस! मेरा proper skincare routine है. पानी पीता हूँ."],
-      ["31?? aur shakal aisi? baap re. chaalis nahi hai chat. usse bhi bura. ye toh UNCLE hai.", "इकत्तीस?? और शकल ऐसी? बाप रे. चालीस नहीं है चैट. उससे भी बुरा. ये तो uncle है."],
-      ["ye kaun bola? mera phone kyun bol raha hai? ye koi insta live hai kya?", "ये कौन बोला? मेरा phone क्यों बोल रहा है? ये कोई insta live है क्या?"],
-      ["stream hai, unc. teen log dekh rahe hain. do bot hain, ek meri mummy. hi bol do.", "Stream है, अंक. तीन लोग देख रहे हैं. दो bot हैं, एक मेरी मम्मी. Hi बोल दो."],
+      ["31?? aur shakal aisi? baap re. chaalis nahi chat, usse bhi bura. ye toh UNCLE hai. Sharma ji ke PAPA isse jawaan dikhte hain.","इकत्तीस?? और शकल ऐसी? बाप रे. चालीस नहीं चैट, उससे भी बुरा. ये तो अंकल है. शर्मा जी के पापा इससे जवान दिखते हैं."],
+      ["ye kaun bola? mera phone kyun bol raha hai? insta live hai kya? gift bhejna padega kya?","ये कौन बोला? मेरा फ़ोन क्यों बोल रहा है? इंस्टा लाइव है क्या? गिफ़्ट भेजना पड़ेगा क्या?"],
+      ["stream hai, unc. teen log dekh rahe hain. do bot, ek meri mummy. mummy wahi hai jo CAPS LOCK mein type kar rahi hai.","स्ट्रीम है, अंक. तीन लोग देख रहे हैं. दो बॉट, एक मेरी मम्मी. मम्मी वही है जो कैप्स लॉक में टाइप कर रही है."],
       ["aaj ki stream viral nahi hui na, toh mummy ring light wapas le legi. toh... advance mein sorry.", "आज की stream viral नहीं हुई ना, तो मम्मी ring light वापस ले लेगी. तो... advance में sorry."],
-      ["ye zameen TILES ki kyun hai? aur main... main dandi kyun ban gaya?", "ये ज़मीन tiles की क्यों है? और मैं... मैं डंडी क्यों बन गया?"],
+      ["ye zameen TILES ki kyun hai? main DANDI kyun ban gaya? ...aur dandi ki KAMAR kaise dukh rahi hai?","ये ज़मीन टाइल्स की क्यों है? मैं डंडी क्यों बन गया? ...और डंडी की कमर कैसे दुख रही है?"],
       ["welcome to my game. paanch world. checkpoint ek bhi nahi. main tips dunga, tu trust karega.", "Welcome to my game. पाँच world. Checkpoint एक भी नहीं. मैं tips दूँगा, तू trust करेगा."],
       ["pichhli baar kisi ne \"trust me\" bola tha na, maine crypto le liya tha. all-time high pe.", "पिछली बार किसी ने trust me बोला था ना, मैंने crypto ले लिया था. All-time high पे."],
-      ["ek hi move mein paisa bhi gaya, aura bhi. iconic. full uncle behaviour.", "एक ही move में पैसा भी गया, aura भी. Iconic. Full uncle behaviour."],
+      ["ek hi move mein paisa bhi gaya, aura bhi. ab aura ki EMI chal rahi hai. full uncle behaviour.","एक ही मूव में पैसा भी गया, ऑरा भी. अब ऑरा की ई-एम-आई चल रही है. फुल अंकल बिहेवियर."],
       ["par tension mat le, ye game fair hai. no cap.", "पर tension मत ले, ये game fair है. No cap."],
       ["no cap? ye no cap kya hota hai? topi ki baat ho rahi hai? mujhe topi pehenni hai kya?", "No cap? ये no cap क्या होता है? टोपी की बात हो रही है? मुझे टोपी पहननी है क्या?"],
       ["hey bhagwan. ye UNCLE!!! 😭😭", "हे भगवान. ये uncle!"],
-      ["no cap matlab jhooth nahi bol raha. JHOOTH. NAHI. topi ka koi scene nahi hai. bhai. BHAI! 2026 chal raha hai.", "No cap मतलब झूठ नहीं बोल रहा. झूठ. नहीं. टोपी का कोई scene नहीं है. भाई. भाई! 2026 चल रहा है."],
+      ["no cap matlab jhooth nahi. JHOOTH. NAHI. topi ka koi scene nahi hai. bhai. BHAI! 2026 chal raha hai. meri MUMMY ko bhi pata hai.","नो कैप मतलब झूठ नहीं. झूठ. नहीं. टोपी का कोई सीन नहीं है. भाई. भाई! दो हज़ार छब्बीस चल रहा है. मेरी मम्मी को भी पता है."],
       ["accha theek hai. jhooth nahi. waise maine 2009 mein saare flash games khatam kar diye the. kisi se bhi pooch lo. matlab, 2009 wale kisi se.", "अच्छा ठीक है. झूठ नहीं. वैसे मैंने 2009 में सारे flash games ख़त्म कर दिए थे. किसी से भी पूछ लो. मतलब, 2009 वाले किसी से."],
-      ["isne phir 2009 bola. chat, clip kar lo. last words lag rahe hain.", "इसने फिर 2009 बोला. चैट, clip कर लो. Last words लग रहे हैं."],
+      ["isne PHIR 2009 bola. chat, clip kar lo. last words lag rahe hain. shraddhanjali wali photo bhi ready rakho.","इसने फिर दो हज़ार नौ बोला. चैट, क्लिप कर लो. लास्ट वर्ड्स लग रहे हैं. श्रद्धांजलि वाली फ़ोटो भी रेडी रखो."],
       ["toh deal ye hai, unc: paanchon world clear kar de, main tujhe jaane dunga. beech mein mara, toh wo world shuru se.", "तो deal ये है, अंक: पाँचों world clear कर दे, मैं तुझे जाने दूँगा. बीच में मरा, तो वो world शुरू से."],
       ["aur haan. wo kone mein number dikh raha hai? wo tera aura hai. 20 se start.", "और हाँ. वो कोने में number दिख रहा है? वो तेरा aura है. बीस से start."],
       ["aura? matlab... vibe ke marks?", "Aura? मतलब... vibe के marks?"],
       ["har death pe ek kat-ta hai. level clear karega toh wapas milega. aur skins aura se aati hain.", "हर death पे एक कटता है. Level clear करेगा तो वापस मिलेगा. और skins aura से आती हैं."],
-      ["aur zero se neeche gaya na, toh shop tujhse baat karna band kar degi.", "और zero से नीचे गया ना, तो shop तुझसे बात करना बंद कर देगी."],
+      ["aur zero se neeche gaya na, toh shop tujhe SEEN pe chhod degi.","और ज़ीरो से नीचे गया ना, तो शॉप तुझे सीन पे छोड़ देगी."],
       ["accha. toh ye CIBIL score hai.", "अच्छा. तो ये सिबिल score है."],
       ["...haan. CIBIL score hi samajh le, unc.", "...हाँ. सिबिल score ही समझ ले, अंक."],
       null,
@@ -427,7 +430,7 @@
   let scene = null, narrGone = false; const GROW_AT = 1.7; // seconds from 'i am the level now' to the screen breaking
   function playScene(id, after) {
     if (window.__tiBot) { after(); return; } // solver bots verify levels, not cutscenes
-    const hiS = lang === 'in' && STORY_HI[id], lines = hiS ? SCENES[id].map((l, k) => (hiS[k] ? { ...l, t: hiS[k][0] } : l)) : SCENES[id];
+    const hiS = lang === 'in' && STORY_HI[id], ukS = lang === 'uk' && STORY_UK[id], lines = hiS ? SCENES[id].map((l, k) => (hiS[k] ? { ...l, t: hiS[k][0] } : l)) : ukS ? SCENES[id].map((l, k) => (ukS[k] ? { ...l, t: ukS[k] } : l)) : SCENES[id];
     scene = { id, lines, i: 0, shown: 0, t: 0, t0: clock, chat: [], cam: id === 'end' ? { x: MAIN_W / 2, y: 360, z: 1 } : { x: W * 0.22, y: 380, z: 1.12 }, after, skip: id === 'intro' || !!store.get('seen_' + id, false), head: id === 'end' ? 3.4 : 0, headV: 0, headTo: id === 'end' ? 3.4 : 0, glitch: 0, crt: 0 };
     state = 'scene'; stateT = 0; input.l = input.r = input.j = false; flipT = darkT = lagT = 0; loadScene(id);
     if (id === 'end') Object.assign(scene, { live: clock - 9, upBase: 3 * 3600 + 1340, dry: true, v0: Math.max(4, Math.round(chatBase * chatBoost)) }); // the stream has been up all night
