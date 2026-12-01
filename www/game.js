@@ -218,13 +218,9 @@
     b3: ['you are doing great. for a tutorial.', '[mock sweet] You are doing great. For a tutorial.', 'bahut badhiya. tutorial ke hisaab se.', '[mock sweet] बहुत बढ़िया. Tutorial के हिसाब से.'],
     b4: ['my words hit harder than your jumps.', 'My words hit harder than your jumps.', 'mere shabd teri jump se zyada lagte hain.', 'मेरे शब्द तेरी jump से ज़्यादा लगते हैं.'],
     b5: ['still here? okay. respect. a tiny bit.', '[grudging] Still here? Okay. Respect. A tiny bit.', 'abhi bhi yahin? theek hai. thodi si izzat.', '[grudging] अभी भी यहीं? ठीक है. थोड़ी सी इज़्ज़त.'],
-    wb1: ['oh. that is a wrecking ball. RUN. to the booth. THE BOOTH.', '[panicking] Oh. That is a wrecking ball. RUN! To the booth! THE BOOTH!', 'arre. ye toh wrecking ball hai. BHAAG. booth mein. BOOTH MEIN.', '[घबराते हुए] अरे. ये तो रेकिंग बॉल है. भाग! बूथ में! बूथ में!'],
-    hy1: ['unc found a 2 AM energy drink. this is his final form.', '[hyped] Unc found a two A.M. energy drink. This is his final form!', 'unc ko raat 2 baje ki energy drink mil gayi. ye iska final form hai.', '[जोश में] अंकल को रात दो बजे की एनर्जी ड्रिंक मिल गई. ये इसका फ़ाइनल फ़ॉर्म है!'],
-    bn1: ['he jumps when you jump. he is very committed to the bit.', '[amused] He jumps when you jump. He is very committed to the bit.', 'tu kooda toh wo bhi kooda. bouncer full commitment mein hai.', '[मज़े से] तू कूदा तो वो भी कूदा. बाउंसर फुल कमिटमेंट में है.'],
-    sw1: ['the saw is coming back. it forgot something. you.', '[nervous laugh] The saw is coming back. It forgot something... You.', 'aari wapas aa rahi hai. kuch bhool gayi thi. tujhe.', '[घबराई हँसी] आरी वापस आ रही है. कुछ भूल गई थी... तुझे.'],
     sg1: ['it said JUMP HERE. you jumped. here. reading pays off.', '[impressed] It said jump here. You jumped. Here. Reading pays off.', 'likha tha JUMP HERE. tu yahin kooda. padhai kaam aayi.', '[हैरानी से] लिखा था जंप हियर. तू यहीं कूदा. पढ़ाई काम आई.'],
     dnp: ['you pressed the DO NOT PRESS button. of course you did. ...it was the door.', '[exasperated] You pressed the do-not-press button. Of course you did... [sighs] It was the door.', 'DO NOT PRESS daba diya. obviously. ...wahi darwaza tha.', '[झुँझलाते हुए] डू नॉट प्रेस दबा दिया. ज़ाहिर है... [आह] वही दरवाज़ा था.'],
-    pl1: ['a banana peel. in 2026. you slipped on a cartoon.', '[wheezing laugh] A banana peel. In twenty twenty-six. You slipped on a cartoon.', 'kele ka chhilka. 2026 mein. tu cartoon pe phisal gaya.', '[हँसते हुए] केले का छिलका. दो हज़ार छब्बीस में. तू कार्टून पे फिसल गया.'],
+    pl1: ['bro got mario karted. by a real banana.', '[wheezing laugh] Bro got Mario Karted. By a real banana.', 'bhai kele pe phisla. poora chat dekh raha tha. khaandaan ki izzat gayi.', '[हँसते हुए] भाई केले पे फिसला. पूरा चैट देख रहा था. ख़ानदान की इज़्ज़त गई.'],
     fin1: ['FINALLY. chat, clip that. CLIP IT.', '[screaming] FINALLY! Chat, clip that! Clip it!', 'FINALLY. chat, clip karo. CLIP KARO.', '[चिल्लाते हुए] फ़ाइनली! चैट, क्लिप करो! क्लिप करो!'],
     fin2: ['after ALL that?? ok. that was actually cold.', '[stunned] After ALL that? ...Okay. That was actually cold.', 'itne attempts ke baad?? theek hai. ye sach mein cold tha.', '[stunned] इतने अटेम्प्ट्स के बाद? ...ठीक है. ये सच में कोल्ड था.'],
     bsp: ['quick word from our sponsor: your knees. they are not doing well.', '[ad-read voice] Quick word from our sponsor: your knees. They are not doing well.', 'ek chhota sa break. sponsor: tere ghutne. haalat kharab hai.', '[ad-read voice] एक छोटा सा break. Sponsor: तेरे घुटने. हालत ख़राब है.'],
@@ -1534,7 +1530,13 @@
   // Painted backdrops (Higgsfield art, 2026-11-25): a far picture per world (tex/paint/sky_wN.webp) and a near rooftop row with a clear
   // sky (row_wN.webp) that repeats as the camera moves. Loaded only when a world needs it; a missing file keeps the drawn scene below.
   const painted = n => { let im = TEX[n]; if (!im && typeof Image !== 'undefined') { im = TEX[n] = new Image(); im.onload = () => { if (/^(sky|row)_w/.test(n)) bgLayer = renderBg(); else if (/^(ground|body|edge)_/.test(n)) tilesDirty = true; else if (n.startsWith('spk_')) spikeSprite = renderSpike(); }; im.src = `tex/paint/${n}.webp`; } return texOk(im) ? im : null; };
-  const PROP_ART = new Set(['prop_pigeon', 'prop_rake', 'prop_football', 'prop_grill', 'prop_sprinkler', 'prop_vent', 'tw_broom', 'tw_drum', 'tw_mower', 'tw_card', 'tw_phone', 'tw_pan', 'tw_cylinder', 'tw_hand', ...[1, 2, 3, 4, 5].flatMap(w => ['spk_w' + w, 'saw_w' + w])]); // spk/saw: each world's own spikes and saw // Higgsfield, 2026-11-28 // filled as the painted props land in tex/paint
+  const PROP_ART = new Set(['w1_wball', 'w2_log', 'w3_ac', 'w4_cooker', 'w5_monitor', 'w1_ladder', 'w2_lamp', 'w3_rack', 'w4_pole', 'w5_ring', 'w1_cball', 'w2_fball', 'w3_chappal', 'w4_belan', 'w5_pad', 'x_peel', 'x_can', 'prop_pigeon', 'prop_rake', 'prop_football', 'prop_grill', 'prop_sprinkler', 'prop_vent', 'tw_broom', 'tw_drum', 'tw_mower', 'tw_card', 'tw_phone', 'tw_pan', 'tw_cylinder', 'tw_hand', ...[1, 2, 3, 4, 5].flatMap(w => ['spk_w' + w, 'saw_w' + w])]); // spk/saw: each world's own spikes and saw // Higgsfield, 2026-11-28 // filled as the painted props land in tex/paint
+  // v2.50: props painted from each world's own backdrop (Higgsfield, the backdrop as style reference), then graded into that world's haze once,
+  // so they sit in the scene: W1 rooftops, W2 park, W3 balconies, W4 market, W5 streamer room
+  const WART = { drop: ['w1_wball', 'w2_log', 'w3_ac', 'w4_cooker', 'w5_monitor'], pole: ['w1_ladder', 'w2_lamp', 'w3_rack', 'w4_pole', 'w5_ring'], pj: ['w1_cball', 'w2_fball', 'w3_chappal', 'w4_belan', 'w5_pad'] };
+  const TINT = {};
+  const worldArt = n => { const im = propArt(n); if (!im || typeof document === 'undefined') return null; const key = n + '|' + themeIdx; if (TINT[key]) return TINT[key]; const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.14; g.fillStyle = theme().haze; g.fillRect(0, 0, c.width, c.height); return (TINT[key] = c); };
+  const wa = kind => worldArt(WART[kind][Math.max(0, Math.min(4, themeIdx))]);
   const propArt = n => { if (!PROP_ART.has(n)) return null; const im = painted(n); return im && im.complete && im.naturalWidth ? im : null; };
   function groundPaint(x) { // a repeating fill for the tile layer, or null: 300 units wide; the picture's edges already meet
     const im = painted('ground_w' + (themeIdx + 1)); if (!im || typeof DOMMatrix === 'undefined') return null;
@@ -2298,7 +2300,7 @@
       cx, cy, tx: Math.floor(cx / T), ty: Math.floor(cy / T), onGround: p.onGround, vx: p.vx, vy: p.vy, inv: inverted, tempo: tempo(), win: winOn(),
       wall: p.onGround ? 0 : wallSide(0), riding: !!p.ride, movers: movers.map(m => ({ x: m.x, y: m.y, w: m.w, dir: Math.sign(m.dx) })),
       blocks: blocks.map(b => ({ x: b.x, w: b.w, top: b.y, st: b.st, kind: b.kind })),
-      hazards: hazards.map(h => ({ type: h.type, x: h.bx, y: h.by, tile: h.x !== undefined ? h.x : h.x0, pop: !!h.pop, rest: h.rest > 0, home: h.pop ? h.x0 * T : 0, lethal: h.lethal === true, id: h.id, down: !!h.down, y0: h.y0, y1: h.y1, live: !!h.live, ex: h.ex, ey: h.ey, fire: h.fire === true, aim: !!h.aim, u: h.u, cards: h.cards, jy: h.jy, ret: !!h.ret, saw: !!h.saw, on: !!h.on, th: h.th, om: h.om })), size: p.w, bubbles: crushers.filter(c => c.text).map(c => ({ x: c.x, w: c.w, wait: c.wait })), bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx })),
+      hazards: hazards.map(h => ({ type: h.type, x: h.bx, y: h.by, tile: h.x !== undefined ? h.x : h.x0, pop: !!h.pop, rest: h.rest > 0, home: h.pop ? h.x0 * T : 0, lethal: h.lethal === true, id: h.id, down: !!h.down, y0: h.y0, y1: h.y1, live: !!h.live, ex: h.ex, ey: h.ey, fire: h.fire === true, aim: !!h.aim, u: h.u, cards: h.cards, jy: h.jy, ret: !!h.ret, saw: !!h.saw, on: !!h.on, th: h.th, om: h.om, pj: !!h.pj, done: !!h.done, stop: h.stop, ready: !!h.ready, gone: !!h.gone })), size: p.w, bubbles: crushers.filter(c => c.text).map(c => ({ x: c.x, w: c.w, wait: c.wait })), bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx })),
     };
   };
 
@@ -2816,29 +2818,47 @@
         if (on && (h.sz = (h.sz || 0) - dt) <= 0) { h.sz = 0.3; at(cx, 13 * T, () => { if (!sample('sizzle', 0.4)) sfx.tick(); }, 600); }
         h.hit = h.heat > (h.max || 0.9) ? 1 : 0; h.cause = 'fire';
       }
-      else if (h.type === 'wreck') { // v2.47 THE WRECKING BALL: cocked back on its chain until you pass tile trig, then it swings for ever through a pivot over the phone booth at tile x. Inside the booth it cannot touch you
-        const px = (h.x + 0.8) * T, py = T, L = h.L * T, R = h.R * T;
-        if (!h.on && state === 'play' && p.x + p.w / 2 > h.trig * T) { h.on = clock; shake = Math.max(shake, 0.5); buzz(60); if (!sample('charge', 0.5)) sfx.whoosh(); comment('wb1', 0.05, true); }
-        const u = h.on ? clock - h.on : 0, th = -h.A * Math.cos(h.w * u); h.th = th; h.om = h.on ? h.A * h.w * Math.sin(h.w * u) : 0;
-        h.px = px; h.py = py; h.bx = px + Math.sin(th) * L; h.by = py + Math.cos(th) * L;
-        const cx = p.x + p.w / 2, booth = cx > h.x * T + 6 && cx < (h.x + 1.6) * T - 6 && p.y > 10.5 * T;
-        h.hit = 0; if (h.on && state === 'play' && !booth && Math.hypot(h.bx - cx, h.by - (p.y + p.h / 2)) < R + 10) { h.hit = 1; h.cause = 'flat'; }
-        if (h.on && Math.abs(th) < 0.15 && !h.wh) { h.wh = 1; at(h.bx, h.by, sfx.whoosh, 900); shake = Math.max(shake, 0.2); } if (Math.abs(th) > 0.4) h.wh = 0;
+      else if (h.type === 'ad') { // v2.50 SKIP AD: an ad on the wall at tile `wall` counts down from 3 once you pass `from`. Then its Skip button drops onto the floor
+        // and runs to the next of `stops` every time you reach it. The last time it is pressed: the ad, and the wall, are gone
+        h.bx = (h.wall + 0.5) * T; h.by = 9 * T; h.si = h.si || 0; h.stop = h.stops[h.si];
+        if (!h.t0 && state === 'play' && p.x + p.w / 2 > h.from * T) { h.t0 = clock; say(lang === 'in' ? 'chhota sa ad break. ads se hi ghar chalta hai, unc.' : lang === 'uk' ? 'quick ad break, innit. ads keep the lights on.' : 'quick ad break. ads keep the lights on, unc.'); }
+        if (h.t0 && !h.ready && clock - h.t0 > 3) { h.ready = clock; h.hop = clock; if (!sample('ding', 0.5)) sfx.pop(); }
+        if (h.ready && !h.gone && state === 'play' && p.onGround && Math.abs(p.x + p.w / 2 - (h.stop + 0.5) * T) < 18 && clock - h.hop > 0.35) {
+          if (h.si < h.stops.length - 1) { h.from2 = h.stop; h.si++; h.stop = h.stops[h.si]; h.hop = clock; if (!sample('boing', 0.5)) sfx.pop(); chatSay(['the skip button RAN 💀', 'skip button said nah', 'it has LEGS??', 'unc is chasing an ad']); }
+          else { h.gone = clock; G.collapse(h.wall, h.wall, 6, 12); sfx.win(); say(['congrats. you skipped an ad. biggest win of your life.', 'you chased an ad for ten seconds. it took your dignity for longer.'][deaths % 2]); }
+        }
+      }
+      else if (h.type === 'chain') { // v2.50 CHAIN REACTION: a tall thing of this world stands on the far side of a gap (base tile). Press the button and something
+        // of this world comes flying, knocks it over the gap into a bridge, drops, and rolls back along it at you
+        h.bx = h.base * T; h.by = 11 * T;
+        if (h.poked && !h.go) { h.go = clock; if (!sample('charge', 0.3)) sfx.whoosh(); }
+        if (h.go && !h.hitT) { h.px = (h.from - 11 * (clock - h.go)) * T; h.py = 10.6 * T + Math.sin((clock - h.go) * 4) * 8; if (h.px <= h.base * T + 14) { h.hitT = clock; sfx.wall(); shake = Math.max(shake, 0.25); } }
+        if (h.hitT) { const u = clamp((clock - h.hitT) / 0.7, 0, 1); h.ang = u * u * Math.PI / 2; if (u >= 1 && !h.down) { h.down = clock; G.set(h.x0, h.x1, 13, '#'); shake = Math.max(shake, 0.45); sfx.collapse(); } }
+        if (h.down && !h.ret && clock - h.down > 0.4) { h.ret = 1; hazards.push(makeHazard({ type: 'roll', pj: 1, r: 18, x0: h.base + 0.5, x1: h.x0 - 9, y: 13, speed: 5.5, gap: 99 })); }
+      }
+      else if (h.type === 'slam') { // v2.50 THE DROP: pass tile trig and something enormous from this world comes down on tiles x0..x1, far too wide to outrun.
+        // The same moment the floor cracks open at hx (two tiles wide, two deep): get in the hole. It slams, sits, and lifts away
+        if (!h.on && state === 'play' && p.x + p.w / 2 > h.trig * T) { h.on = clock; G.collapse(h.hx, h.hx + 1, 13, 14); if (!sample('charge', 0.5)) sfx.whoosh(); }
+        const e = h.on ? clock - h.on : -1; h.e = e; h.hit = 0; h.bx = (h.x0 + h.x1 + 1) / 2 * T; h.by = 12 * T;
+        if (e >= 0.78 && !h.landed) { h.landed = 1; shake = Math.max(shake, 1.1); buzz(120); sfx.boom(); if (sfx.slam) sfx.slam(); for (let q = h.x0; q <= h.x1; q += 2) burst(q * T, 13 * T, 4, ['#8a7a6a', '#5a5048']); }
+        if (e >= 0.74 && e < 1.7 && state === 'play') { const cx = p.x + p.w / 2; if (cx > h.x0 * T && cx < (h.x1 + 1) * T && p.y + p.h < 13 * T + 8) { h.hit = 1; h.cause = 'flat'; } }
+        if (e > 1.7 && !h.said) { h.said = 1; if (state === 'play' && p.y > 13 * T) say(['hiding in a hole. finally, a place that matches your career.', 'look at him. lying in a ditch. like his savings.', 'unc found his natural habitat. a hole.'][(h.x0 + deaths) % 3]); }
+        if (e > 2.6) h.done = 1;
       }
       else if (h.type === 'peel') { // v2.47 a banana peel on the floor at tile x: step on it and you skid the way you were going (fast, half a second, you can still jump)
         h.bx = (h.x + 0.5) * T; h.by = 13 * T - 6;
         if (!h.got && state === 'play' && p.onGround && Math.abs(p.x + p.w / 2 - h.bx) < 14 && p.y + p.h > 13 * T - 8) { h.got = clock; h.dir = p.face || 1; dizzyT = 1.1; if (!sample('scratch', 0.5)) sfx.whoosh(); comment('pl1', 0.05, true); }
         if (h.got && clock - h.got < 0.55 && state === 'play') { moveX(h.dir * 620 * dt); p.sx = 1.25; p.sy = 0.8; }
       }
-      else if (h.type === 'can') { // v2.47 the 2 AM energy drink on the floor at tile x: walk over it and he chugs it. HYPER for 2.4 s: faster, higher, legs everywhere
+      else if (h.type === 'can') { // v2.47 the 2 AM energy drink on the floor at tile x: walk over it and he chugs it. HYPER for 3.4 s: faster, higher, legs everywhere
         h.bx = (h.x + 0.5) * T; h.by = 13 * T - 20;
-        if (!h.got && state === 'play' && Math.abs(p.x + p.w / 2 - h.bx) < 16 && p.y + p.h > 13 * T - 44) { h.got = clock; hyperT = 2.4; runMult = 1.45; jumpMult = 1.16; burst(h.bx, h.by, 14, ['#b8ff2e', '#1a1a1a', '#ffffff']); sfx.flip(); floatText('⚡ HYPER', '#b8ff2e'); comment('hy1', 0.05, true); }
+        if (!h.got && state === 'play' && Math.abs(p.x + p.w / 2 - h.bx) < 16 && p.y + p.h > 13 * T - 44) { h.got = clock; hyperT = 3.4; runMult = 1.45; jumpMult = 1.16; burst(h.bx, h.by, 14, ['#b8ff2e', '#1a1a1a', '#ffffff']); sfx.flip(); floatText('⚡ HYPER', '#b8ff2e'); say(lang === 'in' ? '⚡ raat 2 baje ki energy drink. unc ka final form.' : '⚡ 2 AM energy drink. unc has entered his final form.'); narr.restoreAt = clock + 2.5; } // a power-up: typed, never voiced
       }
       else if (h.type === 'bouncer') { // a bouncer behind a velvet rope at tile x, 2.4 tiles tall: walk into him and he shoves you back down the street.
         // v2.47: he copies your jumps. Jump in front of him and he jumps too, so over his head is closed. Bait him: hop, then run under him while he is up
         h.bx = (h.x + 0.6) * T; h.k = h.k || 0; h.jy = h.jy || 0; h.jv = h.jv || 0; const x0 = h.x * T, x1 = (h.x + 1.2) * T, bot = 13 * T - h.jy, top = bot - 2.4 * T; h.by = bot - 1.2 * T;
         if (!h.jy && !h.jt && state === 'play' && p.vy * grav < -400 && p.x + p.w < x0 + 6 && p.x + p.w > x0 - 5 * T && !TIE('rizz')) h.jt = clock + 0.12; // you jumped in front of him: he comes with you
-        if (h.jt && clock >= h.jt) { h.jt = 0; h.jv = 640; h.jumps = (h.jumps || 0) + 1; at(h.bx, bot, sfx.whoosh, 700); if (h.jumps === 1) comment('bn1', 0.05, true); }
+        if (h.jt && clock >= h.jt) { h.jt = 0; h.jv = 640; h.jumps = (h.jumps || 0) + 1; at(h.bx, bot, sfx.whoosh, 700); }
         if (h.jv || h.jy > 0) { h.jy += h.jv * dt; h.jv -= 1450 * dt; if (h.jy <= 0) { h.jy = 0; h.jv = 0; shake = Math.max(shake, 0.25); at(h.bx, 13 * T, () => { if (!sample('bonk', 0.3)) sfx.boom(); }, 800); } }
         if (TIE('rizz')) { if (p.x + p.w > x0 - 2 * T && p.x < x1) { h.open = 1; tieSay('rizz', "he's on the list. of course he's on the list.", 'BOUNCER LET RIZZ IN 😭😭'); } } // Rizz: the rope comes down
         else if (!(h.k > 0) && state === 'play' && p.x + p.w > x0 + 4 && p.x < x1 - 4 && p.y + p.h > top + 6 && p.y < bot - 4) { h.k = 0.4; h.shove = clock; dizzyT = 1.4; p.vy = -240; p.onGround = false; shake = Math.max(shake, 0.3); at(h.bx, h.by, () => { if (!sample('bonk', 0.45)) sfx.boom(); }, 900); say(['not on the list.', 'dress code, unc.', 'members only. you are not a member.', 'he said no. respect it.'][(h.n = (h.n || 0) + 1) % 4]); }
@@ -2851,7 +2871,7 @@
           if (!h.c1 && h.sx <= (h.x1 + 0.7) * T) { h.c1 = clock; sfx.shink && sfx.shink(); }
           if (!h.c2 && h.sx <= (h.x0 + 0.3) * T) { h.c2 = clock; sfx.shink && sfx.shink(); }
           if (h.c2 && !h.down && clock - h.c2 > 0.35) { h.down = clock; G.set(h.x0, h.x1, 13, '#'); shake = Math.max(shake, 0.3); sfx.collapse(); }
-          if (h.back && h.down && !h.ret && clock - h.down > 0.5) { h.ret = 1; hazards.push(makeHazard({ type: 'roll', saw: 1, r: 20, x0: h.from, x1: h.x0 - 9, y: 13, speed: 5.5, gap: 99 })); comment('sw1', 0.05, true); } } // it hits the wall and comes back along your new bridge
+          if (h.back && h.down && !h.ret && clock - h.down > 0.5) { h.ret = 1; hazards.push(makeHazard({ type: 'roll', saw: 1, r: 20, x0: h.from, x1: h.x0 - 9, y: 13, speed: 5.5, gap: 99 })); } } // it hits the wall and comes back along your new bridge
       }
       else if (h.type === 'sign') { h.bx = (h.x + 0.5) * T; h.by = 12 * T; if (TIE('ghost') && Math.abs(p.x - h.bx) < 7 * T) tieSay('ghost', 'you can see the sign is lying. that is so unfair. to me.', 'ghost sees the lies 👻'); } // a sign on a post; it falls with the floor it stands on
       else if (h.type === 'dish') { h.bx = (h.x + 0.5) * T; h.by = h.y * T; const b = hazards.find(q => q.id === h.beam); const aim = b && (b.woke || !b.wake) ? 1 : 0; h.aim = (h.aim || 0) + (aim - (h.aim || 0)) * Math.min(1, dt * 5); if (b && b.pre && !h.charged) { h.charged = 1; at(h.bx, h.by, () => { if (!sample('charge', 0.3)) sfx.tick(); }, 900); } if (b && b.live) h.charged = 0; }
@@ -4744,34 +4764,39 @@
         if (lie) { ctx.globalAlpha = 1; ctx.rotate(-0.25); rr(ctx, -30, -98, 60, 26, 5); ctx.strokeStyle = '#ff2e4d'; ctx.lineWidth = 3.5; ctx.stroke(); ctx.font = `900 18px ${FONT}`; ctx.fillStyle = '#ff2e4d'; ctx.fillText('LIE', 0, -84); }
         ctx.restore(); continue;
       }
-      if (h.type === 'wreck') { // the chain from its pivot, the ball, then the phone booth in front of the ball (the hero is drawn after: he is inside)
-        const R = h.R * T; ctx.strokeStyle = '#25262c'; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(h.px, h.py - 260); ctx.lineTo(h.px, h.py); ctx.lineTo(h.bx, h.by); ctx.stroke();
-        ctx.strokeStyle = '#7c808b'; ctx.lineWidth = 3; ctx.setLineDash([9, 7]); ctx.beginPath(); ctx.moveTo(h.px, h.py); ctx.lineTo(h.bx, h.by); ctx.stroke(); ctx.setLineDash([]);
-        { ctx.save(); ctx.translate(h.bx, h.by); ctx.rotate(-h.th); // the ball: flat iron, a highlight, rivets, the eye the chain goes through
-          ctx.beginPath(); ctx.arc(0, -R - 6, 9, 0, Math.PI * 2); ctx.lineWidth = 6; ctx.strokeStyle = OL; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#7c808b'; ctx.stroke();
-          rr(ctx, -14, -R - 4, 28, 10, 3); paint(ctx, '#4a4d56', 3);
-          ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); paint(ctx, '#33363e', 4);
-          ctx.fillStyle = 'rgba(255,255,255,0.13)'; ctx.beginPath(); ctx.arc(-R * 0.25, -R * 0.3, R * 0.55, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, R * 0.72, 0.4, 1.4); ctx.stroke();
-          ctx.fillStyle = '#5a5e68'; for (let q = 0; q < 6; q++) { const a = q / 6 * Math.PI * 2; ctx.beginPath(); ctx.arc(Math.cos(a) * R * 0.86, Math.sin(a) * R * 0.86, 3, 0, Math.PI * 2); ctx.fill(); }
-          ctx.restore(); }
-        const bw = 1.6 * T + 10, bh = 3.6 * T, bx = h.x * T - 5, by = 13 * T - bh; // the phone booth: red, flat, a glass grid you can see him through
-        rr(ctx, bx, by + 10, bw, bh - 10, 4); paint(ctx, '#d42a33', 3);
-        rr(ctx, bx - 4, by, bw + 8, 16, 6); paint(ctx, '#b81f2a', 3);
-        rr(ctx, bx + 10, by + 4, bw - 20, 8, 2); ctx.fillStyle = '#f4f1ea'; ctx.fill(); ctx.font = `900 8px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#b81f2a'; ctx.fillText('PHONE', bx + bw / 2, by + 8.5);
-        for (let r2 = 0; r2 < 4; r2++) for (let c2 = 0; c2 < 2; c2++) { rr(ctx, bx + 9 + c2 * (bw - 18) / 2 + 2, by + 26 + r2 * 22, (bw - 18) / 2 - 4, 17, 2); ctx.fillStyle = 'rgba(160,215,255,0.28)'; ctx.fill(); ctx.strokeStyle = 'rgba(21,22,28,0.45)'; ctx.lineWidth = 1.5; ctx.stroke(); }
-        rr(ctx, bx + 6, 13 * T - 22, bw - 12, 18, 2); ctx.fillStyle = '#a81b26'; ctx.fill();
-        ctx.font = `900 13px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; rr(ctx, bx + bw / 2 - 46, 13 * T - bh - 30, 92, 22, 11); ctx.fillStyle = 'rgba(10,12,22,0.85)'; ctx.fill(); ctx.fillStyle = '#7dff5a'; ctx.fillText('SAFE SPACE', bx + bw / 2, 13 * T - bh - 18.5);
+      if (h.type === 'ad') { // the ad: a phone-ad card over the wall, counting down; then its Skip button, on little legs, on the floor
+        if (h.gone && clock - h.gone > 0.4) continue; const x = h.bx, top = 6 * T - 8, w = 3.4 * T, hh = 7 * T + 8, fade = h.gone ? 1 - (clock - h.gone) / 0.4 : 1;
+        ctx.save(); ctx.globalAlpha *= fade; rr(ctx, x - w / 2, top, w, hh, 12); ctx.fillStyle = '#f4f1ea'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OL; ctx.stroke();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; rr(ctx, x - w / 2 + 8, top + 8, 34, 18, 4); ctx.fillStyle = YEL; ctx.fill(); ctx.font = `900 11px ${FONT}`; ctx.fillStyle = OL; ctx.fillText('AD', x - w / 2 + 25, top + 17.5);
+        ctx.font = `400 30px ${DISPLAY}`; ctx.fillStyle = '#e0312f'; ctx.fillText('BACK PAIN?', x, top + 56); ctx.font = `700 13px ${FONT}`; ctx.fillStyle = '#2b2a33'; ctx.fillText('doctors HATE this unc', x, top + 80);
+        { const can = worldArt('x_can'); if (can) ctx.drawImage(can, x - 18, top + 96, 36, 36 * can.height / can.width); }
+        ctx.font = `800 12px ${FONT}`; ctx.fillStyle = '#2b2a33'; ctx.fillText('UNC-BE-GONE™', x, top + 196, w - 16); ctx.font = `700 11px ${FONT}`; ctx.fillText('3 payments of your aura', x, top + 214, w - 16);
+        rr(ctx, x - w / 2 + 10, top + hh - 34, w - 20, 24, 12); ctx.fillStyle = 'rgba(20,22,28,0.85)'; ctx.fill(); ctx.font = `800 12px ${FONT}`; ctx.fillStyle = '#fff';
+        ctx.fillText(!h.t0 ? 'Ad · 3' : !h.ready ? `Ad · ${Math.max(1, 3 - Math.floor(clock - h.t0))}` : 'Skip Ad ▶|  (it fell off)', x, top + hh - 21.5); ctx.restore();
+        if (h.ready && !h.gone) { const u = clamp((clock - h.hop) / 0.35, 0, 1), fx = ((h.from2 !== undefined ? h.from2 : h.wall) + 0.5) * T, sx = lerp(fx, (h.stop + 0.5) * T, u), sy = 13 * T - 16 - Math.sin(u * Math.PI) * 46, run = u < 1;
+          ctx.strokeStyle = OL; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); for (const d of [-9, 9]) { const k = run ? Math.sin(clock * 30 + d) * 5 : 0; ctx.moveTo(sx + d, sy + 8); ctx.lineTo(sx + d + k, sy + 16); } ctx.stroke(); // legs
+          rr(ctx, sx - 30, sy - 11, 60, 22, 11); ctx.fillStyle = 'rgba(20,22,28,0.9)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#f4f1ea'; ctx.stroke(); ctx.font = `800 12px ${FONT}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Skip ▶|', sx, sy + 1); }
         continue;
       }
-      if (h.type === 'peel') { const u = h.got ? Math.min(1, (clock - h.got) / 0.7) : 0, x = h.bx + (h.dir || 1) * u * 60, y = 13 * T - 2 - Math.sin(u * Math.PI) * 50; if (u < 1) { ctx.save(); ctx.translate(x, y); ctx.rotate(u * 9); // a flat banana peel: three floppy flaps and a stub, spotted
-          for (const [a, l] of [[-2.5, 17], [-0.6, 17], [-1.57, 11]]) { ctx.save(); ctx.rotate(a + Math.PI / 2); ctx.beginPath(); ctx.ellipse(0, -l / 2, 5, l / 2 + 2, 0, 0, Math.PI * 2); paint(ctx, '#ffd84a', 2.5); ctx.restore(); }
-          ctx.beginPath(); ctx.ellipse(0, -3, 8, 5, 0, 0, Math.PI * 2); paint(ctx, '#f2c400', 2.5); rr(ctx, -2, -12, 4, 6, 1.5); paint(ctx, '#7a5a2a', 2); ctx.fillStyle = '#8a6a2a'; ctx.fillRect(-12, -4, 2.5, 2.5); ctx.fillRect(9, -6, 2.5, 2.5);
-          ctx.restore(); } continue; } // it flies off when you step on it
-      if (h.type === 'can') { if (h.got) continue; const b = Math.sin(clock * 3) * 2, x = h.bx, y = 13 * T - 3 + b; // a flat energy can: black, a green bolt, a silver lid
-        rr(ctx, x - 9, y - 32, 18, 32, 4); paint(ctx, '#1d1f24', 2.5); rr(ctx, x - 7, y - 35, 14, 5, 2); paint(ctx, '#c9ced6', 2);
-        ctx.fillStyle = '#b8ff2e'; ctx.beginPath(); ctx.moveTo(x + 2, y - 28); ctx.lineTo(x - 5, y - 14); ctx.lineTo(x, y - 14); ctx.lineTo(x - 3, y - 4); ctx.lineTo(x + 5, y - 18); ctx.lineTo(x, y - 18); ctx.closePath(); ctx.fill();
-        continue; }
+      if (h.type === 'chain') { // the tall thing (it falls over the gap), and what comes flying at it
+        const im = wa('pole'), H = (h.base - h.x0 + 0.4) * T, a = h.ang || 0;
+        if (im) { const w = Math.min(H * im.width / im.height, 1.6 * T); ctx.save(); ctx.translate(h.base * T, 13 * T - Math.sin(a) * Math.min(w, 34) / 2); ctx.rotate(-a); ctx.drawImage(im, -w / 2, -H, w, H); ctx.restore(); }
+        else { ctx.save(); ctx.translate(h.base * T, 13 * T); ctx.rotate(-a); rr(ctx, -6, -H, 12, H, 4); paint(ctx, '#8b6a43', 3); ctx.restore(); }
+        if (h.go && (!h.hitT || clock - h.hitT < 0.45)) { const pj = wa('pj'), u = h.hitT ? clamp((clock - h.hitT) / 0.45, 0, 1) : 0, x = h.hitT ? h.base * T + 18 + u * 14 : h.px, y = h.hitT ? lerp(h.py, 12.5 * T, u * u) : h.py;
+          ctx.save(); ctx.translate(x, y); ctx.rotate(-clock * 12); if (pj) { const d = 36, dh = d * pj.height / pj.width; ctx.drawImage(pj, -d / 2, -dh / 2, d, dh); } else { ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); paint(ctx, '#c0392b', 3); } ctx.restore(); }
+        continue;
+      }
+      if (h.type === 'slam') { // first its shadow, growing; then the thing itself, painted for this world, slamming down and lifting away
+        if (!h.on || h.e > 2.6) continue; const e = h.e, x0 = h.x0 * T, x1 = (h.x1 + 1) * T, w = x1 - x0, cx = (x0 + x1) / 2, sh = clamp(e / 0.7, 0, 1) * (e > 1.7 ? clamp(1 - (e - 1.7) / 0.6, 0, 1) : 1);
+        ctx.fillStyle = `rgba(0,0,0,${0.5 * sh})`; ctx.beginPath(); ctx.ellipse(cx, 13 * T + 2, w / 2 * (0.35 + 0.65 * clamp(e / 0.7, 0, 1)), 12, 0, 0, Math.PI * 2); ctx.fill();
+        const im = wa('drop'); if (!im) continue;
+        const ih = w * im.height / im.width, fall = e < 0.6 ? 0 : clamp((e - 0.6) / 0.18, 0, 1), up = e > 1.7 ? clamp((e - 1.7) / 0.9, 0, 1) : 0;
+        const bottom = lerp(-ih - 300, 13 * T + 4, fall * fall) - up * up * (ih + 900) + (e > 0.78 && e < 0.9 ? Math.sin((e - 0.78) * 60) * 4 : 0);
+        ctx.drawImage(im, x0, bottom - ih, w, ih);
+        continue;
+      }
+      if (h.type === 'peel') { const u = h.got ? Math.min(1, (clock - h.got) / 0.7) : 0, x = h.bx + (h.dir || 1) * u * 60, y = 13 * T - 2 - Math.sin(u * Math.PI) * 50; if (u < 1) { const im = worldArt('x_peel'); ctx.save(); ctx.translate(x, y); ctx.rotate(u * 9); if (im) ctx.drawImage(im, -24, -20, 48, 24); else { ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.ellipse(0, -6, 18, 6, 0, 0, Math.PI * 2); ctx.fill(); } ctx.restore(); } continue; } // a real banana peel; it flies off when you step on it
+      if (h.type === 'can') { if (h.got) continue; const b = Math.sin(clock * 3) * 2, im = worldArt('x_can'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25; ctx.drawImage(popGlow('#b8ff2e'), h.bx - 26, 13 * T - 52, 52, 52); ctx.restore(); if (im) ctx.drawImage(im, h.bx - 8, 13 * T - 42 + b, 16, 41); else { rr(ctx, h.bx - 8, 13 * T - 32 + b, 16, 32, 4); paint(ctx, '#1d1f24', 2.5); } continue; } // a power-up: it glows
       if (h.type === 'bouncer') { // a big man in a black suit and sunglasses, arms crossed, behind a velvet rope on two brass posts
         const x = h.bx, y = 13 * T, sh = h.shove && clock - h.shove < 0.25 ? Math.sin((clock - h.shove) * 40) * 4 : 0;
         for (const px of [x - 34, x - 4]) { rr(ctx, px - 3, y - 30, 6, 30, 2); paint(ctx, '#d4a73a', 2); ctx.beginPath(); ctx.arc(px, y - 31, 5, 0, Math.PI * 2); paint(ctx, '#e8c25a', 2); }
@@ -4980,6 +5005,7 @@
         ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); paint(ctx, '#06141c', 0); ctx.save(); ctx.clip();
         for (let q = 0; q < 2; q++) { ctx.strokeStyle = q ? '#f4f1ea' : '#3ef2ff'; ctx.lineWidth = 2.6 - q; ctx.beginPath(); for (let t = 0; t <= 1.001; t += 0.08) { const r = 15 * (1 - t), an = clock * 3.4 + q * Math.PI + t * 5; ctx.lineTo(Math.cos(an) * r, Math.sin(an) * r); } ctx.stroke(); }
         ctx.restore(); ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.lineWidth = 7; ctx.strokeStyle = OL; ctx.stroke(); ctx.lineWidth = 3.4; ctx.strokeStyle = '#3ef2ff'; ctx.stroke(); ctx.restore();
+      } else if (h.type === 'roll' && h.pj) { if (h.bx > -900) { const im = wa('pj'); ctx.save(); ctx.translate(h.bx, h.by); ctx.rotate(-h.bx / h.r); if (im) { const d = 2 * h.r + 6, dh = d * im.height / im.width; ctx.drawImage(im, -d / 2, -dh / 2, d, dh); } else { ctx.beginPath(); ctx.arc(0, 0, h.r, 0, Math.PI * 2); paint(ctx, '#c0392b', 3); } ctx.restore(); } // it rolls back at you
       } else if (h.type === 'roll' && h.saw) { if (h.bx > -900) { ctx.save(); ctx.translate(h.bx, h.by); ctx.rotate(-clock * 16); if (texOk(TEX.saw)) ctx.drawImage(TEX.saw, -h.r - 7, -h.r - 7, 2 * h.r + 14, 2 * h.r + 14); else ctx.drawImage(sawSprite, -h.r - 6, -h.r - 6, 2 * h.r + 12, 2 * h.r + 12); ctx.restore(); }
       } else if (h.type === 'roll' && h.skin && propArt(h.skin === 'football' ? 'prop_football' : 'tw_' + h.skin)) { // a tower's roller dressed as its world's thing: a drum, a football, a phone, a gas cylinder, a skull
         const im = propArt(h.skin === 'football' ? 'prop_football' : 'tw_' + h.skin), r = h.r + 3; ctx.save(); ctx.translate(h.bx, h.by); ctx.rotate(h.bx / Math.max(8, h.r)); ctx.drawImage(im, -r, -r, r * 2, r * 2); ctx.restore();
