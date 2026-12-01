@@ -453,7 +453,8 @@
     lag(x, k, id) {
       const g = id('g');
       return { w: 15, lethal: 0, map: m => { m.pit(x + 5, x + 8); m.fill(x + 8, x + 8, 13, 13, '#'); }, hazards: [{ type: 'glitch', id: g, x0: x + 8, x1: x + 11, y0: 10, y1: 12 }],
-        tick: (s, v, G) => { if (!s.l && v.onGround && v.cx > (x + 8) * T && v.cx < (x + 12) * T && v.cy < 13 * T) { s.l = 1; G.lag(0.35); G.later(0.36, () => { G.warp(x + 2, 12); G.set(x + 8, x + 8, 13, '.'); G.remove(g); G.say('lag. not my fault. the floor is your fault though.'); }); } },
+        tick: (s, v, G) => { if (!s.l && G.skin === 'ohio' && v.onGround && v.cx > (x + 8) * T && v.cx < (x + 12) * T && v.cy < 13 * T) { s.l = 1; G.tie('ohio', 'lag spike? on OHIO? he IS the lag spike. go.', 'you cant lag ohio 💀'); return; } // Ohio: already lagging
+          if (!s.l && v.onGround && v.cx > (x + 8) * T && v.cx < (x + 12) * T && v.cy < 13 * T) { s.l = 1; G.lag(0.35); G.later(0.36, () => { G.warp(x + 2, 12); G.set(x + 8, x + 8, 13, '.'); G.remove(g); G.say('lag. not my fault. the floor is your fault though.'); }); } },
         bot: (v, i) => J(v, i, x + 3.6, x + 4.4) };
     },
     // ===== last-moment trolls (2026-11-29): a split second the first time, learnable after. The bots prove each one =====
