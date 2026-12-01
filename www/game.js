@@ -1534,7 +1534,7 @@
   // Painted backdrops (Higgsfield art, 2026-11-25): a far picture per world (tex/paint/sky_wN.webp) and a near rooftop row with a clear
   // sky (row_wN.webp) that repeats as the camera moves. Loaded only when a world needs it; a missing file keeps the drawn scene below.
   const painted = n => { let im = TEX[n]; if (!im && typeof Image !== 'undefined') { im = TEX[n] = new Image(); im.onload = () => { if (/^(sky|row)_w/.test(n)) bgLayer = renderBg(); else if (/^(ground|body|edge)_/.test(n)) tilesDirty = true; else if (n.startsWith('spk_')) spikeSprite = renderSpike(); }; im.src = `tex/paint/${n}.webp`; } return texOk(im) ? im : null; };
-  const PROP_ART = new Set(['prop_plank2', 'prop_button2', 'prop_bouncer2', 'prop_sign2', 'prop_wreck', 'prop_booth', 'prop_can', 'prop_peel', 'prop_pigeon', 'prop_rake', 'prop_football', 'prop_grill', 'prop_sprinkler', 'prop_vent', 'tw_broom', 'tw_drum', 'tw_mower', 'tw_card', 'tw_phone', 'tw_pan', 'tw_cylinder', 'tw_hand', ...[1, 2, 3, 4, 5].flatMap(w => ['spk_w' + w, 'saw_w' + w])]); // spk/saw: each world's own spikes and saw // Higgsfield, 2026-11-28 // filled as the painted props land in tex/paint
+  const PROP_ART = new Set(['prop_plank2', 'prop_bouncer2', 'prop_sign2', 'prop_wreck', 'prop_booth', 'prop_can', 'prop_peel', 'prop_pigeon', 'prop_rake', 'prop_football', 'prop_grill', 'prop_sprinkler', 'prop_vent', 'tw_broom', 'tw_drum', 'tw_mower', 'tw_card', 'tw_phone', 'tw_pan', 'tw_cylinder', 'tw_hand', ...[1, 2, 3, 4, 5].flatMap(w => ['spk_w' + w, 'saw_w' + w])]); // spk/saw: each world's own spikes and saw // Higgsfield, 2026-11-28 // filled as the painted props land in tex/paint
   const propArt = n => { if (!PROP_ART.has(n)) return null; const im = painted(n); return im && im.complete && im.naturalWidth ? im : null; };
   function groundPaint(x) { // a repeating fill for the tile layer, or null: 300 units wide; the picture's edges already meet
     const im = painted('ground_w' + (themeIdx + 1)); if (!im || typeof DOMMatrix === 'undefined') return null;
@@ -4954,7 +4954,6 @@
         const t = clock - h.down, up = h.down ? 3.5 * (1 - 0.5 * Math.exp(-t * 14) * Math.cos(t * 34)) : 10, x = h.bx, y = h.y * T;
         if (h.big && !h.down) { ctx.font = `900 13px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(h.big).width + 22, b = Math.sin(clock * 5) * 2; rr(ctx, x - w / 2, y - 66 + b, w, 24, 12); ctx.fillStyle = '#ff2e4d'; ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(h.big, x, y - 53.5 + b); ctx.beginPath(); ctx.moveTo(x - 6, y - 42 + b); ctx.lineTo(x + 6, y - 42 + b); ctx.lineTo(x, y - 34 + b); ctx.fillStyle = '#ff2e4d'; ctx.fill(); }
         if (h.lie && !h.down && PK().ghost) ghostTag(x, y - 44, 'TRAP', '#ff7a95');
-        { const im = propArt('prop_button2'); if (im) { const sq = h.down ? 0.55 + 0.1 * Math.exp(-t * 10) : 1; ctx.drawImage(im, x - 21, y + 2 - 39 * sq, 42, 39 * sq); continue; } } // painted (Higgsfield)
         rr(ctx, x - 12, y - 4 - up, 24, up + 3, 4); paint(ctx, h.down ? '#b89400' : YEL, 2.5);
         if (!h.down) { ctx.fillStyle = 'rgba(255,255,255,0.6)'; rr(ctx, x - 8, y - 11.5, 16, 2.5, 1.2); ctx.fill(); }
         rr(ctx, x - 17, y - 5, 34, 6, 2.5); paint(ctx, IRON, 2.5);
