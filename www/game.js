@@ -1534,7 +1534,7 @@
   // Painted backdrops (Higgsfield art, 2026-11-25): a far picture per world (tex/paint/sky_wN.webp) and a near rooftop row with a clear
   // sky (row_wN.webp) that repeats as the camera moves. Loaded only when a world needs it; a missing file keeps the drawn scene below.
   const painted = n => { let im = TEX[n]; if (!im && typeof Image !== 'undefined') { im = TEX[n] = new Image(); im.onload = () => { if (/^(sky|row)_w/.test(n)) bgLayer = renderBg(); else if (/^(ground|body|edge)_/.test(n)) tilesDirty = true; else if (n.startsWith('spk_')) spikeSprite = renderSpike(); }; im.src = `tex/paint/${n}.webp`; } return texOk(im) ? im : null; };
-  const PROP_ART = new Set(['prop_plank2', 'prop_bouncer2', 'prop_sign2', 'prop_wreck', 'prop_booth', 'prop_can', 'prop_peel', 'prop_pigeon', 'prop_rake', 'prop_football', 'prop_grill', 'prop_sprinkler', 'prop_vent', 'tw_broom', 'tw_drum', 'tw_mower', 'tw_card', 'tw_phone', 'tw_pan', 'tw_cylinder', 'tw_hand', ...[1, 2, 3, 4, 5].flatMap(w => ['spk_w' + w, 'saw_w' + w])]); // spk/saw: each world's own spikes and saw // Higgsfield, 2026-11-28 // filled as the painted props land in tex/paint
+  const PROP_ART = new Set(['prop_pigeon', 'prop_rake', 'prop_football', 'prop_grill', 'prop_sprinkler', 'prop_vent', 'tw_broom', 'tw_drum', 'tw_mower', 'tw_card', 'tw_phone', 'tw_pan', 'tw_cylinder', 'tw_hand', ...[1, 2, 3, 4, 5].flatMap(w => ['spk_w' + w, 'saw_w' + w])]); // spk/saw: each world's own spikes and saw // Higgsfield, 2026-11-28 // filled as the painted props land in tex/paint
   const propArt = n => { if (!PROP_ART.has(n)) return null; const im = painted(n); return im && im.complete && im.naturalWidth ? im : null; };
   function groundPaint(x) { // a repeating fill for the tile layer, or null: 300 units wide; the picture's edges already meet
     const im = painted('ground_w' + (themeIdx + 1)); if (!im || typeof DOMMatrix === 'undefined') return null;
@@ -4747,19 +4747,36 @@
       if (h.type === 'wreck') { // the chain from its pivot, the ball, then the phone booth in front of the ball (the hero is drawn after: he is inside)
         const R = h.R * T; ctx.strokeStyle = '#25262c'; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(h.px, h.py - 260); ctx.lineTo(h.px, h.py); ctx.lineTo(h.bx, h.by); ctx.stroke();
         ctx.strokeStyle = '#7c808b'; ctx.lineWidth = 3; ctx.setLineDash([9, 7]); ctx.beginPath(); ctx.moveTo(h.px, h.py); ctx.lineTo(h.bx, h.by); ctx.stroke(); ctx.setLineDash([]);
-        const im = propArt('prop_wreck'); if (im) { const s2 = 2 * R / 300; ctx.save(); ctx.translate(h.bx, h.by); ctx.rotate(-h.th); ctx.drawImage(im, -150 * s2, -298 * s2, 300 * s2, 448 * s2); ctx.restore(); } else { ctx.beginPath(); ctx.arc(h.bx, h.by, R, 0, Math.PI * 2); paint(ctx, '#2a2a30', 4); }
-        const bm = propArt('prop_booth'), bw = 1.6 * T + 10, bh = bm ? bw * 370 / 150 : 3.4 * T, bx = h.x * T - 5; if (bm) ctx.drawImage(bm, bx, 13 * T - bh, bw, bh); else { rr(ctx, bx, 13 * T - bh, bw, bh, 6); paint(ctx, '#c0182a', 3); }
+        { ctx.save(); ctx.translate(h.bx, h.by); ctx.rotate(-h.th); // the ball: flat iron, a highlight, rivets, the eye the chain goes through
+          ctx.beginPath(); ctx.arc(0, -R - 6, 9, 0, Math.PI * 2); ctx.lineWidth = 6; ctx.strokeStyle = OL; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#7c808b'; ctx.stroke();
+          rr(ctx, -14, -R - 4, 28, 10, 3); paint(ctx, '#4a4d56', 3);
+          ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); paint(ctx, '#33363e', 4);
+          ctx.fillStyle = 'rgba(255,255,255,0.13)'; ctx.beginPath(); ctx.arc(-R * 0.25, -R * 0.3, R * 0.55, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, R * 0.72, 0.4, 1.4); ctx.stroke();
+          ctx.fillStyle = '#5a5e68'; for (let q = 0; q < 6; q++) { const a = q / 6 * Math.PI * 2; ctx.beginPath(); ctx.arc(Math.cos(a) * R * 0.86, Math.sin(a) * R * 0.86, 3, 0, Math.PI * 2); ctx.fill(); }
+          ctx.restore(); }
+        const bw = 1.6 * T + 10, bh = 3.6 * T, bx = h.x * T - 5, by = 13 * T - bh; // the phone booth: red, flat, a glass grid you can see him through
+        rr(ctx, bx, by + 10, bw, bh - 10, 4); paint(ctx, '#d42a33', 3);
+        rr(ctx, bx - 4, by, bw + 8, 16, 6); paint(ctx, '#b81f2a', 3);
+        rr(ctx, bx + 10, by + 4, bw - 20, 8, 2); ctx.fillStyle = '#f4f1ea'; ctx.fill(); ctx.font = `900 8px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#b81f2a'; ctx.fillText('PHONE', bx + bw / 2, by + 8.5);
+        for (let r2 = 0; r2 < 4; r2++) for (let c2 = 0; c2 < 2; c2++) { rr(ctx, bx + 9 + c2 * (bw - 18) / 2 + 2, by + 26 + r2 * 22, (bw - 18) / 2 - 4, 17, 2); ctx.fillStyle = 'rgba(160,215,255,0.28)'; ctx.fill(); ctx.strokeStyle = 'rgba(21,22,28,0.45)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+        rr(ctx, bx + 6, 13 * T - 22, bw - 12, 18, 2); ctx.fillStyle = '#a81b26'; ctx.fill();
         ctx.font = `900 13px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; rr(ctx, bx + bw / 2 - 46, 13 * T - bh - 30, 92, 22, 11); ctx.fillStyle = 'rgba(10,12,22,0.85)'; ctx.fill(); ctx.fillStyle = '#7dff5a'; ctx.fillText('SAFE SPACE', bx + bw / 2, 13 * T - bh - 18.5);
         continue;
       }
-      if (h.type === 'peel') { const im = propArt('prop_peel'), u = h.got ? Math.min(1, (clock - h.got) / 0.7) : 0, x = h.bx + (h.dir || 1) * u * 60, y = 13 * T - 2 - Math.sin(u * Math.PI) * 50; if (u < 1) { ctx.save(); ctx.translate(x, y); ctx.rotate(u * 9); if (im) ctx.drawImage(im, -24, -12, 48, 22); else { ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.ellipse(0, -4, 18, 6, 0, 0, Math.PI * 2); ctx.fill(); } ctx.restore(); } continue; } // it flies off when you step on it
-      if (h.type === 'can') { if (h.got) continue; const im = propArt('prop_can'), b = Math.sin(clock * 3) * 2; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35; ctx.drawImage(popGlow('#b8ff2e'), h.bx - 30, 13 * T - 56, 60, 60); ctx.restore(); if (im) ctx.drawImage(im, h.bx - 9, 13 * T - 46 + b, 18, 46); else { rr(ctx, h.bx - 8, 13 * T - 30 + b, 16, 30, 4); paint(ctx, '#3cdc5a', 2.5); } continue; }
+      if (h.type === 'peel') { const u = h.got ? Math.min(1, (clock - h.got) / 0.7) : 0, x = h.bx + (h.dir || 1) * u * 60, y = 13 * T - 2 - Math.sin(u * Math.PI) * 50; if (u < 1) { ctx.save(); ctx.translate(x, y); ctx.rotate(u * 9); // a flat banana peel: three floppy flaps and a stub, spotted
+          for (const [a, l] of [[-2.5, 17], [-0.6, 17], [-1.57, 11]]) { ctx.save(); ctx.rotate(a + Math.PI / 2); ctx.beginPath(); ctx.ellipse(0, -l / 2, 5, l / 2 + 2, 0, 0, Math.PI * 2); paint(ctx, '#ffd84a', 2.5); ctx.restore(); }
+          ctx.beginPath(); ctx.ellipse(0, -3, 8, 5, 0, 0, Math.PI * 2); paint(ctx, '#f2c400', 2.5); rr(ctx, -2, -12, 4, 6, 1.5); paint(ctx, '#7a5a2a', 2); ctx.fillStyle = '#8a6a2a'; ctx.fillRect(-12, -4, 2.5, 2.5); ctx.fillRect(9, -6, 2.5, 2.5);
+          ctx.restore(); } continue; } // it flies off when you step on it
+      if (h.type === 'can') { if (h.got) continue; const b = Math.sin(clock * 3) * 2, x = h.bx, y = 13 * T - 3 + b; // a flat energy can: black, a green bolt, a silver lid
+        rr(ctx, x - 9, y - 32, 18, 32, 4); paint(ctx, '#1d1f24', 2.5); rr(ctx, x - 7, y - 35, 14, 5, 2); paint(ctx, '#c9ced6', 2);
+        ctx.fillStyle = '#b8ff2e'; ctx.beginPath(); ctx.moveTo(x + 2, y - 28); ctx.lineTo(x - 5, y - 14); ctx.lineTo(x, y - 14); ctx.lineTo(x - 3, y - 4); ctx.lineTo(x + 5, y - 18); ctx.lineTo(x, y - 18); ctx.closePath(); ctx.fill();
+        continue; }
       if (h.type === 'bouncer') { // a big man in a black suit and sunglasses, arms crossed, behind a velvet rope on two brass posts
         const x = h.bx, y = 13 * T, sh = h.shove && clock - h.shove < 0.25 ? Math.sin((clock - h.shove) * 40) * 4 : 0;
         for (const px of [x - 34, x - 4]) { rr(ctx, px - 3, y - 30, 6, 30, 2); paint(ctx, '#d4a73a', 2); ctx.beginPath(); ctx.arc(px, y - 31, 5, 0, Math.PI * 2); paint(ctx, '#e8c25a', 2); }
         ctx.strokeStyle = '#c0182a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - 34, y - 28); if (h.open) ctx.quadraticCurveTo(x - 38, y - 14, x - 32, y - 2); else ctx.quadraticCurveTo(x - 19, y - 16, x - 4, y - 28); ctx.stroke(); // Rizz: the rope hangs open
         ctx.save(); ctx.translate(x + 10 + sh + (h.open ? 26 : 0), y - (h.jy || 0));
-        { const bm = propArt('prop_bouncer2'); if (bm) { const hh = 2.75 * T, ww = hh * 260 / 535; ctx.drawImage(bm, -ww / 2, -hh, ww, hh); ctx.restore(); continue; } } // painted (Higgsfield, v2.47)
         rr(ctx, -18, -64, 36, 64, 10); paint(ctx, '#1d1d24', 3); rr(ctx, -5, -60, 10, 22, 3); ctx.fillStyle = '#e9e6df'; ctx.fill(); ctx.fillStyle = '#c0182a'; ctx.fillRect(-2, -58, 4, 16); // suit, shirt, tie
         rr(ctx, -22, -46, 44, 12, 6); paint(ctx, '#26262e', 2.5); // crossed arms
         ctx.beginPath(); ctx.arc(0, -78, 15, 0, Math.PI * 2); paint(ctx, '#b07a56', 3); rr(ctx, -13, -84, 26, 8, 3); ctx.fillStyle = '#0b0b10'; ctx.fill(); // head, sunglasses
@@ -4769,7 +4786,7 @@
       if (h.type === 'plank') { // the plank on its ropes, and the saw that comes for the ropes (not for you)
         const x0 = h.x0 * T, x1 = (h.x1 + 1) * T, fall = h.c2 ? Math.min(1, (clock - h.c2) / 0.35) : 0, tilt = h.c1 && !h.c2 ? 0.12 : 0, y = h.by + fall * fall * (13 * T - h.by);
         if (!h.down) {
-          ctx.strokeStyle = '#c9a66b'; ctx.lineWidth = 5; if (!h.c2) { ctx.beginPath(); ctx.moveTo(x0 + 12, 0); ctx.lineTo(x0 + 12, y); ctx.stroke(); } if (!h.c1) { ctx.beginPath(); ctx.moveTo(x1 - 12, 0); ctx.lineTo(x1 - 12, y); ctx.stroke(); }
+          ctx.strokeStyle = '#8b6a43'; ctx.lineWidth = 3; if (!h.c2) { ctx.beginPath(); ctx.moveTo(x0 + 12, 0); ctx.lineTo(x0 + 12, y); ctx.stroke(); } if (!h.c1) { ctx.beginPath(); ctx.moveTo(x1 - 12, 0); ctx.lineTo(x1 - 12, y); ctx.stroke(); }
           const pim = propArt('prop_plank2'); if (pim) { ctx.save(); ctx.translate(x0, y); ctx.rotate(tilt); ctx.drawImage(pim, 0, 228, 520, 72, -8, -16, x1 - x0 + 16, 30); ctx.restore(); } else { // painted: the board strip of the Higgsfield plank; the ropes are drawn above
           ctx.save(); ctx.translate(x0, y); ctx.rotate(tilt + fall * 0); rr(ctx, 0, -8, x1 - x0, 16, 4); paint(ctx, '#a8763f', 3); ctx.strokeStyle = 'rgba(21,22,28,0.35)'; ctx.lineWidth = 1.5; for (let q = 40; q < x1 - x0; q += 40) { ctx.beginPath(); ctx.moveTo(q, -7); ctx.lineTo(q, 7); ctx.stroke(); } ctx.restore(); }
         } else { const pim = propArt('prop_plank2'); if (pim) ctx.drawImage(pim, 0, 228, 520, 72, x0 - 8, 13 * T - 14, x1 - x0 + 16, 30); } // fallen: it lies on the bridge it became
@@ -4952,7 +4969,6 @@
         ctx.restore();
       } else if (h.type === 'button') { // a yellow cap on a dark base; pressed, it dips and rebounds once so the press reads as a hit
         const t = clock - h.down, up = h.down ? 3.5 * (1 - 0.5 * Math.exp(-t * 14) * Math.cos(t * 34)) : 10, x = h.bx, y = h.y * T;
-        if (h.big && !h.down) { ctx.font = `900 13px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(h.big).width + 22, b = Math.sin(clock * 5) * 2; rr(ctx, x - w / 2, y - 66 + b, w, 24, 12); ctx.fillStyle = '#ff2e4d'; ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(h.big, x, y - 53.5 + b); ctx.beginPath(); ctx.moveTo(x - 6, y - 42 + b); ctx.lineTo(x + 6, y - 42 + b); ctx.lineTo(x, y - 34 + b); ctx.fillStyle = '#ff2e4d'; ctx.fill(); }
         if (h.lie && !h.down && PK().ghost) ghostTag(x, y - 44, 'TRAP', '#ff7a95');
         rr(ctx, x - 12, y - 4 - up, 24, up + 3, 4); paint(ctx, h.down ? '#b89400' : YEL, 2.5);
         if (!h.down) { ctx.fillStyle = 'rgba(255,255,255,0.6)'; rr(ctx, x - 8, y - 11.5, 16, 2.5, 1.2); ctx.fill(); }

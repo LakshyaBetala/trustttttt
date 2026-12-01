@@ -527,7 +527,7 @@
       const a = id('a');
       return { w: 13, lethal: 0, map: m => m.fill(x + 9, x + 9, 9, 12, '#'), hazards: [{ ...btn(x + 4, a), big: 'DO NOT PRESS' }],
         onButton: (s, n, G) => { s.p = 1; G.collapse(x + 9, x + 9, 9, 12); G.voice('dnp'); },
-        tick: (s, v, G) => { if (!s.p && !s.w && v.cx > (x + 7.6) * T) { s.w = 1; G.say('you did not press it. respect. the wall respects you too. it is staying.'); } },
+        tick: (s, v, G) => { if (!s.t && v.cx > (x + 0.5) * T) { s.t = 1; G.say('see that button? do NOT press it. i mean it. do not.'); } if (!s.p && !s.w && v.cx > (x + 7.6) * T) { s.w = 1; G.say('you did not press it. respect. the wall respects you too. it is staying.'); } },
         bot: () => {} };
     },
     // THE BANANA PEEL (v2.47): a peel on the floor, spikes a few tiles on. Step on it and you skid fast, straight at them: jump mid-skid,
