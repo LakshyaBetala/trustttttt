@@ -15,7 +15,7 @@ const at = l => { let g = 0; for (const w of W) for (const x of w.levels) { if (
 const run = (i, bot, secs) => { globalThis.__tiBot = bot; ti.start(i); const d0 = ti.deaths; let n = 0; while (n++ < 120 * secs && ti.state === 'play' && ti.li === i) ti.step(1); globalThis.__tiBot = null; return { won: ti.state !== 'play' && ti.state !== 'dead', deaths: ti.deaths - d0, secs: Math.round(n / 120) }; };
 const out = [];
 CL.world.forEach((t, w) => { for (const seed of [11, 12, 13]) {
-  globalThis.__tiSeed = seed; const r = run(at(t.level), globalThis.towerBot(t), 900); globalThis.__tiSeed = 0;
+  globalThis.__tiSeed = seed; const r = run(at(t.level), globalThis.towerBot(t), 1500); globalThis.__tiSeed = 0;
   assert(r.won && r.deaths === 0, `World ${w + 1} tower, layout ${seed}: the bot did not reach the top (${r.secs} s, ${r.deaths} deaths)`);
   out.push(`W${w + 1}#${seed} ${r.secs}s`);
 } });

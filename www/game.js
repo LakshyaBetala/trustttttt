@@ -172,9 +172,37 @@
     r21: ['bold strategy. wrong, but bold.', '[mock impressed] Bold strategy. Wrong, but bold.', 'bold strategy thi. galat thi, par bold.', '[mock impressed] Bold strategy थी. ग़लत थी, पर bold.'],
     r22: ['thirty-one years of experience. used none.', '[mock impressed] Thirty-one years of experience. Used none.', 'ikattees saal ka experience. ek bhi kaam nahi aaya.', '[mock impressed] इकत्तीस साल का experience. एक भी काम नहीं आया.'],
     r23: ["that's not a death. that's a donation.", "[amused] That's not a death. That's a donation.", 'ye death nahi thi. ye daan tha.', '[amused] ये death नहीं थी. ये दान था.'],
+    r25: ["rate that jump? six... seven. 🤷", "[shrugs, sing-song] Rate that jump? Six... seven.", "jump ko rating? six... seven. moye moye.", "[sing-song] Jump को rating? Six... seven. मोये मोये."],
+    r26: ["mogged. by a floor tile.", "[deadpan] Mogged. By a floor tile.", "floor tile ne mog kar diya. gajab bezzati hai.", "[deadpan] Floor tile ने mog कर दिया. गज़ब बेइज़्ज़ती है."],
+    r27: ["emotional damage. 💀", "[shouting] Emotional damage!", "emotional damage. bas kar pagle, rulayega kya. 💀", "[fake crying] Emotional damage. बस कर पगले, रुलाएगा क्या."],
+    r28: ["he's in his flop era.", "[mock sad] He's in his flop era.", "bhai ka flop era chal raha hai. picture abhi baaki hai.", "[mock sad] भाई का flop era चल रहा है. पिक्चर अभी बाकी है."],
+    r29: ["i got so mad i died. oh wait. that was you.", "[fake angry, then amused] I got so mad I died. Oh wait. That was you.", "itna gussa aaya ki mar gaya. oh wait. wo tu tha.", "[fake angry, then amused] इतना गुस्सा आया कि मर गया. Oh wait. वो तू था."],
+    r30: ["you paid the trap no mind. it paid you back.", "[sing-song] You paid the trap no mind. It paid you back.", "trap ko ignore kiya. trap ne byaaj samet lauta diya.", "[sing-song] Trap को ignore किया. Trap ने ब्याज समेत लौटा दिया."],
+    r31: ["lowkey the trap's best work. highkey your worst.", "[amused] Lowkey the trap's best work. Highkey your worst.", "ye dukh kaahe khatam nahi hota hai be.", "[exasperated] ये दुख काहे ख़तम नहीं होता है बे."],
+    r32: ["main character energy. side character skills.", "[dry] Main character energy. Side character skills.", "main character wali energy. extra wali skills.", "[dry] Main character वाली energy. Extra वाली skills."],
+    r33: ["that death lives rent free in my head now.", "[delighted] That death lives rent free in my head now.", "rasode mein kaun tha? tu tha. aur tu hi mara.", "[dramatic] रसोड़े में कौन था? तू था. और तू ही मरा."],
+    r34: ["npc behaviour. walked straight into it.", "[flat] NPC behaviour. Walked straight into it.", "NPC wali harkat. seedha ghus gaya.", "[flat] NPC वाली हरकत. सीधा घुस गया."],
+    r35: ["just a chill guy. who died. again.", "[chill] Just a chill guy. Who died. Again.", "bas ek chill guy. jo phir se mar gaya.", "[chill] बस एक chill guy. जो फिर से मर गया."],
+    r36: ["respawn speedrun. any percent. world record pace.", "[sports commentator] Respawn speedrun. Any percent. World record pace.", "respawn ka speedrun. ek number. world record.", "[sports commentator] Respawn का speedrun. एक नंबर. World record."],
+    r37: ["unc locked in. the door locked him out.", "[dry chuckle] Unc locked in. The door locked him out.", "kuchu puchu, tum kahan ho? aah. wahan. spikes pe.", "[sing-song] कुचु पुचु, तुम कहाँ हो? आह. वहाँ. Spikes पे."],
+    r38: ["ate. left no crumbs. the trap, i mean.", "[amused] Ate. Left no crumbs. The trap, I mean.", "trap ne khaya. ek crumb nahi chhoda.", "[amused] Trap ने खाया. एक crumb नहीं छोड़ा."],
+    r39: ["peak brainrot gameplay. i love it here.", "[delighted] Peak brainrot gameplay. I love it here.", "ekdum brainrot gameplay. mujhe toh swaad aa gaya.", "[delighted] एकदम brainrot gameplay. मुझे तो स्वाद आ गया."],
+    r40: ["your controller is pressing charges.", "[deadpan] Your controller is pressing charges.", "tera phone tujhpe FIR karne wala hai.", "[deadpan] तेरा phone तुझपे FIR करने वाला है."],
     r24: ['L. just... L.', '[flat] L. Just... L.', 'L. bas... L.', '[flat] L. बस... L.'],
     idle: ['you good, unc? blink twice.', '[concerned] You good, unc? Blink twice.', 'theek hai unc? do baar palak jhapka.', '[concerned] ठीक है अंक? दो बार पलक झपका.'],
     farm: ['stop aura farming and move.', '[deadpan] Stop aura farming and move.', 'aura farming band kar. chal aage.', '[deadpan] Aura farming बंद कर. चल आगे.'],
+    l1: ["chat, he is locked in. give it ten seconds.", "[whispers] Chat, he is locked in. Give it ten seconds.", "chat, ye lock in hai. das second de do.", "[whispers] चैट, ये lock in है. दस second दे दो."],
+    l2: ["unc is moving like it is a monday.", "[amused] Unc is moving like it is a Monday.", "unc aise chal raha hai jaise monday ho.", "[amused] अंक ऐसे चल रहा है जैसे Monday हो."],
+    l3: ["chat is betting on the floor. bold of them. correct, though.", "[amused] Chat is betting on the floor. Bold of them. Correct, though.", "chat floor pe bet laga rahi hai. sahi bet hai.", "[amused] चैट floor पे bet लगा रही है. सही bet है."],
+    l4: ["i can hear his knees from here.", "[amused] I can hear his knees from here.", "yahan tak iske ghutno ki awaaz aa rahi hai.", "[amused] यहाँ तक इसके घुटनों की आवाज़ आ रही है."],
+    l5: ["fun fact: none of this is safe.", "[cheerful] Fun fact: none of this is safe.", "fun fact: isme kuch bhi safe nahi hai.", "[cheerful] Fun fact: इसमें कुछ भी safe नहीं है."],
+    l6: ["he thinks he is him. he is not him.", "[deadpan] He thinks he is him. He is not him.", "isko lagta hai ye hero hai. ye side actor hai.", "[deadpan] इसको लगता है ये hero है. ये side actor है."],
+    l7: ["aura check. ...still loading.", "[mock suspense] Aura check. ...Still loading.", "aura check. ...abhi tak loading.", "[mock suspense] Aura check. ...अभी तक loading."],
+    l8: ["every step he takes, i am clipping.", "[sing-song] Every step he takes, I am clipping.", "har step pe clip kar raha hoon. thumbnail ready hai.", "[sing-song] हर step पे clip कर रहा हूँ. Thumbnail ready है."],
+    l9: ["back in my day... oh wait, that is your line, unc.", "[old man voice, then normal] Back in my day... oh wait, that is your line, unc.", "humare zamane mein... oh wait, ye toh tera dialogue hai, unc.", "[old man voice, then normal] हमारे ज़माने में... oh wait, ये तो तेरा dialogue है, अंक."],
+    l10: ["he is cooking. the kitchen is on fire, though.", "[amused] He is cooking. The kitchen is on fire, though.", "cook toh kar raha hai. par kitchen mein aag lagi hai.", "[amused] Cook तो कर रहा है. पर kitchen में आग लगी है."],
+    l11: ["chat, act natural. he is almost at the trap.", "[whispers] Chat, act natural. He is almost at the trap.", "chat, normal raho. trap aane wala hai.", "[whispers] चैट, normal रहो. Trap आने वाला है."],
+    l12: ["someone tell him. ...nah.", "[giggling] Someone tell him. ...Nah.", "koi bata do isko. ...nahi, rehne do.", "[giggling] कोई बता दो इसको. ...नहीं, रहने दो."],
     idle2: ['bro is buffering.', '[amused] Bro is buffering.', 'bhai buffer ho raha hai.', '[amused] भाई buffer हो रहा है.'],
     same3: ['same spot. are you paying rent there?', '[dry chuckle] Same spot. Are you paying rent there?', 'same jagah. kiraya de raha hai kya wahan?', '[dry chuckle] Same जगह. किराया दे रहा है क्या वहाँ?'],
     c_fall2: ['bro thought there was a floor. 💀', '[wheezing laugh] Bro thought there was a floor.', 'bhai ko laga floor hoga. 💀', '[wheezing laugh] भाई को लगा floor होगा.'],
@@ -190,6 +218,7 @@
     b3: ['you are doing great. for a tutorial.', '[mock sweet] You are doing great. For a tutorial.', 'bahut badhiya. tutorial ke hisaab se.', '[mock sweet] बहुत बढ़िया. Tutorial के हिसाब से.'],
     b4: ['my words hit harder than your jumps.', 'My words hit harder than your jumps.', 'mere shabd teri jump se zyada lagte hain.', 'मेरे शब्द तेरी jump से ज़्यादा लगते हैं.'],
     b5: ['still here? okay. respect. a tiny bit.', '[grudging] Still here? Okay. Respect. A tiny bit.', 'abhi bhi yahin? theek hai. thodi si izzat.', '[grudging] अभी भी यहीं? ठीक है. थोड़ी सी इज़्ज़त.'],
+    bsp: ['quick word from our sponsor: your knees. they are not doing well.', '[ad-read voice] Quick word from our sponsor: your knees. They are not doing well.', 'ek chhota sa break. sponsor: tere ghutne. haalat kharab hai.', '[ad-read voice] एक छोटा सा break. Sponsor: तेरे घुटने. हालत ख़राब है.'],
     bh1: ["don't look back. i am RIGHT there.", "[menacing] Don't look back. I am RIGHT there.", 'peeche mat dekh. main WAHIN hoon.', '[menacing] पीछे मत देख. मैं वहीं हूँ.'],
     bh2: ['faster, unc. chat is counting.', '[shouting] Faster, unc! Chat is counting!', 'tez bhaag, unc. chat gin rahi hai.', '[shouting] तेज़ भाग, अंक! चैट गिन रही है!'],
     bp: ['wait. wait wait wait. not the door.', '[panicking] Wait. Wait, wait, wait. Not the door!', 'ruk. ruk ruk ruk. darwaza nahi.', '[panicking] रुक. रुक रुक रुक. दरवाज़ा नहीं!'],
@@ -262,10 +291,30 @@
       ft3: ["three clean. who's coaching you, bruv?", "Three clean. Who's coaching you, bruv?"],
       ft5: ["five in a row. chat, i'm a bit shook.", "[nervous] Five in a row. Chat, I'm a bit shook."],
       wc2: ['world done. my mum is going to hear about this.', 'World done. My mum is going to hear about this.'],
+      r25: ["rate that jump? six... seven. bare generous, that.", "[sing-song] Rate that jump? Six... seven. Bare generous, that."],
+      r26: ["mogged, bruv. by a floor tile. peak.", "[deadpan] Mogged, bruv. By a floor tile. Peak."],
+      r29: ["i got so mad i... nah, fairs. that one's on you.", "[fake angry, then calm] I got so mad I... nah, fairs. That one's on you."],
+      r31: ["lowkey bare embarrassing, that.", "[wincing] Lowkey bare embarrassing, that."],
+      r33: ["that one's living rent free, innit.", "[delighted] That one's living rent free, innit."],
+      r34: ["npc behaviour. absolute shambles.", "[flat] NPC behaviour. Absolute shambles."],
+      r35: ["just a chill guy. who's proper cooked, mate.", "[chill] Just a chill guy. Who's proper cooked, mate."],
+      r37: ["locked in? the door said allow it.", "[dry chuckle] Locked in? The door said allow it."],
+      r40: ["your controller's ringing a solicitor.", "[deadpan] Your controller's ringing a solicitor."],
+      l2: ["unc's moving like it's a monday on the tube.", "[amused] Unc's moving like it's a Monday on the tube."],
+      l4: ["i can hear his knees from here, bless.", "[amused] I can hear his knees from here, bless."],
+      l6: ["he thinks he's him. he's not him, mate.", "[deadpan] He thinks he's him. He's not him, mate."],
+      l10: ["he's cooking. kitchen's on fire, mind.", "[amused] He's cooking. Kitchen's on fire, mind."],
+      l12: ["someone tell him. ...nah, allow it.", "[giggling] Someone tell him. ...Nah, allow it."],
       close: ['so close. so cooked. run it back, bruv.', '[laughing] So close. So cooked. Run it back, bruv.'],
     },
     in: {
       idle: ["itna sannata kyun hai bhai? unc, you alive?", "[concerned] इतना सन्नाटा क्यों है भाई? Unc, you alive?"],
+      r25: ["rate that jump? six... seven. moye moye.", "[sing-song] Rate that jump? Six... seven. मोये मोये."],
+      r26: ["mogged by a floor tile. gajab bezzati, yaar.", "[deadpan] Mogged by a floor tile. गज़ब बेइज़्ज़ती, यार."],
+      r31: ["ye dukh kaahe khatam nahi hota hai be.", "[exasperated] ये दुख काहे ख़तम नहीं होता है बे."],
+      r36: ["respawn speedrun. ek number. world record pace.", "[sports commentator] Respawn speedrun. एक नंबर. World record pace."],
+      r40: ["your phone is filing an FIR against you.", "[deadpan] Your phone is filing an FIR against you."],
+      l4: ["i can hear his knees from here. full creak.", "[amused] I can hear his knees from here. Full creak."],
       r15: ['you jump like you are paying EMI.', '[dry] You jump like you are paying EMI.'],
       r16: ["chat's dadi cleared this. blindfolded.", "[amused] Chat's दादी cleared this. Blindfolded."],
       r10: ['unc. boss. my guy.', '[sighs] Unc. Boss. My guy.'],
@@ -1463,7 +1512,7 @@
     { sky: ['#07110c', '#0f2a1b', '#1c4a2c', '#6fbf4a', '#0d1a10'], sun: ['#eafff0', '#7fff8a', '120,255,140'], far: '#0e1f14', near: '#0a150d', win: 'rgba(190,255,180,0.6)', fog: '20,40,24', tint: 'rgba(60,200,90,0.07)', ember: '160,255,170', ground: '#2f4a45', band: '#7bd04a', light: [0.22, 0.34], rim: '#eaffb8', haze: '#2a7563' },
     { sky: ['#06060e', '#120f2a', '#2a1f55', '#5a3fb0', '#0b0818'], sun: ['#eef0ff', '#8f7bff', '150,120,255'], far: '#161230', near: '#0d0b1d', win: 'rgba(170,190,255,0.75)', fog: '24,18,46', tint: 'rgba(120,90,255,0.08)', ember: '180,170,255', ground: '#4a3238', band: '#9fb4c7', light: [0.5, 0.98], rim: '#ffb868', haze: '#7a2a1c' },
     { sky: ['#120602', '#3a1206', '#7a2a0a', '#e2641c', '#1a0804'], sun: ['#fff0c8', '#ff8a2a', '255,120,40'], far: '#2a0f08', near: '#180805', win: 'rgba(255,170,90,0.75)', fog: '46,18,8', tint: 'rgba(255,90,30,0.09)', ember: '255,150,70', ground: '#3a2f5e', band: '#b06cff', light: [0.74, 0.3], rim: '#d2f7a4', haze: '#2a1e5c' },
-    { sky: ['#050507', '#15070b', '#3a0b14', '#9a1020', '#0a0407'], sun: ['#ffe0e0', '#ff2e3a', '255,50,60'], far: '#1a0a0e', near: '#0e0508', win: 'rgba(255,90,100,0.7)', fog: '30,8,12', tint: 'rgba(255,40,50,0.08)', ember: '255,80,90', ground: '#3a1c26', band: '#d9b98a', light: [0.7, 0.4], rim: '#ffe8de', haze: '#3a1019' },
+    { sky: ['#03060c', '#071226', '#0c2440', '#1a6a9a', '#040a12'], sun: ['#e0f6ff', '#3ec8ff', '60,200,255'], far: '#0a1626', near: '#060d18', win: 'rgba(120,220,255,0.7)', fog: '8,20,34', tint: 'rgba(40,160,255,0.08)', ember: '120,220,255', ground: '#1c2e3a', band: '#d9b98a', light: [0.7, 0.4], rim: '#e8f6ff', haze: '#10304a' }, // v2.44: his studio went cold blue (red on red after World 4's lava hid the red boss and Menace)
   ];
   let themeIdx = 0;
   const theme = () => THEMES[themeIdx] || THEMES[0];
@@ -1760,6 +1809,7 @@
     cardText = blackout() ? { big: `ROOM ${endless.depth + 1} · BLACKOUT`, small: 'lights out. the spikes are still there.' } : { big: `ROOM ${endless.depth + 1}`, small: `${L.title} · tempo ×${ENDLESS_TEMPO(endless.depth).toFixed(2)}` }; cardT = 0;
     if (CHAOS_HYPE[endless.depth] && !endless.said[endless.depth]) { endless.said[endless.depth] = 1; say(CHAOS_HYPE[endless.depth]); } // once per run, not on every checkpoint replay
   }
+
   let spiceAt = 0, chaos = false, attemptStart = 0, idleT = 0, flips = [], idleSaid = false, paceSaid = false;
   // Curveballs. Levels play the same every time (same traps, same props), so worlds 1–4 only get jokes. World 5 (one per
   // level attempt) and the Daily also get the ones that touch the game: popup block, picture freeze, gravity + hands.
@@ -1930,7 +1980,7 @@
     if (window.ONLINE && !cheat.god && !cheat.level && !cheat.worlds) try { ONLINE.worldClear({ world: w + 1, deaths: wDeaths[w] || 0, ms: Date.now() - runStartMs }); } catch (e) { /* optional */ }
     { const d = wDeaths[w] || 0, g = gradeOf(d, sizeOf(w)), best = store.get('grades', {}); lastGrade = { g, d, best: best[w] }; if (!best[w] || 'SABC'.indexOf(g) < 'SABC'.indexOf(best[w])) { best[w] = g; store.set('grades', best); } wDeaths[w] = 0; store.set('wd', wDeaths); }
     wcDoubled = false; if (w < PROG.length) offerUp(PROG[w], `WORLD ${w + 1} CLEARED`); if (w === 0 && !store.get('w1At', 0)) store.set('w1At', Date.now());
-    state = 'worldclear'; stateT = 0; fade = 0; if (!fin) { sample('s_airhorn', 0.26, 1, 0.25); voice(vk(L.tower ? 'k_top' : pick('wc1', 'wc2')), 0.6, 1.7, true); } // the stream celebrates, then he admits it (after a tower: "he actually did it")
+    state = 'worldclear'; stateT = 0; fade = 0; if (!fin) { sample('s_airhorn', 0.15, 1, 0.25); voice(vk(L.tower ? 'k_top' : pick('wc1', 'wc2')), 0.4, 1.7, true); } /* softer than his usual 0.6: the clear screen is quiet and these clips run hot (the user found it too loud) */ // the stream celebrates, then he admits it (after a tower: "he actually did it")
     if (cheat.worlds && w + 2 > cheat.worlds) cheat.worlds = Math.min(WORLDS.length, w + 2); // a world cleared while every world is open still counts afterwards
     if (w + 2 > unlocked) unlocked = Math.min(WORLDS.length, w + 2);
     const firstW = !cleared.includes('w' + w), gainW = (firstW ? WORLD_AURA : RECLEAR_AURA) + (chaos ? 10 : 0); lastWorldGain = gainW; wcSpark = false; chaos = false;
@@ -2590,6 +2640,7 @@
       idleT = p.onGround && Math.abs(p.vx) < 5 ? idleT + dt : 0;
       if (idleT > 30 && state === 'play' && moved && li >= 0) unlock('afk');
       if (idleT > 5 && !idleSaid) { idleSaid = true; if (talking() || !comment(pick('idle', 'farm', 'idle2'), 0.1)) { say(['you good?', "the level won't solve itself. move.", "afk? the traps aren't.", 'take your time. the traps are patient.'][deaths % 4]); narr.restoreAt = clock + 3; } }
+      if (state === 'play' && moved && !hazards.some(h => h.type === 'boss') && clock - talkAt > 20 && clock - attemptStart > 4 && !talking()) comment(pick('l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10', 'l11', 'l12'), 0.1);
       if (p.onGround && Math.abs(p.vx) > 60 && (!flips.length || Math.sign(p.vx) !== flips[flips.length - 1].d)) { flips.push({ d: Math.sign(p.vx), t: clock }); if (flips.length > 8) flips.shift(); }
       if (!paceSaid && flips.length >= 6 && clock - flips[0].t < 5) { paceSaid = true; say(["pacing won't help. it's the other way.", 'left, right, left. the door is still there.'][deaths % 2]); narr.restoreAt = clock + 3; }
     }
@@ -2779,16 +2830,21 @@
       }
       else if (h.type === 'echo') { // your shadow: once you pass tile x0 it walks your exact path `lag` s behind you, until it reaches tile x1. Touch it and you are done
         const cx = p.x + p.w / 2; h.rec = h.rec || []; h.ri = h.ri || 0; h.hit = 0; if (!h.on) { h.bx = h.x0 * T; h.by = 12.5 * T; }
-        if (!h.on && state === 'play' && cx > h.x0 * T) { h.on = 1; burst(cx, p.y + p.h / 2, 14, ['#12060a', '#ff2e3a']); if (!sample('shadow', 0.6)) sfx.whoosh(); }
+        if (!h.on && state === 'play' && cx > h.x0 * T) { h.on = 1; burst(cx, p.y + p.h / 2, 14, ['#ff2e63', '#3ef2ff']); if (!sample('shadow', 0.6)) sfx.whoosh(); }
         if (h.on && !h.done) {
-          h.rec.push([clock, p.x, p.y, p.w, p.h]);
+          h.rec.push([clock, p.x, p.y, p.w, p.h, p.face, p.onGround && Math.abs(p.vx) > 30]);
           while (h.ri + 1 < h.rec.length && clock - h.rec[h.ri + 1][0] >= h.lag) h.ri++;
           const r = h.rec[h.ri];
-          if (clock - r[0] >= h.lag) { h.ex = r[1]; h.ey = r[2]; h.ew = r[3]; h.eh = r[4]; h.bx = r[1] + r[3] / 2; h.by = r[2] + r[4] / 2;
-            if (h.bx > h.x1 * T) { h.done = 1; h.bx = -999; burst(r[1] + r[3] / 2, r[2] + r[4] / 2, 16, ['#12060a', '#ff2e3a']); }
+          if (clock - r[0] >= h.lag) { h.ex = r[1]; h.ey = r[2]; h.ew = r[3]; h.eh = r[4]; h.ef = r[5]; h.em = r[6]; h.bx = r[1] + r[3] / 2; h.by = r[2] + r[4] / 2;
+            if (h.bx > h.x1 * T) { h.done = 1; h.bx = -999; burst(r[1] + r[3] / 2, r[2] + r[4] / 2, 16, ['#ff2e63', '#3ef2ff']); }
             else if (state === 'play' && Math.abs(h.bx - cx) < (p.w + h.ew) / 2 - 7 && Math.abs(h.by - (p.y + p.h / 2)) < (p.h + h.eh) / 2 - 7) { h.hit = 1; h.cause = 'echo'; } }
           if (h.ri > 3000) { h.rec.splice(0, h.ri); h.ri = 0; }
         }
+      }
+      else if (h.type === 'fan' && h.drop) { // a tower's downdraft: hung over the centre shaft, h tiles above row y. It blows `on` s, rests `off` s (spinning up for the last 0.5)
+        h.bx = (h.x + h.w / 2) * T; h.by = (h.y - h.h) * T; const c = (h.t += dt) % (h.on + h.off), was = h.live; h.live = c < h.on; h.u = h.live ? h.on - c : h.on + h.off - c; // u: seconds until it changes
+        if (h.live && !was) at(h.bx, h.by, sfx.whoosh, 700);
+        if (h.live && state === 'play' && p.x + p.w / 2 > h.x * T && p.x + p.w / 2 < (h.x + h.w) * T && p.y + p.h > (h.y - h.h) * T && p.y < (h.y + 1) * T) { p.vy = Math.min(p.vy + 5200 * dt, 720); p.coyote = 0; }
       }
       else if (h.type === 'fan') { // a fan in a pit: tiles x..x+w-1, its base on row y, lifting anything within h tiles above it. Off, it is scenery
         h.bx = (h.x + h.w / 2) * T; h.by = h.y * T;
@@ -2894,6 +2950,7 @@
           if (h.bx < -900) { h.bx = hx; h.by = -90; h.fire = 3.2; G.later(0.8, () => G.card(li < 0 ? 'HE IS THE TOWER' : 'PHASE 1 · HE IS THE LEVEL', li < 0 ? 'dodge his words. reach the top.' : 'dodge his words. reach the balcony.')); }
           h.bx += (clamp(hx, 120, LW - 220) - h.bx) * Math.min(1, dt * 1.3); h.by += (camY + 88 + Math.sin(clock * 2) * 8 - h.by) * Math.min(1, dt * 2.2);
           h.fire -= dt * fs; h.lethal = false;
+          if (h.fire <= 0 && p.onGround && h.n === 4 && !h.ad) { h.ad = 1; h.fire = 4.5; G.card('⏸ SPONSORED SEGMENT', 'this boss fight is brought to you by: your knees.'); G.confetti(hx / T, hy / T - 3); comment('bsp', 0.2, true); chatSay(['bro is doing an AD mid boss fight 💀', 'ad read in the final boss lmaooo', 'skip ad']); mood('laugh', 2); } // a breather in the middle of phase 1: he reads an ad
           if (h.fire <= 0 && p.onGround) { // WORDS HURT: a speech bubble hangs over where you stand, then slams down
             h.fire = h.every || 2.3;
             let roof = false; for (let ty = Math.floor(p.y / T) - 1; ty >= Math.max(1, Math.floor(p.y / T) - 6); ty--) if (solid(Math.floor(hx / T), ty)) roof = true;
@@ -2908,7 +2965,7 @@
             }
           }
         } else {
-          if (!h.p2) { h.p2 = clock; h.bx = LW - 60; h.by = hy; shake = Math.max(shake, 0.8); sfx.slam(); buzz(90); mood('shock', 99); burst(h.bx, h.by, 40, ['#e0312f', '#ff8f78', '#1a0a0a']); h.flee = !!PK().fear; if (!h.flee) voice(vk('run'), 0.65, 0.3, true); chatEvent(h.flee ? 'flee' : 'boss'); G.later(1.3, () => G.card(h.flee ? 'PHASE 2 · HE RUNS' : 'PHASE 2 · HE HUNTS', h.flee ? 'touch him. he faints.' : 'ceiling. spawn. do not look back.')); if (h.flee) G.later(1.0, () => { say('NOPE. nope nope nope. YOU chase ME now?? i did not sign up for this.'); narr.restoreAt = clock + 3; }); }
+          if (!h.p2) { h.p2 = clock; h.bx = LW - 60; h.by = hy; shake = Math.max(shake, 0.8); sfx.slam(); buzz(90); mood('shock', 99); burst(h.bx, h.by, 40, ['#e0312f', '#ff8f78', '#1a0a0a']); h.flee = !!PK().fear; if (!h.flee) { voice(vk('run'), 0.65, 0.3, true); G.later(1.6, () => { G.hazard({ type: 'jet', x: 19, y: 1, dir: -1, len: 7.5, hgt: 2, force: 380 }); G.later(0.5, () => { say('a sprinkler. to slow you down. wait. which way is that pointing.'); narr.restoreAt = clock + 3; }); }); } chatEvent(h.flee ? 'flee' : 'boss'); G.later(1.3, () => G.card(h.flee ? 'PHASE 2 · HE RUNS' : 'PHASE 2 · HE HUNTS', h.flee ? 'touch him. he faints.' : 'ceiling. spawn. do not look back.')); if (h.flee) G.later(1.0, () => { say('NOPE. nope nope nope. YOU chase ME now?? i did not sign up for this.'); narr.restoreAt = clock + 3; }); }
           if (h.flee) { // Menace: the hunt flips. he runs, you chase; touch him and he faints
             h.lethal = false;
             if (!h.caught) { const dx = h.bx - hx, dy = h.by - hy, d = Math.hypot(dx, dy) || 1, sp = 150 * fs; h.bx = clamp(h.bx + dx / d * sp * dt, 50, LW - 50); h.by = clamp(h.by + dy / d * sp * dt, 50, LH - 50);
@@ -3168,7 +3225,7 @@
       else if (door && one('far', pick('far', 'far2'))) { /* said */ }
       else if (wn > 1 && clock - attemptStart < 1.5 && one('fast', pick('fast', 'fast2'))) { /* said */ }
       else if ((cc === 1 || cc === 3 || cc % 5 === 0) && LINES['c_' + dk] && one('c', pick(...['c_' + dk, 'c_' + dk + '2'].filter(k => LINES[k])))) { /* said: what killed you, on the 1st and 3rd death by it and every 5th after */ }
-      else { comment(pick(...Array.from({ length: 24 }, (_, n) => 'r' + (n + 1))), DW, true); lastGrp = 'r'; }
+      else { comment(pick(...Array.from({ length: 40 }, (_, n) => 'r' + (n + 1))), DW, true); lastGrp = 'r'; }
     }
     chatEvent('death', reason);
   }
@@ -4675,13 +4732,16 @@
         if (h.stood && h.life && !h.del) { ctx.fillStyle = 'rgba(255,46,99,0.9)'; ctx.fillRect(x0 + 10, y + T - 5, (w - 20) * clamp(1 - h.k / h.life, 0, 1), 3); } // the unsend timer
         continue;
       }
-      if (h.type === 'echo') { // your shadow, a step behind you
-        if (!h.on) { ctx.save(); ctx.strokeStyle = 'rgba(255,46,99,0.75)'; ctx.lineWidth = 3; ctx.setLineDash([7, 6]); ctx.beginPath(); ctx.moveTo(h.x0 * T, 13 * T); ctx.lineTo(h.x0 * T, 8.6 * T); ctx.stroke(); ctx.restore(); continue; } // the red line: cross it and it starts
+      if (h.type === 'echo') { // your INSTANT REPLAY: you, lag s ago, walking your exact steps. A glitchy copy of your own skin, tagged, between a REC line and a stop line
+        const lab = (x, txt, col, blink) => { ctx.save(); ctx.strokeStyle = col; ctx.globalAlpha = 0.8; ctx.lineWidth = 3; ctx.setLineDash([7, 6]); ctx.beginPath(); ctx.moveTo(x, 13 * T); ctx.lineTo(x, 8.6 * T); ctx.stroke(); ctx.setLineDash([]); ctx.font = `800 14px ${FONT}`; const w = ctx.measureText(txt).width + 18, y = 8.6 * T - 28; ctx.globalAlpha = blink && Math.sin(clock * 6) < 0 ? 0.6 : 0.95; rr(ctx, x - w / 2, y, w, 24, 12); ctx.fillStyle = 'rgba(8,12,22,0.88)'; ctx.fill(); ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 12.5); ctx.restore(); };
+        if (!h.on) lab(h.x0 * T, '● REC · your replay starts here', '#ff4d6d', true);
+        if (!h.done) lab(h.x1 * T, '⏹ replay ends', '#9fd8ff', false);
         if (!h.on || h.done || h.ex === undefined) continue;
-        const cx = h.ex + h.ew / 2, top = h.ey, hh = h.eh; ctx.save(); ctx.globalAlpha = 0.85; ctx.strokeStyle = '#12060a'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(cx, top + hh * 0.36); ctx.lineTo(cx, top + hh * 0.72); ctx.lineTo(cx - 6, top + hh); ctx.moveTo(cx, top + hh * 0.72); ctx.lineTo(cx + 6, top + hh); ctx.moveTo(cx - 9, top + hh * 0.5); ctx.lineTo(cx + 9, top + hh * 0.5); ctx.stroke();
-        ctx.fillStyle = '#12060a'; ctx.beginPath(); ctx.arc(cx, top + hh * 0.2, hh * 0.21, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ff2e3a'; ctx.fillRect(cx - 5, top + hh * 0.16, 3, 3); ctx.fillRect(cx + 2, top + hh * 0.16, 3, 3);
-        ctx.globalAlpha = 0.22 + 0.1 * Math.sin(clock * 8); ctx.strokeStyle = '#ff2e3a'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(cx, top + hh * 0.55, hh * 0.62, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        { const cx = h.ex + h.ew / 2, cy = h.ey + h.eh / 2, j = Math.random() < 0.07 ? (Math.random() - 0.5) * 10 : 0, fx = typeof ctx.filter === 'string';
+          const copy = (dx, f, a) => { ctx.save(); ctx.globalAlpha = a; if (fx) ctx.filter = f; ctx.translate(cx + dx + j, cy); if (h.ef < 0) ctx.scale(-1, 1); drawPlayer(0, 0, 1, 0, SKINS[skin], h.em ? 'walk' : 'idle'); ctx.restore(); };
+          copy(-4, 'sepia(1) saturate(8) hue-rotate(275deg)', 0.65); copy(4, 'sepia(1) saturate(8) hue-rotate(140deg)', 0.65); copy(0, 'grayscale(1) brightness(0.5)', 0.85); // a dark you with magenta and cyan fringes: a replay, not you
+          ctx.save(); ctx.globalAlpha = 0.18; ctx.fillStyle = '#9fe8ff'; for (let y = cy - 26; y < cy + 22; y += 4) ctx.fillRect(cx - 16, y, 32, 1.5); ctx.restore(); // scanlines
+          ctx.save(); ctx.font = `800 12px ${FONT}`; const tag = `⏪ YOU · ${h.lag} s AGO`, w = ctx.measureText(tag).width + 14; rr(ctx, cx - w / 2, cy - 58, w, 20, 10); ctx.fillStyle = 'rgba(8,12,22,0.85)'; ctx.fill(); ctx.fillStyle = '#ff7a95'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tag, cx, cy - 47.5); ctx.restore(); }
         continue;
       }
       if (h.type === 'gum') { // pink, glossy, a few drips and a bubble
@@ -4689,6 +4749,14 @@
         ctx.fillStyle = 'rgba(255,255,255,0.6)'; rr(ctx, x0 + 8, y - 3, x1 - x0 - 16, 2.4, 1.2); ctx.fill();
         for (let d = x0 + 16; d < x1 - 8; d += 34) { rr(ctx, d, y + 3, 7, 7 + ((d * 7) % 9), 3.5); paint(ctx, '#ff8fd8', 2); }
         const bx = x0 + ((clock * 14) % Math.max(1, x1 - x0 - 30)) + 15, br = 4 + Math.sin(clock * 5) * 1.5; ctx.beginPath(); ctx.arc(bx, y - 7, br, 0, Math.PI * 2); paint(ctx, '#ffc2ea', 1.6); continue;
+      }
+      if (h.type === 'fan' && h.drop) { // the downdraft: housing on top, streaks falling down the shaft while it blows, blades turning over as it spins up
+        const x0 = h.x * T, w = h.w * T, y = (h.y - h.h) * T, on = h.live, warm = !on && h.u < 0.5;
+        if (on) { ctx.strokeStyle = 'rgba(244,241,234,0.42)'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); for (let q = 0; q < h.w * 2; q++) { const sx = x0 + 10 + q * (w - 20) / (h.w * 2 - 1), ph = (clock * 1.8 + q * 0.37) % 1, sy = y + 30 + ph * (h.h + 1) * T; ctx.moveTo(sx, sy); ctx.lineTo(sx, sy - 30 * (1 - ph)); ctx.moveTo(sx - 5, sy - 7); ctx.lineTo(sx, sy); ctx.lineTo(sx + 5, sy - 7); } ctx.stroke(); }
+        ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x0 + w / 2 - 2, y - 40, 4, 40); // the rod it hangs from
+        rr(ctx, x0 + 3, y - 4, w - 6, 26, 8); paint(ctx, IRON, 3);
+        for (let q = 0; q < h.w; q += 2) { const cx = x0 + Math.min(q + 1, h.w - 0.5) * T, a = on ? clock * 24 : warm ? clock * 8 : 0.6; ctx.beginPath(); ctx.arc(cx, y + 9, 11, 0, Math.PI * 2); paint(ctx, SLATE, 2.5); ctx.strokeStyle = BONE; ctx.lineWidth = 3; ctx.beginPath(); for (let b = 0; b < 3; b++) { ctx.moveTo(cx, y + 9); ctx.lineTo(cx + Math.cos(a + b * 2.09) * 9, y + 9 + Math.sin(a + b * 2.09) * 9); } ctx.stroke(); }
+        ctx.fillStyle = on ? '#ff4d3d' : warm ? '#ffb02e' : '#77748c'; ctx.beginPath(); ctx.arc(x0 + 12, y + 2, 3.5, 0, Math.PI * 2); ctx.fill(); continue;
       }
       if (h.type === 'fan') { // a housing with blades at the bottom; when it is on, streaks rising through the column it lifts
         const x0 = h.x * T, w = h.w * T, y = h.y * T, on = h.on !== false;
@@ -5674,7 +5742,7 @@
     get stateT() { return stateT; }, get lagT() { return lagT; }, get fade() { return fade; },
     variants: i => (LEVELS[i].variants || []).length, get count() { return LEVELS.length; }, get worldSize() { return sizeOf(0); }, worldOf, subOf, sizeOf, startOf,
     get state() { return state; }, get li() { return li; }, get cause() { return lastCause; }, get deaths() { return deaths; }, get variant() { return variantIdx; },
-    get shieldT() { return shieldT; }, perk: PERK, get chasing() { return !!(laser || riser); }, get lockedIn() { return lockT < 0.15; }, get lives() { return lives; }, get lockDeaths() { return lockDeaths; }, get charge() { return { rewind: rwC }; }, get lockOn() { return !!lockedIn(); }, get chaser() { return laser ? { pos: laser.x, delay: laser.delay } : riser ? { pos: riser.y, delay: riser.delay } : null; }, get halo() { return lives > 0; }, get manifest() { return manifest; }, get hazardsFear() { return bullets.some(b => b.fear && clock - b.fear < 0.05) || hazards.some(h => h.fear && clock - h.fear < 0.05); },
+    get shieldT() { return shieldT; }, get hazards() { return hazards; }, perk: PERK, get chasing() { return !!(laser || riser); }, get lockedIn() { return lockT < 0.15; }, get lives() { return lives; }, get lockDeaths() { return lockDeaths; }, get charge() { return { rewind: rwC }; }, get lockOn() { return !!lockedIn(); }, get chaser() { return laser ? { pos: laser.x, delay: laser.delay } : riser ? { pos: riser.y, delay: riser.delay } : null; }, get halo() { return lives > 0; }, get manifest() { return manifest; }, get hazardsFear() { return bullets.some(b => b.fear && clock - b.fear < 0.05) || hazards.some(h => h.fear && clock - h.fear < 0.05); },
     get ach() { return ACH; }, unlock, spice: i => SPICE.concat(SPICE_DAILY)[i](), get chaos() { return chaos; }, set chaos(v) { chaos = v; }, redeem, deal: () => dailyDeal(), endless: () => startEndless(), endlessNext: () => endlessNext(), get endlessRun() { return endless && { ...endless }; }, get tempo() { return tempo(); },
     get spiceAt() { return spiceAt; }, // tests: is a curveball scheduled for this attempt
     winNow: () => win({ x: p.x + p.w / 2, y: p.y }),

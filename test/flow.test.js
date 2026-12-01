@@ -15,7 +15,7 @@ for (const seed of seeds) {
     let cur = -1, s = {}, n = 0, transitT = 0, errs = 0, lastLi = ti.startOf(w), trace = [];
     globalThis.__tiBot = (v, i, st) => { const b = B[wn][ti.subOf(ti.li)]; if (b) b(v, i, st); }; // set before start: spice (random rage bait) is skipped for bots
     ti.start(ti.startOf(w), -1); // -1: the player's own variants, exactly as on a phone
-    while (n++ < 120 * 600) {
+    while (n++ < 120 * 1800) { // a whole world, tower included (v2.44 towers take the bot up to ~14 min)
       const d0 = ti.deaths;
       ti.step(1);
       if (n % 2 === 0) { try { ti.render(); } catch (e) { errs++; if (errs < 3) console.error(`seed ${seed} W${wn}-${ti.subOf(ti.li) + 1} ${ti.state}: render threw`, e.message); } }

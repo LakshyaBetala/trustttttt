@@ -396,9 +396,9 @@
     echo(x, k, id) {
       const e = { type: 'echo', x0: x + 3, x1: x + (k ? 16 : 22), lag: k ? 1.1 : 1.4 };
       const say = line => (s, v, G) => { if (!s.a && v.cx > (x + 3) * T) { s.a = 1; G.say(line); } };
-      if (!k) return { w: 24, lethal: 0, map: m => { m.spikes(x + 7, x + 7); m.spikes(x + 13, x + 13); m.spikes(x + 19, x + 19); }, hazards: [e], tick: say('that is you. a second ago. do not wait for yourself.'),
+      if (!k) return { w: 24, lethal: 0, map: m => { m.spikes(x + 7, x + 7); m.spikes(x + 13, x + 13); m.spikes(x + 19, x + 19); }, hazards: [e], tick: say('that is your replay. it copies you, a second late. stop and it walks into you.'),
         bot: (v, i) => { J(v, i, x + 5.7, x + 6.3); J(v, i, x + 11.7, x + 12.4); J(v, i, x + 17.7, x + 18.4); } };
-      const a = id('a'); return { w: 18, lethal: 1, hazards: [e, beam(x + 9.5, 13, x + 9.5, 9.6, { fire: 1, fw: 12, id: a, on: 1.4, off: 2.0, wait: 0.6, wake: 8 })], tick: say('you again. still slow.'),
+      const a = id('a'); return { w: 18, lethal: 1, hazards: [e, beam(x + 9.5, 13, x + 9.5, 9.6, { fire: 1, fw: 12, id: a, on: 1.4, off: 2.0, wait: 0.6, wake: 8 })], tick: say('your replay is back. it is faster now. keep moving.'),
         bot: (v, i, s) => gate(v, i, s, a, x + 1.6, 'g') };
     },
     // ===== more props per world (2026-11-28, second pass): each with its own tell, look and sound =====
@@ -685,7 +685,7 @@
   };
   // The continuous levels: 8 to 10 traps in Worlds 1 and 2, 11 to 13 from World 3 on (about 300 tiles from spawn to door in World 5).
   const BIG = {
-    '4:19': [[['saw', 2], ['softwall', 1], ['walls', 1], ['coin', 1], ['pillar', 1], ['coin', 4], ['saw', 3], ['flipwalk', 0], ['tele', 0], ['wake', 4], ['stretch', 0], ['island', 0], ['fakedoor', 0], ['walls', 2]], 0], // the boss's canvas: fourteen traps he plants one by one (the longest level in the game), every one short enough to clear between two looks of his eyes
+    '4:19': [[['saw', 2], ['bouncer', 0], ['walls', 1], ['sign', 0], ['pillar', 1], ['football', 0], ['saw', 3], ['flipwalk', 0], ['notif', 0], ['wake', 4], ['rake', 0], ['laststep', 0], ['fakedoor', 0], ['walls', 2]], 0], // v2.44: half of it is the new props (bouncer, sign, football, notification cards, rake, last step) // the boss's canvas: fourteen traps he plants one by one (the longest level in the game), every one short enough to clear between two looks of his eyes
     '0:4': [[['tele', 1], ['tele', 0], ['drywall', 0], ['btn', 0], ['pigeons', 0], ['softwall', 0], ['btn', 2], ['stones', 0], ['drywall', 2]], 0], // tele 1, tele, DRYWALL, btn, PIGEONS, softwall, btn 2, stones, DRYWALL
     '0:8': [[['btn', 3], ['helpsaw', 0], ['drywall', 0], ['blastdoor', 0], ['fakewin', 0], ['btn', 2], ['island', 0], ['pigeons', 0], ['collapse', 0]], 2], // btn 3, HELPFUL SAW, DRYWALL, blastdoor, FAKE WIN, btn 2, island, PIGEONS, collapse
     '0:9': [[['saw', 0], ['drywall', 0], ['bouncer', 0], ['pigeons', 0], ['domino', 0], ['collapse', 0], ['tele', 0], ['bridge', 0], ['sign', 0]], 4], // saw, DRYWALL, BOUNCER, PIGEONS, domino, collapse, tele, bridge, JUMP HERE SIGN

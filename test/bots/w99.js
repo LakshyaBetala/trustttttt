@@ -19,6 +19,8 @@
     const tx = (next.x + next.w / 2) * T, d = tx > v.cx ? 1 : -1;
     if (v.onGround) {
       const edge = cur ? (d > 0 ? (cur.x + cur.w) * T : cur.x * T) : (d > 0 ? next.x * T - 2 * T : 0), wide = Math.abs((d > 0 ? next.x * T : (next.x + next.w) * T) - edge) > 2.5 * T;
+      const df = cur && v.hazards.find(h => h.type === 'fan' && Math.abs(h.x - (d > 0 ? (cur.x + cur.w) * T : cur.x * T)) < 2.5 * T && Math.abs(h.y + 7 * T - (cur.row - 0.5) * T) < 2 * T); // a downdraft over this jump
+      if (df) { if (!df.live && df.u > 1.45) st.go = 1; if (df.live) st.go = 0; if (!st.go) { const back = d > 0 ? cur.x * T + 12 : (cur.x + cur.w) * T - 12; input.r = v.cx < back - 4; input.l = v.cx > back + 4; return; } } else st.go = 0;
       const pis = v.hazards.find(h => h.pop && !h.rest && Math.abs(h.y - v.cy) < 34 && (h.home - v.cx) * d > 0); // an armed (or punching) piston ahead on this floor:
       if (pis) { const spot = pis.home - d * 2.5 * T; input.r = v.cx < spot - 5; input.l = v.cx > spot + 5; return; } // stand just out of its reach until it has punched and gone to sleep
       // On the bridge, past the take-off point (a shove or a short hop put it there): the next ledge is overhead, and a jump needs

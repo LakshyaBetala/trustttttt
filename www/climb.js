@@ -9,6 +9,8 @@
 //   pistons   sit on a coil spring at the far end of a floor and punch out when you come close: bait one, wait, go
 //   rollers   rubber balls that come down a bridge at you and bowl you over
 //   crumble   ledges that break a moment after you land (they come back)
+//   downdraft a fan hung over the centre shaft in the top half, blowing 1.5 s and resting 1.7 s (it spins up, amber, before it blows):
+//             jump through it and it pushes you all the way down. The last centre crossing always has one. Wait for it, then go
 //   two doors at the top, one fake: it puts you back on the floor
 // Worlds 1-4 end on their tower. World 5's is level 19, climbed in silence (the narrator is gone from 18 and comes back as the boss on 20).
 //
@@ -39,13 +41,14 @@
   // rollers come down the bridge at you and drop out where it meets your ledge: the ledge you land on is always clear, and it is
   // always a solid one (the ball arrives right where you take off, so you must be able to stand and time it)
   const rollers = (rng, t, k, skip) => choose(rng, t, t.floors.filter(f => f.i > 5 && f.wait && free(f, skip)), k).map(f => ({ type: 'roll', lethal: false, x0: f.dir > 0 ? f.b1 - 0.5 : f.b0 + 0.5, x1: f.dir > 0 ? f.b0 + 0.4 : f.b1 - 0.4, y: f.row, speed: 2.4 + rng() * 0.8, gap: 1.1 + rng() * 0.5, phase: rng() * 2 }));
-  const props = (ns, np, nr) => (rng, t) => { const a = sweeps(rng, t, ns), b = pistons(rng, t, np, a); return [...a, ...b, ...rollers(rng, t, nr, [...a, ...b])]; };
+  const drafts = (t, k) => t.gaps.filter(g => g.centre && g.i > t.steps.length / 2 && !t.steps[g.i - 1].crumble).sort((a, b) => b.i - a.i).slice(0, k).map((g, j) => ({ type: 'fan', drop: 1, x: g.g0, w: g.g1 - g.g0 + 1, y: g.row + 1, h: 7, on: 1.5, off: 1.7, phase: j * 0.9 }));
+  const props = (ns, np, nr, nd) => (rng, t) => { const a = sweeps(rng, t, ns), b = pistons(rng, t, np, a); return [...a, ...b, ...rollers(rng, t, nr, [...a, ...b]), ...drafts(t, nd)]; };
   const WORLD = [ // each tower adds to the last: taller, shakier, more that pushes back. The door lie flips so no rule you learn survives.
-    { name: 'SUMMIT · 105 m', steps: 35, say: 'one last thing before i let this world go. up.', crumble: i => i % 7 === 5, props: props(4, 0, 2) }, // meet the sweeper (and a drum that only shoves)
-    { lie: 'easy', name: 'SUMMIT · 171 m', steps: 57, say: 'taller. the bars push. and that block on the spring is not asleep.', crumble: i => i % 4 === 3, props: props(6, 4, 3) }, // meet the piston, and the fake door
-    { lie: 'hard', name: 'SUMMIT · 201 m', steps: 67, say: 'a third of these ledges are lying to you. climb.', crumble: i => i % 3 === 1, props: props(8, 5, 4) }, // both, on shakier ground
-    { lie: 'easy', name: 'SUMMIT · 261 m', steps: 87, say: 'two hundred metres. half of it breaks. the rest pushes back. good luck, unc.', crumble: i => i % 2 === 1, props: props(10, 7, 5) }, // meet the roller
-    { lie: 'easy', name: 'NO SIGNAL · 276 m', steps: 92, say: '', absent: true, crumble: i => i % 3 !== 0, props: props(11, 8, 7) }, // World 5: everything, and nobody talking
+    { name: 'SUMMIT · 105 m', steps: 35, say: 'one last thing before i let this world go. up.', crumble: i => i % 7 === 5, props: props(5, 2, 2, 1) }, // meet the sweeper (and a drum that only shoves)
+    { lie: 'easy', name: 'SUMMIT · 171 m', steps: 57, say: 'taller. the bars push. and that block on the spring is not asleep.', crumble: i => i % 4 === 3, props: props(7, 5, 4, 2) }, // meet the piston, and the fake door
+    { lie: 'hard', name: 'SUMMIT · 201 m', steps: 67, say: 'a third of these ledges are lying to you. climb.', crumble: i => i % 3 === 1, props: props(9, 6, 5, 3) }, // both, on shakier ground
+    { lie: 'easy', name: 'SUMMIT · 261 m', steps: 87, say: 'two hundred metres. half of it breaks. the rest pushes back. good luck, unc.', crumble: i => i % 2 === 1, props: props(11, 8, 6, 3) }, // meet the roller
+    { lie: 'easy', name: 'NO SIGNAL · 276 m', steps: 92, say: '', absent: true, crumble: i => i % 3 !== 0, props: props(12, 9, 8, 4) }, // World 5: everything, and nobody talking
   ];
   // 3 tiles wide on the first two flights (a 2-tile gap), alternating on the next two, 2 tiles wide from there up (a 3-tile gap)
   // The ledge that ends each flight (against the wall, where you turn round) is always a solid 3-tile landing: turning on a
@@ -84,7 +87,7 @@
   // Props are re-placed on every attempt. Bots get a fixed layout so a run can be replayed (root.__tiSeed picks another one).
   // what pushes you off in each world's tower: the same bars and balls (shove, never kill), dressed as that world's things
   const SKIN = [{ sweep: 'broom', roll: 'drum' }, { sweep: 'mower', roll: 'football' }, { sweep: 'card', roll: 'phone' }, { sweep: 'pan', roll: 'cylinder' }, { sweep: 'hand', roll: 'skull' }];
-  const dress = (w, list) => list.map(h => (h.pop || !SKIN[w] ? h : { ...h, skin: SKIN[w][h.type === 'roll' ? 'roll' : 'sweep'] }));
+  const dress = (w, list) => list.map(h => (h.pop || h.type === 'fan' || !SKIN[w] ? h : { ...h, skin: SKIN[w][h.type === 'roll' ? 'roll' : 'sweep'] }));
   const world = WORLD.map((def, w) => { const t = build(def); t.k = 'w' + w; t.level = { title: def.name, say: def.say, map: t.map, hazards: [], props: () => dress(w, def.props(root.__tiBot ? seeded(root.__tiSeed || w + 1) : Math.random, t)), tower: t, ...(def.absent ? { absent: true } : {}), ...exits(t) }; return t; });
 
   // ---------- the prop levels ----------
