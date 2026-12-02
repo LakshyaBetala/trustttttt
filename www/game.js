@@ -2479,7 +2479,7 @@
     tall(sec) { tallT = tallMax = sec; sfx.pop(); }, // stretched to twice his height for `sec` seconds
     remove(id) { for (const h of hazards) if (h.id === id && h.type !== 'gone') { if (h.bx > -900) burst(h.bx, h.by, 10, ['#f4f1ea', '#8a8f98']); h.type = 'gone'; h.r = 0; h.bx = h.by = -999; } }, // a prop is taken away (never spliced: this may run inside the hazard loop)
     bossCanvas(x0, x1) { const h = hazards.find(h => h.type === 'boss'); if (h) { h.canvas = 1; h.cz = 0; h.fire = false; h.cx0 = x0 * T; h.cx1 = x1 * T; } },
-    ext() { s.ext = 1; runMult = 1; p.jumps = 1; if (p.w !== 26) { p.y += p.h - 26; p.w = p.h = 26; } },
+    ext() { s.ext = 1; runMult = 1; p.jumps = p.wings ? 2 : 1; if (p.w !== 26) { p.y += p.h - 26; p.w = p.h = 26; } },
     killPortal(i) { const q = portals[i]; if (q && !q.dead) { q.dead = true; burst(q.x, q.y, 24, ['#3ef2ff', '#b26bff', '#15161c']); sfx.nope(); } },
     lag(sec) { lagT = sec; lagShown = false; if (!sample('lagspike', 0.6)) sfx.flip(); },
     flipScreen(sec) { flipT = sec; sfx.flip(); },
@@ -2899,7 +2899,8 @@
       }
       else if (h.type === 'pow') { // a power-up floating over the floor at tile x (kind k). Bots never take them: every level is beatable without
         h.bx = (h.x + 0.5) * T; h.by = 12.2 * T + Math.sin(clock * 3 + h.x) * 5;
-        if (!h.got && state === 'play' && !window.__tiBot && Math.abs(p.x + p.w / 2 - h.bx) < 20) { h.got = clock; powStart(h.k); } // you get it passing its column, on the floor or over it
+        if (!h.got && state === 'play' && !window.__tiBot && Math.abs(p.x + p.w / 2 - h.bx) < 20) { h.got = clock; powStart(h.k); }
+        if (h.got && powK !== h.k && clock - h.got > 2) h.got = 0; // back for another go once it has run out // you get it passing its column, on the floor or over it
       }
       else if (h.type === 'kick') { // v2.52 THE KICK: a ball (this world's thing) at tile x. Walk into it and it rolls ahead through the whole stretch: it hits the pole on
         // the near side of the gap (the pole falls over it: a bridge), presses the button that opens the wall, and drops into the last pit and fills it.
@@ -2939,6 +2940,7 @@
       else if (h.type === 'moon') { // v2.51 MOON BOOTS: a bubble at tile x; walk into it: low gravity for 4.5 s (floaty, high, very hard to land where you meant)
         h.bx = (h.x + 0.5) * T; h.by = 12.4 * T + Math.sin(clock * 3) * 5;
         if (!h.got && state === 'play' && Math.abs(p.x + p.w / 2 - h.bx) < 22 && Math.abs(p.y + p.h / 2 - h.by) < 30) { h.got = clock; powStart('moon'); }
+        if (h.got && powK !== 'moon' && clock - h.got > 1) h.got = 0; // it ran out before the wall? the bubble is back: never stranded
       }
       else if (h.type === 'slam') { // v2.50 THE DROP: pass tile trig and something enormous from this world comes down on tiles x0..x1, far too wide to outrun.
         // The same moment the floor cracks open at hx (two tiles wide, two deep): get in the hole. It slams, sits, and lifts away
@@ -2957,6 +2959,7 @@
       else if (h.type === 'can') { // v2.47 the 2 AM energy drink on the floor at tile x: walk over it and he chugs it. HYPER for 3.4 s: faster, higher, legs everywhere
         h.bx = (h.x + 0.5) * T; h.by = 13 * T - 20;
         if (!h.got && state === 'play' && Math.abs(p.x + p.w / 2 - h.bx) < 16 && p.y + p.h > 13 * T - 44) { h.got = clock; powStart('drink'); burst(h.bx, h.by, 14, ['#b8ff2e', '#1a1a1a', '#ffffff']); }
+        if (h.got && powK !== 'drink' && clock - h.got > 1) h.got = 0; // ran out before the pit? another can: never stranded
       }
       else if (h.type === 'bouncer') { // a bouncer behind a velvet rope at tile x, 2.4 tiles tall: walk into him and he shoves you back down the street.
         // v2.47: he copies your jumps. Jump in front of him and he jumps too, so over his head is closed. Bait him: hop, then run under him while he is up
