@@ -2267,6 +2267,7 @@
   let finT = 0; // a FINALLY clear holds the win a little longer: the comeback is the moment
   let shake = 0, flash = 0, flashCol = '255,46,99', fade = 0, cardT = 9, cardText = null, hudHidden = false, fakeT = -9; // fakeT: when the last fake death began
   let jumpMult = 1, hyperT = 0, dizzyT = 0, gravMult = 1, moonT = 0;
+  let alertT = -9; // v2.53: a red ! over his head the moment something big is coming (the drop, the chase)
   let powK = '', powT = 0, powLag = 0; // v2.52 the power-up you are on (one at a time) and its seconds left; powLag: the headset's next hiccup
   const POW = { // every power-up has an upside and a stupid downside; typed by the narrator, never voiced
     chai: { icon: '☕', name: 'DOUBLE JUMP', art: 'pw_chai', col: '#e8c27a', t: 6, say: '☕ cutting chai. double jump unlocked. the shaking is free.', sayIn: '☕ cutting chai. double jump. haath kaanp rahe hain, normal hai.' },
@@ -2529,9 +2530,16 @@
       }
     }
     hazards = (A.props ? A.props() : A.hazards || []).map(makeHazard).filter(h => !mercy || h.type === 'npc'); bullets = [];
-    if (li >= 0 && !endless && !(L && (L.tower || L.outro === 'end' || L.absent)) && (li * 7 + 3) % 3 !== 0) { // v2.52: a power-up in two levels of three, the same spot every time: a few tiles in, on solid floor
-      const sx = Math.floor((p.x + p.w / 2) / T), w = worldOf(li), kinds = [['chai', 'drink', 'moon'], ['shake', 'chai', 'drink'], ['phone', 'headset', 'moon'], ['chilli', 'shake', 'drink'], ['headset', 'phone', 'moon']][w], k = kinds[(li * 5 + 1) % 3];
-      for (let x = sx + 5; x < Math.min(COLS - 2, sx + 18); x++) if (solid(x, 13) && !solid(x, 12) && !solid(x, 11) && !solid(x - 1, 12) && !hazards.some(h => h.x !== undefined && Math.abs(h.x - x) < 2)) { hazards.push(makeHazard({ type: 'pow', x, k })); break; }
+    if (li >= 0 && !endless && !(L && (L.tower || L.outro === 'end' || L.absent)) && (li * 7 + 3) % 4 === 0) { // v2.53: a power-up in one level of four, right before the trap it helps with
+      const sx = Math.floor((p.x + p.w / 2) / T), hx = h => (h.x !== undefined ? h.x : h.x0 !== undefined ? Math.min(h.x0, h.x1 === undefined ? h.x0 : h.x1) : -1);
+      const ahead = f => hazards.filter(h => f(h) && hx(h) > sx + 6).map(hx).sort((a, b) => a - b)[0];
+      const pit = () => { for (let x = sx + 6; x < COLS - 6; x++) { let n = 0; while (!solid(x + n, 13) && n < 8) n++; if (n >= 4 && solid(x - 1, 13)) return x; } };
+      const FOR = { chai: pit, shake: () => ahead(h => ['bouncer', 'rake', 'jet', 'bounce'].includes(h.type)), phone: () => ahead(h => (h.type === 'beam' && !h.fire) || h.type === 'saw' || h.type === 'wall'), chilli: () => ahead(h => h.fire || h.type === 'grill'), headset: () => ahead(h => h.type === 'tele' || h.type === 'sign' || (h.type === 'coin' && (h.fake || h.lie)) || (h.type === 'drop' && h.dud)) };
+      for (const k of [['chai', 'headset', 'phone', 'shake'], ['shake', 'phone', 'headset', 'chai'], ['phone', 'headset', 'shake', 'chai'], ['chilli', 'phone', 'shake', 'chai'], ['headset', 'phone', 'shake', 'chai']][worldOf(li)]) {
+        const t = FOR[k](); if (t === undefined) continue; let placed = false;
+        for (let x = t - 2; x >= Math.max(sx + 3, t - 8); x--) if (solid(x, 13) && !solid(x, 12) && !solid(x, 11) && !hazards.some(h => hx(h) >= 0 && Math.abs(hx(h) - x) < 1.5)) { hazards.push(makeHazard({ type: 'pow', x, k })); placed = true; break; }
+        if (placed) break;
+      }
     }
     movers = (A.movers || []).map(m => {
       const ax = m.x0 * T, ay = m.y * T, bx = m.x1 * T, by = (m.y1 === undefined ? m.y : m.y1) * T;
@@ -2862,7 +2870,7 @@
       }
       else if (h.type === 'pow') { // a power-up floating over the floor at tile x (kind k). Bots never take them: every level is beatable without
         h.bx = (h.x + 0.5) * T; h.by = 12.2 * T + Math.sin(clock * 3 + h.x) * 5;
-        if (!h.got && state === 'play' && !window.__tiBot && Math.abs(p.x + p.w / 2 - h.bx) < 22 && Math.abs(p.y + p.h / 2 - h.by) < 34) { h.got = clock; powStart(h.k); }
+        if (!h.got && state === 'play' && !window.__tiBot && Math.abs(p.x + p.w / 2 - h.bx) < 20) { h.got = clock; powStart(h.k); } // you get it passing its column, on the floor or over it
       }
       else if (h.type === 'kick') { // v2.52 THE KICK: a ball (this world's thing) at tile x. Walk into it and it rolls ahead through the whole stretch: it hits the pole on
         // the near side of the gap (the pole falls over it: a bridge), presses the button that opens the wall, and drops into the last pit and fills it.
@@ -2874,10 +2882,10 @@
           if (!h.bridge && h.cx >= stopAt) { h.cx = stopAt; if (!h.poleHit) { h.poleHit = clock; sfx.wall(); shake = Math.max(shake, 0.25); } }
           else h.cx += 6.2 * T * dt;
           for (const b of hazards) if (b.type === 'button' && !b.down && Math.abs(b.bx - h.cx) < 16) press(b);
-          if (h.cx >= ((h.p0 + h.p1 + 1) / 2) * T) { h.sunk = clock; G.set(h.p0, h.p1, 13, '#'); shake = Math.max(shake, 0.5); sfx.boom(); burst(h.cx, 13 * T, 14, ['#8a7a6a', '#5a5048']); }
+          if (h.cx >= (h.p0 + 0.5) * T) { h.sunk = clock; h.fv = 0; } // over the last pit: it drops
         }
         if (h.poleHit && !h.bridge) { const u = clamp((clock - h.poleHit) / 0.7, 0, 1); h.ang = u * u * Math.PI / 2; if (u >= 1) { h.bridge = clock; G.set(h.g0, h.g1, 13, '#'); shake = Math.max(shake, 0.4); sfx.collapse(); } }
-        h.bx = h.cx; h.by = 13 * T - R + (h.sunk ? Math.min(1, (clock - h.sunk) / 0.3) * R * 1.6 : 0);
+        if (h.sunk) { h.fv += 2400 * dt; h.fy = (h.fy || 0) + h.fv * dt; h.cx += 3 * T * dt; } h.bx = h.cx; h.by = 13 * T - R + (h.fy || 0); // falling, for real
       }
       else if (h.type === 'flip') { // v2.52 THE FLIP: two sets of platforms over one long pit, only one set real at a time (A at first). Headbutt a switch and the sets swap:
         // the one under you goes, the next one comes. Flip when you are already in the air. Wrong flip? flip again (until you fall, anyway)
@@ -2892,9 +2900,11 @@
       else if (h.type === 'chaser') { // v2.51 THE CHASE: past tile trig a giant one of this world's things (a cricket ball, a football, mom's chappal, a belan, a controller) rolls in
         // from tile start behind you, too big to jump. A small hole waits in the floor; a pit too wide to jump at p0..p1. Hide in the hole: it rolls over you, drops into the pit, and fills it
         const R = h.R * T;
-        if (!h.on && state === 'play' && p.x + p.w / 2 > h.trig * T) { h.on = clock; h.cx = h.start * T; shake = Math.max(shake, 0.4); buzz(50); if (!sample('charge', 0.5)) sfx.whoosh(); }
-        if (h.on && !h.sunk) { h.cx += h.speed * T * dt; if (h.cx >= (h.p0 + h.R) * T) { h.sunk = clock; G.set(h.p0, h.p1, 13, '#'); shake = Math.max(shake, 0.9); sfx.boom(); burst(h.cx, 13 * T, 20, ['#8a7a6a', '#5a5048']); if (state === 'play' && p.y > 13 * T) { say(['it filled the pit. so now you can walk on it. you are welcome. you are not welcome.', 'look at that. it became the floor. like you, after every attempt.'][deaths % 2]); narr.restoreAt = clock + 3; } } }
-        h.bx = h.on ? h.cx : -999; h.by = 13 * T - R + (h.sunk ? Math.min(1, (clock - h.sunk) / 0.25) * R * 1.85 : 0); h.hit = 0;
+        if (!h.on && state === 'play' && p.x + p.w / 2 > h.trig * T) { h.on = clock; alertT = clock; h.cx = h.start * T; shake = Math.max(shake, 0.4); buzz(50); if (!sample('charge', 0.5)) sfx.whoosh(); }
+        const mid = (h.p0 + h.p1 + 1) / 2 * T, half = (h.p1 - h.p0 + 1) / 2 * T, wedge = 13 * T + Math.sqrt(Math.max(0, R * R - half * half)); // where its centre rests, jammed between the pit walls
+        if (h.on && !h.sunk) { h.cx += h.speed * T * dt; if (h.cx >= mid) { h.cx = mid; h.sunk = clock; shake = Math.max(shake, 0.9); sfx.boom(); burst(h.cx, 13 * T, 20, ['#8a7a6a', '#5a5048']); if (state === 'play' && p.y > 13 * T) { say(['it got stuck in the pit. so now it is a bridge. physics. you are welcome.', 'look at that. it jammed. like your career.'][deaths % 2]); narr.restoreAt = clock + 3; } } }
+        const drop = h.sunk ? Math.min(1, (clock - h.sunk) / 0.28) : 0; h.bx = h.on ? h.cx : -999; h.by = (13 * T - R) + drop * drop * (wedge - (13 * T - R)) - (drop >= 1 ? Math.max(0, Math.sin((clock - h.sunk - 0.28) * 18) * 6 * Math.exp(-(clock - h.sunk) * 6)) : 0); h.hit = 0;
+        if (h.sunk && drop >= 1 && state === 'play' && p.vy * grav >= 0) { const dx = p.x + p.w / 2 - h.bx; if (Math.abs(dx) < R * 0.97) { const top = h.by - Math.sqrt(R * R - dx * dx); if (p.y + p.h >= top - 4 && p.y + p.h <= top + 22) { p.y = top - p.h; p.vy = 0; p.onGround = true; p.coyote = PH.coyote; } } } // walk over its back
         if (h.on && !h.sunk && state === 'play' && p.y + p.h < 13 * T + 6 && Math.hypot(h.bx - (p.x + p.w / 2), h.by - (p.y + p.h / 2)) < R + 8) { h.hit = 1; h.cause = 'flat'; }
       }
       else if (h.type === 'moon') { // v2.51 MOON BOOTS: a bubble at tile x; walk into it: low gravity for 4.5 s (floaty, high, very hard to land where you meant)
@@ -2903,7 +2913,7 @@
       }
       else if (h.type === 'slam') { // v2.50 THE DROP: pass tile trig and something enormous from this world comes down on tiles x0..x1, far too wide to outrun.
         // The same moment the floor cracks open at hx (two tiles wide, two deep): get in the hole. It slams, sits, and lifts away
-        if (!h.on && state === 'play' && p.x + p.w / 2 > h.trig * T) { h.on = clock; G.collapse(h.hx, h.hx + 1, 13, 14); if (!sample('charge', 0.5)) sfx.whoosh(); }
+        if (!h.on && state === 'play' && p.x + p.w / 2 > h.trig * T) { h.on = clock; alertT = clock; G.collapse(h.hx, h.hx + 1, 13, 14); if (!sample('charge', 0.5)) sfx.whoosh(); }
         const e = h.on ? clock - h.on : -1; h.e = e; h.hit = 0; h.bx = (h.x0 + h.x1 + 1) / 2 * T; h.by = 12 * T;
         if (e >= 0.78 && !h.landed) { h.landed = 1; shake = Math.max(shake, 1.1); buzz(120); sfx.boom(); if (sfx.slam) sfx.slam(); for (let q = h.x0; q <= h.x1; q += 2) burst(q * T, 13 * T, 4, ['#8a7a6a', '#5a5048']); }
         if (e >= 0.74 && e < 1.7 && state === 'play') { const cx = p.x + p.w / 2; if (cx > h.x0 * T && cx < (h.x1 + 1) * T && p.y + p.h < 13 * T + 8) { h.hit = 1; h.cause = 'flat'; } }
@@ -2995,6 +3005,7 @@
       else if (h.type === 'tele') { // a pad in cell (x, y): touch it and you stand in cell `to`, still moving
         h.bx = (h.x + 0.5) * T; h.by = (h.y + 0.5) * T;
         if (state === 'play' && clock > teleAt && Math.abs(p.x + p.w / 2 - h.bx) < 16 && Math.abs(p.y + p.h / 2 - h.by) < 22) {
+          if (h.home) { burst(h.bx, h.by, 14, ['#3ef2ff', '#b26bff', '#ffffff']); sfx.whoosh(); teleAt = clock + 1; G.later(0.05, () => { resetAttempt(); say(['back to the start. the door lied. like me.', 'wrong door. the level is free though. again.'][deaths % 2]); narr.restoreAt = clock + 3; }); continue; } // THE FORK's wrong pad: the whole level again, nothing lost
           burst(h.bx, h.by, 14, ['#3ef2ff', '#b26bff', '#ffffff']); p.x = (h.to[0] + 0.5) * T - p.w / 2; p.y = (h.to[1] + 1) * T - p.h; p.vy = 0; p.px = p.x; p.py = p.y; p.trail = []; teleAt = clock + 0.35;
           burst(p.x + p.w / 2, p.y + p.h / 2, 14, ['#3ef2ff', '#b26bff', '#ffffff']); sfx.whoosh(); flash = 0.25; flashCol = '62,242,255'; buzz(20); if (A.onTele) A.onTele(s, h.id, G);
         }
@@ -3872,7 +3883,10 @@
       if (born < 1) drawVortex(spawnFx.x, spawnFx.y - 8, 1 - born * born);
       drawTrail(); if (hyperT > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55; ctx.drawImage(popGlow('#b8ff2e'), ix + p.w / 2 - 44, iy + p.h / 2 - 50, 88, 88); ctx.restore(); } drawPlayer(ix + p.w / 2, iy + p.h / 2, born < 1 ? 0.35 + 0.65 * (1 - (1 - born) * (1 - born)) : 1, born < 1 ? (1 - born) * -5 : 0);
       if (powK === 'chilli') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45; ctx.drawImage(popGlow('#ff6a3d'), ix + p.w / 2 - 40, iy + p.h / 2 - 46, 80, 80); ctx.restore(); }
-      if (powK === 'headset') { ctx.save(); ctx.strokeStyle = `hsl(${(clock * 300) % 360},90%,60%)`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(ix + p.w / 2, iy - 9, 11, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); ctx.restore(); } // RGB cans on his head
+      if (powK && powK !== 'moon') { const P = POW[powK], im = P.art ? worldArt(P.art) : null; if (im) { const f = p.face || 1, cx2 = ix + p.w / 2, cy2 = iy + p.h / 2;
+        if (powK === 'headset') { const ww = 30, hh = ww * im.height / im.width; ctx.drawImage(im, cx2 - ww / 2 + f * 1, iy - 24, ww, hh); } // on his head
+        else { const hh = powK === 'chilli' ? 12 : 22, ww = Math.min(hh * im.width / im.height, 22), bob = Math.sin(clock * 9) * 1.2; ctx.save(); ctx.translate(cx2 + f * 13, cy2 - 3 + bob); if (f < 0) ctx.scale(-1, 1); ctx.rotate(powK === 'chilli' ? -0.5 : 0.12); ctx.drawImage(im, -ww / 2, -hh / 2, ww, hh); ctx.restore(); } } } // in his hand
+      if (clock - alertT < 0.45) { const u = clock - alertT, k2 = Math.min(1, u / 0.06), x = ix + p.w / 2, y = iy - 36; ctx.save(); ctx.translate(x, y); ctx.scale(k2, k2); ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fillStyle = '#e0312f'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.font = `900 14px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText('!', 0, 1); ctx.restore(); } // the alert
       if (moonT > 0) { ctx.save(); ctx.beginPath(); ctx.arc(ix + p.w / 2, iy - 8, 15, 0, Math.PI * 2); ctx.fillStyle = 'rgba(190,215,255,0.16)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(230,240,255,0.7)'; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(ix + p.w / 2 - 9, iy - 17, 4, 3); ctx.restore(); } // an astronaut bubble on his head
       if (dizzyT > 0) { ctx.save(); ctx.font = `900 15px ${FONT}`; ctx.fillStyle = '#ffe14d'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; for (let q = 0; q < 3; q++) { const a = clock * 6 + q * 2.1; ctx.fillText('★', ix + p.w / 2 + Math.cos(a) * 17, iy - 12 + Math.sin(a) * 5); } ctx.restore(); } // dizzy stars
       if (inverted && state === 'play') { // controls flipped: a ⇄ tag rides above the hero (below it on the ceiling)
@@ -4875,7 +4889,7 @@
       if (h.type === 'kick') { // the pole on the near side (falls right, over the gap) and the ball
         const im = wa('pole'), H = (h.g1 - h.pole + 1.6) * T, a = h.ang || 0;
         if (im) { const w = Math.min(H * im.width / im.height, 1.6 * T); ctx.save(); ctx.translate(h.pole * T, 13 * T - Math.sin(a) * Math.min(w, 34) / 2); ctx.rotate(a); ctx.drawImage(im, -w / 2, -H, w, H); ctx.restore(); }
-        const pj = wa('pj'), R = 0.5 * T; ctx.save(); ctx.translate(h.bx, h.by); ctx.rotate(h.bx / R); if (pj) { const d = 2 * R + 6, dh = d * pj.height / pj.width; ctx.drawImage(pj, -d / 2, -dh / 2, d, dh); } else { ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); paint(ctx, '#c0392b', 3); } ctx.restore();
+        const pj = wa('pj'), R = 0.5 * T; if (h.by > LH + 60) continue; ctx.save(); ctx.translate(h.bx, h.by); ctx.rotate(h.bx / R); if (pj) { const d = 2 * R + 6, dh = d * pj.height / pj.width; ctx.drawImage(pj, -d / 2, -dh / 2, d, dh); } else { ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); paint(ctx, '#c0392b', 3); } ctx.restore();
         continue; }
       if (h.type === 'flip') { // the switches hanging on their cables; the platforms that are not there right now, as dashed outlines
         const off = h.st === 'b' ? h.A : h.B; ctx.save(); ctx.setLineDash([6, 5]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(244,241,234,0.45)'; for (const [a, b] of off) ctx.strokeRect(a * T + 2, 13 * T + 2, (b - a + 1) * T - 4, T - 4); ctx.restore();

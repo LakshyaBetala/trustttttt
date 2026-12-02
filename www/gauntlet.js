@@ -525,7 +525,7 @@
     // it rolls right over you, drops into the wide pit and fills it. Then walk across it.
     chase(x, k, id) {
       const a = id('a'), hx = x + 10;
-      return { w: 30, lethal: 1, map: m => { m.fill(hx, hx + 1, 13, 14, '.'); m.pit(x + 20, x + 26); }, hazards: [{ type: 'chaser', id: a, trig: x + 3, start: x - 5, R: 2.4, speed: 9.6, p0: x + 20, p1: x + 26 }],
+      return { w: 30, lethal: 1, map: m => { m.fill(hx, hx + 1, 13, 14, '.'); m.pit(x + 20, x + 25); }, hazards: [{ type: 'chaser', id: a, trig: x + 3, start: x - 6, R: 3.2, speed: 9.6, p0: x + 20, p1: x + 25 }],
         bot: (v, i, s) => { const h = hz(v, a); if (!h || !h.on || s.out) return; const c = (hx + 1) * T; if (h.sunk) { if (v.cy > 13 * T) { if (v.onGround) i.jPressed = true; } else s.out = 1; return; } if (v.cx > c + 6) left(i); else if (v.cx > c - 6) stop(i); } };
     },
     // MOON BOOTS (v2.51): a bubble with a moon in it, and a wall too tall to jump. Walk into the bubble: low gravity for a few seconds. Over the wall you
@@ -538,16 +538,16 @@
     // pit and fills it. Do not kick it and the gap is too wide: walk back and kick it. Nothing here can lock you out.
     kick(x, k, id) {
       const a = id('a'), b = id('b');
-      return { w: 40, lethal: 0, map: m => { m.pit(x + 10, x + 15); m.fill(x + 24, x + 24, 8, 12, '#'); m.pit(x + 31, x + 36); }, hazards: [{ type: 'kick', id: a, x: x + 3, pole: x + 9.5, g0: x + 10, g1: x + 15, p0: x + 31, p1: x + 36 }, btn(x + 21, b)],
+      return { w: 40, lethal: 0, map: m => { m.pit(x + 10, x + 15); m.fill(x + 24, x + 24, 8, 12, '#'); m.pit(x + 31, x + 35); }, hazards: [{ type: 'kick', id: a, x: x + 3, pole: x + 9.5, g0: x + 10, g1: x + 15, p0: x + 31, p1: x + 35 }, btn(x + 21, b)],
         onButton: (s, n, G) => { if (n === 'b' && !s.o) { s.o = 1; G.collapse(x + 24, x + 24, 8, 12); G.crusher((x + 24.5) * T, 0.9, true); } },
-        bot: (v, i, s) => { const h = hz(v, a); if (!h) return; if (!h.bridge && v.cx > (x + 9.2) * T && v.cx < (x + 16) * T) stop(i); if (!h.sunk && v.cx > (x + 30.3) * T && v.cx < (x + 37) * T) stop(i); if (h.bridge && !s.w && v.cx > (x + 20.6) * T) { s.n = (s.n || 0) + 1; if (s.n < 120 * 2.4) stop(i); else s.w = 1; } J(v, i, x + 23, x + 23.4); } };
+        bot: (v, i, s) => { const h = hz(v, a); if (!h) return; if (!h.bridge && v.cx > (x + 9.2) * T && v.cx < (x + 16) * T) stop(i); J(v, i, x + 29.8, x + 30.4); if (h.bridge && !s.w && v.cx > (x + 20.6) * T) { s.n = (s.n || 0) + 1; if (s.n < 120 * 2.4) stop(i); else s.w = 1; } J(v, i, x + 23, x + 23.4); } };
     },
     // THE FORK (v2.52): a wall too tall to jump, and two pads: one on the floor, one up on a ledge. One sends you past the wall; the other sends you back
     // to the start of this stretch (not dead: choose again). This world's tell animal sits by the real one.
     fork(x, k, id) {
       const real = k ? [x + 12, 12] : [x + 10, 9], fake = k ? [x + 10, 9] : [x + 12, 12]; // the floor pad sits past the ledge, under nothing: you never have to cross it to reach the ledge
       return { w: 19, lethal: 0, map: m => { m.fill(x + 14, x + 14, 6, 12, '#'); m.fill(x + 9, x + 11, 10, 10, '#'); },
-        hazards: [{ type: 'tele', x: real[0], y: real[1], to: [x + 16, 12], id: id('a') }, { type: 'tele', x: fake[0], y: fake[1], to: [x + 1, 12], id: id('b') }, { type: 'tell', x: real[0] + (k ? -1.2 : 1.2), y: real[1] + 1 }],
+        hazards: [{ type: 'tele', x: real[0], y: real[1], to: [x + 16, 12], id: id('a') }, { type: 'tele', x: fake[0], y: fake[1], to: [x + 1, 12], home: 1, id: id('b') }, { type: 'tell', x: real[0] + (k ? -1.2 : 1.2), y: real[1] + 1 }],
         tick: (s, v, G) => { if (!s.a && v.cx > (x + 1.5) * T) { s.a = 1; G.say('two doors. one is real. i will not say which. it is the other one.'); } if (!s.b && v.cx < (x + 2) * T && s.a && v.cx > 0 && s.seen) { s.b = 1; G.say('back to the start. the door was lying. like me.'); } if (v.cx > (x + 5) * T) s.seen = 1; },
         bot: k ? () => {} : (v, i) => { J(v, i, x + 7.2, x + 7.8); } };
     },
