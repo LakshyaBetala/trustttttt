@@ -2567,9 +2567,12 @@
       }
     }
     hazards = (A.props ? A.props() : A.hazards || []).map(makeHazard).filter(h => !mercy || h.type === 'npc'); bullets = [];
-    const POWAT = { '0:7': ['headset', 'sign'], '0:12': ['shake', 'bouncer'], '1:3': ['chai', 'football'], '1:10': ['shake', 'rake'], '1:13': ['chai', 'flip'], '2:1': ['phone', 'notif'], '2:8': ['phone', 'flip'], '2:10': ['shake', 'bouncer'], '2:15': ['headset', 'fakedoor'], '3:2': ['chilli', 'flame'], '3:9': ['chilli', 'flame'], '4:16': ['chai', 'flip'] }; // v2.55: one level in six or so; each right before the trap it helps with
+    const POWAT = { '0:12': ['shake', 'bouncer'], '1:3': ['chai', 'football'], '1:10': ['shake', 'rake'], '1:13': ['phone', 'flip'], '1:14': ['chai', 'latefloor'], '2:1': ['phone', 'notif'], '2:8': ['phone', 'flip'], '2:10': ['shake', 'bouncer'], '2:15': ['headset', 'fakedoor'], '3:2': ['chilli', 'flame'], '3:9': ['chilli', 'flame'], '4:12': ['shake', 'bouncer'], '4:16': ['phone', 'flip'] }; // each one makes THAT trap easier: shake walks through the bouncer / rake, chai jumps the balls and the long gap, the phone slows the cards and the flips, the headset marks the fake door, chilli walks through fire // v2.55: one level in six or so; each right before the trap it helps with
     { const pa = li >= 0 && !endless ? POWAT[worldOf(li) + ':' + subOf(li)] : null, run = pa && L.long && L.long.runOf ? L.long.runOf(L.map) : null, q = run && run.parts.find(q => q.name === pa[1]);
-      if (q) for (let x = q.x0 - 1; x <= q.x0 + 3; x++) if (solid(x, 13) && !solid(x, 12) && !solid(x, 11)) { hazards.push(makeHazard({ type: 'pow', x, k: pa[0] })); break; } }
+      if (q) { // 3 to 7 tiles before the trap, on solid floor, clear of other hazards: you take it, read the card, then meet the trap
+        const hx = h => (h.x !== undefined ? h.x : h.x0 !== undefined ? h.x0 : -99), ok = x => solid(x, 13) && solid(x - 1, 13) && solid(x + 1, 13) && !solid(x, 12) && !solid(x, 11) && !hazards.some(h => Math.abs(hx(h) - x) < 2);
+        let at = -1; for (let x = q.x0 - 3; x >= q.x0 - 7 && at < 0; x--) if (ok(x)) at = x; for (let x = q.x0 - 1; x <= q.x0 + 2 && at < 0; x++) if (solid(x, 13) && !solid(x, 12)) at = x;
+        if (at >= 0) hazards.push(makeHazard({ type: 'pow', x: at, k: pa[0] })); } }
     movers = (A.movers || []).map(m => {
       const ax = m.x0 * T, ay = m.y * T, bx = m.x1 * T, by = (m.y1 === undefined ? m.y : m.y1) * T;
       return { ax, ay, bx, by, x: ax, y: ay, py: ay, w: m.w * T, h: 14, speed: m.speed, d: 0, dir: 1, dx: 0, dy: 0 };
@@ -3918,7 +3921,7 @@
       drawTrail(); if (hyperT > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55; ctx.drawImage(popGlow('#b8ff2e'), ix + p.w / 2 - 44, iy + p.h / 2 - 50, 88, 88); ctx.restore(); } drawPlayer(ix + p.w / 2, iy + p.h / 2, born < 1 ? 0.35 + 0.65 * (1 - (1 - born) * (1 - born)) : 1, born < 1 ? (1 - born) * -5 : 0);
       if (powK === 'chilli') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45; ctx.drawImage(popGlow('#ff6a3d'), ix + p.w / 2 - 40, iy + p.h / 2 - 46, 80, 80); ctx.restore(); }
       if (powK && powK !== 'moon') { const P = POW[powK], im = P.art ? worldArt(P.art) : null; if (im) { const f = p.face || 1, cx2 = ix + p.w / 2, cy2 = iy + p.h / 2;
-        if (powK === 'headset') { const ww = 30, hh = ww * im.height / im.width; ctx.drawImage(im, cx2 - ww / 2 + f * 1, iy - 24, ww, hh); } // on his head
+        if (powK === 'headset') { const ww = 20, hh = ww * im.height / im.width, b = Math.sin(clock * 4) * 2; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.4; ctx.drawImage(popGlow('#3ee8ff'), cx2 - 18, iy - 58 + b, 36, 36); ctx.restore(); ctx.drawImage(im, cx2 - ww / 2, iy - 50 + b, ww, hh); } // a small icon floating over his head
         else { const hh = powK === 'chilli' ? 12 : 22, ww = Math.min(hh * im.width / im.height, 22), bob = Math.sin(clock * 9) * 1.2; ctx.save(); ctx.translate(cx2 + f * 13, cy2 - 3 + bob); if (f < 0) ctx.scale(-1, 1); ctx.rotate(powK === 'chilli' ? -0.5 : 0.12); ctx.drawImage(im, -ww / 2, -hh / 2, ww, hh); ctx.restore(); } } } // in his hand
       if (clock - alertT < 0.45) { const u = clock - alertT, k2 = Math.min(1, u / 0.06), x = ix + p.w / 2, y = iy - 36; ctx.save(); ctx.translate(x, y); ctx.scale(k2, k2); ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fillStyle = '#e0312f'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.font = `900 14px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText('!', 0, 1); ctx.restore(); } // the alert
       if (moonT > 0) { ctx.save(); ctx.beginPath(); ctx.arc(ix + p.w / 2, iy - 8, 15, 0, Math.PI * 2); ctx.fillStyle = 'rgba(190,215,255,0.16)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(230,240,255,0.7)'; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(ix + p.w / 2 - 9, iy - 17, 4, 3); ctx.restore(); } // an astronaut bubble on his head
@@ -4916,9 +4919,15 @@
           ctx.save(); ctx.translate(x, y); ctx.rotate(-clock * 12); if (pj) { const d = 36, dh = d * pj.height / pj.width; ctx.drawImage(pj, -d / 2, -dh / 2, d, dh); } else { ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); paint(ctx, '#c0392b', 3); } ctx.restore(); }
         continue;
       }
-      if (h.type === 'pow') { if (h.got) continue; const P = POW[h.k], im = P.art ? worldArt(P.art) : null; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45; ctx.drawImage(popGlow(P.col), h.bx - 34, h.by - 34, 68, 68); ctx.restore(); // a power-up: glowing, bobbing
-        ctx.beginPath(); ctx.arc(h.bx, h.by, 18, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = P.col; ctx.globalAlpha = 0.8; ctx.stroke(); ctx.globalAlpha = 1;
-        if (h.k === 'moon') { ctx.fillStyle = '#f4f1ea'; ctx.beginPath(); ctx.arc(h.bx, h.by, 9, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(40,50,90,0.95)'; ctx.beginPath(); ctx.arc(h.bx + 5, h.by - 3, 8, 0, Math.PI * 2); ctx.fill(); } else if (im) { const hh = 30, ww = hh * im.width / im.height; ctx.drawImage(im, h.bx - Math.min(ww, 30) / 2, h.by - hh / 2, Math.min(ww, 30), hh * Math.min(1, 30 / ww)); } else { ctx.font = `22px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(P.icon, h.bx, h.by + 1); }
+      if (h.type === 'pow') { if (h.got) continue; // a power-up: the painted thing itself, floating, its light on the floor under it, a few sparkles
+        const P = POW[h.k], im = P.art ? propArt(P.art) : null, bob = Math.sin(clock * 2.6 + h.x) * 5, x = h.bx, y = 12.15 * T + bob, fy = 13 * T;
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.4 + 0.1 * Math.sin(clock * 4); ctx.drawImage(popGlow(P.col), x - 40, fy - 20, 80, 34); ctx.globalAlpha = 0.6 + 0.15 * Math.sin(clock * 4); ctx.drawImage(popGlow(P.col), x - 36, y - 36, 72, 72); ctx.restore(); // the pool of light, the aura round it
+        ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(x, fy - 1, 10 - bob * 0.4, 3, 0, 0, Math.PI * 2); ctx.fill(); // its shadow breathes as it bobs
+        ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(clock * 1.8 + h.x) * 0.12);
+        if (h.k === 'moon') { ctx.fillStyle = '#f4f1ea'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(40,50,90,0.95)'; ctx.beginPath(); ctx.arc(6, -4, 10, 0, Math.PI * 2); ctx.fill(); }
+        else if (im) { const box = 46, sc2 = Math.min(box / im.width, box / im.height), ww = im.width * sc2, h2 = im.height * sc2; ctx.drawImage(im, -ww / 2, -h2 / 2, ww, h2); } // bright, not tinted: a power-up should pop
+        ctx.restore();
+        for (let q = 0; q < 3; q++) { const a = clock * 1.7 + q * 2.1 + h.x, r = 20 + Math.sin(clock * 3 + q) * 3, sx = x + Math.cos(a) * r, sy = y + Math.sin(a) * r * 0.6, tw = 0.5 + 0.5 * Math.sin(clock * 6 + q * 2); ctx.fillStyle = `rgba(255,255,255,${0.35 + 0.5 * tw})`; ctx.fillRect(sx - 1, sy - 1, 2 + tw, 2 + tw); } // sparkles
         continue; }
       if (h.type === 'kick') { // the pole on the near side (falls right, over the gap) and the ball
         const im = wa('pole'), H = (h.g1 - h.pole + 1.6) * T, a = h.ang || 0;
