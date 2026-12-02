@@ -59,6 +59,39 @@
       { who: 'narr', t: '…yeah. it is a credit score, unc.', m: 'sus' },
       { who: 'sys', t: 'GOAL · CLEAR 5 WORLDS · ESCAPE THE STREAM', fx: 'goal' },
     ],
+    to2: [ // W1 -> W2: banned from the terrace
+      { who: 'narr', t: 'bad news. the society secretary saw the stream. we are banned from the terrace.', m: 'sus' },
+      { who: 'mc', t: 'YOU are banned. i live here. well. not here. on a stick.' },
+      { who: 'narr', t: "new location: the park. chat voted. 'unc needs to touch grass.' 94%.", m: 'laugh' },
+      { who: 'mc', t: 'it is 3 AM. the park is closed.' },
+      { who: 'narr', t: 'the park is never closed for content.' },
+      { who: 'sys', t: 'WORLD 2 · TOUCH GRASS' },
+    ],
+    to3: [ // W2 -> W3: mom made a group about it
+      { who: 'narr', t: 'the park guard called your mom. she made a group chat about it.', m: 'laugh' },
+      { who: 'mc', t: 'my mom does not know how to make a group chat.' },
+      { who: 'narr', t: "she added 47 aunties. you are trending in 'Family Only ❤️🙏'." },
+      { who: 'mc', t: '…take me anywhere. please.' },
+      { who: 'narr', t: 'say less. into the group chat you go.' },
+      { who: 'sys', t: 'WORLD 3 · GROUP CHAT' },
+    ],
+    to4: [ // W3 -> W4: the forwards set the market on fire
+      { who: 'narr', t: 'you left the group. the aunties took that personally.', m: 'sus' },
+      { who: 'narr', t: 'they forwarded it 10,000 times. the servers caught fire. so did the market.' },
+      { who: 'mc', t: 'how does a forward set a market on fire?' },
+      { who: 'narr', t: 'good morning messages, unc. very powerful.', m: 'laugh' },
+      { who: 'mc', t: 'fine. what is next.' },
+      { who: 'narr', t: 'you are cooked. literally. world 4.' },
+      { who: 'sys', t: 'WORLD 4 · COOKED' },
+    ],
+    to5: [ // W4 -> W5: he becomes the boss
+      { who: 'narr', t: 'okay. chat wants a boss fight. i do not have a boss.' },
+      { who: 'mc', t: 'then let me go home.' },
+      { who: 'narr', t: '…or. i could be the boss.', m: 'laugh' },
+      { who: 'mc', t: 'you are a voice in my phone.' },
+      { who: 'narr', t: 'and you are in my room now. welcome to the studio, unc. touch nothing. especially the ring light.' },
+      { who: 'sys', t: 'WORLD 5 · FINAL BOSS' },
+    ],
     gone: [
       { who: 'mc', t: '…hello?' },
       { who: 'mc', t: 'no "skill issue". no "no cap". i FINALLY learned what those mean.' },
@@ -142,7 +175,7 @@
     ko: ['no. NO. my stream— chat do NOT clip this.', '[panicking] No. NO! My stream! Chat, do NOT clip this!', 'nahi. NAHI. meri stream— chat, clip MAT karna.', '[panicking] नहीं. नहीं! मेरी stream! Chat, clip मत करना!'],
     close: ['so close. so cooked. run it back.', '[laughing] So close. So cooked. Run it back.', 'itna paas. itna cooked. phir se.', '[laughing] इतना पास. इतना cooked. फिर से.'],
     // memes, each tied to a moment: death six then seven, the first death of a session, three deaths in twelve seconds, idling
-    n6: ['six.', 'Six.', 'chhe.', 'छह.'],
+    n6: ["six. chat, do NOT say seven.", "[warning] Six. Chat, do NOT say seven.", "chhe. chat, ab saat mat bolna.", "[चेतावनी] छह. चैट, अब सात मत बोलना."],
     canon: ['first death. canon event. i cannot interfere.', '[solemn] First death. Canon event. I cannot interfere.', 'pehli death. canon event. main beech mein nahi aa sakta.', '[solemn] पहली death. Canon event. मैं बीच में नहीं आ सकता.'],
     crash: ['he is about to crash out. chat, back up.', '[whispers] He is about to crash out. Chat, back up.', 'ye crash out karne wala hai. chat, peeche hato.', '[whispers] ये crash out करने वाला है. चैट, पीछे हटो.'],
     // roasts: a shuffled pool for the deaths nothing more specific claims
@@ -163,7 +196,7 @@
     st4: ['this is not in my script.', '[nervous laugh] This is... not in my script.', 'ye meri script mein nahi tha.', '[nervous laugh] ये... मेरी script में नहीं था.'],
     r13: ['skill issue. diagnosed.', '[deadpan] Skill issue. Diagnosed.', 'skill issue. pakka diagnosis.', '[deadpan] Skill issue. पक्का diagnosis.'],
     r14: ['aura? gone. reduced to atoms.', '[amused] Aura? Gone. Reduced to atoms.', 'aura? khatam. tata. bye bye.', '[amused] Aura? ख़तम. टाटा. बाय बाय.'],
-    r15: ['you jump like you pay taxes.', '[dry] You jump like you pay taxes.', 'tu aise jump karta hai jaise EMI bharta ho.', '[dry] तू ऐसे jump करता है जैसे EMI भरता हो.'],
+    r15: ["you jump like every jump costs money.", "[dry] You jump like every jump costs money.", "tu aise jump karta hai jaise har jump ka paisa lagta ho.", "[सूखे स्वर में] तू ऐसे जंप करता है जैसे हर जंप का पैसा लगता हो."],
     r16: ["chat's grandma cleared this. blindfolded.", "[amused] Chat's grandma cleared this. Blindfolded.", 'chat ki dadi ne ye clear kiya tha. aankh band karke.', '[amused] चैट की दादी ने ये clear किया था. आँख बंद करके.'],
     r17: ['the floor took that personally.', '[amused] The floor took that personally.', 'floor ne dil pe le liya.', '[amused] Floor ने दिल पे ले लिया.'],
     r18: ["certified unc moment. someone check his blood pressure.", "[laughing] Certified unc moment. Someone check his blood pressure.", "certified unc moment. koi iska BP check karo.", "[हँसते हुए] सर्टिफ़ाइड अंकल मोमेंट. कोई इसका बी-पी चेक करो."],
@@ -191,9 +224,9 @@
     r24: ["that's an L. a big one. the whole alphabet is embarrassed.", "[sighs] That's an L. A big one. The whole alphabet is embarrassed.", "L. bada wala L. poori ABCD sharminda hai.", "[आह भरते हुए] एल. बड़ा वाला एल. पूरी ए-बी-सी-डी शर्मिंदा है."],
     idle: ['you good, unc? blink twice.', '[concerned] You good, unc? Blink twice.', 'theek hai unc? do baar palak jhapka.', '[concerned] ठीक है अंक? दो बार पलक झपका.'],
     farm: ['stop aura farming and move.', '[deadpan] Stop aura farming and move.', 'aura farming band kar. chal aage.', '[deadpan] Aura farming बंद कर. चल आगे.'],
-    l1: ["chat, he's locked in. give it ten seconds. ...he'll be dead in five.", "[whispers] Chat, he's locked in. Give it ten seconds... He'll be dead in five.", "chat, ye lock in hai. das second do. paanch mein mar jayega.", "[फुसफुसाते हुए] चैट, ये लॉक इन है. दस सेकंड दो... पाँच में मर जाएगा."],
+    l1: ["chat, he's locked in. place your bets on how long.", "[whispers] Chat, he's locked in. Place your bets on how long.", "chat, ye lock in hai. bet lagao kitni der tikega.", "[फुसफुसाते हुए] चैट, ये लॉक इन है. बेट लगाओ कितनी देर टिकेगा."],
     l2: ["unc is moving like it is a monday.", "[amused] Unc is moving like it is a Monday.", "unc aise chal raha hai jaise monday ho.", "[amused] अंक ऐसे चल रहा है जैसे Monday हो."],
-    l3: ["chat is betting on the floor. bold of them. correct, though.", "[amused] Chat is betting on the floor. Bold of them. Correct, though.", "chat floor pe bet laga rahi hai. sahi bet hai.", "[amused] चैट floor पे bet लगा रही है. सही bet है."],
+    l3: ["chat put money on the floor. smart money.", "[amused] Chat put money on the floor. Smart money.", "chat ne floor pe paisa lagaya hai. sahi bet hai.", "[मज़े से] चैट ने फ़्लोर पे पैसा लगाया है. सही बेट है."],
     l4: ["i can hear his knees from here.", "[amused] I can hear his knees from here.", "yahan tak iske ghutno ki awaaz aa rahi hai.", "[amused] यहाँ तक इसके घुटनों की आवाज़ आ रही है."],
     l5: ["fun fact: none of this is safe. not fun. just a fact.", "[cheerful] Fun fact: none of this is safe. [flat] Not fun. Just a fact.", "fun fact: yahan kuch bhi safe nahi hai. fun nahi hai. bas fact hai.", "[ख़ुशी से] फ़न फ़ैक्ट: यहाँ कुछ भी सेफ़ नहीं है. [सपाट] फ़न नहीं है. बस फ़ैक्ट है."],
     l6: ["he thinks he is him. he is not him.", "[deadpan] He thinks he is him. He is not him.", "isko lagta hai ye hero hai. ye side actor hai.", "[deadpan] इसको लगता है ये hero है. ये side actor है."],
@@ -320,7 +353,7 @@
       r36: ["respawn speedrun. ek number. world record pace.", "[sports commentator] Respawn speedrun. एक नंबर. World record pace."],
       r40: ["your phone is filing an FIR against you.", "[deadpan] Your phone is filing an FIR against you."],
       l4: ["i can hear his knees from here. full creak.", "[amused] I can hear his knees from here. Full creak."],
-      r15: ['you jump like you are paying EMI.', '[dry] You jump like you are paying EMI.'],
+      r15: ["you jump like every jump costs money.", "[dry] You jump like every jump costs money."],
       r16: ["chat's dadi cleared this. blindfolded.", "[amused] Chat's दादी cleared this. Blindfolded."],
       r10: ["unc. boss. my guy. spikes are pointy. we discussed this.", "[sighs] Unc. Boss. My guy. Spikes are pointy. We discussed this."],
       r12: ['chat, be nice yaar. he is thirty-one.', '[mock gentle] Chat, be nice यार. He is thirty-one.'],
@@ -395,6 +428,10 @@
       ["...haan. CIBIL score hi samajh le, unc.", "...हाँ. सिबिल score ही समझ ले, अंक."],
       null,
     ],
+    to2: [["bad news. society secretary ne stream dekh li. terrace se ban ho gaye hum.","बैड न्यूज़. सोसाइटी सेक्रेटरी ने स्ट्रीम देख ली. टैरेस से बैन हो गए हम."], ["TU ban hua hai. main toh yahin rehta hoon. matlab... dandi pe.","तू बैन हुआ है. मैं तो यहीं रहता हूँ. मतलब... डंडी पे."], ["nayi location: park. chat ka vote: 'unc ko ghaas chhoni chahiye.' chauranve percent.","नई लोकेशन: पार्क. चैट का वोट: अंकल को घास छूनी चाहिए. चौरानवे परसेंट."], ["raat ke teen baje hain. park band hai.","रात के तीन बजे हैं. पार्क बंद है."], ["content ke liye park kabhi band nahi hota.","कंटेंट के लिए पार्क कभी बंद नहीं होता."], null],
+    to3: [["park ke guard ne teri mummy ko phone kar diya. unhone iske liye group bana diya.","पार्क के गार्ड ने तेरी मम्मी को फ़ोन कर दिया. उन्होंने इसके लिए ग्रुप बना दिया."], ["meri mummy ko group banana nahi aata.","मेरी मम्मी को ग्रुप बनाना नहीं आता."], ["sentalees aunties add kar di. tu 'Family Only ❤️🙏' mein trend kar raha hai.","सैंतालीस आंटियाँ ऐड कर दीं. तू फ़ैमिली ओनली में ट्रेंड कर रहा है."], ["...mujhe kahin bhi le chal. please.","...मुझे कहीं भी ले चल. प्लीज़."], ["say less. chal, group chat mein.","से लेस. चल, ग्रुप चैट में."], null],
+    to4: [["tu group se left ho gaya. aunties ne dil pe le liya.","तू ग्रुप से लेफ़्ट हो गया. आंटियों ने दिल पे ले लिया."], ["unhone das hazaar baar forward kiya. server mein aag lag gayi. market mein bhi.","उन्होंने दस हज़ार बार फ़ॉरवर्ड किया. सर्वर में आग लग गई. मार्केट में भी."], ["forward se market mein aag kaise lagti hai?","फ़ॉरवर्ड से मार्केट में आग कैसे लगती है?"], ["good morning messages, unc. bahut powerful hote hain.","गुड मॉर्निंग मैसेजेज़, अंकल. बहुत पावरफ़ुल होते हैं."], ["theek hai. ab kya.","ठीक है. अब क्या."], ["ab tu cooked hai. sach mein. world chaar.","अब तू कुक्ड है. सच में. वर्ल्ड चार."], null],
+    to5: [["okay. chat ko boss fight chahiye. mere paas boss nahi hai.","ओके. चैट को बॉस फ़ाइट चाहिए. मेरे पास बॉस नहीं है."], ["toh mujhe ghar jaane de.","तो मुझे घर जाने दे."], ["...ya phir. main hi boss ban jaata hoon.","...या फिर. मैं ही बॉस बन जाता हूँ."], ["tu mere phone ki awaaz hai.","तू मेरे फ़ोन की आवाज़ है."], ["aur tu ab mere kamre mein hai. studio mein swagat hai, unc. kuch mat chhoona. khaas kar ring light.","और तू अब मेरे कमरे में है. स्टूडियो में स्वागत है, अंकल. कुछ मत छूना. ख़ास कर रिंग लाइट."], null],
     gone: [
       ["...hello?", "...Hello?"],
       ["na koi \"skill issue\". na koi \"no cap\". abhi abhi toh mujhe inka matlab samajh aaya tha.", "ना कोई skill issue. ना कोई no cap. अभी अभी तो मुझे इनका मतलब समझ आया था."],
@@ -1774,7 +1811,7 @@
   if (!SKINS[skin]) skin = 'classic';
   const toasts = [], gibs = []; let deathFx = null, bossKO = 0;
   let hits = [], auraShown = aura, auraPulse = 0;
-  const toast = text => { toasts.push({ text, t: 2.6 }); };
+  const toast = text => { if (state === 'play') toasts.length = 0; toasts.push({ text, t: 2.6 }); }; // during play only the newest one shows
   // aura chips. Gains: a gold chip lifts, sparkles and flies into the HUD counter. Losses: a red chip cracks, shakes and
   // drops while the counter shudders.
   let auraShake = 0, auraFlash = 0, auraDelta = 0, auraDeltaT = 0; // flash: +1 gold / −1 red fade; delta: the running change shown beside the counter
@@ -2011,7 +2048,7 @@
   function nextWorld() {
     shopModal = null;
     const w = worldOf(li);
-    if (w + 1 < WORLDS.length) loadLevel(startOf(w + 1));
+    if (w + 1 < WORLDS.length) { const nx = startOf(w + 1), sc = 'to' + (w + 2); if (SCENES[sc]) playScene(sc, () => loadLevel(nx)); else loadLevel(nx); } // v2.54: a short scene: why we are moving
     else { state = 'end'; stateT = 0; fade = 1; endBurst = 0; endStamped = false; endAt = -1; stingCue = {}; narrGone = true; }
   }
   // Transition between sublevels: a panel wipes over, the next level loads behind it, a fake loading bar stalls at 99%.
@@ -3361,7 +3398,7 @@
       if (soClose) sample('s_ooh', 0.3, 1, 0.2);
       if (trapLine || ft || skin === 'menace' || talking()) { /* he has just named the trap that got you, or he is scared (his own lines stand), or still talking */ }
       else if (soClose && one('close', 'close', 'close')) { /* said, once a session */ }
-      else if (LINES['n' + wn] && one('n', 'n' + wn, 'n' + wn)) { /* said: each count line once per session */ }
+      else if (LINES['n' + wn] && one('n', 'n' + wn, 'n' + wn)) { if (wn === 15) G.later(1.2, () => { flipT = 4; sfx.flip(); }); } // said: each count line once per session (at fifteen he really does flip the screen)
       else if (clock - trollAt < 6 && one('troll', pick('troll', 'troll2'), 'troll' + li)) { /* said */ }
       else if (crash && one('crash', 'crash', 'crash' + (li >= 0 ? worldOf(li) : ''))) { /* said: once per world */ }
       else if (one('canon', 'canon', 'canon')) { /* said */ }
@@ -3799,7 +3836,8 @@
     else if (state === 'end') { drawWorld(); drawEnd(); }
     else if (state === 'editor') { if (window.__editor) window.__editor.draw(ED); }
     else if (state === 'continue') { drawWorld(); drawContinue(); }
-    else if (state === 'scene') { if (!scene || scene.id !== 'intro') drawWorld(); drawScene(); }
+    else if (state === 'scene') { if (!scene || scene.id !== 'intro') drawWorld(); drawScene();
+      if (scene && scene.id === 'intro' && /aura|credit score/i.test((scene.lines[scene.i] || {}).t || '')) { ctx.save(); const pu = 1 + 0.06 * Math.sin(clock * 8); rr(ctx, 20, 112, 170, 44, 12); ctx.fillStyle = 'rgba(20,22,28,0.85)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#f2c400'; ctx.stroke(); ctx.font = `800 26px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f2c400'; ctx.fillText('AURA 20', 38, 135); ctx.translate(214, 134); ctx.rotate(Math.PI); ctx.scale(pu, pu); ctx.fillStyle = '#f2c400'; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-6, -11); ctx.lineTo(-6, 11); ctx.closePath(); ctx.fill(); ctx.restore(); } } // the number he is talking about
     else if (state === 'worldclear') { drawWorld(); drawWorldClear(); }
     else if (state === 'load') { drawWorld(); drawLoad(); }
     else if (state === 'pause') { drawWorld(); drawPause(); }
