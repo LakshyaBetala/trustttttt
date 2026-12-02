@@ -2307,19 +2307,19 @@
   let alertT = -9; // v2.53: a red ! over his head the moment something big is coming (the drop, the chase)
   let powK = '', powT = 0, powLag = 0; // v2.52 the power-up you are on (one at a time) and its seconds left; powLag: the headset's next hiccup
   const POW = { // every power-up has an upside and a stupid downside; typed by the narrator, never voiced
-    chai: { icon: '☕', name: 'DOUBLE JUMP', art: 'pw_chai', col: '#e8c27a', t: 6, say: '☕ cutting chai. double jump unlocked. the shaking is free.', sayIn: '☕ cutting chai. double jump. haath kaanp rahe hain, normal hai.' },
-    shake: { icon: '💪', name: 'UNPUSHABLE', art: 'pw_shake', col: '#c9a27a', t: 7, say: '💪 protein shake. nothing can push you now. you also walk like a fridge.', sayIn: '💪 protein shake. ab koi dhakka nahi de sakta. chal fridge jaisi rahi hai.' },
-    phone: { icon: '📱', name: 'SLOW-MO', art: 'pw_phone', col: '#ff6b6b', t: 4, say: '📱 phone on 1%. everything slows down. so does your phone.', sayIn: '📱 phone 1% pe. sab slow ho gaya. phone bhi.' },
-    chilli: { icon: '🌶️', name: 'FIRE-PROOF', art: 'pw_chilli', col: '#7dff5a', t: 5, say: '🌶️ green chilli. fire cannot touch you. you cannot stop running.', sayIn: '🌶️ hari mirch. aag kuch nahi karegi. tu ruk nahi payega.' },
-    headset: { icon: '🎧', name: 'SEES LIES', art: 'pw_headset', col: '#3ee8ff', t: 7, say: '🎧 RGB headset. you can see the fake stuff. your wifi cannot.', sayIn: '🎧 RGB headset. fake cheezein dikhengi. wifi nahi chalega.' },
-    moon: { icon: '🌙', name: 'MOON BOOTS', col: '#cfd8ff', t: 4.5, say: '🌙 moon boots. now you can fail in low gravity.', sayIn: '🌙 moon boots. ab tu chaand pe hai. wahan bhi fail hoga.' },
-    drink: { icon: '⚡', name: 'HYPER', art: 'x_can', col: '#b8ff2e', t: 3.4, say: '⚡ 2 AM energy drink. unc has entered his final form.', sayIn: '⚡ raat 2 baje ki energy drink. unc ka final form.' },
+    chai: { icon: '☕', name: 'DOUBLE JUMP', what: 'jump again in mid-air', art: 'pw_chai', col: '#e8c27a', t: 8, say: '☕ cutting chai. double jump unlocked. the shaking is free.', sayIn: '☕ cutting chai. double jump. haath kaanp rahe hain, normal hai.' },
+    shake: { icon: '💪', name: 'UNPUSHABLE', what: 'bouncers and rakes cannot move you', art: 'pw_shake', col: '#c9a27a', t: 9, say: '💪 protein shake. nothing can push you now. you also walk like a fridge.', sayIn: '💪 protein shake. ab koi dhakka nahi de sakta. chal fridge jaisi rahi hai.' },
+    phone: { icon: '📱', name: 'SLOW-MO', what: 'everything moves slower', art: 'pw_phone', col: '#ff6b6b', t: 6, say: '📱 phone on 1%. everything slows down. so does your phone.', sayIn: '📱 phone 1% pe. sab slow ho gaya. phone bhi.' },
+    chilli: { icon: '🌶️', name: 'FIRE-PROOF', what: 'fire cannot hurt you · you cannot stop running', art: 'pw_chilli', col: '#7dff5a', t: 7, say: '🌶️ green chilli. fire cannot touch you. you cannot stop running.', sayIn: '🌶️ hari mirch. aag kuch nahi karegi. tu ruk nahi payega.' },
+    headset: { icon: '🎧', name: 'SEES LIES', what: 'fake floors, doors and buttons light up', art: 'pw_headset', col: '#3ee8ff', t: 10, say: '🎧 RGB headset. you can see the fake stuff. your wifi cannot.', sayIn: '🎧 RGB headset. fake cheezein dikhengi. wifi nahi chalega.' },
+    moon: { icon: '🌙', name: 'MOON BOOTS', what: 'low gravity: jump way higher', col: '#cfd8ff', t: 5, say: '🌙 moon boots. now you can fail in low gravity.', sayIn: '🌙 moon boots. ab tu chaand pe hai. wahan bhi fail hoga.' },
+    drink: { icon: '⚡', name: 'HYPER', what: 'faster, and you jump further', art: 'x_can', col: '#b8ff2e', t: 3.4, say: '⚡ 2 AM energy drink. unc has entered his final form.', sayIn: '⚡ raat 2 baje ki energy drink. unc ka final form.' },
   };
-  function powEnd() { if (powK === 'chai') p.jumps = 1; if (powK === 'shake') runMult = 1; if (powK === 'moon') { gravMult = 1; moonT = 0; } if (powK === 'drink') { runMult = 1; jumpMult = 1; hyperT = 0; } powK = ''; powT = 0; }
+  function powEnd() { if (powK === 'chai' && !p.wings) p.jumps = 1; if (powK === 'moon') { gravMult = 1; moonT = 0; } if (powK === 'drink') { runMult = 1; jumpMult = 1; hyperT = 0; } powK = ''; powT = 0; }
   function powStart(k) {
     if (powK) powEnd(); const P = POW[k]; powK = k; powT = P.t; powLag = 1.2;
-    if (k === 'chai') { p.jumps = 2; p.jumpsLeft = p.onGround ? 1 : Math.max(p.jumpsLeft || 0, 1); } else if (k === 'shake') runMult = 0.85; else if (k === 'moon') { gravMult = 0.55; moonT = P.t; } else if (k === 'drink') { runMult = 1.45; jumpMult = 1.16; hyperT = P.t; }
-    burst(p.x + p.w / 2, p.y + p.h / 2, 16, [P.col, '#ffffff']); sfx.flip(); floatText(P.icon + ' ' + P.name, P.col); say(lang === 'in' ? P.sayIn : P.say); narr.hidden = false; narr.restoreAt = clock + 2.6;
+    if (k === 'chai') { p.jumps = 2; p.jumpsLeft = p.onGround ? 1 : Math.max(p.jumpsLeft || 0, 1); } else if (k === 'moon') { gravMult = 0.55; moonT = P.t; } else if (k === 'drink') { runMult = 1.45; jumpMult = 1.16; hyperT = P.t; }
+    burst(p.x + p.w / 2, p.y + p.h / 2, 16, [P.col, '#ffffff']); sfx.flip(); cardText = { big: P.icon + ' ' + P.name, small: `${P.what} · ${P.t} s` }; cardT = 0; say(lang === 'in' ? P.sayIn : P.say); // the big card in the middle says what it does narr.hidden = false; narr.restoreAt = clock + 2.6;
   }
   const SEES = () => !!PK().ghost || powK === 'headset'; // Ghost's eyes, or the headset's // moonT/gravMult: MOON BOOTS (v2.51) // v2.47: HYPER (the 2 AM energy drink: faster, higher) and dizzy (after a bouncer shove or a rake: he sways, a little slower)
   let runMult = 1, lagT = 0, lagShown = false, flipT = 0, darkT = 0;
@@ -2567,24 +2567,16 @@
       }
     }
     hazards = (A.props ? A.props() : A.hazards || []).map(makeHazard).filter(h => !mercy || h.type === 'npc'); bullets = [];
-    if (li >= 0 && !endless && !(L && (L.tower || L.outro === 'end' || L.absent)) && (li * 7 + 3) % 4 === 0) { // v2.53: a power-up in one level of four, right before the trap it helps with
-      const sx = Math.floor((p.x + p.w / 2) / T), hx = h => (h.x !== undefined ? h.x : h.x0 !== undefined ? Math.min(h.x0, h.x1 === undefined ? h.x0 : h.x1) : -1);
-      const ahead = f => hazards.filter(h => f(h) && hx(h) > sx + 6).map(hx).sort((a, b) => a - b)[0];
-      const pit = () => { for (let x = sx + 6; x < COLS - 6; x++) { let n = 0; while (!solid(x + n, 13) && n < 8) n++; if (n >= 4 && solid(x - 1, 13)) return x; } };
-      const FOR = { chai: pit, shake: () => ahead(h => ['bouncer', 'rake', 'jet', 'bounce'].includes(h.type)), phone: () => ahead(h => (h.type === 'beam' && !h.fire) || h.type === 'saw' || h.type === 'wall'), chilli: () => ahead(h => h.fire || h.type === 'grill'), headset: () => ahead(h => h.type === 'tele' || h.type === 'sign' || (h.type === 'coin' && (h.fake || h.lie)) || (h.type === 'drop' && h.dud)) };
-      for (const k of [['chai', 'headset', 'phone', 'shake'], ['shake', 'phone', 'headset', 'chai'], ['phone', 'headset', 'shake', 'chai'], ['chilli', 'phone', 'shake', 'chai'], ['headset', 'phone', 'shake', 'chai']][worldOf(li)]) {
-        const t = FOR[k](); if (t === undefined) continue; let placed = false;
-        for (let x = t - 2; x >= Math.max(sx + 3, t - 8); x--) if (solid(x, 13) && !solid(x, 12) && !solid(x, 11) && !hazards.some(h => hx(h) >= 0 && Math.abs(hx(h) - x) < 1.5)) { hazards.push(makeHazard({ type: 'pow', x, k })); placed = true; break; }
-        if (placed) break;
-      }
-    }
+    const POWAT = { '0:7': ['headset', 'sign'], '0:12': ['shake', 'bouncer'], '1:3': ['chai', 'football'], '1:10': ['shake', 'rake'], '1:13': ['chai', 'flip'], '2:1': ['phone', 'notif'], '2:8': ['phone', 'flip'], '2:10': ['shake', 'bouncer'], '2:15': ['headset', 'fakedoor'], '3:2': ['chilli', 'flame'], '3:9': ['chilli', 'flame'], '4:16': ['chai', 'flip'] }; // v2.55: one level in six or so; each right before the trap it helps with
+    { const pa = li >= 0 && !endless ? POWAT[worldOf(li) + ':' + subOf(li)] : null, run = pa && L.long && L.long.runOf ? L.long.runOf(L.map) : null, q = run && run.parts.find(q => q.name === pa[1]);
+      if (q) for (let x = q.x0 - 1; x <= q.x0 + 3; x++) if (solid(x, 13) && !solid(x, 12) && !solid(x, 11)) { hazards.push(makeHazard({ type: 'pow', x, k: pa[0] })); break; } }
     movers = (A.movers || []).map(m => {
       const ax = m.x0 * T, ay = m.y * T, bx = m.x1 * T, by = (m.y1 === undefined ? m.y : m.y1) * T;
       return { ax, ay, bx, by, x: ax, y: ay, py: ay, w: m.w * T, h: 14, speed: m.speed, d: 0, dir: 1, dx: 0, dy: 0 };
     });
     Object.assign(p, { w: 26, h: 26, vx: 0, vy: 0, onGround: false, coyote: 0, buffer: 0, face: 1, sx: 1, sy: 1, trail: [], ride: null, lock: 0, wc: 0, lastWall: 0, jumps: A.doubleJump ? 2 : 1, jumpsLeft: 0 });
     grav = 1; inverted = false; invT = 0; gravT = 0; laser = null; riser = null; debris = []; crushers = []; blocks = []; timers = []; s = {};
-    runMult = 1; jumpMult = 1; hyperT = 0; dizzyT = 0; gravMult = 1; moonT = 0; powK = ''; powT = 0; lagT = 0; flipT = 0; darkT = 0; moved = false; pendingChasers = []; lockT = 99; shieldT = 0;
+    runMult = 1; jumpMult = 1; hyperT = 0; dizzyT = 0; gravMult = 1; moonT = 0; powK = ''; powT = 0; p.wings = 0; lagT = 0; flipT = 0; darkT = 0; moved = false; pendingChasers = []; lockT = 99; shieldT = 0;
     narr.hidden = false; hudHidden = false; ghostCur = []; ghostI = 0;
     if (blackout()) darkT = 99;
     spikeAnim.clear(); crumbles.clear(); springAnim.clear(); hairline.clear(); rebuildSpikes(); tilesDirty = true;
@@ -2946,7 +2938,7 @@
       }
       else if (h.type === 'moon') { // v2.51 MOON BOOTS: a bubble at tile x; walk into it: low gravity for 4.5 s (floaty, high, very hard to land where you meant)
         h.bx = (h.x + 0.5) * T; h.by = 12.4 * T + Math.sin(clock * 3) * 5;
-        if (!h.got && state === 'play' && Math.abs(p.x + p.w / 2 - h.bx) < 22 && Math.abs(p.y + p.h / 2 - h.by) < 30) { h.got = clock; moonT = 4.5; gravMult = 0.55; burst(h.bx, h.by, 16, ['#cfd8ff', '#9fb4ff', '#ffffff']); sfx.flip(); floatText('🌙 MOON BOOTS', '#cfd8ff'); say(lang === 'in' ? '🌙 moon boots. ab tu chaand pe hai. wahan bhi fail hoga.' : '🌙 moon boots. now you can fail in low gravity.'); narr.restoreAt = clock + 2.5; }
+        if (!h.got && state === 'play' && Math.abs(p.x + p.w / 2 - h.bx) < 22 && Math.abs(p.y + p.h / 2 - h.by) < 30) { h.got = clock; powStart('moon'); }
       }
       else if (h.type === 'slam') { // v2.50 THE DROP: pass tile trig and something enormous from this world comes down on tiles x0..x1, far too wide to outrun.
         // The same moment the floor cracks open at hx (two tiles wide, two deep): get in the hole. It slams, sits, and lifts away
@@ -2964,7 +2956,7 @@
       }
       else if (h.type === 'can') { // v2.47 the 2 AM energy drink on the floor at tile x: walk over it and he chugs it. HYPER for 3.4 s: faster, higher, legs everywhere
         h.bx = (h.x + 0.5) * T; h.by = 13 * T - 20;
-        if (!h.got && state === 'play' && Math.abs(p.x + p.w / 2 - h.bx) < 16 && p.y + p.h > 13 * T - 44) { h.got = clock; hyperT = 3.4; runMult = 1.45; jumpMult = 1.16; burst(h.bx, h.by, 14, ['#b8ff2e', '#1a1a1a', '#ffffff']); sfx.flip(); floatText('⚡ HYPER', '#b8ff2e'); say(lang === 'in' ? '⚡ raat 2 baje ki energy drink. unc ka final form.' : '⚡ 2 AM energy drink. unc has entered his final form.'); narr.restoreAt = clock + 2.5; } // a power-up: typed, never voiced
+        if (!h.got && state === 'play' && Math.abs(p.x + p.w / 2 - h.bx) < 16 && p.y + p.h > 13 * T - 44) { h.got = clock; powStart('drink'); burst(h.bx, h.by, 14, ['#b8ff2e', '#1a1a1a', '#ffffff']); }
       }
       else if (h.type === 'bouncer') { // a bouncer behind a velvet rope at tile x, 2.4 tiles tall: walk into him and he shoves you back down the street.
         // v2.47: he copies your jumps. Jump in front of him and he jumps too, so over his head is closed. Bait him: hop, then run under him while he is up
@@ -2994,7 +2986,7 @@
         h.live = tt >= 0 && (!h.wake || !!h.woke) && (!h.on || u < h.on); h.pre = !h.live && (!h.wake || !!h.woke) && !!h.on && (tt < 0 ? -tt < 0.55 : h.on + h.off - u < 0.55); h.bx = (h.x + 0.5) * T; h.by = (h.y + 0.6) * T;
         const a = h.dir > 0 ? (h.x + 0.5) * T : (h.x + 0.5 - h.len) * T, b = a + h.len * T, cx = p.x + p.w / 2;
         if (h.live && !h.was) at(h.bx, h.by, () => { if (!sample('spray', 0.5)) sfx.whoosh(); }, 900); h.was = h.live;
-        if (h.live && state === 'play' && powK !== 'shake' && cx > a && cx < b && p.y + p.h > (h.y + 1 - (h.hgt || 3)) * T && p.y < (h.y + 1) * T) moveX(h.dir * (h.force || 520) * dt);
+        if (h.live && state === 'play' && cx > a && cx < b && p.y + p.h > (h.y + 1 - (h.hgt || 3)) * T && p.y < (h.y + 1) * T) moveX(h.dir * (h.force || 520) * dt);
       }
       else if (h.type === 'msg') { // a chat message you can stand on: cells x0..x1 of row y. "typing…" once you pass tile `from`, then it is there; `life` s after you first stand on it, it is unsent (del: at once)
         h.bx = (h.x0 + h.x1 + 1) / 2 * T; h.by = h.y * T; const cx = p.x + p.w / 2;
@@ -3179,6 +3171,9 @@
 
   function checkHazards() {
     if (tallT > 0) tallT -= STEP;
+    for (let ty = Math.floor(p.y / T); ty <= Math.floor((p.y + p.h - 1) / T); ty++) for (let tx = Math.floor(p.x / T); tx <= Math.floor((p.x + p.w - 1) / T); tx++) if (tileAt(tx, ty) === 'j') { // wings first: nothing below (a lethal touch in test mode) may skip them
+      { grid[ty][tx] = '.'; p.jumps = 2; p.jumpsLeft = 1; p.wings = 1; sfx.win(); burst(tx * T + T / 2, ty * T + T / 2, 16, ['#ffffff', '#cfe9ff']); texts.push({ t: 'DOUBLE JUMP', x: p.x + p.w / 2, y: p.y - 26, life: 1.2, col: '#cfe9ff', size: 22, vy: -30 }); }
+      }
     if (cheat.god) { if (p.y + p.h > LH) { p.y = LH - p.h; p.vy = -1600; } else if (p.y < 0 && grav < 0) { p.y = 0; p.vy = 1600; } } // invincible: the bottom of a pit throws you back up (1600 clears the deepest floor even with the jump button released)
     if (PK().star && !starUsed && grav > 0 && p.y > LH + 30 && state === 'play') { // Delulu: the first pit of a world run is not real. A star throws her back up; where she lands is up to her
       starUsed = true; perkSaves++; p.y = LH - p.h - 2; p.vy = -1700; p.vx *= 0.5; punchAt(p.x + p.w / 2, LH - 60, 0.18, 0.08, 0.2, 0.5); burst(p.x + p.w / 2, LH - 6, 26, ['#ffa6e8', '#c9b6ff', '#fff6a6']);
@@ -3222,7 +3217,6 @@
       for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
         const c = tileAt(tx, ty);
         if (c === '~' && by > ty * T + 10) { sfx.sizzle(); return die('lava'); }
-        if (c === 'j') { grid[ty][tx] = '.'; p.jumps = 2; p.jumpsLeft = 1; sfx.win(); burst(tx * T + T / 2, ty * T + T / 2, 16, ['#ffffff', '#cfe9ff']); texts.push({ t: 'DOUBLE JUMP', x: p.x + p.w / 2, y: p.y - 26, life: 1.2, col: '#cfe9ff', size: 22, vy: -30 }); }
       }
     }
     for (const c of crushers) if (c.wait <= 0 && !c.safe && hit(c.x, c.y, c.x + c.w, c.y + c.h)) return die(c.text ? 'bubble' : 'crusher');
@@ -3754,7 +3748,6 @@
       if (invT > 0 && (invT -= dt) <= 0) { inverted = false; sfx.flip(); }
       if (gravT > 0 && (gravT -= dt) <= 0) { grav = 1; p.onGround = false; p.coyote = 0; p.ride = null; sfx.flip(); }
       if (powK && (powT -= dt) <= 0) { const k = powK; powEnd(); floatText(k === 'phone' ? 'phone died. back to normal.' : k === 'chai' ? 'chai wore off. sleepy now.' : 'power-up over. back to being you.', '#9aa0aa', false); }
-      if (powK === 'headset' && (powLag -= dt) <= 0) { powLag = 1.7; lagT = 0.14; lagShown = false; } // the headset's wifi: the picture hiccups
       if (moonT > 0 && (moonT -= dt) <= 0) { gravMult = 1; floatText('back to earth. sadly.', '#9aa0aa', false); }
       if (hyperT > 0 && (hyperT -= dt) <= 0) { runMult = 1; jumpMult = 1; floatText('crash. the energy drink wore off.', '#9aa0aa', false); } if (dizzyT > 0) dizzyT -= dt;
     }
