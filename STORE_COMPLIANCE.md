@@ -68,9 +68,10 @@ Play has a single "in-app product" type. Consumable vs non-consumable is decided
   - App activity: app interactions (launches, taps, ad views).
   - App info and performance: diagnostics (launch time, hang rate, energy use).
   - Location: approximate, derived from the IP address.
-- **Encrypted in transit:** yes (TLS). **Deletion:** users reset or delete their ad ID in Android settings. We hold no server data.
+- **Collected by us (v2.59+, optional online features):** Personal info > **Name** (the username a player picks, shown on leaderboards; optional). App info > **User IDs** (a random player record ID and, if they sign in, their Google account ID; never email or real name). App activity > **Other user-generated content / game progress** (cloud save, scores). Purpose: **App functionality** (accounts, leaderboards, cloud save) and **Fraud prevention**. Not shared. Optional: yes.
+- **Encrypted in transit:** yes (TLS). **Deletion:** in-game Online > Account > Delete my account, or playtrustissues.com/account/delete (record, scores, cloud save and Google link removed). Users reset or delete their ad ID in Android settings.
 - **Purchases:** Google Play handles payment. The app keeps only order IDs, locally, to avoid double grants, and sends nothing to us, so there is no Financial info declaration.
-- **Game save:** local storage only, never transmitted.
+- **Game save:** on the device; a copy goes to our server only when the player has an account (cloud save).
 
 ## Apple App Store (later)
 | Requirement | Status | Note |

@@ -99,69 +99,86 @@ h2{margin-top:12px;font:400 clamp(48px,6.4vw,96px)/.9 var(--display);letter-spac
 h2 span{display:block;color:var(--muted)}
 .sub{margin-top:16px;color:var(--muted);max-width:40em}
 
-/* the lies: three of his tips, each one a trap you can spring */
-.lies{padding:clamp(48px,6vw,96px) 0}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:48px}
-.lie{display:flex;flex-direction:column;gap:14px;padding:14px 14px 20px;background:var(--night-2);border:2px solid var(--line);border-radius:18px;transition:border-color .3s}
-.lie-pic{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9}
-.lie-pic img{width:100%;height:100%;object-fit:cover;transition:translate .55s cubic-bezier(.55,0,.8,.4),rotate .55s,filter .4s}
-.stamp{position:absolute;z-index:3;left:50%;top:50%;translate:-50% -50%;rotate:-12deg;padding:6px 16px;border:5px solid var(--trap);border-radius:8px;color:var(--trap);background:rgba(14,10,28,.75);
-  font:400 clamp(34px,4vw,54px)/1 var(--display);letter-spacing:.06em;white-space:nowrap;opacity:0;scale:2.4;pointer-events:none}
-.said{font:700 italic 22px/1.2 var(--ui);color:var(--cream);padding:10px 14px;background:rgba(25,195,177,.12);border-left:4px solid var(--teal);border-radius:0 10px 10px 0}
-.btn-trust{align-self:flex-start;background:var(--cream);color:var(--ink)}
-.truth{min-height:0;color:var(--muted);font-size:16.5px}
-.truth b{color:var(--cream)}
-.lie.sprung{border-color:var(--trap)}
-.lie.sprung .lie-pic img{filter:saturate(.55) brightness(.5)}
-.lie.sprung .stamp{animation:slam .38s var(--snap) forwards}
-.lie.shake .lie-pic{animation:shake .4s ease}
-/* the stage: a little unc walks into each lie (v2.59) */
-.stage{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-.unc{position:absolute;left:6%;bottom:16%;width:7%;min-width:22px;translate:0 0;opacity:0;transition:opacity .2s}
-.lie.go .unc{opacity:1}
-.lie.go .unc .lg{transform-origin:12px 28px;animation:step .32s ease-in-out infinite alternate}.lie.go .unc .lg.b{animation-direction:alternate-reverse}
-@keyframes step{from{rotate:-22deg}to{rotate:22deg}}
-.lie.stop .unc .lg{animation:none}
-.tiles{position:absolute;left:0;right:0;bottom:0;height:16%;display:flex}
-.tiles i{flex:1;background:#3b3354;border-top:3px solid var(--dusk);border-right:2px solid rgba(0,0,0,.35);transition:translate .5s cubic-bezier(.55,0,.8,.4),rotate .5s}
-.lie[data-trap=floor].go .unc{animation:walk1 1.2s linear forwards}
-@keyframes walk1{to{left:45%}}
-.lie[data-trap=floor].drop .tiles .drop{translate:0 260%;rotate:14deg}
-.lie[data-trap=floor].drop .unc{animation:none;left:45%;translate:0 300%;rotate:160deg;transition:translate .55s cubic-bezier(.55,0,.8,.4),rotate .55s}
-.door{position:absolute;right:7%;bottom:16%;width:16%;height:46%;background:#5a2c1c;border:3px solid var(--ink);border-radius:8px 8px 0 0;display:grid;place-items:start center;overflow:hidden}
-.door b{margin-top:8%;padding:1px 6px;background:#19c36a;color:var(--ink);font:400 clamp(12px,1.4vw,18px)/1.1 var(--display);letter-spacing:.06em;border-radius:3px}
-.jaw{position:absolute;left:0;right:0;height:50%;background:repeating-linear-gradient(90deg,#f4f1ea 0 10px,transparent 10px 20px) 0 0/20px 100%;opacity:0}
-.jaw.up{top:0;clip-path:polygon(0 0,100% 0,100% 40%,95% 100%,90% 40%,85% 100%,80% 40%,75% 100%,70% 40%,65% 100%,60% 40%,55% 100%,50% 40%,45% 100%,40% 40%,35% 100%,30% 40%,25% 100%,20% 40%,15% 100%,10% 40%,5% 100%,0 40%);background:#f4f1ea}
-.jaw.dn{bottom:0;clip-path:polygon(0 100%,100% 100%,100% 60%,95% 0,90% 60%,85% 0,80% 60%,75% 0,70% 60%,65% 0,60% 60%,55% 0,50% 60%,45% 0,40% 60%,35% 0,30% 60%,25% 0,20% 60%,15% 0,10% 60%,5% 0,0 60%);background:#f4f1ea}
-.lie[data-trap=door].bite .jaw{opacity:1;animation:chomp .22s ease-in-out 3 alternate}
-@keyframes chomp{from{scale:1 .2}to{scale:1 1}}
-.jaw.up{transform-origin:top}.jaw.dn{transform-origin:bottom}
-.point{position:absolute;right:25%;bottom:48%;font:700 italic clamp(12px,1.3vw,16px)/1 var(--ui);color:var(--hazard);text-shadow:0 2px 0 var(--ink);transition:opacity .3s}
-.real{position:absolute;left:4%;top:8%;font:700 clamp(11px,1.2vw,15px)/1 var(--ui);color:#19c36a;text-shadow:0 2px 0 var(--ink);opacity:0;translate:0 -6px;transition:opacity .4s .5s,translate .4s .5s}
-.lie[data-trap=door].go .unc{animation:walk2 1.3s linear forwards}
-@keyframes walk2{to{left:76%}}
-.lie[data-trap=door].bite .unc{animation:none;left:76%;opacity:0;transition:opacity .15s .3s}
-.lie[data-trap=door].bite .point{opacity:0}
-.lie[data-trap=door].sprung .real{opacity:1;translate:0 0}
-.bubble{position:absolute;left:8%;top:10%;padding:6px 12px;background:var(--cream);color:var(--ink);font:700 italic clamp(13px,1.5vw,18px)/1 var(--ui);border-radius:12px 12px 12px 2px;opacity:0;scale:.6;transform-origin:0 100%;transition:opacity .2s,scale .3s var(--snap)}
-.lie[data-trap=host].go .bubble{opacity:1;scale:1}
-.lie[data-trap=host] .unc{left:44%;opacity:1}
-.eye{position:absolute;left:50%;top:44%;width:44%;aspect-ratio:2/1;translate:-50% -50%;background:#f4f1ea;border:4px solid var(--ink);border-radius:50%;scale:1 0;transition:scale .35s var(--snap);display:grid;place-items:center;overflow:hidden}
-.eye i{width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#15161c 0 32%,var(--trap) 34%);animation:look 1.6s ease-in-out infinite alternate}
-@keyframes look{from{translate:-40% 0}to{translate:40% 0}}
-.lie[data-trap=host].glitch .eye{scale:1 1}
-.lie[data-trap=host].glitch .lie-pic img{filter:hue-rotate(-20deg) saturate(2.2) contrast(1.3) brightness(.7)}
-.lie[data-trap=host].glitch .lie-pic::after{content:"";position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(0deg,rgba(224,49,47,.18) 0 2px,transparent 2px 5px);animation:scan .5s steps(4) infinite}
-.lie[data-trap=host].glitch .unc{animation:shiver .08s linear infinite}
-@keyframes scan{to{background-position:0 10px}}
-@keyframes shiver{50%{translate:2px 0}}
-.lie[data-trap=door] .btn-trust{transition:translate .25s var(--ease)}
-.tally{margin-top:14px;font:600 16px/1 var(--ui);color:var(--dim)}.tally b{color:var(--hazard);font:400 26px/1 var(--display);margin:0 4px}
-.lies-end{margin-top:36px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;font:400 clamp(26px,3vw,38px)/1 var(--display);letter-spacing:.02em}
-@media (prefers-reduced-motion:reduce){.unc,.tiles i,.eye,.bubble{transition:none!important;animation:none!important}}
-.lie.sprung .btn-trust{background:var(--night-3);color:var(--cream);border-color:var(--cream);box-shadow:0 5px 0 rgba(0,0,0,.5)}
+/* ---------- the stage: one of his lies, on the game's own art (v2.60) ---------- */
+.lies{padding:clamp(48px,6vw,96px) 0 0}
+.lies-h{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 48px;margin-bottom:clamp(20px,3vw,36px)}
+.lies-h .sub{max-width:30em;margin:0}
+.stage{--sky:url(/play/tex/paint/sky_w1.webp);--row:url(/play/tex/paint/row_w1.webp);--edge:url(/play/tex/paint/edge_w1.webp);--body:url(/play/tex/paint/body_w1.webp);
+  position:relative;height:clamp(540px,88svh,860px);overflow:hidden;isolation:isolate;border-block:3px solid var(--ink);background:#1b1430}
+.stage[data-round=door]{--sky:url(/play/tex/paint/sky_w4.webp);--row:none;--edge:url(/play/tex/paint/edge_w4.webp);--body:url(/play/tex/paint/body_w4.webp)}
+.stage[data-round=host]{--sky:url(/play/tex/paint/sky_w5.webp);--row:none;--edge:url(/play/tex/paint/edge_w5.webp);--body:url(/play/tex/paint/body_w5.webp)}
+.st-sky{position:absolute;inset:0;z-index:-2;background:linear-gradient(rgba(14,10,28,.55),rgba(14,10,28,0) 45%),var(--sky) center 35%/cover;transition:filter .4s}
+.st-row{position:absolute;left:0;right:0;bottom:21%;height:34%;z-index:-1;background:var(--row) center bottom/auto 100% repeat-x;opacity:.9}
+.st-ground{position:absolute;left:0;right:0;bottom:0;height:22%;display:flex}
+.st-ground i{flex:1;background:var(--edge) center top/100% 22px no-repeat,var(--body) 0 0/180px;border-right:2px solid rgba(0,0,0,.25);box-shadow:inset 0 22px 0 -1px rgba(0,0,0,0),inset 0 -30px 40px rgba(0,0,0,.35);
+  transition:translate .55s cubic-bezier(.55,0,.8,.4),rotate .55s cubic-bezier(.55,0,.8,.4)}
+.stage.drop .st-ground .trap{translate:0 120%;rotate:9deg}
+/* unc: the game's head on a stick body; walks by moving --x */
+.st-unc{--x:12vw;position:absolute;left:0;bottom:21.5%;width:clamp(44px,5vw,72px);translate:var(--x) 0;transition:translate 1.25s linear,opacity .2s;z-index:2}
+.st-unc img{width:100%;height:auto;position:relative;z-index:1}
+.st-unc svg{display:block;width:62%;margin:-6% auto 0}
+.st-unc .lg{transform-origin:20px 26px}
+.stage.walk .st-unc .lg{animation:step .3s ease-in-out infinite alternate}.stage.walk .st-unc .lg.b{animation-direction:alternate-reverse}
+@keyframes step{from{rotate:-24deg}to{rotate:24deg}}
+.stage.drop .st-unc{transition:translate .6s cubic-bezier(.55,0,.8,.4),rotate .6s;translate:var(--x) 140%;rotate:150deg}
+.stage.eaten .st-unc{opacity:0;transition:opacity .1s .25s}
+.stage.sawn .st-unc{rotate:-80deg;translate:var(--x) 30%;transition:rotate .3s,translate .3s}
+.stage.boss .st-unc{animation:shiver .08s linear infinite}
+@keyframes shiver{50%{translate:calc(var(--x) + 3px) 0}}
+/* the door with teeth (World 4) */
+.st-door{position:absolute;right:16%;bottom:21.5%;width:clamp(90px,10vw,150px);aspect-ratio:3/5;background:linear-gradient(#6b3420,#40190e);border:4px solid var(--ink);border-radius:10px 10px 0 0;display:none;place-items:start center;overflow:hidden;box-shadow:0 0 60px rgba(255,170,60,.35)}
+.stage[data-round=door] .st-door{display:grid}
+.st-door b{margin-top:12%;padding:2px 8px;background:#19c36a;color:var(--ink);font:400 clamp(16px,1.6vw,24px)/1.1 var(--display);letter-spacing:.06em;border-radius:3px}
+.jaw{position:absolute;left:0;right:0;height:50%;background:#f4f1ea;opacity:0}
+.jaw.up{top:0;transform-origin:top;clip-path:polygon(0 0,100% 0,100% 40%,90% 100%,80% 40%,70% 100%,60% 40%,50% 100%,40% 40%,30% 100%,20% 40%,10% 100%,0 40%)}
+.jaw.dn{bottom:0;transform-origin:bottom;clip-path:polygon(0 100%,100% 100%,100% 60%,90% 0,80% 60%,70% 0,60% 60%,50% 0,40% 60%,30% 0,20% 60%,10% 0,0 60%)}
+.stage.eaten .jaw{opacity:1;animation:chomp .2s ease-in-out 4 alternate}
+@keyframes chomp{from{scale:1 .15}to{scale:1 1}}
+/* the saw: what you get for not trusting him */
+.st-saw{position:absolute;left:var(--sx,30%);top:-20%;width:clamp(80px,9vw,130px);z-index:3;translate:-50% 0;opacity:0}
+.stage.sawn .st-saw{opacity:1;top:calc(78% - clamp(80px,9vw,130px) + 18px);transition:top .45s cubic-bezier(.55,0,.8,.4);animation:spin .35s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+/* his facecam: the game's own sprite sheet, 5 x 4 frames */
+.st-cam{position:absolute;left:clamp(12px,2.5vw,36px);top:clamp(12px,2.5vw,36px);width:clamp(150px,20vw,300px);border:3px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 6px 0 var(--ink);z-index:4;background:#120f1c;
+  transition:width .5s var(--ease),left .5s var(--ease),top .5s var(--ease)}
+.st-cam .face{aspect-ratio:16/9;background:url(/play/tex/paint/narr_talk.webp) 0 0/500% 400%}
+.st-cam figcaption{position:absolute;left:0;right:0;bottom:0;padding:5px 8px;background:rgba(14,10,28,.82);font:700 13px/1 var(--ui);letter-spacing:.04em}
+.st-cam .rec{color:#ff5a52;margin-right:4px}
+.stage.boss .st-cam{width:min(64vw,880px);left:50%;top:6%;translate:-50% 0;border-color:var(--trap);box-shadow:0 0 0 4px var(--ink),0 0 90px rgba(224,49,47,.6)}
+.stage.boss .st-cam .face{background:url(/play/tex/paint/narr_devil.webp) center/cover!important;animation:glitch .5s steps(2) infinite}
+@keyframes glitch{50%{filter:hue-rotate(-12deg) contrast(1.3);translate:3px 0}}
+.stage.boss .st-sky{filter:saturate(2) hue-rotate(-40deg) brightness(.6)}
+.st-count{position:absolute;right:clamp(12px,2.5vw,36px);top:clamp(12px,2.5vw,36px);z-index:4;padding:6px 12px;background:rgba(14,10,28,.8);border:2px solid var(--ink);border-radius:8px;font:800 14px/1 var(--ui);letter-spacing:.14em}
+.st-count b{color:var(--hazard)}
+/* what he says, as big as the screen allows */
+.st-say{position:absolute;z-index:3;left:clamp(180px,25vw,360px);right:clamp(16px,4vw,64px);top:clamp(24px,5vw,72px)}
+.tip{font:400 clamp(44px,6.4vw,112px)/.88 var(--display);text-transform:uppercase;letter-spacing:.01em;-webkit-text-stroke:clamp(5px,.6vw,9px) var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink);max-width:12ch}
+.tip::before{content:"“";color:var(--hazard)}.tip::after{content:"”";color:var(--hazard)}
+.truth{margin-top:14px;max-width:34em;padding:12px 16px;background:rgba(14,10,28,.86);border-left:4px solid var(--trap);border-radius:0 10px 10px 0;font-size:17px;color:var(--cream)}
+.truth:empty{display:none}
+.stage.boss .st-say{top:auto;bottom:24%;left:clamp(16px,4vw,64px)}
+.st-stamp{position:absolute;z-index:5;left:50%;top:48%;translate:-50% -50%;rotate:-10deg;padding:6px 22px;border:7px solid var(--trap);border-radius:10px;color:var(--trap);background:rgba(14,10,28,.78);
+  font:400 clamp(56px,9vw,150px)/1 var(--display);letter-spacing:.06em;white-space:nowrap;opacity:0;scale:2.6;pointer-events:none}
+.stage.dead .st-stamp{animation:slam .34s cubic-bezier(.3,1.5,.5,1) forwards}
 @keyframes slam{to{opacity:1;scale:1}}
-@keyframes shake{20%{translate:-6px 0}40%{translate:6px 2px}60%{translate:-4px -1px}80%{translate:3px 0}}
+.stage.dead{animation:shake .42s ease}
+.stage.dead::after{content:"";position:absolute;inset:0;z-index:6;background:var(--trap);pointer-events:none;animation:flash .5s ease-out forwards}
+@keyframes flash{from{opacity:.5}to{opacity:0}}
+@keyframes shake{20%{translate:-10px 0}40%{translate:10px 3px}60%{translate:-6px -2px}80%{translate:4px 0}}
+.st-chat{position:absolute;right:clamp(12px,2.5vw,36px);top:22%;z-index:4;width:min(260px,40vw);display:flex;flex-direction:column;gap:6px;font:700 15px/1.25 var(--ui)}
+.st-chat li{padding:6px 10px;background:rgba(14,10,28,.8);border-radius:8px;animation:pop .3s cubic-bezier(.3,1.5,.5,1) both}
+.st-chat b{margin-right:6px}
+@keyframes pop{from{opacity:0;translate:0 10px}}
+.st-act{position:absolute;z-index:5;right:clamp(16px,4vw,64px);bottom:calc(22% + clamp(16px,2.5vw,32px));display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
+.st-act .btn-ghost{min-height:58px}
+@media (prefers-reduced-motion:reduce){.stage *,.stage{animation:none!important;transition:none!important}.stage.dead .st-stamp{opacity:1;scale:1}}
+
+/* the HUD: the header is the game's HUD; it follows the world you are in */
+.hud{display:flex;align-items:center;gap:8px;padding:7px 12px;border:2px solid var(--ink);border-radius:8px;background:rgba(14,10,28,.75);font:800 14px/1 var(--ui);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.hud b{color:var(--hazard)}
+.hud .sk{margin-left:6px;padding-left:10px;border-left:1px solid var(--line-2)}
+.hud .sk.bump b{display:inline-block;animation:bump .4s cubic-bezier(.3,1.5,.5,1)}
+@keyframes bump{from{scale:2.2;color:var(--trap)}}
 
 /* the worlds: five painted panels, one open at a time */
 .worlds{padding:clamp(32px,4vw,64px) 0 clamp(56px,7vw,104px)}
@@ -224,14 +241,11 @@ h2 span{display:block;color:var(--muted)}
 @media (max-width:1080px){
   .hero-in{grid-template-columns:1fr;padding-top:96px;gap:36px}
   .stream{rotate:0deg}
-  .cards{grid-template-columns:1fr 1fr}
-  .cards .lie:last-child{grid-column:1/-1}
 }
 @media (max-width:760px){
   body{font-size:17px}
   .stream{grid-template-columns:1fr}
   .chat{grid-column:1;height:108px;border-left:0;border-top:2px solid #0a0a10;font-size:13.5px}
-  .cards{grid-template-columns:1fr}
   .rail{flex-direction:column;height:auto}
   .w{flex:none;height:96px;transition:height .5s var(--ease),filter .4s}
   .w.is-open{height:300px}
@@ -269,3 +283,50 @@ body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opa
 .last .nope{display:block;margin-top:16px;min-height:1.4em;font:700 italic 16px/1.4 var(--ui);color:var(--muted)}
 .last h2{font-size:clamp(56px,8vw,128px)}
 @media (prefers-reduced-motion:reduce){ .h1b{animation:none} .rv{clip-path:none} }
+
+/* ---------- v2.60 redesign: every section stands in a world ---------- */
+/* hero: let World 1's dusk breathe; the dark only where the copy sits */
+.hero-sky{background:
+  linear-gradient(90deg,rgba(14,10,28,.88) 0%,rgba(14,10,28,.45) 38%,rgba(14,10,28,0) 62%),
+  linear-gradient(rgba(14,10,28,0) 60%,var(--night) 100%),
+  url(/play/tex/paint/row_w1.webp) center bottom/auto 34% repeat-x,
+  url(/play/tex/paint/sky_w1.webp) 70% 40%/cover,#2b1d4f}
+.tape{margin:0 -2%}
+/* worlds: the rail runs edge to edge and stands tall */
+.worlds .rail{width:100%;max-width:none;padding-inline:var(--pad);height:min(76vh,720px)}
+.w{border-radius:14px}
+.wt{font-size:clamp(34px,4vw,64px)}
+/* build: World 3's chawl behind it */
+.build{background:linear-gradient(rgba(14,10,28,.93),rgba(14,10,28,.8) 50%,rgba(14,10,28,.95)),url(/play/tex/paint/sky_w3.webp) center/cover;border-block:3px solid var(--ink)}
+.build-pic img{rotate:-2.5deg;box-shadow:0 12px 0 var(--ink),0 40px 80px -20px rgba(0,0,0,.7)}
+.steps li{background:rgba(14,10,28,.72);backdrop-filter:blur(4px)}
+/* finale: his real face, then the dare */
+.last{position:relative;overflow:hidden;isolation:isolate;padding:clamp(96px,14vw,200px) 0;background:#160406}
+.last .boss{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 30%;opacity:.55;filter:saturate(1.2)}
+.last::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 55%,rgba(14,10,28,.2),rgba(14,10,28,.9) 70%)}
+.last h2{-webkit-text-stroke:clamp(5px,.6vw,9px) var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink)}
+.last h2 span{color:var(--hazard)}
+@media (max-width:1080px){.hud #hud-n{display:none}}
+@media (max-width:760px){
+  .hud{padding:6px 9px;font-size:12px;margin-left:auto}.hud .sk{margin-left:2px;padding-left:7px}.bar .btn{margin-left:0}
+  .stage{height:min(92svh,760px)}
+  .st-say{left:16px;right:16px;top:auto;bottom:calc(22% + 92px)}
+  .tip{font-size:clamp(40px,12vw,64px)}
+  .st-cam{width:130px}.st-count{font-size:12px}
+  .st-chat{top:auto;bottom:auto;top:74px;width:52vw;font-size:13px}
+  .st-act{left:16px;right:16px;bottom:calc(22% + 16px);justify-content:stretch}.st-act .btn{flex:1}
+  .stage.boss .st-cam{width:92vw;top:70px}
+  .worlds .rail{height:auto}
+}
+/* stage fixes */
+.st-act [hidden]{display:none}
+.stage{scroll-margin-top:68px}
+.st-ground{height:17%}
+.st-ground i{background:linear-gradient(rgba(14,10,28,0) 22px,rgba(14,10,28,.45)),var(--edge) center top/100% 22px no-repeat,var(--body) 0 0/180px}
+.st-unc,.st-door{bottom:16.5%}.st-row{bottom:16%}
+.st-act{bottom:calc(17% + clamp(16px,2.5vw,32px))}
+.stage.boss .st-cam{width:min(52vw,760px)}
+.stage.boss .tip{display:none}
+.stage.boss .st-say{left:50%;right:auto;translate:-50% 0;width:min(40em,90%);bottom:calc(17% + 110px)}
+@media (max-width:760px){.st-say{bottom:calc(17% + 92px)}.st-act{bottom:calc(17% + 16px)}.stage.boss .st-cam{width:92vw}.stage.boss .st-say{bottom:calc(17% + 84px)}}
+@media (max-width:760px){.st-act{bottom:calc(17% + 100px)}.st-say{bottom:calc(17% + 176px)}.stage.boss .st-say{bottom:calc(17% + 176px)}.st-unc{left:-4px}}

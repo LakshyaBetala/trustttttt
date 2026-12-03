@@ -34,28 +34,67 @@
     }, 1000);
   }
 
-  // ---- the signature: take his advice. unc walks into it; the count only goes up ----
-  const tally = { t: $('#trusted'), d: $('#died') }, sprung = new Set(), end = $('.lies-end');
-  const bump = (el) => { el.textContent = String(+el.textContent + 1); };
-  $$('.lie').forEach(card => {
-    const btn = $('.btn-trust', card), truth = $('.truth', card), kind = card.dataset.trap, T = [];
+  // ---- the HUD: the header says which world you are in, like the game's ----
+  const WN = ['', 'Warm-up', 'Touch grass', 'Group chat', 'Cooked', 'Final boss'], hudW = $('#hud-w'), hudN = $('#hud-n'), hudD = $('#hud-d'), sk = $('.hud .sk');
+  if ('IntersectionObserver' in window && hudW) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const w = +e.target.dataset.world; hudW.textContent = 'W' + w; hudN.textContent = WN[w]; } }), { rootMargin: '-45% 0px -50% 0px' });
+    $$('[data-world]').forEach(s => io.observe(s));
+  }
+  let deaths = 0;
+  const died = () => { deaths++; hudD.textContent = deaths; sk.classList.toggle('bump', false); void sk.offsetWidth; sk.classList.toggle('bump', true); };
+
+  // ---- the stage: his tip, your choice, unc dies either way ----
+  const st = $('#stage');
+  if (st) {
+    const R = [
+      { k: 'floor', tip: 'The floor is solid. Walk.', stamp: 'FELL', truth: 'It was not. Floors drop, saws wake up, spikes come out of nowhere. A surprise the first time, fair the second.', chat: ['he WALKED 💀', 'the floor was optional', 'trust issues unlocked'] },
+      { k: 'door', tip: "That's the exit. Go.", stamp: 'FAKE EXIT', truth: 'It was a door with teeth. The real exit is wherever he did not point. He remembers what got you, and he will bring it up.', chat: ['bro trusted the door 😭', 'FAKE EXIT LMAOOO', 'chomped'] },
+      { k: 'host', tip: "I'm just the host. Relax.", stamp: 'BOSSED', truth: 'He is the final boss. Five worlds, then him, then one more twist. Most people never see it. That is the point.', chat: ['HE WAS THE BOSS??', 'the horns were a hint', 'unc is cooked'] },
+    ];
+    const WHO2 = [['ratio_king', '#ff5fa2'], ['clip_goblin', '#ffd76a'], ['npc_7', '#9aa0aa'], ['xX_unc_Xx', '#f2c400'], ['lowkey_lurker', '#5bc0eb']];
+    const tip = $('#tip'), truth = $('#truth'), stamp = $('#stamp'), n = $('#lie-n'), chat2 = $('#stchat'), unc = $('.st-unc'), saw = $('.st-saw'), face = $('.st-cam .face');
+    const bt = { trust: $('#trust'), dont: $('#dont'), next: $('#next'), play: $('#endplay') }, T = [];
+    let r = 0, talking = 0, fr = 0;
     const at = (ms, fn) => T.push(setTimeout(fn, calm ? 0 : ms));
-    const reset = () => { T.splice(0).forEach(clearTimeout); card.className = 'lie'; truth.textContent = ''; btn.textContent = 'Trust him'; btn.setAttribute('aria-pressed', 'false'); };
-    const die = () => { card.classList.add('sprung', 'shake', 'stop'); bump(tally.d); truth.textContent = truth.dataset.truth; btn.textContent = 'Trust him again'; btn.disabled = false;
-      sprung.add(kind); if (sprung.size === 3 && end) end.hidden = false; at(450, () => card.classList.remove('shake')); };
-    if (kind === 'door') { // the button is a door too: the first time a mouse comes near, it steps aside
-      let dodged = false;
-      btn.addEventListener('pointerenter', e => { if (dodged || e.pointerType !== 'mouse' || calm) return; dodged = true; btn.style.translate = '120% 0'; setTimeout(() => { btn.style.translate = ''; }, 900); });
-    }
-    btn.addEventListener('click', () => {
-      if (card.classList.contains('sprung')) reset();
-      bump(tally.t); btn.disabled = true; btn.setAttribute('aria-pressed', 'true'); btn.textContent = kind === 'host' ? 'relaxing…' : 'trusting…';
-      card.classList.add('go');
-      if (kind === 'floor') { at(1200, () => card.classList.add('drop')); at(1500, die); }
-      else if (kind === 'door') { at(1300, () => card.classList.add('bite')); at(1800, die); }
-      else { at(900, () => card.classList.add('glitch')); at(1500, die); }
+    const px = x => (st.clientWidth * x) + 'px';
+    // the facecam: frames 0-17 talk while he types, 18 still, 19 blink (the game's own sheet, 5 x 4)
+    const frame = () => { face.style.backgroundPosition = `${(fr % 5) * 25}% ${Math.floor(fr / 5) * 33.333}%`; };
+    setInterval(() => { if (calm || document.hidden) return; fr = talking > 0 ? (fr + 1) % 18 : Math.random() < 0.06 ? 19 : 18; if (talking > 0) talking--; frame(); }, 85);
+    const type = txt => { talking = Math.round(txt.length * 1.2); if (calm) { tip.textContent = txt; return; } let i = 0; const go = () => { tip.textContent = txt.slice(0, ++i); if (i < txt.length) T.push(setTimeout(go, 34)); }; go(); };
+    const show = keys => Object.entries(bt).forEach(([k, b]) => { b.hidden = !keys.includes(k); });
+    const say = lines => lines.forEach((t, i) => at(250 + i * 380, () => {
+      const [w, c] = WHO2[(r + i) % WHO2.length], li = document.createElement('li'); li.innerHTML = `<b style="color:${c}">${w}</b>`; li.append(t); chat2.append(li);
+      while (chat2.children.length > 4) chat2.firstElementChild.replaceWith();
+    }));
+    const load = i => {
+      T.splice(0).forEach(clearTimeout); r = i; const L = R[i];
+      st.className = 'stage'; st.dataset.round = L.k; n.textContent = i + 1; truth.textContent = ''; chat2.textContent = ''; stamp.textContent = L.stamp;
+      unc.style.transition = 'none'; unc.style.setProperty('--x', px(0.1)); void unc.offsetWidth; unc.style.transition = '';
+      saw.src = `/play/tex/paint/saw_w${[1, 4, 5][i]}.webp`;
+      type(L.tip); show(['trust', 'dont']); bt.trust.disabled = bt.dont.disabled = false;
+      const w = [1, 4, 5][i]; if (hudW && i) { hudW.textContent = 'W' + w; hudN.textContent = WN[w]; } // the HUD follows the stage's world
+    };
+    const die = () => {
+      const L = R[r]; st.classList.add('dead'); st.classList.remove('walk'); died(); say(L.chat); if (!truth.textContent) truth.textContent = L.truth; talking = 30;
+      at(700, () => {
+        if (r < R.length - 1) { show(['next']); bt.next.focus({ preventScroll: true }); }
+        else { truth.textContent = "Three for three. You'll fit right in."; show(['play']); }
+      });
+    };
+    bt.trust.addEventListener('click', () => {
+      bt.trust.disabled = bt.dont.disabled = true; const k = R[r].k;
+      if (k === 'floor') { st.classList.add('walk'); unc.style.setProperty('--x', px(0.42)); at(1250, () => st.classList.add('drop')); at(1650, die); }
+      else if (k === 'door') { st.classList.add('walk'); unc.style.setProperty('--x', px(0.74)); at(1300, () => st.classList.add('eaten')); at(1700, die); }
+      else { type('Gotcha.'); st.classList.add('boss'); at(1400, die); }
     });
-  });
+    bt.dont.addEventListener('click', () => { // smart. too bad: standing still is also a trap
+      bt.trust.disabled = bt.dont.disabled = true; type('Smart. Too bad.'); stamp.textContent = 'SAWED';
+      st.style.setProperty('--sx', (st.clientWidth * 0.1 + unc.offsetWidth / 2) + 'px');
+      at(700, () => st.classList.add('sawn')); at(1150, () => { truth.textContent = 'Not trusting him is also a trap. He planned for both. ' + R[r].truth; die(); });
+    });
+    bt.next.addEventListener('click', () => load(r + 1));
+    load(0);
+  }
 
   // ---- the worlds: one panel open; hover opens on a mouse, tap or Enter everywhere ----
   const ws = $$('.w');
