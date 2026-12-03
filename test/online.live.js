@@ -20,22 +20,30 @@ const P = b => call(player, 'POST', b), ids = [];
   ids.push(...(await D.sql('select id from players where token_hash = any($1)', [[O.hash(a.body.token), O.hash(b.body.token)]])).map(r => r.id));
   assert.strictEqual(ids.length, 2); // array params work over the HTTP endpoint
   assert.strictEqual((await P({ action: 'hello', token: a.body.token })).body.name, null);
-  // claim: bad name, good name, duplicate (any case), second claim
+  // a name needs a sign-in; email codes: wrong refused, right one links this device's player (mail is not sent here: the code is planted)
+  assert.strictEqual((await P({ action: 'claim', token: a.body.token, name: tag + '_x' })).body.error, 'sign in first');
+  const mail = n => tag + n + '@example.com', plant = async (e, c) => D.sql('insert into otps (email_hash, code_hash) values ($1, $2) on conflict (email_hash) do update set code_hash = $2, at = now(), tries = 0', [O.emailHash(e), O.hash(c)]);
+  await plant(mail(1), '123456');
+  assert.strictEqual((await P({ action: 'verify', email: mail(1), code: '654321', token: a.body.token })).body.error, 'wrong code');
+  const v = await P({ action: 'verify', email: ' ' + mail(1).toUpperCase(), code: '123 456', token: a.body.token });
+  assert.strictEqual(v.code, 200); assert.ok(v.body.mail && v.body.token === a.body.token && v.body.name === null);
+  assert.strictEqual((await P({ action: 'verify', email: mail(1), code: '123456' })).code, 403); // a code works once
+  // claim: availability check, bad name, good name, duplicate (any case), second claim
+  const name = tag + '_Unc';
+  assert.deepStrictEqual((await P({ action: 'check', name })).body, { ok: true, free: true, why: null });
+  assert.strictEqual((await P({ action: 'check', name: 'admin' })).body.why, 'that name is reserved');
   assert.strictEqual((await P({ action: 'claim', token: a.body.token, name: 'admin' })).code, 400);
-  const name = tag + '_Unc', cl = await P({ action: 'claim', token: a.body.token, name });
-  assert.strictEqual(cl.code, 200); assert.ok(/^[A-Z0-9]{12}$/.test(cl.body.code));
+  const cl = await P({ action: 'claim', token: a.body.token, name }); assert.deepStrictEqual(cl.body, { ok: true, name });
+  assert.strictEqual((await P({ action: 'check', name: name.toLowerCase() })).body.free, false);
+  await plant(mail(2), '222222'); assert.strictEqual((await P({ action: 'verify', email: mail(2), code: '222222', token: b.body.token })).code, 200);
   assert.strictEqual((await P({ action: 'claim', token: b.body.token, name: name.toUpperCase() })).body.error, 'that name is taken');
   assert.strictEqual((await P({ action: 'claim', token: a.body.token, name: tag + '_two' })).code, 409);
-  const row = (await D.sql('select token_hash, recovery_hash from players where id = $1', [ids[0]]))[0];
-  assert.ok(row.recovery_hash === O.hash(cl.body.code) && row.token_hash === O.hash(a.body.token)); // hashes only
-  // log back in: wrong code refused, right code (typed lower case with dashes) gives a new token and signs the old one out
-  assert.strictEqual((await P({ action: 'login', name, code: 'WRONGWRONG22' })).code, 403);
-  const li = await P({ action: 'login', name: name.toLowerCase(), code: cl.body.code.toLowerCase().replace(/(.{4})(?=.)/g, '$1-') });
+  const row = (await D.sql('select token_hash, email_hash from players where id = $1', [ids[0]]))[0];
+  assert.ok(row.email_hash === O.emailHash(mail(1)) && row.token_hash === O.hash(a.body.token)); // hashes only
+  // a new device signs in with the same email: same account, the old device is signed out
+  await plant(mail(1), '333333'); const li = await P({ action: 'verify', email: mail(1), code: '333333', platform: 'web' });
   assert.strictEqual(li.code, 200); assert.strictEqual(li.body.name, name);
   const tok = li.body.token; assert.strictEqual((await call(score, 'POST', { token: a.body.token, v: '2.36', deaths: 1 })).code, 401);
-  // a new recovery code replaces the old
-  const rc = await P({ action: 'recode', token: tok }); assert.ok(rc.body.code && rc.body.code !== cl.body.code);
-  assert.strictEqual((await P({ action: 'login', name, code: cl.body.code })).code, 403);
   // submit: plausible entries land, implausible ones are named in `rejected`, bests only improve
   let s = await call(score, 'POST', { token: tok, v: '2.36', worlds: [{ world: 1, deaths: 9, ms: 90000 }, { world: 1, deaths: 0, ms: 1000 }], dailies: [{ date: O.dayStr(new Date()), deaths: 2, ms: 20000 }], deaths: 50 });
   assert.strictEqual(s.code, 200); assert.deepStrictEqual([s.body.deaths, s.body.total, s.body.rejected], [50, 50, ['world time']]);
@@ -59,18 +67,20 @@ const P = b => call(player, 'POST', b), ids = [];
   // purchases: deleting the player keeps the payment row, without the link
   const pay = 'pay_live' + crypto.randomBytes(5).toString('hex');
   await D.sql('insert into purchases (payment_id, sku, player_id) values ($1, $2, $3)', [pay, 'no_ads', ids[0]]);
-  // delete with name + code (the web page), then with a token (in the app)
-  assert.strictEqual((await P({ action: 'delete', name, code: 'WRONGWRONG22' })).code, 403);
-  assert.strictEqual((await P({ action: 'delete', name, code: rc.body.code })).code, 200);
+  // delete with an email code (the web page), then with a token (in the app)
+  await plant(mail(1), '444444');
+  assert.strictEqual((await P({ action: 'delete', email: mail(1), code: '000000' })).code, 403);
+  assert.strictEqual((await P({ action: 'delete', email: mail(1), code: '444444' })).code, 200);
   assert.strictEqual((await call(player, 'DELETE', { token: b.body.token })).code, 200);
   assert.strictEqual((await D.sql('select count(*)::int as n from players where id = any($1)', [ids]))[0].n, 0);
   assert.strictEqual((await D.sql('select count(*)::int as n from world_bests where player_id = any($1)', [ids]))[0].n, 0);
   assert.strictEqual((await D.sql('select count(*)::int as n from daily_bests where player_id = any($1)', [ids]))[0].n, 0);
   assert.deepStrictEqual(await D.sql('select sku, player_id from purchases where payment_id = $1', [pay]), [{ sku: 'no_ads', player_id: null }]);
   await D.sql('delete from purchases where payment_id = $1', [pay]);
-  console.log('ok: live claim, duplicate refused, log back in, recode, submit + anti-cheat, boards, ban, delete (rows cleaned up)');
+  console.log('ok: live email sign-in, name check, claim, duplicate refused, sign in on a new device, submit + anti-cheat, boards, ban, delete (rows cleaned up)');
 })().catch(e => { console.error('FAILED:', e.message); process.exitCode = 1; }).finally(async () => {
   await D.sql('delete from players where id = any($1)', [ids]).catch(() => {});
-  await D.sql(`delete from rate where key = any($1) or key like $2`, [['new:' + O.hash(IP), 'loginip:' + O.hash(IP)], 'login:' + tag + '%']).catch(() => {});
+  await D.sql('delete from otps where email_hash = any($1)', [[1, 2].map(n => O.emailHash(tag + n + '@example.com'))]).catch(() => {});
+  await D.sql('delete from rate where key = any($1)', [['new', 'verifyip', 'check'].map(k => k + ':' + O.hash(IP))]).catch(() => {});
   await D.sql('delete from rate where key = any($1)', [ids.flatMap(id => ['s:' + id, 'd:' + id, 'claim:' + id])]).catch(() => {});
 });

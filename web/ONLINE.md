@@ -20,7 +20,7 @@ already named), 426 (version), 429 (rate limit), 5xx. CORS is answered for `http
 | call | body / query | returns |
 |---|---|---|
 | `POST /api/player` `hello` | `{ token?, platform }` | `{ token? , name, deaths }`; a new anonymous player when the token is missing/unknown |
-| `POST /api/player` `claim` | `{ token, name }` | `{ name, code }`; the 12-char recovery code is shown once, only its sha256 is stored |
+| `POST /api/player` `claim` | `{ token, name }` | `{ name }`; signed-in players only (v2.61: sign-in is Google or an email code, no recovery codes; see the comment at the top of player.js) |
 | `POST /api/player` `login` | `{ name, code }` | `{ token, name, deaths }`; new device token, the previous device is signed out |
 | `POST /api/player` `recode` | `{ token }` | `{ code }`; the old code stops working |
 | `POST /api/player` `delete` (or `DELETE /api/player`) | `{ token }` or `{ name, code }` | `{ ok }`; hard delete |

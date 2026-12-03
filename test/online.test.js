@@ -10,11 +10,12 @@ for (const bad of ['ab', 'seventeen_chars_x', 'has space', 'émile', 'a-b', '', 
 for (const bad of ['Admin', 'NARRATOR', 'narr8r', 'support', 'unc', 'trust_issues']) assert.strictEqual(O.nameProblem(bad), 'that name is reserved', bad);
 for (const bad of ['f_u_c_k', 'sh1tlord', 'xXbitchXx', 'chutiya99', 'ass', 'r4pe']) assert.strictEqual(O.nameProblem(bad), 'pick a different name', bad);
 
-// secrets: only hashes are stored; recovery codes are 12 chars from a 32-symbol alphabet, typed back in any case with dashes
+// secrets: only hashes are stored; email sign-in codes are 6 digits; emails are cleaned and kept only as a hash
 assert.strictEqual(O.hash('x'), '2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881');
-const code = O.newCode(); assert.ok(/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{12}$/.test(code), code); assert.strictEqual(O.CODE_ABC.length, 32);
-assert.strictEqual(O.cleanCode(code.toLowerCase().replace(/(.{4})/g, '$1-')), code);
-assert.ok(O.sameHash(O.hash(code), O.hash(O.cleanCode(' ' + code + ' ')))); assert.ok(!O.sameHash(O.hash(code), O.hash('x'))); assert.ok(!O.sameHash(null, O.hash('x')));
+const otp = O.newOtp(); assert.ok(/^\d{6}$/.test(otp), otp);
+assert.strictEqual(O.cleanEmail('  Unc@Example.COM '), 'unc@example.com'); for (const bad of ['unc', 'a@b', 'a b@c.de', '', null, 'x'.repeat(250) + '@a.co']) assert.strictEqual(O.cleanEmail(bad), null, String(bad));
+assert.strictEqual(O.emailHash('unc@example.com'), O.hash('mail:unc@example.com'));
+assert.ok(O.sameHash(O.hash(otp), O.hash(otp))); assert.ok(!O.sameHash(O.hash(otp), O.hash('x'))); assert.ok(!O.sameHash(null, O.hash('x')));
 assert.ok(O.newToken().length >= 43); assert.notStrictEqual(O.newToken(), O.newToken());
 
 // anti-cheat: integers in range, nothing faster than the floor, the Daily only for about today, a version allowlist when set

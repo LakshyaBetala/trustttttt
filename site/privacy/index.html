@@ -24,18 +24,19 @@
       </ul>
 
       <h2 id="accounts">Accounts and leaderboards</h2>
-      <p>When the game first goes online (for example to count your deaths for the Hall of Shame), our server creates an anonymous player record. Picking a username is optional and only needed to appear on the boards. We store:</p>
+      <p>When the game first goes online (for example to count your deaths for the Hall of Shame), our server creates an anonymous player record. To keep your progress and appear on the boards you sign in with Google or with a code sent to your email, then pick a username. We store:</p>
       <ul>
-        <li>your <strong>username</strong>, if you pick one (shown publicly on the leaderboards);</li>
+        <li>your <strong>username</strong>, picked after you sign in (shown publicly on the leaderboards);</li>
         <li>your <strong>scores</strong>: best deaths and time per world, Daily results by date, and your lifetime death count;</li>
-        <li><strong>hashes</strong> (one-way fingerprints) of your device key and recovery code, never the key or code themselves, plus the platform (web, Android or iOS), when the record was created and last used, and the game version;</li>
+        <li><strong>hashes</strong> (one-way fingerprints) of your device key, never the key itself, plus the platform (web, Android or iOS), when the record was created and last used, and the game version;</li>
         <li>for web purchases made while online, the Razorpay payment ID and product, linked to your record so you can restore one-time purchases on another device;</li>
         <li>if you choose <strong>Sign in with Google</strong>: your Google account's unique ID only. Google sends us a sign-in token that also contains your name and email; we check the token with Google and keep only the ID, never your name or email;</li>
+        <li>if you sign in <strong>with an email code</strong>: a hash (one-way fingerprint) of your email address, never the address itself. To send the 6-digit code we pass your address to Resend, our email provider, which delivers it; the code itself is stored only as a hash and expires after 10 minutes;</li>
         <li>your <strong>cloud save</strong> (only with an account): a copy of your game progress (worlds, aura, skins, trophies, settings, delivered purchases) and when it was saved, so you can continue on another device;</li>
-        <li>short-lived counters to stop abuse (for example failed log-ins), keyed by your record or a hash of your IP address, deleted within a day.</li>
+        <li>short-lived counters to stop abuse (for example wrong sign-in codes), keyed by your record or a hash of your IP address, deleted within a day.</li>
       </ul>
-      <p>No email, no password, no real name is stored. Your data is stored with Neon (a Postgres database host, servers in Singapore) and served through Vercel.</p>
-      <p><strong>Deleting your account.</strong> In the game, open Online › Account › Delete my account. Or, without the app, enter your username and recovery code at <a href="/account/delete/">playtrustissues.com/account/delete</a>. Deletion is immediate and permanent: your record, its scores, its cloud save and its Google link are removed. You can also remove the game's access from your Google account at <a href="https://myaccount.google.com/connections">myaccount.google.com/connections</a>. Payment records Razorpay or tax law require us to keep (payment ID, product, date) are kept without any link to you. If you lost your recovery code, email <a href="mailto:support@playtrustissues.com">support@playtrustissues.com</a>.</p>
+      <p>No email address, no password, no real name is stored. Your data is stored with Neon (a Postgres database host, servers in Singapore) and served through Vercel.</p>
+      <p><strong>Deleting your account.</strong> In the game, open Online › Account › Delete my account. Or, without the app, sign in with Google or an email code at <a href="/account/delete/">playtrustissues.com/account/delete</a>. Deletion is immediate and permanent: your record, its scores, its cloud save and its Google link are removed. You can also remove the game's access from your Google account at <a href="https://myaccount.google.com/connections">myaccount.google.com/connections</a>. Payment records Razorpay or tax law require us to keep (payment ID, product, date) are kept without any link to you. If you lost your recovery code, email <a href="mailto:support@playtrustissues.com">support@playtrustissues.com</a>.</p>
 
       <h2>Browser version and this website</h2>
       <p>This website uses no analytics and no tracking of its own. It is hosted by Vercel, which processes your IP address and basic request details (such as the page and browser type) to deliver the pages and protect them from abuse. See <a href="https://vercel.com/legal/privacy-policy">Vercel's privacy policy</a>.</p>

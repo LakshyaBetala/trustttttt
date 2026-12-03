@@ -8,7 +8,7 @@ const SCHEMA = [
     id uuid primary key default gen_random_uuid(),
     name text,                                  -- optional, shown on boards; unique ignoring case
     token_hash text not null unique,            -- sha256 of the device token (the token itself is never stored)
-    recovery_hash text,                         -- sha256 of the recovery code, set when a name is claimed
+    recovery_hash text,                         -- unused since v2.61 (sign-in is Google or an email code)
     platform text not null default 'web',
     banned boolean not null default false,      -- hidden from every board
     deaths integer not null default 0,          -- lifetime deaths: only ever goes up (Hall of Shame)
@@ -40,6 +40,10 @@ const SCHEMA = [
   `create unique index if not exists players_google on players (google_sub)`,
   `alter table players add column if not exists save_data text`,
   `alter table players add column if not exists save_at timestamptz`,
+  // v2.61: email sign-in (a hash of the address, never the address) and its one-time codes
+  `alter table players add column if not exists email_hash text`,
+  `create unique index if not exists players_email on players (email_hash)`,
+  `create table if not exists otps (email_hash text primary key, code_hash text not null, at timestamptz not null default now(), tries integer not null default 0)`,
 ];
 
 const endpoint = () => { const u = process.env.DATABASE_URL; if (!u) throw Object.assign(new Error('no database'), { status: 503 }); return { url: u, at: 'https://' + new URL(u).hostname + '/sql' }; };

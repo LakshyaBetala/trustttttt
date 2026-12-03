@@ -16,36 +16,59 @@
     <div class="wrap">
       <h1>Delete your account</h1>
       <p>This permanently deletes your Trust Issues online account: your username, every leaderboard score, your Daily results and your Hall of Shame death count. It cannot be undone. Your game progress on your phone or browser is not touched.</p>
-      <p>Enter your username and the recovery code you were shown when you picked the name. You can also delete from inside the game: <strong>Online › Account › Delete my account</strong>.</p>
+      <p>Sign in below with the Google account or email you use in the game. You can also delete from inside the game: <strong>Account › Delete my account</strong>.</p>
       <form class="form" id="del" novalidate>
-        <label>Username<input name="user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="16" required></label>
-        <label>Recovery code<input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX" required></label>
         <label style="display:flex;gap:10px;align-items:center;color:var(--dim)"><input type="checkbox" name="sure" style="width:auto"> I understand this deletes everything and cannot be undone.</label>
-        <button class="btn btn-bad" type="submit">Delete forever</button>
+        <div id="g" style="min-height:46px"></div>
+        <div id="mail" hidden>
+          <label>Or your email<input name="email" type="email" autocomplete="email" maxlength="254"></label>
+          <button class="btn" type="button" id="send">Send me a code</button>
+          <label id="codeL" hidden>Code from the email<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+          <button class="btn btn-bad" type="submit" id="go" hidden>Delete forever</button>
+        </div>
         <p class="note" id="note" role="status" aria-live="polite"></p>
       </form>
-      <h2>Lost your recovery code?</h2>
-      <p>If you can still open the game on the device you use, make a new code under <strong>Online › Account</strong>, or delete from there. Otherwise email <a href="mailto:support@playtrustissues.com?subject=Delete%20my%20account">support@playtrustissues.com</a> with your username. Since accounts have no email or password, we may ask for something only the owner would know (for example a recent score) before deleting it.</p>
+      <h2>Can't sign in?</h2>
+      <p>Email <a href="mailto:support@playtrustissues.com?subject=Delete%20my%20account">support@playtrustissues.com</a> with your username and we will delete it by hand.</p>
       <p>What we store and why: <a href="/privacy/#accounts">privacy policy</a>.</p>
     </div>
   </main>
   <footer><div class="wrap"><img src="/img/logo.png" alt="Trust Issues" width="138" height="32"><a href="/play/">Play</a><a href="/press/">Press kit</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/refund/">Refunds</a><a href="/contact/">Contact</a><a href="mailto:support@playtrustissues.com">support@playtrustissues.com</a><span>© 2026 Trust Issues</span></div></footer>
   <script>
     (function () {
-      var f = document.getElementById('del'), note = document.getElementById('note'), btn = f.querySelector('button');
+      var f = document.getElementById('del'), note = document.getElementById('note'), sent = false;
+      var done = function (j) {
+        if (j.ok) { f.hidden = true; note.textContent = ''; f.insertAdjacentHTML('afterend', '<p><strong>Done.</strong> Your account and all its scores are deleted.</p>'); return; }
+        note.textContent = j.error === 'no account found' ? 'No account is signed in with that. Nothing was deleted.' : (j.error || 'Something went wrong. Try again, or email support.');
+      };
+      var del = function (body) {
+        if (!f.elements.sure.checked) { note.textContent = 'Tick the box to confirm first.'; return; }
+        note.textContent = 'Deleting…'; body.action = 'delete';
+        fetch('/api/player', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+          .then(function (r) { return r.json().catch(function () { return {}; }); }).then(done, function () { note.textContent = 'Could not reach the server. Check your connection and try again.'; });
+      };
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
+        if (c.email) document.getElementById('mail').hidden = false;
+        if (!c.google) return;
+        var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+        s.onload = function () {
+          google.accounts.id.initialize({ client_id: c.google, ux_mode: 'popup', callback: function (resp) { del({ credential: resp.credential }); } });
+          google.accounts.id.renderButton(document.getElementById('g'), { theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'pill' });
+        };
+        document.head.appendChild(s);
+      });
+      document.getElementById('send').addEventListener('click', function () {
+        var email = f.elements.email.value.trim(); if (!email) { note.textContent = 'Enter your email.'; return; }
+        note.textContent = 'Sending…';
+        fetch('/api/player', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'email', email: email }) })
+          .then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (j) {
+            if (!j.ok) { note.textContent = j.error || 'Could not send. Try again.'; return; }
+            sent = true; document.getElementById('codeL').hidden = document.getElementById('go').hidden = false; note.textContent = 'Code sent. Check your inbox (and spam).'; f.elements.code.focus();
+          }, function () { note.textContent = 'Could not reach the server.'; });
+      });
       f.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var name = f.elements.user.value.trim(), code = f.elements.code.value.trim();
-        if (!name || !code) { note.textContent = 'Enter your username and recovery code.'; return; }
-        if (!f.elements.sure.checked) { note.textContent = 'Tick the box to confirm.'; return; }
-        btn.disabled = true; note.textContent = 'Deleting…';
-        fetch('/api/player', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', name: name, code: code }) })
-          .then(function (r) { return r.json().catch(function () { return {}; }); })
-          .then(function (j) {
-            if (j.ok) { f.reset(); note.textContent = 'Done. Your account and all its scores are deleted.'; return; }
-            note.textContent = j.error === 'wrong name or code' ? 'That username and recovery code do not match.' : (j.error || 'Something went wrong. Try again, or email support.');
-            btn.disabled = false;
-          }, function () { note.textContent = 'Could not reach the server. Check your connection and try again.'; btn.disabled = false; });
+        e.preventDefault(); if (!sent) return;
+        del({ email: f.elements.email.value.trim(), code: f.elements.code.value.trim() });
       });
     })();
   </script>

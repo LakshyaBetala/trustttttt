@@ -24,9 +24,9 @@ function nameProblem(name) {
 // ---------- secrets ----------
 const hash = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 const newToken = () => crypto.randomBytes(32).toString('base64url'); // the device token: 256 bits, only its hash is stored
-const CODE_ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 symbols (no 0/O/1/I): 5 bits each, no modulo bias
-const newCode = () => Array.from(crypto.randomBytes(12), b => CODE_ABC[b & 31]).join(''); // 12 chars = 60 bits, shown once
-const cleanCode = s => (typeof s === 'string' ? s.toUpperCase().replace(/[^A-Z0-9]/g, '') : '');
+const newOtp = () => String(crypto.randomInt(0, 1e6)).padStart(6, '0'); // the email sign-in code: 6 digits, 10 minutes, 5 tries
+const cleanEmail = s => { const e = typeof s === 'string' ? s.trim().toLowerCase() : ''; return e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) ? e : null; };
+const emailHash = e => hash('mail:' + e); // the account keeps this one-way hash, never the address
 const sameHash = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 // ---------- anti-cheat ----------
@@ -72,6 +72,17 @@ async function googleUser(credential, aud = GOOGLE_ID) {
   return { sub: String(j.sub) };
 }
 
+// ---------- email sign-in ----------
+// The code goes out through Resend (resend.com). Env: RESEND_API_KEY; MAIL_FROM optional (a sender on a domain verified in Resend).
+const mailOn = () => !!(process.env.RESEND_API_KEY || '').trim();
+async function sendMail(to, code) {
+  if (!mailOn()) throw fail(503, 'email sign-in is not set up yet');
+  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY.trim(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: process.env.MAIL_FROM || 'Trust Issues <login@playtrustissues.com>', to: [to], subject: code + ' is your Trust Issues code',
+      text: 'Your sign-in code: ' + code + '\n\nIt works for 10 minutes. This is the one thing in the game you can trust.\nIf you did not ask for it, ignore this email.\n\nTrust Issues · https://playtrustissues.com' }) });
+  if (!r.ok) { console.error('mail ' + r.status); throw fail(502, 'could not send the email. try again.'); }
+}
+
 // ---------- requests ----------
 const ORIGINS = ['https://playtrustissues.com', 'https://www.playtrustissues.com', 'https://localhost', 'capacitor://localhost', 'http://localhost'];
 function send(res, code, body, cache) {
@@ -89,5 +100,5 @@ const route = fn => async (req, res) => {
   try { await fn(req, res); } catch (e) { send(res, e.status || 500, { ok: false, error: e.status ? e.message : 'server error' }); if (!e.status) console.error(e.message); }
 };
 
-module.exports = { GOOGLE_ID, nameProblem, fold, hash, newToken, newCode, cleanCode, sameHash, worldProblem, dailyProblem, versionOk, deathsAccepted, dayStr,
-  FLOOR_MS, DAILY_FLOOR_MS, DEATHS_PER_MIN, CODE_ABC, ORIGINS, send, fail, ip, route, googleUser };
+module.exports = { GOOGLE_ID, nameProblem, fold, hash, newToken, newOtp, cleanEmail, emailHash, mailOn, sendMail, sameHash, worldProblem, dailyProblem, versionOk, deathsAccepted, dayStr,
+  FLOOR_MS, DAILY_FLOOR_MS, DEATHS_PER_MIN, ORIGINS, send, fail, ip, route, googleUser };
