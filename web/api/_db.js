@@ -35,6 +35,11 @@ const SCHEMA = [
   `create index if not exists purchases_player on purchases (player_id)`,
   // fixed-window counters for rate limits; keys are 'kind:<player id or sha256 of ip>'
   `create table if not exists rate (key text primary key, start timestamptz not null default now(), n integer not null default 0)`,
+  // v2.59: a Google account behind a player (its 'sub', never the email) and the game's save, so progress follows the player
+  `alter table players add column if not exists google_sub text`,
+  `create unique index if not exists players_google on players (google_sub)`,
+  `alter table players add column if not exists save_data text`,
+  `alter table players add column if not exists save_at timestamptz`,
 ];
 
 const endpoint = () => { const u = process.env.DATABASE_URL; if (!u) throw Object.assign(new Error('no database'), { status: 503 }); return { url: u, at: 'https://' + new URL(u).hostname + '/sql' }; };
@@ -48,7 +53,7 @@ const migrate = () => post({ queries: SCHEMA.map(query => ({ query, params: [] }
 // sql(text, params) -> rows (objects). int columns come back as numbers, bigint (count(*)) as strings: cast ::int.
 async function sql(query, params = []) {
   try { return (await post({ query, params })).rows; } catch (e) {
-    if (e.code !== '42P01') throw e; // undefined_table: first run against a fresh database
+    if (e.code !== '42P01' && e.code !== '42703') throw e; // undefined table or column: a fresh database, or one from before a new column
     await migrate(); return (await post({ query, params })).rows;
   }
 }

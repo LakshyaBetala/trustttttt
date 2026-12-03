@@ -24,21 +24,20 @@
     @media (orientation: portrait) { #boot { background-size: auto, auto 22%, cover, auto; } }
     #boot.done { opacity: 0; pointer-events: none; }
     #boot .tag { font: 800 12px/1 "Barlow SC", sans-serif; letter-spacing: .3em; color: #fff; background: #e0312f; border: 3px solid #15161c; border-radius: 6px; padding: 5px 9px 5px 12px; }
-    #boot svg { width: 72px; height: 72px; animation: bob 1.6s ease-in-out infinite; filter: drop-shadow(0 5px 0 #15161c); }
-    #boot .eye { animation: blink 3.2s infinite; transform-origin: center; transform-box: fill-box; }
+    #boot .mk { width: 88px; height: 88px; animation: bob 1.6s ease-in-out infinite; filter: drop-shadow(0 5px 0 #15161c); }
     @keyframes bob { 50% { transform: translateY(-6px) rotate(-4deg); } }
     @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
-    #boot h1 { margin: 0; font: 400 clamp(48px, 11vw, 120px)/1 "Bebas Neue", Impact, "Arial Narrow", sans-serif; letter-spacing: .04em; -webkit-text-stroke: 10px #15161c; paint-order: stroke fill; text-shadow: 0 8px 0 #15161c; }
+    #boot .h1 { margin: 0; font: 400 clamp(48px, 11vw, 120px)/1 "Bebas Neue", Impact, "Arial Narrow", sans-serif; letter-spacing: .04em; -webkit-text-stroke: 10px #15161c; paint-order: stroke fill; text-shadow: 0 8px 0 #15161c; }
     #boot .bar { width: min(340px, 62vw); height: 14px; border-radius: 10px; background: #3d4350; border: 3px solid #15161c; overflow: hidden; }
     #boot .bar i { display: block; width: 40%; height: 100%; background: repeating-linear-gradient(-55deg, #f2c400 0 11px, #15161c 11px 20px); animation: slide 1s ease-in-out infinite alternate; }
     #boot p { margin: 0; font: italic 700 16px/1.2 "Barlow SC", sans-serif; text-shadow: 0 2px 0 #15161c; }
     @keyframes slide { from { transform: translateX(-10%); } to { transform: translateX(160%); } }
-    @media (prefers-reduced-motion: reduce) { #boot .bar i { animation: none; width: 100%; } #boot svg, #boot .eye { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { #boot .bar i { animation: none; width: 100%; } #boot .mk { animation: none; } }
   </style>
 </head>
 <body>
   <canvas id="c" aria-label="Trust Issues: a platformer where the narrator lies"></canvas>
-  <div id="boot" role="status" aria-label="Loading"><svg viewBox="-30 -34 60 60" aria-hidden="true"><path d="M-11-8 Q-21-13-17-24 Q-12-16-6-13Z M11-8 Q21-13 17-24 Q12-16 6-13Z" fill="#e8a37c"/><circle r="16" fill="#d8402f"/><ellipse class="eye" cx="-6" cy="-2" rx="4" ry="3.6" fill="#fff6e8"/><ellipse class="eye" cx="6" cy="-2" rx="4" ry="3.6" fill="#fff6e8"/><circle cx="-5.4" cy="-1.8" r="1.6" fill="#120505"/><circle cx="6.6" cy="-1.8" r="1.6" fill="#120505"/><path d="M-7 7 Q0 12 7 6" stroke="#2a0a06" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div class="tag" id="boottag">● LIVE IN 3…</div><h1>TRUST ISSUES</h1><div class="bar"><i></i></div><p id="bootline">loading lies…</p></div>
+  <div id="boot" role="status" aria-label="Loading"><img class="mk" src="mark.png" alt="" width="88" height="88"><div class="tag" id="boottag">● LIVE IN 3…</div><div class="h1">TRUST ISSUES</div><div class="bar"><i></i></div><p id="bootline">loading lies…</p></div>
   <script>(function () { var l = ['rigging the floor…', 'hiding the real exit…', 'teaching the buttons to lie…', 'moving the spikes two tiles…', 'loosening one bridge…', 'pointing the lasers at you…', 'for strong hearts only…', 'checking if you are a quitter…', 'no cap, almost ready…'], el = document.getElementById('bootline'), k = Math.floor(Math.random() * l.length), next = function () { if (!el.isConnected) return; el.textContent = l[k++ % l.length]; setTimeout(next, 850); }; next(); })();</script>
   <script>
     // One-time fresh start. A build whose SAVE_VER differs from the one stored on the phone wipes the old save on its first

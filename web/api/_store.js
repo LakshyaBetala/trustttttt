@@ -20,7 +20,7 @@ const P = {
   no_ads: { inr: 129, usd: 2.99, type: 'non-consumable' },
 };
 
-const env = () => ({ key: process.env.RAZORPAY_KEY_ID || '', secret: process.env.RAZORPAY_KEY_SECRET || '', intl: process.env.RAZORPAY_INTERNATIONAL === 'on' });
+const env = () => ({ key: (process.env.RAZORPAY_KEY_ID || '').trim(), secret: (process.env.RAZORPAY_KEY_SECRET || '').trim(), intl: process.env.RAZORPAY_INTERNATIONAL === 'on' });
 const on = () => { const e = env(); return !!(e.key && e.secret); };
 const currency = asked => (asked === 'USD' && env().intl ? 'USD' : 'INR');
 const minor = (sku, cur) => Math.round(P[sku][cur === 'USD' ? 'usd' : 'inr'] * 100); // paise or cents

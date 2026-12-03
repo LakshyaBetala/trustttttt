@@ -59,6 +59,19 @@ function versionOk(v, allow = process.env.ONLINE_VERSIONS) {
 // deaths already counted in this minute -> how many of `delta` to accept
 const deathsAccepted = (delta, totalInWindow) => Math.max(0, Math.min(delta, DEATHS_PER_MIN - (totalInWindow - delta)));
 
+// ---------- Google sign-in ----------
+// A Google ID token (from Google's sign-in button) -> the account's stable id. Checked by Google's tokeninfo endpoint: signature,
+// expiry, and that it was made for our client id. Env: GOOGLE_CLIENT_ID (Google Cloud > APIs & Services > Credentials).
+// The client id is public (every sign-in page carries it); the env var only overrides it. The client secret is never needed.
+const GOOGLE_ID = (process.env.GOOGLE_CLIENT_ID || '282385777596-4b9o08s4gefdu2037vhdvnubu8s5vfnv.apps.googleusercontent.com').replace(/\s+/g, ''); // pasted values can carry line breaks
+async function googleUser(credential, aud = GOOGLE_ID) {
+  if (!aud) throw fail(503, 'google sign-in is not set up yet');
+  if (typeof credential !== 'string' || credential.length < 20 || credential.length > 4096) throw fail(400, 'google');
+  const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential)), j = await r.json().catch(() => ({}));
+  if (!r.ok || j.aud !== aud || !['accounts.google.com', 'https://accounts.google.com'].includes(j.iss) || !(Number(j.exp) * 1000 > Date.now()) || !j.sub) throw fail(401, 'google sign-in failed. try again.');
+  return { sub: String(j.sub) };
+}
+
 // ---------- requests ----------
 const ORIGINS = ['https://playtrustissues.com', 'https://www.playtrustissues.com', 'https://localhost', 'capacitor://localhost', 'http://localhost'];
 function send(res, code, body, cache) {
@@ -76,5 +89,5 @@ const route = fn => async (req, res) => {
   try { await fn(req, res); } catch (e) { send(res, e.status || 500, { ok: false, error: e.status ? e.message : 'server error' }); if (!e.status) console.error(e.message); }
 };
 
-module.exports = { nameProblem, fold, hash, newToken, newCode, cleanCode, sameHash, worldProblem, dailyProblem, versionOk, deathsAccepted, dayStr,
-  FLOOR_MS, DAILY_FLOOR_MS, DEATHS_PER_MIN, CODE_ABC, ORIGINS, send, fail, ip, route };
+module.exports = { GOOGLE_ID, nameProblem, fold, hash, newToken, newCode, cleanCode, sameHash, worldProblem, dailyProblem, versionOk, deathsAccepted, dayStr,
+  FLOOR_MS, DAILY_FLOOR_MS, DEATHS_PER_MIN, CODE_ABC, ORIGINS, send, fail, ip, route, googleUser };

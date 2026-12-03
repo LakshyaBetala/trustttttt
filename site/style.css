@@ -19,7 +19,7 @@ img { display: block; max-width: 100%; height: auto; }
 /* top bar */
 .bar { position: sticky; top: 0; z-index: 5; background: rgba(18, 13, 34, 0.86); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .bar .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
-.bar .brand img { height: 46px; width: auto; }
+.bar .brand img { height: 40px; width: auto; }
 .bar nav { display: flex; gap: 22px; margin-left: auto; font-size: 16px; }
 .bar nav a { text-decoration: none; color: var(--dim); }
 .bar nav a:hover { color: var(--cream); }
@@ -106,3 +106,7 @@ footer img { height: 34px; width: auto; margin-right: auto; }
 .btn-bad { background: var(--red); color: #fff; cursor: pointer; justify-self: start; }
 .btn-bad:disabled { opacity: 0.55; cursor: default; }
 .form .note { min-height: 1.5em; margin: 0; color: var(--cream); }
+
+.doc table.prices { border-collapse: collapse; margin: 0.6em 0 1.2em; width: 100%; max-width: 640px; }
+.doc table.prices th, .doc table.prices td { text-align: left; padding: 0.45em 0.7em; border-bottom: 1px solid rgba(255,255,255,0.14); }
+.doc table.prices th { font-weight: 700; }

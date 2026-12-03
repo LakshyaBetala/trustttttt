@@ -7,8 +7,8 @@
 
   // ===== OWNER: your AdSense publisher ID (AdSense > Account > Account information), e.g. 'ca-pub-1234567890123456'. ==========
   // Empty = no ads. AD_TEST shows Google's test ads (no money) until H5 Games Ads is approved for playtrustissues.com: then false.
-  const ADSENSE = '';
-  const AD_TEST = true;
+  const ADSENSE = 'ca-pub-4832113848405210';
+  const AD_TEST = /[?&]adtest=1/.test(location.search); // real ads; ?adtest=1 in the address shows Google's test ads, to check a reward end to end
   // =========================================================================================================================
 
   // What each product gives (the same ids and contents as monetize.js and Play). Prices come from /api/config, never from here.
@@ -25,7 +25,7 @@
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode: the grant still happens */ } };
   const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })();
   const indian = /^Asia\/(Kolkata|Calcutta)$/.test(tz) || /-IN$/i.test(navigator.language || '');
-  let cfg = null, cur = 'INR', adsReady = false, adBusy = false, notReadyUntil = 0, buying = false;
+  let adBlocked = false, cfg = null, cur = 'INR', adsReady = false, adBusy = false, notReadyUntil = 0, buying = false;
 
   // ---------- ads: AdSense H5 Games Ads ----------
   function startAds() {
@@ -36,7 +36,8 @@
     s.async = true; s.crossOrigin = 'anonymous'; s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADSENSE);
     s.setAttribute('data-ad-frequency-hint', '120s'); // the game paces its own breaks too (never in World 1, never twice in 5 min)
     if (AD_TEST) s.setAttribute('data-adbreak-test', 'on');
-    s.onerror = () => { adsReady = false; }; // blocked by an ad blocker: the game runs without ads
+    s.onerror = () => { adsReady = false; adBlocked = true; }; // blocked by an ad blocker: no ads, so saves wait (game.js)
+    setTimeout(() => { try { const b = document.createElement('div'); b.className = 'adsbox ad-banner ad-unit textads'; b.style.cssText = 'position:absolute;left:-999px;top:-999px;width:10px;height:10px'; document.body.appendChild(b); setTimeout(() => { if (!b.offsetHeight || getComputedStyle(b).display === 'none') adBlocked = true; b.remove(); }, 300); } catch (e) { /* no DOM */ } }, 1500); // blockers that stub the script still hide ad-shaped boxes
     document.head.appendChild(s);
     window.adConfig({ preloadAdBreaks: 'on', sound: 'on', onReady: () => { adsReady = true; } });
   }
@@ -109,6 +110,7 @@
         M.restoreAccount();
       }).catch(() => { /* offline or no functions: no store */ }).then(() => { if (!ADSENSE && !(cfg && cfg.store)) delete window.MONEY; }); // nothing to sell or show: play like the plain build
     },
+    adBlocked: () => adBlocked,
     rewardedReady: () => adsReady && !adBusy && Date.now() >= notReadyUntil,
     showRewarded: () => adBreak('reward'),
     interstitialReady: () => adsReady && !adBusy && Date.now() >= notReadyUntil,

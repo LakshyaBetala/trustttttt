@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Trust Issues · the rage platformer where the narrator lies</title>
-  <meta name="description" content="A free rage platformer hosted by a streamer who wants you to fail. The narrator lies, the floor lies, the exit lies. Play in your browser, build a trap level and send it to a friend.">
+  <meta name="description" content="Free rage platformer where the narrator lies about every floor, door and button. Play in your browser, build a trap level, send it to a friend.">
   <link rel="canonical" href="https://playtrustissues.com/">
   <meta name="theme-color" content="#0e0a1c">
   <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
@@ -21,13 +21,13 @@
   <link rel="preload" href="/play/tex/paint/sky_w1.webp" as="image" type="image/webp">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:ital,wght@0,400;0,500;0,600;0,800;1,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/home.css?v=2">
+  <link rel="stylesheet" href="/home.css?v=3">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"Trust Issues","url":"https://playtrustissues.com/","image":"https://playtrustissues.com/img/og.png","description":"A free rage platformer where the narrator lies.","genre":["Platformer","Rage game"],"gamePlatform":["Web browser","Android"],"playMode":"SinglePlayer","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Trust Issues free?","acceptedAnswer":{"@type":"Answer","text":"Yes. All five worlds are free to play. Nothing has to be bought to finish the game."}},{"@type":"Question","name":"How do I get skins?","acceptedAnswer":{"@type":"Answer","text":"With aura, the in-game currency. You earn it by clearing levels and worlds for the first time, finishing achievements, keeping a daily streak, playing friends' levels and watching up to three short ads a day."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar" id="bar">
-  <a class="brand" href="/" aria-label="Trust Issues home"><img src="/img/logo.png" alt="" width="97" height="46"></a>
+  <a class="brand" href="/" aria-label="Trust Issues home"><img src="/img/logo.png" alt="" width="172" height="40"></a>
   <nav class="links" aria-label="Main"><a href="#lies">The lies</a><a href="#worlds">Worlds</a><a href="#build">Make a level</a><a href="#faq">Questions</a><a href="/press/">Press</a></nav>
   <a class="btn btn-go btn-sm" href="/play/">Play free</a>
 </header>
@@ -60,27 +60,28 @@
   <!-- the signature: take his advice and watch it go wrong -->
   <section class="lies" id="lies" aria-labelledby="lies-h">
     <div class="wrap">
-      <header class="sec-h"><p class="kick">Three tips from your host</p><h2 id="lies-h">Go on. <span>Trust him.</span></h2><p class="sub">The levels never change, so every death teaches you something. The first time through, he gets you anyway.</p></header>
+      <header class="sec-h"><p class="kick">Three tips from your host</p><h2 id="lies-h">Go on. <span>Trust him.</span></h2><p class="sub">The levels never change, so every death teaches you something. The first time through, he gets you anyway.</p><p class="tally" aria-live="polite"><span>Trusted him</span> <b id="trusted">0</b> <span>· unc died</span> <b id="died">0</b></p></header>
       <div class="cards">
-        <article class="lie">
-          <div class="lie-pic"><img src="/img/shot-w1.webp" alt="World 1: rooftops at dusk, a floor that looks solid" width="1280" height="720" loading="lazy" decoding="async"><span class="stamp" aria-hidden="true">FELL</span></div>
+        <article class="lie" data-trap="floor">
+          <div class="lie-pic"><div class="stage" aria-hidden="true"><div class="tiles"><i></i><i></i><i class="drop"></i><i></i><i></i></div><svg class="unc" viewBox="0 0 24 42" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#f4f1ea"/><path d="M4.6 9C4 1.8 20 1 19.4 8.6l-2.2-3-2.6 2-2.6-2.2-2.6 2.2-2.4-1.8z" fill="#15161c"/><circle cx="9.6" cy="10" r="1" fill="#15161c"/><circle cx="14.4" cy="10" r="1" fill="#15161c"/><g stroke="#f4f1ea" stroke-width="3" stroke-linecap="round" fill="none"><path d="M12 16v12"/><path class="lg a" d="M12 28l-4 11"/><path class="lg b" d="M12 28l4 11"/><path d="M12 19l-5 5M12 19l5 5"/></g></svg></div><img src="/img/shot-w1.webp" alt="World 1: rooftops at dusk, a floor that looks solid" width="1280" height="720" loading="lazy" decoding="async"><span class="stamp" aria-hidden="true">FELL</span></div>
           <p class="said">“the floor is solid. walk.”</p>
           <button class="btn btn-trust" type="button" aria-pressed="false">Trust him</button>
           <p class="truth" aria-live="polite" data-truth="It was not. Floors drop, saws wake up, spikes appear out of nowhere. A surprise the first time, fair the second."></p>
         </article>
-        <article class="lie">
-          <div class="lie-pic"><img src="/img/shot-w4.webp" alt="World 4: everything on fire, a door marked exit" width="1280" height="720" loading="lazy" decoding="async"><span class="stamp" aria-hidden="true">FAKE EXIT</span></div>
+        <article class="lie" data-trap="door">
+          <div class="lie-pic"><div class="stage" aria-hidden="true"><div class="door"><b>EXIT</b><span class="jaw up"></span><span class="jaw dn"></span></div><span class="point">this one →</span><span class="real">← the real exit. he knew.</span><svg class="unc" viewBox="0 0 24 42" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#f4f1ea"/><path d="M4.6 9C4 1.8 20 1 19.4 8.6l-2.2-3-2.6 2-2.6-2.2-2.6 2.2-2.4-1.8z" fill="#15161c"/><circle cx="9.6" cy="10" r="1" fill="#15161c"/><circle cx="14.4" cy="10" r="1" fill="#15161c"/><g stroke="#f4f1ea" stroke-width="3" stroke-linecap="round" fill="none"><path d="M12 16v12"/><path class="lg a" d="M12 28l-4 11"/><path class="lg b" d="M12 28l4 11"/><path d="M12 19l-5 5M12 19l5 5"/></g></svg></div><img src="/img/shot-w4.webp" alt="World 4: everything on fire, a door marked exit" width="1280" height="720" loading="lazy" decoding="async"><span class="stamp" aria-hidden="true">FAKE EXIT</span></div>
           <p class="said">“that's the exit. go.”</p>
           <button class="btn btn-trust" type="button" aria-pressed="false">Trust him</button>
           <p class="truth" aria-live="polite" data-truth="It was a door with teeth. The real exit is somewhere he did not point. He remembers which spike got you twice, and he will bring it up."></p>
         </article>
-        <article class="lie">
-          <div class="lie-pic"><img src="/img/shot-boss.webp" alt="World 5: the streamer's own room, the final boss" width="1280" height="720" loading="lazy" decoding="async"><span class="stamp" aria-hidden="true">BOSSED</span></div>
+        <article class="lie" data-trap="host">
+          <div class="lie-pic"><div class="stage" aria-hidden="true"><span class="bubble">relax.</span><div class="eye"><i></i></div><svg class="unc" viewBox="0 0 24 42" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="#f4f1ea"/><path d="M4.6 9C4 1.8 20 1 19.4 8.6l-2.2-3-2.6 2-2.6-2.2-2.6 2.2-2.4-1.8z" fill="#15161c"/><circle cx="9.6" cy="10" r="1" fill="#15161c"/><circle cx="14.4" cy="10" r="1" fill="#15161c"/><g stroke="#f4f1ea" stroke-width="3" stroke-linecap="round" fill="none"><path d="M12 16v12"/><path class="lg a" d="M12 28l-4 11"/><path class="lg b" d="M12 28l4 11"/><path d="M12 19l-5 5M12 19l5 5"/></g></svg></div><img src="/img/shot-boss.webp" alt="World 5: the streamer's own room, the final boss" width="1280" height="720" loading="lazy" decoding="async"><span class="stamp" aria-hidden="true">BOSSED</span></div>
           <p class="said">“i'm just the host. relax.”</p>
           <button class="btn btn-trust" type="button" aria-pressed="false">Trust him</button>
           <p class="truth" aria-live="polite" data-truth="He is the final boss. Five worlds, then him, then one more twist. Most people never see it. That is the point."></p>
         </article>
       </div>
+      <p class="lies-end" hidden>Three for three. You'll fit right in. <a class="btn btn-go" href="/play/">Play free</a></p>
     </div>
   </section>
 
@@ -128,17 +129,17 @@
   </section>
 
   <section class="last" aria-labelledby="last-h">
-    <div class="wrap"><h2 id="last-h">He says you will quit. <span>Prove him wrong.</span></h2><a class="btn btn-go btn-lg" href="/play/"><span aria-hidden="true">▶</span> Play free</a></div>
+    <div class="wrap"><h2 id="last-h">He says you will quit. <span>Prove him wrong.</span></h2><a class="btn btn-go btn-lg" href="/play/" id="lastgo"><span aria-hidden="true">▶</span> Play free</a><span class="nope" aria-live="polite"></span></div>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <img src="/img/logo.png" alt="Trust Issues" width="72" height="34" loading="lazy">
-    <nav aria-label="Footer"><a href="/play/">Play</a><a href="/press/">Press kit</a><a href="/privacy/">Privacy</a><a href="mailto:support@playtrustissues.com">support@playtrustissues.com</a></nav>
+    <img src="/img/logo.png" alt="Trust Issues" width="138" height="32" loading="lazy">
+    <nav aria-label="Footer"><a href="/play/">Play</a><a href="/press/">Press kit</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/refund/">Refunds</a><a href="/contact/">Contact</a><a href="mailto:support@playtrustissues.com">support@playtrustissues.com</a></nav>
     <span>© 2026 Trust Issues</span>
   </div>
 </footer>
-<script src="/home.js?v=1" defer></script>
+<script src="/home.js?v=3" defer></script>
 </body>
 </html>

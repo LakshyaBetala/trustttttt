@@ -69,6 +69,9 @@ const LIST = {
     LIST['en_' + k] = { voice: NARR, text: LINES[k][1], model: 'eleven_v4' }; LIST['uk_' + k] = { voice: NARR_UK, text: (PACKS.uk[k] || LINES[k])[1], model: 'eleven_v4' };
     if (hiKey(k)) LIST['hi_' + k] = { voice: NARR_HI, text: hiSay(PACKS.hi[k] ? PACKS.hi[k][1] : LINES[k][3]), model: 'eleven_v4', lively: true }; else LIST['in_' + k] = { voice: NARR_IN, text: (PACKS.in[k] || LINES[k])[1], model: 'eleven_v4' };
   }
+  // India's own lines (not in LINES: the v2.60 death roasts and memes), voiced only in India's voices
+  for (const k in PACKS.in) if (!LINES[k]) LIST['in_' + k] = { voice: NARR_IN, text: PACKS.in[k][1], model: 'eleven_v4' };
+  for (const k in PACKS.hi) if (!LINES[k] && !PACKS.in[k]) LIST['hi_' + k] = { voice: NARR_HI, text: hiSay(PACKS.hi[k][1]), model: 'eleven_v4', lively: true };
 }
 // the story scenes, read straight from game.js so the voice always says what the screen says (v_<scene>_<line>)
 {

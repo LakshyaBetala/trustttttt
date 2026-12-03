@@ -279,6 +279,20 @@
   // English packs with their own slang: [bubble, performance] per key. A key that is missing uses the LINES words in that pack's voice.
   const PACKS = {
     hi: { // Hinglish / Hindi lines that replace the plain ones in LINES (memes, and wording that read as a translation): [roman bubble, Devanagari performance]
+      // v2.60: the Hindi half of the death roasts and memes (the rest are in PACKS.in)
+      ri_impale3: ["acupressure free mein ho gaya. aura minus hazaar.", "[deadpan] Acupressure free में हो गया. Aura minus हज़ार."],
+      ri_slice3: ["aadha idhar, aadha udhar. baaki unc kidhar?", "[confused] आधा इधर, आधा उधर. बाकी अंक किधर?"],
+      ri_bonk3: ["thappad ki goonj suni? ball ne maara hai.", "[dramatic] थप्पड़ की गूँज सुनी? Ball ने मारा है."],
+      ri_zap3: ["laser ko high-five diya. laser ne accept kar liya.", "[amused] Laser को high-five दिया. Laser ने accept कर लिया."],
+      ri_ice3: ["upar waale ne bheja hai. seedha sar pe.", "[dry] ऊपर वाले ने भेजा है. सीधा सर पे."],
+      ri_flat3: ["unc ab 2D character hai. upgrade mubarak ho.", "[mock proud] अंक अब 2D character है. Upgrade मुबारक हो."],
+      ri_fall3: ["sharma ji ka beta ye gap pehli baar mein kood gaya tha.", "[smug] शर्मा जी का बेटा ये gap पहली बार में कूद गया था."],
+      ri_melt3: ["garmi bahut hai, unc. AC chala leta.", "[deadpan] गर्मी बहुत है, अंक. AC चला लेता."],
+      ri_glitch3: ["matrix ne bhi bola: bas kar pagle, rulayega kya.", "[fake crying] Matrix ने भी बोला: बस कर पगले, रुलाएगा क्या."],
+      ri_blast3: ["udd gaya. ISRO waale call kar rahe hain, unc.", "[impressed] उड़ गया. ISRO वाले call कर रहे हैं, अंक."],
+      ri_m6: ["itni baar mara ki LIC waale bhi mana kar rahe hain.", "[deadpan] इतनी बार मरा कि LIC वाले भी मना कर रहे हैं."],
+      ri_m7: ["mummy ko pata chala toh chappal udegi. game ke andar.", "[warning] मम्मी को पता चला तो चप्पल उड़ेगी. Game के अंदर."],
+      ri_m8: ["naam: unc. kaam: marna. hobby: phir se marna.", "[newsreader] नाम: अंक. काम: मरना. Hobby: फिर से मरना."],
       idle: ["itna sannata kyun hai bhai? unc, zinda hai?", "[concerned] इतना सन्नाटा क्यों है भाई? अंक, ज़िंदा है?"],
       k_fall2: ["gravity ne yaad kiya tha.", "[deadpan] Gravity ने याद किया था."],
       k_great3: ["das minute ki mehnat. paani mein.", "[mock sympathy] दस मिनट की मेहनत. पानी में."],
@@ -386,6 +400,32 @@
       ft3: ['three clean. who is giving you tuition?', 'Three clean. Who is giving you tuition?'],
       wc2: ['world done. i am telling my mummy about this.', 'World done. I am telling my mummy about this.'],
       close: ['so close. so cooked. once more, bhai.', '[laughing] So close. So cooked. Once more, bhai.'],
+      // v2.60: what killed you, roasted every time (ri_<death kind>), and the meme bag (ri_m)
+      ri_impale1: ["spikes ko chair samjha kya? aayein?", "[baffled] Spikes को chair समझा क्या? आयें?"],
+      ri_impale2: ["unc found the one thing in the room with more points than him.", "[deadpan] Unc found the one thing in the room with more points than him."],
+      ri_slice1: ["the saw was a chill guy. it did NOT chill.", "[amused] The saw was a chill guy. It did NOT chill."],
+      ri_slice2: ["half unc, half unc. buy one get one free.", "[sales voice] Half unc, half unc. Buy one, get one free."],
+      ri_bonk1: ["bonked so hard his CIBIL score dropped.", "[wincing] Bonked so hard his CIBIL score dropped."],
+      ri_bonk2: ["wrecking ball ki entry dekho. just looking like a wow.", "[impressed] Wrecking ball की entry देखो. Just looking like a wow."],
+      ri_zap1: ["red laser. red flag. unc ignored both. classic.", "[sighs] Red laser. Red flag. Unc ignored both. Classic."],
+      ri_zap2: ["bijli ka bill unc ne bhar diya. personally.", "[deadpan] बिजली का bill unc ने भर दिया. Personally."],
+      ri_ice1: ["icicle se out. thanda thanda, cool cool. 🥶", "[sing-song] Icicle से out. ठंडा ठंडा, cool cool."],
+      ri_ice2: ["first time in his life he looked up. too late.", "[deadpan] First time in his life he looked up. Too late."],
+      ri_flat1: ["flattened. ek dum crispy papad.", "[amused] Flattened. एक दम crispy पापड़."],
+      ri_flat2: ["pressure toh life mein pehle se tha. ab physical bhi ho gaya.", "[sighs] Pressure तो life में पहले से था. अब physical भी हो गया."],
+      ri_fall1: ["jumped into the pit like it was a job offer.", "[deadpan] Jumped into the pit like it was a job offer."],
+      ri_fall2: ["neeche kya hai dekhne gaya tha. pata chal gaya?", "[curious] नीचे क्या है देखने गया था. पता चल गया?"],
+      ri_melt1: ["lava ko jacuzzi samjha. tandoori unc ready.", "[amused] Lava को jacuzzi समझा. तंदूरी unc ready."],
+      ri_melt2: ["it's giving... chicken tikka.", "[sniffs] It's giving... chicken tikka."],
+      ri_glitch1: ["beaten by a fake. ye sab doglapan hai.", "[outraged] Beaten by a fake. ये सब दोगलापन है."],
+      ri_glitch2: ["rasode mein kaun tha? tu tha, unc. tu hi tha.", "[dramatic] रसोड़े में कौन था? तू था, unc. तू ही था."],
+      ri_blast1: ["cannon ne diwali early mana li. unc was the rocket.", "[amused] Cannon ने दिवाली early मना ली. Unc was the rocket."],
+      ri_blast2: ["paisa hi paisa hoga? nahi. dhuaan hi dhuaan.", "[deadpan] पैसा ही पैसा होगा? नहीं. धुआँ ही धुआँ."],
+      ri_m1: ["aura farming? unc is farming aura debt.", "[deadpan] Aura farming? Unc is farming aura debt."],
+      ri_m2: ["padhai likhai mein dhyan do, unc. jump tumse na ho payega.", "[gentle] पढ़ाई लिखाई में ध्यान दो, unc. Jump तुमसे ना हो पाएगा."],
+      ri_m3: ["kya scene hai? scene ye hai ki tu mar gaya.", "[casual] क्या scene है? Scene ये है कि तू मर गया."],
+      ri_m4: ["chat, unc is a chill guy. very chill about dying.", "[amused] Chat, unc is a chill guy. Very chill about dying."],
+      ri_m5: ["bhupendra jogi cleared this. first try.", "[smug] भूपेंद्र जोगी cleared this. First try."],
     },
   };
   // The story in Hinglish and Hindi, line for line with SCENES: [Hinglish bubble (roman), the same line in Devanagari for the voice and
@@ -548,7 +588,7 @@
   }
   // Opening: a street at night, a LIVE stream window, the hero walking by; on 'capture' a beam pulls the hero into the stream
   let titleIn = 0, introHero = null, introWin = null;
-  function introDone() { state = 'title'; stateT = 0; titleIn = clock; flash = 0.35; flashCol = '255,255,255'; sfx.whoosh(); }
+  function introDone() { state = 'title'; stateT = 0; titleIn = clock; flash = 0.35; flashCol = '255,255,255'; sfx.whoosh(); try { if (window.ONLINE && ONLINE.shouldWelcome()) setTimeout(() => ONLINE.open('welcome'), 1400); } catch (e) { /* offline layer missing */ } }
   const REDUCE = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   // exact cubic-bezier easing (the strong ease-out for entrances, ease-in-out for moves on screen)
   const bezier = (x1, y1, x2, y2) => t => { if (t <= 0) return 0; if (t >= 1) return 1; let u = t; for (let k = 0; k < 6; k++) { const x = 3 * (1 - u) * (1 - u) * u * x1 + 3 * (1 - u) * u * u * x2 + u * u * u - t, dx = 3 * (1 - u) * (1 - u) * x1 + 6 * (1 - u) * u * (x2 - x1) + 3 * u * u * (1 - x2); if (Math.abs(x) < 1e-5 || !dx) break; u = clamp(u - x / dx, 0, 1); } return 3 * (1 - u) * (1 - u) * u * y1 + 3 * (1 - u) * u * u * y2 + u * u * u; };
@@ -1235,7 +1275,7 @@
   }
   function loadLines() { // only the chosen language's voice is loaded
     if (!ac || typeof fetch !== 'function') return;
-    const names = Object.keys(LINES).map(vk), want = new Set(names);
+    const names = [...new Set([...Object.keys(LINES), ...(lang === 'in' ? [...Object.keys(PACKS.in), ...Object.keys(PACKS.hi)] : [])])].map(vk), want = new Set(names); // India: + its own pack-only lines (v2.60 roasts)
     for (const k in sbuf) if (/^(en|uk|in|hi)_(?!v_)/.test(k) && !want.has(k)) delete sbuf[k]; // another narrator's lines: about 50 MB decoded
     names.forEach(fetchClip);
   }
@@ -1541,10 +1581,11 @@
     else if (avg < target * 1.08 && resScale < resCeil) { if ((perfFastT += 1) >= 4) { perfFastT = 0; resUp = true; } } // applied on the next level load
     else perfFastT = 0;
   }
+  const lowFx = () => !!window.Capacitor || phoneUI() || resScale < 0.9; // v2.59: phones, the app, or a struggling device: no canvas filters
   const phoneUI = () => sw > 0 && sh > 0 && Math.min(sw / W, sh / H) < 0.72; // a phone held sideways: the 1280x720 canvas is drawn at about half size, so menus need bigger plates
   function resize() {
     sw = window.innerWidth; sh = window.innerHeight;
-    dpr = Math.max(Math.min(window.devicePixelRatio || 1, 1.5), Math.min(window.devicePixelRatio || 1, saverOn() ? 1.5 : 2, Math.sqrt((saverOn() ? 1.6e6 : 2.6e6) / (sw * sh))) * resScale); // floor: the screen's own density up to 1.5x, so canvas text stays sharp on phones // ≤ ~2.6 Mpx of canvas: sharp on phones, kinder on big screens and batteries
+    dpr = Math.max(Math.min(window.devicePixelRatio || 1, resScale < 0.8 ? 1.2 : 1.5), Math.min(window.devicePixelRatio || 1, saverOn() ? 1.5 : 2, Math.sqrt((saverOn() ? 1.6e6 : 2.6e6) / (sw * sh))) * resScale); // floor: the screen's own density up to 1.5x, so canvas text stays sharp on phones // ≤ ~2.6 Mpx of canvas: sharp on phones, kinder on big screens and batteries
     cvs.width = Math.round(sw * dpr); cvs.height = Math.round(sh * dpr);
     cvs.style.width = sw + 'px'; cvs.style.height = sh + 'px';
     const s = Math.min(sw / W, sh / H);
@@ -1792,21 +1833,12 @@
   // Practice: one level alone, nothing counts.
   let practice = false; // worlds: 0 = off, else the real number of open worlds to go back to
   const cyrb = str => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); a = Math.imul(a ^ ch, 2654435761); b = Math.imul(b ^ ch, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return 4294967296 * (2097151 & b) + (a >>> 0); };
-  const OWNER = { 5212113930550155: 'god', 1169469180706747: 'level', 6730994024903993: 'worlds', 3189454530608605: 'aura', 7109336230515687: 'pick', 7912052325551026: 'skins', 5481662063475875: 'all' };
+  const OWNER = { 7109336230515687: 'pick' }; // v2.59: the only owner code left is ANY LEVEL (the user removed the rest)
   function cheatOff() { if (cheat.keep) return; /* test mode (the all-in-one code) survives MAIN MENU */ if (cheat.worlds) { unlocked = cheat.worlds; selWorld = Math.min(selWorld, unlocked - 1); } cheat.god = cheat.level = false; cheat.worlds = 0; }
   function owner(code) {
     const k = OWNER[cyrb(String(code || '').toLowerCase().replace(/[^a-z0-9]/g, ''))]; if (!k) return false;
-    if (k === 'skins') { owned = Object.keys(SKINS); saveMeta(); toast('EVERY SKIN UNLOCKED. try them on.'); sfx.win(); return true; }
     if (k === 'pick') { cheat.pick = !cheat.pick; cheat.keep = cheat.pick; if (cheat.pick && !cheat.worlds) { cheat.worlds = unlocked; unlocked = WORLDS.length; } toast(cheat.pick ? 'ANY LEVEL: on. PRACTICE is now 🔧 ANY LEVEL (a real run from there).' : 'ANY LEVEL: off'); sfx.win(); return true; }
-    if (k === 'all') { // test everything: invincible, same-level restart, every world, every level, every skin, +10k aura. Type it again to switch it all off
-      const on = !(cheat.keep && cheat.god && cheat.pick);
-      if (on) { cheat.god = cheat.level = cheat.pick = cheat.keep = true; if (!cheat.worlds) { cheat.worlds = unlocked; unlocked = WORLDS.length; } owned = Object.keys(SKINS); aura += 10000; auraPulse = 1; noteAura(10000); saveMeta(); toast('TEST MODE: invincible · same-level restart · every world and level · every skin · +10k aura'); }
-      else { cheat.keep = false; cheat.pick = false; cheatOff(); toast('TEST MODE: off'); }
-      sfx.win(); return true;
-    }
-    if (k === 'aura') { aura += 10000; auraPulse = 1; saveMeta(); noteAura(10000); toast('+10,000 AURA. yours. every time you type it.'); sfx.win(); return true; }
-    if (k !== 'worlds') cheat[k] = !cheat[k]; else if (cheat.worlds) { const g = cheat.god, l = cheat.level; cheatOff(); cheat.god = g; cheat.level = l; } else { cheat.worlds = unlocked; unlocked = WORLDS.length; }
-    toast(`${{ god: 'INVINCIBLE', level: 'RESTART ON THE SAME LEVEL', worlds: 'EVERY WORLD OPEN' }[k]}: ${cheat[k] ? 'on until you press MAIN MENU' : 'off'}`); sfx.win(); return true;
+    return false;
   }
   if (!SKINS[skin]) skin = 'classic';
   const toasts = [], gibs = []; let deathFx = null, bossKO = 0;
@@ -1826,6 +1858,7 @@
   const saveMeta = () => {
     store.set('aura', aura); store.set('streak', streak); store.set('lastDay', lastDay); store.set('skin', skin); store.set('owned', owned);
     store.set('cleared', cleared); store.set('best', best); store.set('unlocked', cheat.worlds || unlocked); store.set('selWorld', selWorld);
+    try { if (window.ONLINE) ONLINE.saveSoon(); } catch (e) { /* offline layer missing */ }
   };
 
   // No checkpoints: a death anywhere past a world's first sublevel restarts that world.
@@ -1913,9 +1946,10 @@
   // or a sponsor save on offer (from level 2, while this run has saves left).
   const sponsorSave = () => !!MONEY() && !endless && li >= 0 && saves > 0 && subOf(li) >= 1;
   const SAVE_SAY = ['sponsored by caffeine. go.', "the sponsor believes in you. i don't.", "last sponsor. after this you're on your own, unc."];
-  function useSave() { // no ad for NO ADS owners, and none when no ad can load: the network's problem is never the player's
+  const adBlocked = () => { const M = MONEY(); return !!(M && M.adBlocked && M.adBlocked()); };
+  function useSave() { // v2.59: a save is paid for with a watched ad (NO ADS owners: free). No ad, no save
     const go = () => { if (state !== 'continue' || saves <= 0) return; saves--; resetAttempt(); say(SAVE_SAY[SAVES - 1 - saves] || SAVE_SAY[0]); narr.restoreAt = clock + 3; mood('sus', 2); floatText(`SAVE · ${saves}/${SAVES} left`, '#7fd8ff', false); };
-    if (store.get('adsFree', false) || !canReward()) go(); else watchAd(go);
+    if (store.get('adsFree', false)) go(); else if (canReward()) watchAd(go); else toast(adBlocked() ? 'ad blocker on: saves need one ad. turn it off for this site, or get NO ADS.' : 'the ad is still loading. try again in a few seconds.');
   }
   const holdContinue = () => !!soClose || sponsorSave(); // a new best no longer stops you: it is a banner on the way back in (afterDeath0)
   let quick = false;
@@ -2213,13 +2247,14 @@
   function afterBreak(next, surprise) {
     const M = MONEY(), now = Date.now(), w = li >= 0 ? worldOf(li) : -1, today = localDay(new Date()), first = store.get('firstDay', null) || (store.set('firstDay', today), today);
     const okWorld = surprise === 'menu' ? w > 0 && first !== today : surprise ? w > 0 && !(li >= 0 && L.outro === 'end') && first !== today && Math.random() < 0.35 : w > 0 && w + 1 < WORLDS.length;
-    if (!M || store.get('adsFree', false) || !okWorld || now - lastInterAt < (surprise ? 240e3 : 300e3) || now - lastRewardAt < 300e3 || !M.interstitialReady()) { next(); return; }
+    if (!M || store.get('adsFree', false) || !okWorld || now - lastInterAt < (surprise ? 240e3 : 300e3) || now - lastRewardAt < 300e3 || !(M.interstitialReady() || adBlocked())) { next(); return; }
     lastInterAt = now; breakT = clock; breakNext = next; breakShown = false; breakSurprise = surprise || false; sfx.notify();
   }
   function updateBreak() { // a second after the card goes up, the ad; then the next world
     if (!breakT || breakShown || clock - breakT < 1) return;
     breakShown = true; audioHold(true);
     const done = () => { audioHold(false); breakT = 0; const n = breakNext; breakNext = null; if (n) n(); if (breakSurprise) { const pr = skuPrice('no_ads'); toast(`that ad took 30 seconds of my life.${pr ? ` NO ADS is ${pr}.` : ''} just saying.`); } };
+    if (adBlocked()) { setTimeout(done, 8000); return; } // no ad can show: the same pause an ad would take
     MONEY().showInterstitial().then(done, done);
   }
   function drawBreak() { // the stream's "brb" card: LIVE goes grey, the ad is announced, nothing under it is tappable
@@ -2228,7 +2263,7 @@
     ctx.save(); ctx.globalAlpha = u; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     rr(ctx, W / 2 - 46, H / 2 - 92, 92, 30, 7); ctx.fillStyle = '#5a5f6b'; ctx.fill(); ctx.font = `800 15px ${FONT}`; ctx.fillStyle = '#e8e8ee'; ctx.fillText('● LIVE', W / 2, H / 2 - 76);
     ctx.font = `400 72px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText('brb · sponsor break', W / 2, H / 2 - 8);
-    ctx.font = `600 18px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.65)'; ctx.fillText(breakSurprise === 'menu' ? 'one short ad, then the main menu. NO ADS in the shop removes these.' : breakSurprise ? 'one short ad, then right back. NO ADS in the shop removes these.' : 'one short ad, then the next world. NO ADS in the shop removes these.', W / 2, H / 2 + 50);
+    ctx.font = `600 18px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.65)'; if (adBlocked()) { ctx.fillText(`ad blocker on, so: 8 seconds of nothing instead. ${Math.max(0, Math.ceil(9 - (clock - breakT)))}…`, W / 2, H / 2 + 50); ctx.fillText('ads keep this game free. turn the blocker off here, or get NO ADS in the shop.', W / 2, H / 2 + 80); } else ctx.fillText(breakSurprise === 'menu' ? 'one short ad, then the main menu. NO ADS in the shop removes these.' : breakSurprise ? 'one short ad, then right back. NO ADS in the shop removes these.' : 'one short ad, then the next world. NO ADS in the shop removes these.', W / 2, H / 2 + 50);
     ctx.restore();
   }
   function grantSku(sku, o = {}) { // the only place a purchase pays out (monetize.js calls it once per purchase / restore)
@@ -2291,12 +2326,13 @@
     M.buy(sku).then(ok => { buying = false; if (!ok) toast('No purchase. Your aura is safe. Your wallet too.'); }, () => { buying = false; toast('The store is not answering. Try again in a sec.'); });
   }
   let shopPage = 0, shopModal = null;
-  function buySkin(id) {
+  function buySkin(id, sure) {
     const sk = SKINS[id];
     const what = sk.perk ? ' ' + sk.perk.split('|').slice(0, 2).join(' ') : '';
     if (owned.includes(id)) { skin = id; saveMeta(); toast(`${sk.name} equipped.${what}`); sfx.win(); return; }
     if (aura < 0) { toast(`You're ${-aura} aura in debt. The shop doesn't take IOUs. Do the Daily.`); sfx.die(); return; }
     if (aura < sk.price) { toast(`Need ${sk.price - aura} more aura. Grind, unc.`); sfx.die(); return; }
+    if (!sure && sk.price) { shopModal = { buy: id, t: clock }; sfx.pop(); return; } // a tap only asks; the popup's BUY spends
     aura -= sk.price; owned.push(id); skin = id; saveMeta(); noteAura(-sk.price); unlock('skin1'); if (Object.keys(SKINS).every(k => owned.includes(k))) unlock('all_skins'); const pk = sk.perks || {}; // charged perks come ready on purchase: you see them work on your next run, no grind first
     if (pk.manifest) store.set('rwReady', 1);
     toast(`${sk.name} bought. Aura -${sk.price}.${pk.manifest ? ' MANIFEST charged and ready.' : ''}${what}`); sfx.win();
@@ -3011,6 +3047,7 @@
           h.rec.push([clock, p.x, p.y, p.w, p.h, p.face, p.onGround && Math.abs(p.vx) > 30]);
           h.lg = h.lag + (TIE('menace') ? 0.8 : TIE('npc') ? 0.4 : 0); // scared of Menace, can't find the NPC
           while (h.ri + 1 < h.rec.length && clock - h.rec[h.ri + 1][0] >= h.lg) h.ri++;
+          if (h.ri > 600) { h.rec.splice(0, h.ri); h.ri = 0; } // the replay keeps only what it still has to walk: the buffer no longer grows for the whole level
           const r = h.rec[h.ri];
           if (clock - r[0] >= h.lg) { h.ex = r[1]; h.ey = r[2]; h.ew = r[3]; h.eh = r[4]; h.ef = r[5]; h.em = r[6]; h.bx = r[1] + r[3] / 2; h.by = r[2] + r[4] / 2;
             if (h.bx > h.x1 * T) { h.done = 1; h.bx = -999; burst(r[1] + r[3] / 2, r[2] + r[4] / 2, 16, ['#ff2e63', '#3ef2ff']); }
@@ -3396,7 +3433,7 @@
       // is a bag of 24 roasts. Nothing if he is still mid-line from before.
       const DW = 0.45, one = (g, k, id) => lastGrp !== g && (id ? firstTime(id, k, DW, true) : comment(k, DW, true)) && !!(lastGrp = g);
       if (soClose) sample('s_ooh', 0.3, 1, 0.2);
-      if (trapLine || ft || skin === 'menace' || talking()) { /* he has just named the trap that got you, or he is scared (his own lines stand), or still talking */ }
+      if ((trapLine && !(lang === 'in' && Math.random() < 0.5)) || ft || skin === 'menace' || talking()) { /* he has just named the trap that got you, or he is scared (his own lines stand), or still talking */ }
       else if (soClose && one('close', 'close', 'close')) { /* said, once a session */ }
       else if (LINES['n' + wn] && one('n', 'n' + wn, 'n' + wn)) { if (wn === 15) G.later(1.2, () => { flipT = 4; sfx.flip(); }); } // said: each count line once per session (at fifteen he really does flip the screen)
       else if (clock - trollAt < 6 && one('troll', pick('troll', 'troll2'), 'troll' + li)) { /* said */ }
@@ -3405,6 +3442,8 @@
       else if (same && one('same', pick('same', 'same2', 'same3'))) { /* said */ }
       else if (door && one('far', pick('far', 'far2'))) { /* said */ }
       else if (wn > 1 && clock - attemptStart < 1.5 && one('fast', pick('fast', 'fast2'))) { /* said */ }
+      else if (lang === 'in' && Math.random() < 0.75 && PACKS.in['ri_' + dk + '1']) { comment(pick(...['ri_' + dk + '1', 'ri_' + dk + '2', 'ri_' + dk + '3', 'c_' + dk, 'c_' + dk + '2'].filter(k => LINES[k] || PACKS.in[k] || PACKS.hi[k])), DW, true); lastGrp = 'c'; }
+      else if (lang === 'in') { comment(pick('ri_m1', 'ri_m2', 'ri_m3', 'ri_m4', 'ri_m5', 'ri_m6', 'ri_m7', 'ri_m8', ...Array.from({ length: 40 }, (_, n) => 'r' + (n + 1))), DW, true); lastGrp = 'r'; }
       else if ((cc === 1 || cc === 3 || cc % 5 === 0) && LINES['c_' + dk] && one('c', pick(...['c_' + dk, 'c_' + dk + '2'].filter(k => LINES[k])))) { /* said: what killed you, on the 1st and 3rd death by it and every 5th after */ }
       else { comment(pick(...Array.from({ length: 40 }, (_, n) => 'r' + (n + 1))), DW, true); lastGrp = 'r'; }
     }
@@ -3495,12 +3534,12 @@
   // first screen, the towers and the boss always show whole, so every trap there stays in view. It looks ahead the way you run,
   // eases out a little at speed, and is sprung (critically damped), not lerped. Vertically it holds the floor you jumped from
   // (no bobbing on every jump) and only follows when you leave the middle of the screen or fall below that floor.
-  const CLOSE_Z = 1.25, PHONE_Z = 1.22;
+  const CLOSE_Z = 1.25, PHONE_Z = 1.12; // v2.59: phones ~8% further out (user)
   const sprung = (x, v, to, w, dt) => { v += (-w * w * (x - to) - 2 * w * v) * dt; return [x + v * dt, v]; };
   function camFollow(dt) {
     const lv = L || {}, hx = p.x + p.w / 2, ow = A && A.ownW && A.ownW < LW ? A.ownW : 0, sealed = !!(ow && lv.long && !lv.long.walk), first = !!(ow && hx < ow);
     const x0 = sealed && !first ? ow : 0, x1 = sealed && first ? ow : LW; // behind a door the sealed first screen is out of view, and before it the second part is
-    let zw = state === 'title' || lv.tower || (li >= 0 && lv.outro === 'end') || first || camMode !== 'close' || x1 - x0 <= W + 2 * T ? 1 : CLOSE_Z;
+    let zw = state === 'title' || lv.tower || (li >= 0 && lv.outro === 'end') || first || camMode !== 'close' || x1 - x0 <= W + 2 * T ? 1 : phoneUI() ? CLOSE_Z * 0.92 : CLOSE_Z;
     if (zw < PHONE_Z && camMode === 'close' && state === 'play' && phoneUI() && !lv.tower && !hazards.some(h => h.type === 'boss')) zw = PHONE_Z; // a phone shows the stage at half size: zoom in so the hero and the props read; the camera follows and looks ahead
     if (zw > 1 && state === 'play') zw = Math.max(1, zw - 0.15 * clamp((Math.abs(p.vx) - 380) / 400, 0, 1) - 0.1 * clamp((Math.abs(p.vy) - 1100) / 800, 0, 1)); // fast: see further
     const span = VX1() - VX0(); // wider than 16:9 (most phones): zoom in until the level fills the whole screen, so no sky beside it ever shows: the screen is the edge
@@ -4229,7 +4268,7 @@
     rr(ctx, x, y, w, h, 9); ctx.fillStyle = primary ? '#f2c400' : '#3d4350'; ctx.fill();
     ctx.save(); rr(ctx, x, y, w, h, 9); ctx.clip(); ctx.fillStyle = primary ? '#c79f00' : '#2c313b'; ctx.fillRect(x, y + h - Math.max(5, h * 0.16), w, h); ctx.fillStyle = primary ? '#fff3b0' : 'rgba(255,255,255,0.2)'; rr(ctx, x + 9, y + 5, w - 18, 3, 1.5); ctx.fill(); ctx.restore();
     rr(ctx, x, y, w, h, 9); ctx.lineWidth = 3; ctx.strokeStyle = '#15161c'; ctx.stroke();
-    let fs = Math.min(phoneUI() ? 34 : 26, h * 0.5); ctx.font = `800 ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    let fs = Math.min(phoneUI() ? 28 : 26, h * 0.5); ctx.font = `800 ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     while (ctx.measureText(label).width > w - 24 && fs > 11) { fs -= 1; ctx.font = `800 ${fs}px ${FONT}`; } // never spill out of the plate
     ctx.fillStyle = 'rgba(0,0,0,0.35)'; textSk(label, x + w / 2 + 1, y + h / 2 + 2);
     ctx.fillStyle = primary ? '#1a1400' : '#f4f1ea'; textSk(label, x + w / 2, y + h / 2 + 1);
@@ -4384,7 +4423,7 @@
       return;
     }
     // phones: the canvas is drawn at about half size, so the panel gets taller buttons and a shorter header
-    const ph = phoneUI(), cx = W / 2, bw = ph ? 540 : 360, by0 = ph ? 300 : 400;
+    const ph = phoneUI(), cx = W / 2, bw = ph ? 500 : 360, by0 = ph ? 300 : 400;
     const st = clamp(stateT / 0.25, 0, 1), sc = (1.5 - 0.5 * ease(st)) * (ph ? 0.78 : 1);
     ctx.save(); ctx.translate(cx, ph ? 150 : 232); ctx.scale(sc, sc); ctx.globalAlpha = st; ctx.font = `400 110px ${DISPLAY}`; ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillText('SKILL ISSUE', 4, 6); ctx.fillStyle = '#ffe9ee'; ctx.fillText('SKILL ISSUE', 0, 0); ctx.restore();
     // cause-of-death stamp: red ink, slightly tilted, lands after the title
@@ -4399,13 +4438,13 @@
     textSk(ph ? `World ${worldOf(li) + 1} · ${subOf(li) + 1}/${sizeAt(li)} · ☠ ${deaths}` : `World ${worldOf(li) + 1} · reached ${subOf(li) + 1}/${sizeAt(li)} · ☠ ${deaths} · AURA ${aura} · 👁 peak ${fmtView(store.get('pk' + worldOf(li), 0))}`, cx, ph ? 268 : 356);
     if (!ph && stateT > 0.5 && (pb.isNew || pb.was >= 0)) { ctx.font = `700 17px ${FONT}`; ctx.fillStyle = pb.isNew ? '#f2c400' : 'rgba(244,236,255,0.6)'; textSk(`${pb.pct}% through this level · ` + (pb.isNew ? '★ NEW BEST in this world' : `your best here: ${pb.was + 1}/${sizeAt(li)}`), cx, 381); ctx.font = `600 20px ${FONT}`; }
     if (stateT <= 0.8) return;
-    const adOk = sponsorSave(), noAd = store.get('adsFree', false) || !canReward(), offer = adOk && !store.get('adsFree', false) && MONEY() && MONEY().SKUS.no_ads;
-    let y = by0; const hMain = ph ? 76 : 64, hSave = ph ? 72 : 56, hOffer = ph ? 64 : 50, hMenu = ph ? 58 : 44, gap = ph ? 10 : 14;
+    const adOk = sponsorSave(), offer = adOk && !store.get('adsFree', false) && MONEY() && MONEY().SKUS.no_ads;
+    let y = by0; const hMain = ph ? 70 : 64, hSave = ph ? 66 : 56, hOffer = ph ? 58 : 50, hMenu = ph ? 54 : 44, gap = ph ? 10 : 14;
     { const pu = 1 + Math.sin(clock * 5) * 0.012; ctx.save(); ctx.translate(cx, y + hMain / 2); ctx.scale(pu, pu); ctx.translate(-cx, -y - hMain / 2); button(cx - bw / 2, y, bw, hMain, soClose ? 'CRY & RETRY' : gateOf(li) ? `RESTART FROM ${gateOf(li) + 1}/${sizeAt(li)}` : 'RESTART WORLD', restartRun, true); ctx.restore(); }
     y += hMain + gap;
     if (adOk) {
-      button(cx - bw / 2, y, bw, hSave, `${noAd ? '↻ SAVE' : '▶ SPONSOR SAVE'} · ${saves}/${SAVES} left`, useSave, false); y += hSave + 4;
-      if (!ph) { ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.55)'; ctx.textAlign = 'center'; ctx.fillText(`retry ${subOf(li) + 1}/${sizeAt(li)} · ${noAd ? 'no ad' : 'one short ad'} · back to this level, not the world`, cx, y + 10); y += 22; } else y += gap - 4;
+      button(cx - bw / 2, y, bw, hSave, `${store.get('adsFree', false) ? '↻ SAVE' : '▶ SPONSOR SAVE'} · ${saves}/${SAVES} left`, useSave, false); y += hSave + 4;
+      if (!ph) { ctx.font = `600 14px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.55)'; ctx.textAlign = 'center'; ctx.fillText(`retry ${subOf(li) + 1}/${sizeAt(li)} · ${store.get('adsFree', false) ? 'no ad' : canReward() ? 'one short ad' : adBlocked() ? 'ad blocker on: saves need an ad' : 'ad loading…'} · back to this level, not the world`, cx, y + 10); y += 22; } else y += gap - 4;
       if (offer) { // tired of ads: right under the ad, and the saves stop needing one
         button(cx - bw / 2, y, bw, hOffer, `TIRED OF ADS? NO ADS + 3 ♥ · ${skuPrice('no_ads')}`, () => buySku('no_ads'), false);
         y += hOffer + gap;
@@ -4609,7 +4648,8 @@
         if (sk.tie) { ctx.fillStyle = sk.pop; ly += 3; for (const l of wrap('⚡ ' + sk.tie, inner)) { ctx.fillText(l, tx, ly); ly += 15; } }
       }
       ctx.font = `800 18px ${FONT}`; ctx.fillStyle = isOn ? '#f2c400' : has ? '#9aa0aa' : aura >= sk.price ? '#f2c400' : 'rgba(255,255,255,0.4)';
-      ctx.fillText(isOn ? 'EQUIPPED' : has ? 'TAP TO EQUIP' : sk.price ? `${sk.price} AURA` : 'FREE', tx, y + ch - 20);
+      ctx.fillText(isOn ? 'EQUIPPED' : has ? 'TAP TO EQUIP' : sk.price ? `${sk.price} AURA${aura >= sk.price ? ' · BUY' : ''}` : 'FREE', tx, y + ch - 20);
+      if (!has && sk.price && aura >= sk.price) { ctx.save(); rr(ctx, x, y, cw, ch, 14); ctx.strokeStyle = sk.tierCol; ctx.globalAlpha = 0.35 + 0.3 * Math.sin(clock * 4 + n); ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); } // you can afford this one
       if (!has && sk.price && aura < sk.price && aura >= 0) { ctx.font = `600 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.45)'; ctx.textAlign = 'right'; ctx.fillText(`${sk.price - aura} more`, x + cw - 12, y + ch - 20); ctx.textAlign = 'left'; }
       hits.push({ x, y, w: cw, h: ch, fn: () => buySkin(id) });
     });
@@ -4629,7 +4669,21 @@
       if (!M.web) button(bx, 600, 190, 54, free ? 'ADS OFF ✓' : `NO ADS · ${skuPrice('no_ads')}`, () => (free ? toast('You already own the ad-free version.') : buySku('no_ads')), false); if (!M.web) bx += 206;
       if (M.rewardedReady() || left <= 0) button(bx, 600, Math.min(200, W - 24 - bx), 54, left > 0 ? `▶ AD · +15 (${left}/3)` : 'AD · back tomorrow', () => { if (left <= 0) { toast('3 a day. the sponsor has a budget.'); return; } watchAd(() => { store.set(dk, (store.get(dk, 0) | 0) + 1); aura += 15; noteAura(15); auraPulse = 1; saveMeta(); sfx.achievement(); }); }, false);
     }
-    drawPacks();
+    drawPacks(); drawConfirm();
+  }
+  function drawConfirm() { // "spend N aura on this skin?": the figure, what it does, aura before → after, BUY / NOT YET. Nothing under it is tappable.
+    const id = shopModal && shopModal.buy; if (!id) return; const sk = SKINS[id], armed = clock - shopModal.t > 0.35; // armed: a double tap on the card can't also hit BUY
+    hits = []; ctx.fillStyle = 'rgba(5,4,10,0.78)'; fillView();
+    const mw = 560, mh = 430, mx = W / 2 - mw / 2, my = H / 2 - mh / 2;
+    rr(ctx, mx, my, mw, mh, 18); ctx.fillStyle = '#16171e'; ctx.fill(); ctx.strokeStyle = sk.tierCol; ctx.lineWidth = 2.5; ctx.stroke();
+    const fg = ctx.createRadialGradient(W / 2, my + 120, 6, W / 2, my + 120, 110); fg.addColorStop(0, sk.tierCol + '55'); fg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = fg; ctx.fillRect(mx, my, mw, 240);
+    drawPlayer(W / 2, my + 128 + Math.sin(clock * 2) * 3, 2.6, 0, sk, 'idle');
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 40px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(sk.name.toUpperCase(), W / 2, my + 222);
+    ctx.font = `700 14px ${FONT}`; ctx.fillStyle = sk.perks ? sk.tierCol : 'rgba(244,241,234,0.65)';
+    const line = sk.perks ? sk.perk.split('|')[0] : '✦ ' + sk.effect; let ly = my + 256; for (const l of wrap(line, mw - 80).slice(0, 2)) { ctx.fillText(l, W / 2, ly); ly += 18; }
+    ctx.font = `800 20px ${FONT}`; ctx.fillStyle = '#f2c400'; ctx.fillText(`AURA ${aura}  →  ${aura - sk.price}`, W / 2, my + 312);
+    button(mx + 30, my + mh - 82, 230, 56, 'NOT YET', () => { shopModal = null; sfx.tick(); }, false);
+    button(mx + mw - 290, my + mh - 82, 260, 56, `BUY · ${sk.price} AURA`, () => { if (!armed) return; shopModal = null; buySkin(id, true); }, true);
   }
   function drawPacks() { // the BUY AURA modal: live offers on top (red-marker prices), then the everyday packs. Nothing under it is tappable.
     if (!(shopModal === 'packs' && MONEY() && !MONEY().web)) return;
@@ -5037,9 +5091,12 @@
       if (h.type === 'echo') { // your INSTANT REPLAY: you, lag s ago, walking your exact steps. A glitchy copy of your own skin, tagged, between a REC line and a stop line
         const lab = (x, txt, col, blink) => { ctx.save(); ctx.strokeStyle = col; ctx.globalAlpha = 0.8; ctx.lineWidth = 3; ctx.setLineDash([7, 6]); ctx.beginPath(); ctx.moveTo(x, 13 * T); ctx.lineTo(x, 8.6 * T); ctx.stroke(); ctx.setLineDash([]); ctx.font = `800 14px ${FONT}`; const w = ctx.measureText(txt).width + 18, y = 8.6 * T - 28; ctx.globalAlpha = blink && Math.sin(clock * 6) < 0 ? 0.6 : 0.95; rr(ctx, x - w / 2, y, w, 24, 12); ctx.fillStyle = 'rgba(8,12,22,0.88)'; ctx.fill(); ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y + 12.5); ctx.restore(); };
         if (!h.on || h.done || h.ex === undefined) continue;
-        { const cx = h.ex + h.ew / 2, cy = h.ey + h.eh / 2, j = Math.random() < 0.07 ? (Math.random() - 0.5) * 10 : 0, fx = typeof ctx.filter === 'string';
+        { const cx = h.ex + h.ew / 2, cy = h.ey + h.eh / 2, j = Math.random() < 0.07 ? (Math.random() - 0.5) * 10 : 0, fx = typeof ctx.filter === 'string' && !lowFx();
           const copy = (dx, f, a) => { ctx.save(); ctx.globalAlpha = a; if (fx) ctx.filter = f; ctx.translate(cx + dx + j, cy); if (h.ef < 0) ctx.scale(-1, 1); drawPlayer(0, 0, 1, 0, SKINS[skin], h.em ? 'walk' : 'idle'); ctx.restore(); };
-          copy(-4, 'sepia(1) saturate(8) hue-rotate(275deg)', 0.65); copy(4, 'sepia(1) saturate(8) hue-rotate(140deg)', 0.65); copy(0, 'grayscale(1) brightness(0.5)', 0.85); // a dark you with magenta and cyan fringes: a replay, not you
+          if (fx) { copy(-4, 'sepia(1) saturate(8) hue-rotate(275deg)', 0.65); copy(4, 'sepia(1) saturate(8) hue-rotate(140deg)', 0.65); copy(0, 'grayscale(1) brightness(0.5)', 0.85); } // a dark you with magenta and cyan fringes: a replay, not you
+          else { // phones: the same read without filters (they run on the CPU there): two coloured outlines, then you, darkened
+            ctx.save(); ctx.lineWidth = 3; for (const [dx, col] of [[-4, 'rgba(255,46,99,0.75)'], [4, 'rgba(62,242,255,0.75)']]) { ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(cx + dx + j, cy - 20, 10, 0, Math.PI * 2); ctx.moveTo(cx + dx + j, cy - 10); ctx.lineTo(cx + dx + j, cy + 8); ctx.moveTo(cx + dx + j - 7, cy + 22); ctx.lineTo(cx + dx + j, cy + 8); ctx.lineTo(cx + dx + j + 7, cy + 22); ctx.stroke(); } ctx.restore();
+            copy(0, '', 0.8); ctx.save(); ctx.globalAlpha = 0.45; ctx.fillStyle = '#0a0614'; ctx.beginPath(); ctx.arc(cx + j, cy - 20, 11, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(cx + j - 4, cy - 10, 8, 20); ctx.restore(); }
           ctx.save(); ctx.globalAlpha = 0.18; ctx.fillStyle = '#9fe8ff'; for (let y = cy - 26; y < cy + 22; y += 4) ctx.fillRect(cx - 16, y, 32, 1.5); ctx.restore(); // scanlines
           ctx.save(); ctx.font = `800 12px ${FONT}`; const tag = `⏪ YOU · ${(h.lg || h.lag).toFixed(1)} s AGO${TIE('menace') ? ' (scared)' : ''}`, w = ctx.measureText(tag).width + 14; rr(ctx, cx - w / 2, cy - 58, w, 20, 10); ctx.fillStyle = 'rgba(8,12,22,0.85)'; ctx.fill(); ctx.fillStyle = '#ff7a95'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tag, cx, cy - 47.5); ctx.restore(); }
         continue;
@@ -5718,6 +5775,7 @@
 
   // The name, in one place. The logo is the top word struck out by hand over the bottom word, the narrator peeking over the first letter.
   const BRAND = { name: 'Trust Issues', top: 'TRUST', bottom: 'ISSUES', sticker: 'trust me' };
+  const MARK = typeof Image === 'undefined' ? {} : new Image(); MARK.src = 'mark.png'; // {} under the node tests: the title falls back to the drawn face
   function drawLogo(cx, cy, s) {
     ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     // both words are fitted to the widths the layout was drawn for (a five-letter and a six-letter word), so any name sits in the same block
@@ -5741,7 +5799,8 @@
     ctx.fillStyle = g; ctx.fillText(BRAND.bottom, 0, 58 + dy); ctx.lineWidth = 3.5; ctx.strokeStyle = '#121218'; ctx.strokeText(BRAND.bottom, 0, 58 + dy);
     ctx.restore();
     // the narrator, peeking over the first letter
-    drawNarrFace(-186 * k1, -128 - (f1 - 150) * 0.45 + Math.sin(clock * 2) * 3, 1.55);
+    { const mx = -186 * k1, my = -128 - (f1 - 150) * 0.45 + Math.sin(clock * 2) * 3; // the narrator in his headset: the game's logo mark, same as the app icon
+      if (MARK.naturalWidth) { ctx.save(); ctx.translate(mx, my - 6); ctx.rotate(-0.12 + Math.sin(clock * 1.3) * 0.04); ctx.drawImage(MARK, -62, -62, 124, 124); ctx.restore(); } else drawNarrFace(mx, my, 1.55); }
     // sticker
     ctx.save(); ctx.translate(236 * k2 + 10, 0); ctx.rotate(0.16); ctx.font = `800 21px ${FONT}`; const sw = ctx.measureText(BRAND.sticker).width + 30; rr(ctx, -sw / 2, -16, sw, 32, 7); ctx.fillStyle = '#e0312f'; ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(BRAND.sticker, 0, 1); ctx.restore();
     ctx.restore();
@@ -5780,7 +5839,7 @@
       if (tin < 0.5) drawTitle.landed = 0;
     }
     ctx.save(); ctx.globalAlpha = uiA;
-    const py = PH ? 384 : 530, phh = PH ? 80 : 56;
+    const py = PH ? 392 : 530, phh = PH ? 64 : 56;
     button(PH ? W / 2 - 400 : W / 2 - 250, py, PH ? 400 : 290, phh, `PLAY  ·  WORLD ${selWorld + 1}`, () => anyPress(), true);
     const dayN = window.DAILY ? window.DAILY.dayNumber() : 0, dailyBest = store.get('daily' + dayN, null);
     button(PH ? W / 2 + 250 : W / 2 + 260, py, PH ? 150 : 130, phh, unlocked > 1 ? 'CHAOS ∞' : '∞ 🔒', () => { if (unlocked > 1) { unlockAudio(); startEndless(); } else toast('Clear World 1 to unlock CHAOS ∞.'); }, false);
@@ -5788,12 +5847,13 @@
     const cw = PH ? 176 : 150, gap = 10, x0 = W / 2 - (WORLDS.length * cw + (WORLDS.length - 1) * gap) / 2;
     WORLDS.forEach((w, i) => {
       const open = i < unlocked, x = x0 + i * (cw + gap);
-      button(x, PH ? 478 : 596, cw, PH ? 60 : 40, open ? `${i + 1} · ${w.name}` : `${i + 1} · 🔒`, () => { if (open) { selWorld = i; saveMeta(); } else toast(`Locked. Clear world ${i} first.`); }, open && i === selWorld);
+      button(x, PH ? 476 : 596, cw, PH ? 48 : 40, open ? `${i + 1} · ${w.name}` : `${i + 1} · 🔒`, () => { if (open) { selWorld = i; saveMeta(); } else toast(`Locked. Clear world ${i} first.`); }, open && i === selWorld);
     });
-    { const th = PH ? 62 : 40, row = [['⚙ SETTINGS', PH ? 196 : 156, () => { setupBack = true; state = 'setup'; stateT = 0; unlockAudio(); }], [cheat.pick ? '🔧 ANY LEVEL' : 'PRACTICE', PH ? 180 : 150, () => { state = 'practice'; stateT = 0; unlockAudio(); }]];
-      if (window.ONLINE) row.push(['🏆 LEADERBOARD', PH ? 250 : 200, () => { unlockAudio(); try { ONLINE.open('total'); } catch (e) { toast('the leaderboard is offline. try again in a bit.'); } }], [ONLINE.name ? `👤 ${String(ONLINE.name).slice(0, 12)}` : '👤 ACCOUNT', PH ? 230 : 180, () => { unlockAudio(); try { ONLINE.open('account'); } catch (e) { toast('accounts are offline. try again in a bit.'); } }]);
+    { const th = PH ? 48 : 40, row = [['⚙ SETTINGS', PH ? 160 : 156, () => { setupBack = true; state = 'setup'; stateT = 0; unlockAudio(); }], [cheat.pick ? '🔧 ANY LEVEL' : 'PRACTICE', PH ? 150 : 150, () => { state = 'practice'; stateT = 0; unlockAudio(); }]];
+      row.push(['📣 SHARE', PH ? 150 : 130, () => { unlockAudio(); shareText("I'm playing a game where the narrator lies about every floor, door and button. Bet you die before level 3 💀"); }]); // v2.59: tell a friend, from the title
+      if (window.ONLINE) row.push(['🏆 LEADERBOARD', PH ? 204 : 200, () => { unlockAudio(); try { ONLINE.open('total'); } catch (e) { toast('the leaderboard is offline. try again in a bit.'); } }], [ONLINE.name ? `👤 ${String(ONLINE.name).slice(0, 12)}` : '👤 ACCOUNT', PH ? 186 : 180, () => { unlockAudio(); try { ONLINE.open('account'); } catch (e) { toast('accounts are offline. try again in a bit.'); } }]);
       let bx = 24; for (const [label, w, fn] of row) { button(bx, PH ? 12 : 18, w, th, label, fn, false); bx += w + 10; } }
-    const by = PH ? 560 : 648, bh = PH ? 64 : 40, bx = PH ? -45 : 0, bk = PH ? 1.08 : 1; // phone: taller plates, a touch wider
+    const by = PH ? 568 : 648, bh = PH ? 52 : 40, bx = PH ? -45 : 0, bk = PH ? 1.08 : 1; // phone: taller plates, a touch wider
     button(W / 2 - 460 * bk + bx, by, 110 * bk + (PH ? 20 : 0), bh, 'GUIDE', () => { state = 'guide'; stateT = 0; guidePage = 0; unlockAudio(); }, false);
     button(W / 2 - 340 * bk + bx + (PH ? 20 : 0), by, 180 * bk, bh, 'SHOP', () => { state = 'shop'; stateT = 0; unlockAudio(); }, false);
     button(W / 2 - 148 * bk + bx + (PH ? 20 : 0), by, 200 * bk + (PH ? 10 : 0), bh, 'CREATE A LEVEL', () => { if (window.__editor) { state = 'editor'; stateT = 0; unlockAudio(); window.__editor.open(ED); } }, false);
@@ -5897,6 +5957,7 @@
   // text share: the native sheet in the app (WhatsApp, Insta…; Android's WebView has no navigator.share), the browser's on the web, else the clipboard
   const dailyStreak = () => { if (!window.DAILY) return 0; let n = window.DAILY.dayNumber(), k = 0; if (store.get('daily' + n, null) === null) n--; while (n >= 0 && store.get('daily' + n, null) !== null) { k++; n--; } return k; }; // today counts once cleared; yesterday keeps it alive until then
   function shareText(text, copied = 'Copied. Go ruin a group chat.') {
+    if (LINK_HOST && !/https?:\/\//.test(text)) text += `\nhttps://${LINK_HOST}/play/`; // v2.59: every brag carries the way in
     const C = window.Capacitor, S = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Share;
     if (S) S.share({ text, dialogTitle: 'Share' }).catch(() => {});
     else if (navigator.share) navigator.share({ text }).catch(() => {});
@@ -6035,7 +6096,7 @@
   // shortcut: test hook for test/bot.js level-solver; harmless in release, remove if you want zero globals.
   window.__ti = {
     start: (i, v = -1) => { forcedVariant = v; loadLevel(i); }, step: n => { for (let i = 0; i < n; i++) update(STEP); },
-    load: (level, from) => loadCustom(level, from), worldClear: i => { li = i; worldClear(); }, buy: id => buySkin(id), place: (x, y) => { p.x = x; p.y = y; }, get inverted() { return inverted; }, get audio() { return ac ? ac.state : 'none'; },
+    load: (level, from) => loadCustom(level, from), worldClear: i => { li = i; worldClear(); }, buy: id => buySkin(id, true), get shopModal() { return shopModal; }, openShop: () => { askArt(); state = 'shop'; stateT = 0; }, place: (x, y) => { p.x = x; p.y = y; }, get inverted() { return inverted; }, get audio() { return ac ? ac.state : 'none'; },
     // offline audio check: render sound effects (one at a time, or several at once) and report peak / loudness
     renderSfx: async (names, together = false) => {
       const keep = ac, keepNoise = noiseBuf, out = [];
@@ -6060,7 +6121,7 @@
     kill: reason => die(reason), get cheat() { return cheat; }, get cam() { return { x: camX, y: camY, z: zm }; }, get starUsed() { return starUsed; }, toTitle, // tests: die of a given cause (death animations) // tests: clear the current level from where the hero stands
     endNow: (sting = false) => { state = 'end'; stateT = 0; fade = 1; endBurst = 0; endStamped = false; endAt = sting ? -1 : 0; stingCue = {}; },
     get hero() { return { x: p.x, y: p.y, tx: Math.floor((p.x + p.w / 2) / T), ty: Math.floor((p.y + p.h / 2) / T) }; },
-    get clip() { return { frames: CLIP.frames.length, moment: CLIP.moment, ui: CLIP.ui && { st: CLIP.ui.st, size: CLIP.ui.blob ? CLIP.ui.blob.size : 0, type: CLIP.ui.blob ? CLIP.ui.blob.type : '' }, ok: clipOk() }; }, openClip: () => openClip(), get crashAt() { return crashAt(); }, openCode: c => openCode(c), get challenge() { return challenge; }, get ties() { return [...once].filter(k => k.startsWith('tie_')); }, pow: k => powStart(k), get powK() { return powK; }, // tests: power-ups get aura() { return aura; }, // tests: CLIP IT and the fake crash
+    get clip() { return { frames: CLIP.frames.length, moment: CLIP.moment, ui: CLIP.ui && { st: CLIP.ui.st, size: CLIP.ui.blob ? CLIP.ui.blob.size : 0, type: CLIP.ui.blob ? CLIP.ui.blob.type : '' }, ok: clipOk() }; }, openClip: () => openClip(), shareText: t => shareText(t), levelLink: c => levelLink(c), get crashAt() { return crashAt(); }, openCode: c => openCode(c), get challenge() { return challenge; }, get ties() { return [...once].filter(k => k.startsWith('tie_')); }, pow: k => powStart(k), get powK() { return powK; }, // tests: power-ups get aura() { return aura; }, // tests: CLIP IT and the fake crash
   };
 
   // ---------- level links ----------
@@ -6088,7 +6149,7 @@
   // FINALLY clear a CLIP chip floats under the aura for a few seconds; a tap freezes the game and records those frames, the death sound
   // and the narrator's roast into a vertical video (MediaRecorder), then shares it with a link that opens that exact level as a challenge.
   const rt = () => performance.now() / 1000; // real time: clips play at the speed you saw them, slow-motion included
-  const CLIP = { fps: 12, keep: 5.2, sz: 360, frames: [], free: [], acc: 0, moment: null, ui: null };
+  const CLIP = { fps: window.Capacitor ? 10 : 12, keep: 5.2, sz: 360, frames: [], free: [], acc: 0, moment: null, ui: null };
   let lastVox = null, challenge = null, finDone = {}; // lastVox: the last voice line { buf, at } (real time); challenge: { li, d } from a ?l= link
   const clipOk = () => typeof MediaRecorder !== 'undefined' && !!cvs.captureStream && !window.__tiBot;
   function clipGrab(dt) {
@@ -6283,6 +6344,7 @@
   // boot cover (index.html): stays until the fonts are in (max 2.5 s) so the title never flashes in a fallback font
   (() => {
     const boot = document.getElementById && document.getElementById('boot'); if (!boot || !boot.querySelector) return; // real page only (the headless tests have a stub DOM)
+    for (const n of PROP_ART) painted(n); // v2.59: props load with the boot bar, not the first time a trap draws them
     const bar = boot.querySelector('.bar i'), t0 = performance.now(), imgs = Object.values(TEX);
     let fontsIn = false, gone = false; if (bar) { bar.style.animation = 'none'; bar.style.transform = 'none'; bar.style.transition = 'width .25s ease-out'; bar.style.width = '6%'; }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fontsIn = true; }); else fontsIn = true;

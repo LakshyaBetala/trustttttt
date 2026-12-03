@@ -37,7 +37,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bar{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;gap:28px;height:68px;padding:0 var(--pad);
   background:linear-gradient(rgba(14,10,28,.85),rgba(14,10,28,0));transition:background .3s}
 .bar.solid{background:rgba(14,10,28,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.brand img{width:84px;height:auto}
+.brand img{height:40px;width:auto}
 .links{display:flex;gap:4px;margin-left:auto}
 .links a{padding:10px 12px;border-radius:8px;font-weight:600;font-size:16px;text-decoration:none;color:var(--muted);transition:color .2s,background .2s}
 .links a:hover{color:var(--cream);background:rgba(244,241,234,.08)}
@@ -100,27 +100,71 @@ h2 span{display:block;color:var(--muted)}
 .sub{margin-top:16px;color:var(--muted);max-width:40em}
 
 /* the lies: three of his tips, each one a trap you can spring */
-.lies{padding:clamp(72px,10vw,140px) 0}
+.lies{padding:clamp(48px,6vw,96px) 0}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:48px}
 .lie{display:flex;flex-direction:column;gap:14px;padding:14px 14px 20px;background:var(--night-2);border:2px solid var(--line);border-radius:18px;transition:border-color .3s}
 .lie-pic{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9}
 .lie-pic img{width:100%;height:100%;object-fit:cover;transition:translate .55s cubic-bezier(.55,0,.8,.4),rotate .55s,filter .4s}
-.stamp{position:absolute;left:50%;top:50%;translate:-50% -50%;rotate:-12deg;padding:6px 16px;border:5px solid var(--trap);border-radius:8px;color:var(--trap);background:rgba(14,10,28,.75);
+.stamp{position:absolute;z-index:3;left:50%;top:50%;translate:-50% -50%;rotate:-12deg;padding:6px 16px;border:5px solid var(--trap);border-radius:8px;color:var(--trap);background:rgba(14,10,28,.75);
   font:400 clamp(34px,4vw,54px)/1 var(--display);letter-spacing:.06em;white-space:nowrap;opacity:0;scale:2.4;pointer-events:none}
 .said{font:700 italic 22px/1.2 var(--ui);color:var(--cream);padding:10px 14px;background:rgba(25,195,177,.12);border-left:4px solid var(--teal);border-radius:0 10px 10px 0}
 .btn-trust{align-self:flex-start;background:var(--cream);color:var(--ink)}
 .truth{min-height:0;color:var(--muted);font-size:16.5px}
 .truth b{color:var(--cream)}
 .lie.sprung{border-color:var(--trap)}
-.lie.sprung .lie-pic img{translate:0 22%;rotate:3deg;filter:saturate(.6) brightness(.55)}
-.lie.sprung .stamp{animation:slam .38s var(--snap) .32s forwards}
-.lie.sprung .lie-pic{animation:shake .4s ease .3s}
+.lie.sprung .lie-pic img{filter:saturate(.55) brightness(.5)}
+.lie.sprung .stamp{animation:slam .38s var(--snap) forwards}
+.lie.shake .lie-pic{animation:shake .4s ease}
+/* the stage: a little unc walks into each lie (v2.59) */
+.stage{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.unc{position:absolute;left:6%;bottom:16%;width:7%;min-width:22px;translate:0 0;opacity:0;transition:opacity .2s}
+.lie.go .unc{opacity:1}
+.lie.go .unc .lg{transform-origin:12px 28px;animation:step .32s ease-in-out infinite alternate}.lie.go .unc .lg.b{animation-direction:alternate-reverse}
+@keyframes step{from{rotate:-22deg}to{rotate:22deg}}
+.lie.stop .unc .lg{animation:none}
+.tiles{position:absolute;left:0;right:0;bottom:0;height:16%;display:flex}
+.tiles i{flex:1;background:#3b3354;border-top:3px solid var(--dusk);border-right:2px solid rgba(0,0,0,.35);transition:translate .5s cubic-bezier(.55,0,.8,.4),rotate .5s}
+.lie[data-trap=floor].go .unc{animation:walk1 1.2s linear forwards}
+@keyframes walk1{to{left:45%}}
+.lie[data-trap=floor].drop .tiles .drop{translate:0 260%;rotate:14deg}
+.lie[data-trap=floor].drop .unc{animation:none;left:45%;translate:0 300%;rotate:160deg;transition:translate .55s cubic-bezier(.55,0,.8,.4),rotate .55s}
+.door{position:absolute;right:7%;bottom:16%;width:16%;height:46%;background:#5a2c1c;border:3px solid var(--ink);border-radius:8px 8px 0 0;display:grid;place-items:start center;overflow:hidden}
+.door b{margin-top:8%;padding:1px 6px;background:#19c36a;color:var(--ink);font:400 clamp(12px,1.4vw,18px)/1.1 var(--display);letter-spacing:.06em;border-radius:3px}
+.jaw{position:absolute;left:0;right:0;height:50%;background:repeating-linear-gradient(90deg,#f4f1ea 0 10px,transparent 10px 20px) 0 0/20px 100%;opacity:0}
+.jaw.up{top:0;clip-path:polygon(0 0,100% 0,100% 40%,95% 100%,90% 40%,85% 100%,80% 40%,75% 100%,70% 40%,65% 100%,60% 40%,55% 100%,50% 40%,45% 100%,40% 40%,35% 100%,30% 40%,25% 100%,20% 40%,15% 100%,10% 40%,5% 100%,0 40%);background:#f4f1ea}
+.jaw.dn{bottom:0;clip-path:polygon(0 100%,100% 100%,100% 60%,95% 0,90% 60%,85% 0,80% 60%,75% 0,70% 60%,65% 0,60% 60%,55% 0,50% 60%,45% 0,40% 60%,35% 0,30% 60%,25% 0,20% 60%,15% 0,10% 60%,5% 0,0 60%);background:#f4f1ea}
+.lie[data-trap=door].bite .jaw{opacity:1;animation:chomp .22s ease-in-out 3 alternate}
+@keyframes chomp{from{scale:1 .2}to{scale:1 1}}
+.jaw.up{transform-origin:top}.jaw.dn{transform-origin:bottom}
+.point{position:absolute;right:25%;bottom:48%;font:700 italic clamp(12px,1.3vw,16px)/1 var(--ui);color:var(--hazard);text-shadow:0 2px 0 var(--ink);transition:opacity .3s}
+.real{position:absolute;left:4%;top:8%;font:700 clamp(11px,1.2vw,15px)/1 var(--ui);color:#19c36a;text-shadow:0 2px 0 var(--ink);opacity:0;translate:0 -6px;transition:opacity .4s .5s,translate .4s .5s}
+.lie[data-trap=door].go .unc{animation:walk2 1.3s linear forwards}
+@keyframes walk2{to{left:76%}}
+.lie[data-trap=door].bite .unc{animation:none;left:76%;opacity:0;transition:opacity .15s .3s}
+.lie[data-trap=door].bite .point{opacity:0}
+.lie[data-trap=door].sprung .real{opacity:1;translate:0 0}
+.bubble{position:absolute;left:8%;top:10%;padding:6px 12px;background:var(--cream);color:var(--ink);font:700 italic clamp(13px,1.5vw,18px)/1 var(--ui);border-radius:12px 12px 12px 2px;opacity:0;scale:.6;transform-origin:0 100%;transition:opacity .2s,scale .3s var(--snap)}
+.lie[data-trap=host].go .bubble{opacity:1;scale:1}
+.lie[data-trap=host] .unc{left:44%;opacity:1}
+.eye{position:absolute;left:50%;top:44%;width:44%;aspect-ratio:2/1;translate:-50% -50%;background:#f4f1ea;border:4px solid var(--ink);border-radius:50%;scale:1 0;transition:scale .35s var(--snap);display:grid;place-items:center;overflow:hidden}
+.eye i{width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#15161c 0 32%,var(--trap) 34%);animation:look 1.6s ease-in-out infinite alternate}
+@keyframes look{from{translate:-40% 0}to{translate:40% 0}}
+.lie[data-trap=host].glitch .eye{scale:1 1}
+.lie[data-trap=host].glitch .lie-pic img{filter:hue-rotate(-20deg) saturate(2.2) contrast(1.3) brightness(.7)}
+.lie[data-trap=host].glitch .lie-pic::after{content:"";position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(0deg,rgba(224,49,47,.18) 0 2px,transparent 2px 5px);animation:scan .5s steps(4) infinite}
+.lie[data-trap=host].glitch .unc{animation:shiver .08s linear infinite}
+@keyframes scan{to{background-position:0 10px}}
+@keyframes shiver{50%{translate:2px 0}}
+.lie[data-trap=door] .btn-trust{transition:translate .25s var(--ease)}
+.tally{margin-top:14px;font:600 16px/1 var(--ui);color:var(--dim)}.tally b{color:var(--hazard);font:400 26px/1 var(--display);margin:0 4px}
+.lies-end{margin-top:36px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;font:400 clamp(26px,3vw,38px)/1 var(--display);letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){.unc,.tiles i,.eye,.bubble{transition:none!important;animation:none!important}}
 .lie.sprung .btn-trust{background:var(--night-3);color:var(--cream);border-color:var(--cream);box-shadow:0 5px 0 rgba(0,0,0,.5)}
 @keyframes slam{to{opacity:1;scale:1}}
 @keyframes shake{20%{translate:-6px 0}40%{translate:6px 2px}60%{translate:-4px -1px}80%{translate:3px 0}}
 
 /* the worlds: five painted panels, one open at a time */
-.worlds{padding:clamp(40px,6vw,80px) 0 clamp(72px,10vw,140px)}
+.worlds{padding:clamp(32px,4vw,64px) 0 clamp(56px,7vw,104px)}
 .rail{display:flex;gap:12px;height:min(62vh,560px);margin-top:40px}
 .w{--g:1;flex:var(--g) 1 0;min-width:0;position:relative;border:3px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--sky) center/cover,#222;box-shadow:0 8px 0 var(--ink);
   transition:flex-grow .6s var(--ease),filter .4s;filter:saturate(.75) brightness(.8)}
@@ -135,7 +179,7 @@ h2 span{display:block;color:var(--muted)}
 .w.is-open button{padding-bottom:calc(20px + 3.4em)}
 
 /* level maker */
-.build{padding:clamp(72px,10vw,140px) 0;background:var(--night-2);border-block:2px solid var(--line)}
+.build{padding:clamp(56px,7vw,104px) 0;background:var(--night-2);border-block:2px solid var(--line)}
 .build-in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:center;margin-top:44px}
 .steps{display:grid;gap:12px}
 .steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;padding:18px 20px;background:var(--night);border:2px solid var(--line);border-radius:16px;transition:border-color .25s,translate .25s var(--ease)}
@@ -151,7 +195,7 @@ h2 span{display:block;color:var(--muted)}
 .creator b{color:var(--hazard)}
 
 /* the small print */
-.faq{padding:clamp(72px,10vw,140px) 0}
+.faq{padding:clamp(56px,7vw,104px) 0}
 .faq-in{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:start}
 .qa details{border-bottom:1px solid var(--line)}
 .qa details:first-child{border-top:1px solid var(--line)}
@@ -207,3 +251,21 @@ h2 span{display:block;color:var(--muted)}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
   .tape-in{animation:none}
 }
+
+/* ---------- v2.60 polish ---------- */
+/* two columns: the headline is sized to its column, so NARRATOR never runs under the stream */
+@media (min-width:1081px){ .hero-in h1{font-size:clamp(64px,9.4vw,150px)} }
+/* film grain over everything: the page reads printed, not flat */
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* LIES. glitches now and then: a stream frame dropping */
+.h1b{position:relative;animation:lie 5.5s steps(1) infinite}
+@keyframes lie{0%,93%,100%{text-shadow:0 clamp(5px,.7vw,10px) 0 var(--ink);translate:0}94%{text-shadow:-6px 0 0 #ff2e63,6px 0 0 #3ef2ff;translate:4px 0}96%{text-shadow:5px 0 0 #ff2e63,-5px 0 0 #3ef2ff;translate:-3px 0}}
+/* headings arrive as you scroll: a hard wipe, like a stream overlay */
+.rv{clip-path:inset(0 100% 0 0);transition:clip-path .7s cubic-bezier(.23,1,.32,1)}
+.rv.in{clip-path:inset(0 0 0 0)}
+/* the last word: the button is the final lie */
+.last .btn{transition:translate .35s cubic-bezier(.23,1,.32,1)}
+.last .nope{display:block;margin-top:16px;min-height:1.4em;font:700 italic 16px/1.4 var(--ui);color:var(--muted)}
+.last h2{font-size:clamp(56px,8vw,128px)}
+@media (prefers-reduced-motion:reduce){ .h1b{animation:none} .rv{clip-path:none} }

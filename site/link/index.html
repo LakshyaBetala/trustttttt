@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Trust Issues</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#120d22">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+  <link rel="stylesheet" href="/style.css">
+  <style>.signin{max-width:520px;margin:12vh auto;text-align:center}.signin #g{display:flex;justify-content:center;min-height:48px;margin:24px 0}.signin .err{color:#ff6b5e;min-height:1.4em}</style>
+</head>
+<body>
+  <!-- The Android app sends players here to sign in with Google (Google refuses sign-in inside an app's WebView). The app's player
+       token rides in the #fragment, which never reaches any server log; the sign-in links that player to the Google account. -->
+  <main class="doc signin">
+    <div class="wrap">
+      <img src="/img/logo.png" alt="Trust Issues" width="259" height="60" style="margin:0 auto 18px">
+      <h1>Save your progress</h1>
+      <p id="msg">Sign in with Google to keep your worlds, aura, skins and purchases on your account.</p>
+      <div id="g"></div>
+      <p class="err" id="err" role="alert"></p>
+    </div>
+  </main>
+  <script>
+  (function () {
+    var token = decodeURIComponent(location.hash.slice(1)), msg = document.getElementById('msg'), err = document.getElementById('err');
+    history.replaceState(null, '', location.pathname); // the token leaves the address bar
+    if (token.length < 20) { msg.textContent = 'Open this page from the game: ACCOUNT › CONTINUE WITH GOOGLE.'; return; }
+    fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
+      if (!c.google) { err.textContent = 'Google sign-in is not switched on yet. Try again later.'; return; }
+      var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+      s.onload = function () {
+        google.accounts.id.initialize({ client_id: c.google, ux_mode: 'popup', callback: function (resp) {
+          err.textContent = 'signing in…';
+          fetch('/api/player', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'google', credential: resp.credential, token: token, platform: 'android' }) })
+            .then(function (r) { return r.json(); }).then(function (r) {
+              if (!r.ok) { err.textContent = r.error || 'something broke. try again.'; return; }
+              err.textContent = ''; document.getElementById('g').remove();
+              msg.innerHTML = '<strong>Done.</strong> Go back to Trust Issues: your account is connected.';
+            }, function () { err.textContent = "you're offline. try again with internet."; });
+        } });
+        google.accounts.id.renderButton(document.getElementById('g'), { theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'pill' });
+      };
+      s.onerror = function () { err.textContent = 'Google sign-in did not load. Check your connection.'; };
+      document.head.appendChild(s);
+    }, function () { err.textContent = "you're offline. try again with internet."; });
+  })();
+  </script>
+</body>
+</html>

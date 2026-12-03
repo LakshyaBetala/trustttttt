@@ -3,16 +3,17 @@
 // and nothing in here throws into the game loop. Server side: web/api (player.js, score.js, board.js); see web/ONLINE.md.
 (function (root) {
   'use strict';
-  const VERSION = '2.57'; // the game version sent with scores; test/online.test.js fails when it drifts from android versionName
+  const VERSION = '2.60'; // the game version sent with scores; test/online.test.js fails when it drifts from android versionName
   const KEY = 'trustissues_online'; // not 'ti_': the SAVE_VER wipe in index.html clears ti_* keys and must not sign anyone out
   const MAX_QUEUE = 40, DEATH_BATCH = 120, DEATH_WAIT = 30e3, RETRY = 60e3;
   const loc = root.location || {}, cap = root.Capacitor;
   const app = !!cap || !/^https?:$/.test(loc.protocol || '') || /^(localhost|127\.0\.0\.1)$/.test(loc.hostname || '');
   const BASE = app ? 'https://playtrustissues.vercel.app/api' : '/api'; // the Android app's WebView is https://localhost: talk to the real site
   const PLATFORM = cap && cap.getPlatform ? (cap.getPlatform() === 'ios' ? 'ios' : 'android') : 'web';
+  const SITE = 'https://playtrustissues.com'; // the app signs in with Google on the site (Google refuses sign-in inside an app's WebView)
 
   // ---------- state + offline queue ----------
-  const fresh = () => ({ token: null, name: null, total: 0, worlds: [], dailies: [], deaths: 0 });
+  const fresh = () => ({ token: null, name: null, total: 0, worlds: [], dailies: [], deaths: 0, google: false, asked: false });
   let st = fresh();
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') st = Object.assign(fresh(), s); } catch (e) { /* storage blocked or junk: start fresh */ }
   if (!Array.isArray(st.worlds)) st.worlds = []; if (!Array.isArray(st.dailies)) st.dailies = []; if (!(st.deaths >= 0)) st.deaths = 0;
@@ -57,6 +58,69 @@
   const int = n => Math.round(Number(n));
   const today = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }; // the Daily's own local day
 
+  // ---------- the cloud save: every ti_ key of this device's save, for a signed-in player ----------
+  const SKIP = k => k === 'ti_saveVer';
+  function dump() { const keys = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('ti_') === 0 && !SKIP(k)) keys[k] = localStorage.getItem(k); } } catch (e) { /* storage blocked */ } return JSON.stringify({ v: 1, at: Date.now(), keys }); }
+  const parse = d => { try { const o = JSON.parse(d); return o && o.keys && typeof o.keys === 'object' ? o : null; } catch (e) { return null; } };
+  const num = (keys, k) => { try { return Number(JSON.parse(keys[k])) || 0; } catch (e) { return 0; } };
+  const sumOf = keys => ({ world: Math.max(1, num(keys, 'ti_unlocked')), aura: num(keys, 'ti_aura') });
+  const localKeys = () => (parse(dump()) || { keys: {} }).keys;
+  const progressed = keys => num(keys, 'ti_unlocked') > 1 || num(keys, 'ti_aura') > 60 || Object.keys(keys).some(k => k === 'ti_ach' && keys[k].length > 4);
+  function applySave(o) { // the cloud save replaces this device's, then the game restarts on it
+    try { Object.keys(localStorage).filter(k => k.indexOf('ti_') === 0 && !SKIP(k)).forEach(k => localStorage.removeItem(k)); for (const k in o.keys) if (k.indexOf('ti_') === 0 && !SKIP(k)) localStorage.setItem(k, String(o.keys[k])); } catch (e) { return; }
+    try { root.location.reload(); } catch (e) { /* tests */ }
+  }
+  let saveT = null;
+  async function upload() { saveT = null; if (!st.token || !(st.google || st.name)) return; const r = await call('/player', { action: 'save', token: st.token, data: dump() }); if (r.status === 401) { st.token = null; st.name = null; st.google = false; save(); } }
+  const saveSoon = () => { if (!st.token || !(st.google || st.name) || saveT) return; saveT = setTimeout(upload, 20e3); };
+  // after a sign-in: which save wins. Nothing here yet: take the cloud one. Progress on both: the player picks.
+  function settle(cloud) {
+    const c = cloud && parse(cloud), here = localKeys();
+    if (!c) { upload(); return render(); }
+    if (!progressed(here)) return applySave(c);
+    const a = sumOf(c.keys), b = sumOf(here);
+    render(bodyOf(el('h3', { textContent: 'Two saves found' }), el('p', { textContent: 'Your account has a save, and this device has one too. Pick the one to keep. The other is replaced.' }),
+      el('div', { className: 'tio-row', style: 'padding:0' },
+        el('button', { className: 'go', textContent: `ACCOUNT · WORLD ${a.world} · AURA ${a.aura}`, on: { click: () => applySave(c) } }),
+        el('button', { textContent: `THIS DEVICE · WORLD ${b.world} · AURA ${b.aura}`, on: { click: () => { upload(); view.tab = 'account'; view.mode = 'account'; render(); } } }))));
+  }
+
+  // ---------- Google sign-in ----------
+  let cfgP = null, gsiP = null;
+  const googleId = () => cfgP || (cfgP = call('/config').then(r => (r && r.google) || '', () => ''));
+  const gsi = () => gsiP || (gsiP = new Promise((ok, no) => { if (root.google && root.google.accounts) return ok(); const t = document.createElement('script'); t.src = 'https://accounts.google.com/gsi/client'; t.async = true; t.onload = ok; t.onerror = () => { gsiP = null; no(new Error('google')); }; document.head.appendChild(t); }));
+  async function signedIn(r) { // the server's answer to { action: 'google' }
+    st.token = r.token; st.name = r.name; st.total = r.deaths || 0; st.google = true; st.asked = true; save(); flush();
+    try { if (root.MONEY && root.MONEY.restoreAccount) root.MONEY.restoreAccount(); } catch (e) { /* store not on this build */ }
+    view.mode = 'account'; view.tab = 'account'; settle(r.save);
+  }
+  function googleButton(err) { // web: Google's own button; the app: a button that finishes sign-in on the site, then comes back
+    const box = el('div', { style: 'min-height:46px;margin:6px 0' });
+    googleId().then(async id => {
+      if (!id) { box.remove(); return; }
+      if (cap) {
+        box.append(el('button', { className: 'go', textContent: 'CONTINUE WITH GOOGLE', on: { click: async () => { if (!(await ensure())) { err.textContent = "you're offline. try again with internet."; return; } st.linking = true; save(); root.open(SITE + '/link/#' + encodeURIComponent(st.token), '_blank'); err.textContent = 'finish in the browser, then come back here.'; } } }));
+        return;
+      }
+      await gsi(); const G = root.google.accounts.id;
+      G.initialize({ client_id: id, ux_mode: 'popup', callback: async resp => {
+        err.textContent = 'signing in…';
+        const r = await call('/player', { action: 'google', credential: resp.credential, token: st.token || undefined, platform: PLATFORM });
+        if (!r.ok) { err.textContent = why(r); return; } signedIn(r);
+      } });
+      G.renderButton(box, { theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'pill' });
+    }).catch(() => { err.textContent = 'google sign-in did not load. check your connection.'; });
+    return box;
+  }
+  async function backFromBrowser() { // the app: signed in with Google on the site; this token now belongs to that account
+    if (!st.token || !st.linking) return;
+    const r = await call('/player', { action: 'hello', token: st.token, platform: PLATFORM }); if (!r.ok || !r.google) return;
+    st.linking = false; st.google = true; st.name = r.name; st.total = r.deaths; st.asked = true; save();
+    const l = await call('/player', { action: 'load', token: st.token });
+    if (!ov) open('account'); else { view.mode = 'account'; view.tab = 'account'; }
+    settle(l.ok ? l.save : null);
+  }
+
   // ---------- overlay ----------
   const CSS = `
   .tio{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(7,2,26,.78);font:600 16px/1.35 "Barlow SC",sans-serif;color:#f4f1ea;-webkit-user-select:text;user-select:text;touch-action:auto}
@@ -87,7 +151,9 @@
       ov = el('div', { className: 'tio', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Online', on: { keydown: stop, keyup: stop, keypress: stop, click: e => { if (e.target === ov) close(); } } });
       document.body.appendChild(ov);
     }
-    view = { mode: tab === 'account' ? 'account' : 'boards', tab: /^(total|w[1-5]|daily|shame|account)$/.test(tab) ? tab : 'total', by: 'deaths' }; // the leaderboard and the account are two separate doors
+    view = { mode: tab === 'account' || tab === 'welcome' ? 'account' : 'boards', tab: /^(total|w[1-5]|daily|shame|account|welcome)$/.test(tab) ? tab : 'total', by: 'deaths' }; // the leaderboard and the account are two separate doors
+    if (view.mode === 'boards' && !st.name) { view = { mode: 'account', tab: 'account', by: 'deaths', gate: true }; } // the leaderboard is for connected players: connect first
+    if (tab === 'welcome') { st.asked = true; save(); }
     render();
   }
   function close() { if (ov) { ov.remove(); ov = null; } if (root.ONLINE.onClose) safe(root.ONLINE.onClose)(); }
@@ -95,12 +161,12 @@
     if (!ov) return;
     const t = view.tab, tab = (id, label) => el('button', { className: t === id ? 'on' : '', textContent: label, on: { click: () => { view.tab = id; render(); } } });
     const top = view.mode === 'account' ? null : el('div', { className: 'tio-row tio-tabs' }, tab('total', 'OVERALL'), ...['w1', 'w2', 'w3', 'w4', 'w5'].map((w, i) => tab(w, 'W' + (i + 1))), tab('daily', 'DAILY'), tab('shame', 'HALL OF SHAME'));
-    const sub = /^w/.test(t) ? el('div', { className: 'tio-row' }, ...[['deaths', 'FEWEST DEATHS'], ['time', 'FASTEST']].map(([k, l]) => el('button', { className: view.by === k ? 'on' : '', textContent: l, on: { click: () => { view.by = k; render(); } } }))) : null;
+    const sub = /^w[1-5]$/.test(t) ? el('div', { className: 'tio-row' }, ...[['deaths', 'FEWEST DEATHS'], ['time', 'FASTEST']].map(([k, l]) => el('button', { className: view.by === k ? 'on' : '', textContent: l, on: { click: () => { view.by = k; render(); } } }))) : null;
     const box = el('div', { className: 'tio-box' },
-      el('div', { className: 'tio-head' }, el('h2', { textContent: t === 'total' ? 'LEADERBOARD' : t === 'shame' ? 'HALL OF SHAME' : t === 'account' ? 'ACCOUNT' : t === 'daily' ? 'DAILY TRAP' : 'WORLD ' + t[1] }), el('button', { textContent: 'CLOSE', 'aria-label': 'Close', on: { click: close } })),
+      el('div', { className: 'tio-head' }, el('h2', { textContent: t === 'total' ? 'LEADERBOARD' : t === 'shame' ? 'HALL OF SHAME' : t === 'account' ? 'ACCOUNT' : t === 'welcome' ? 'SAVE YOUR PROGRESS' : t === 'daily' ? 'DAILY TRAP' : 'WORLD ' + t[1] }), el('button', { textContent: 'CLOSE', 'aria-label': 'Close', on: { click: close } })),
       top, sub, body || el('div', { className: 'tio-body' }, el('p', { className: 'dim', textContent: 'loading…' })));
     ov.replaceChildren(box);
-    if (!body) Promise.resolve(view.tab).then(t === 'account' ? account : board).catch(() => {}); // a UI bug stays in the overlay
+    if (!body) Promise.resolve(view.tab).then(t === 'account' ? account : t === 'welcome' ? welcome : board).catch(() => {}); // a UI bug stays in the overlay
   }
   const bodyOf = (...kids) => el('div', { className: 'tio-body' }, ...kids);
   const same = tab => ov && view.tab === tab;
@@ -134,23 +200,34 @@
       el('div', { className: 'tio-row', style: 'padding:0' }, el('button', { textContent: 'COPY', on: { click: () => { const ok = () => { copied.textContent = ' copied.'; }; try { navigator.clipboard.writeText(txt).then(ok, () => { copied.textContent = ' select it and copy by hand.'; }); } catch (e) { copied.textContent = ' select it and copy by hand.'; } } } }), copied),
       el('p', {}, el('button', { className: 'go', textContent: 'I SAVED IT', on: { click: () => { view.tab = 'account'; render(); } } }))));
   }
+  function welcome() { // first run, after the opening story: one tap to keep progress safe, or play as a guest
+    if (!same('welcome')) return;
+    const err = el('p', { className: 'err', role: 'alert' });
+    render(bodyOf(el('p', { textContent: 'Sign in so your worlds, aura, skins and purchases follow you to any phone or browser, and your name goes on the leaderboards.' }),
+      googleButton(err), err,
+      el('div', { className: 'tio-row', style: 'padding:6px 0 0' }, el('button', { textContent: 'PLAY AS GUEST', on: { click: close } }), el('button', { textContent: 'PICK A NAME INSTEAD', on: { click: () => { view.tab = 'account'; render(); } } })),
+      el('p', { className: 'dim', textContent: 'Guest progress stays on this device only. You can sign in any time from ACCOUNT on the title screen.' })));
+  }
   function account() {
     if (!same('account')) return;
     if (view.confirm) return confirmDelete();
-    const kids = [];
+    const kids = [], gerr = el('p', { className: 'err', role: 'alert' });
+    if (view.gate) kids.push(el('p', { textContent: 'Connect an account to see the leaderboards and get on them.' }));
+    if (st.google) kids.push(el('p', {}, '✓ Signed in with Google. Your progress is saved to your account.'));
+    else kids.push(el('h3', { textContent: 'Save your progress' }), el('p', { className: 'dim', textContent: 'Sign in with Google: your worlds, aura, skins and purchases follow you to any device.' }), googleButton(gerr), gerr);
     if (st.name) {
-      kids.push(el('p', {}, 'Signed in as ', el('strong', { textContent: st.name }), '. Your clears and deaths go on the boards.'),
+      kids.push(el('p', {}, 'Playing as ', el('strong', { textContent: st.name }), '. Your clears and deaths go on the boards.'), el('div', { className: 'tio-row', style: 'padding:0' }, el('button', { className: 'go', textContent: 'OPEN LEADERBOARD', on: { click: () => open('total') } })),
         el('h3', { textContent: 'Lost your code?' }), el('p', { className: 'dim', textContent: 'Make a new recovery code. The old one stops working.' }),
         ...form([], 'NEW RECOVERY CODE', '', async () => { const r = await call('/player', { action: 'recode', token: st.token }); if (!r.ok) return why(r); showCode(r.code, 'NEW CODE'); }));
     } else {
-      kids.push(el('p', { textContent: 'Pick a name to show up on the leaderboards and the Hall of Shame. No email, no password. Totally optional: the game plays the same without it.' }),
+      kids.push(el('h3', { textContent: st.google ? 'Pick your name' : 'Or just pick a name' }), el('p', { className: 'dim', textContent: 'Your name on the leaderboards and the Hall of Shame. No email, no password.' }),
         ...form([['name (3-16: a-z 0-9 _)', 16]], 'CLAIM NAME', 'go', async ([name]) => {
           if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) return '3-16 letters, numbers or _';
           if (!(await ensure())) return "you're offline. try again with internet.";
           let r = await call('/player', { action: 'claim', token: st.token, name });
           if (r.status === 401) { st.token = null; save(); if (await ensure()) r = await call('/player', { action: 'claim', token: st.token, name }); }
           if (!r.ok) return why(r);
-          st.name = r.name; save(); flush(); showCode(r.code, "YOU'RE " + r.name.toUpperCase());
+          st.name = r.name; save(); flush(); saveSoon(); if (st.google) { view.gate = false; return render(); } showCode(r.code, "YOU'RE " + r.name.toUpperCase());
         }),
         el('h3', { textContent: 'Played before?' }), el('p', { className: 'dim', textContent: 'Log back in with your name and recovery code. This device takes over the account (the old one is signed out).' }),
         ...form([['name', 16], ['recovery code', 20]], 'LOG IN', '', async ([name, code]) => {
@@ -192,6 +269,10 @@
     death: safe(() => { st.deaths++; save(); soon(DEATH_WAIT); }),
     flush: safe(flush),
     token: () => st.token, // for webmoney.js: links a web purchase to this account
+    get google() { return !!st.google; },
+    shouldWelcome: () => !st.asked && !st.google && !st.name, // the first-run sign-in card, once
+    saveSoon: safe(saveSoon), // the game calls this when its save changes: uploaded 20 s later for a signed-in player
   };
   safe(() => root.addEventListener('online', () => flush()))();
+  safe(() => root.addEventListener('visibilitychange', () => { const d = root.document; if (!d) return; if (d.visibilityState === 'hidden' && saveT) { clearTimeout(saveT); upload(); } else if (d.visibilityState === 'visible') backFromBrowser(); }))();
 })(typeof window !== 'undefined' ? window : globalThis);

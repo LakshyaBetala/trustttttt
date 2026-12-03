@@ -74,5 +74,18 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.playtrustissues.com"
+        }
+      ],
+      "destination": "https://playtrustissues.com/:path*",
+      "permanent": true
+    }
   ]
 }
