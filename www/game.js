@@ -2590,7 +2590,8 @@
     if (L.ext && (!endless || L.chaosExt) && window.__tiParts !== false) A = L.ext(A); // the long version: this level's own screen, then its trap run, on one map
     if (mercy) { A = Object.assign({}, A, { hazards: [], tick: null, onJump: null, onTroll: L.onTroll, say: ['…this one is free. no trap. i swear.', 'nothing here. walk. yes it is suspicious.', 'free level. why are you not moving.'][deaths % 3] }); }
     grid = (A.map || L.map).map(r => r.split(''));
-    const ti2 = li < 0 ? 0 : worldOf(li); if (ti2 !== themeIdx) { themeIdx = ti2; bgLayer = renderBg(); spikeSprite = renderSpike(); for (const e of embers) e.c = theme().ember; }
+    // the backdrop: a world's own; CHAOS ∞ rotates the five room by room, the Daily takes one by the day
+    const ti2 = endless ? endless.depth % 5 : li >= 0 ? worldOf(li) : customFrom === 'daily' && window.DAILY ? window.DAILY.dayNumber() % 5 : 0; if (ti2 !== themeIdx) { themeIdx = ti2; bgLayer = renderBg(); spikeSprite = renderSpike(); for (const e of embers) e.c = theme().ember; }
     ROWS = grid.length; COLS = grid[0].length; LW = COLS * T; LH = ROWS * T; camX = camY = camPX = camPY = 0; camSnap = true; punch = null; tk = Math.min(k, Math.sqrt(14e6 / (LW * LH)));
     portals = [];
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
@@ -3433,17 +3434,16 @@
       // is a bag of 24 roasts. Nothing if he is still mid-line from before.
       const DW = 0.45, one = (g, k, id) => lastGrp !== g && (id ? firstTime(id, k, DW, true) : comment(k, DW, true)) && !!(lastGrp = g);
       if (soClose) sample('s_ooh', 0.3, 1, 0.2);
-      if ((trapLine && !(lang === 'in' && Math.random() < 0.5)) || ft || skin === 'menace' || talking()) { /* he has just named the trap that got you, or he is scared (his own lines stand), or still talking */ }
+      if ((trapLine && lang !== 'in') || ft || skin === 'menace' || talking()) { /* he has just named the trap that got you, or he is scared (his own lines stand), or still talking */ }
       else if (soClose && one('close', 'close', 'close')) { /* said, once a session */ }
       else if (LINES['n' + wn] && one('n', 'n' + wn, 'n' + wn)) { if (wn === 15) G.later(1.2, () => { flipT = 4; sfx.flip(); }); } // said: each count line once per session (at fifteen he really does flip the screen)
       else if (clock - trollAt < 6 && one('troll', pick('troll', 'troll2'), 'troll' + li)) { /* said */ }
       else if (crash && one('crash', 'crash', 'crash' + (li >= 0 ? worldOf(li) : ''))) { /* said: once per world */ }
       else if (one('canon', 'canon', 'canon')) { /* said */ }
+      else if (lang === 'in') { const k = Math.random() < 0.7 && PACKS.in['ri_' + dk + '1'] ? pick(...['ri_' + dk + '1', 'ri_' + dk + '2', 'ri_' + dk + '3', 'c_' + dk, 'c_' + dk + '2'].filter(k => LINES[k] || PACKS.in[k] || PACKS.hi[k])) : pick('ri_m1', 'ri_m2', 'ri_m3', 'ri_m4', 'ri_m5', 'ri_m6', 'ri_m7', 'ri_m8'); comment(k, DW, true); lastGrp = 'r'; } // India: every death is roasted, for what killed you (7 in 10) or with a meme
       else if (same && one('same', pick('same', 'same2', 'same3'))) { /* said */ }
       else if (door && one('far', pick('far', 'far2'))) { /* said */ }
       else if (wn > 1 && clock - attemptStart < 1.5 && one('fast', pick('fast', 'fast2'))) { /* said */ }
-      else if (lang === 'in' && Math.random() < 0.75 && PACKS.in['ri_' + dk + '1']) { comment(pick(...['ri_' + dk + '1', 'ri_' + dk + '2', 'ri_' + dk + '3', 'c_' + dk, 'c_' + dk + '2'].filter(k => LINES[k] || PACKS.in[k] || PACKS.hi[k])), DW, true); lastGrp = 'c'; }
-      else if (lang === 'in') { comment(pick('ri_m1', 'ri_m2', 'ri_m3', 'ri_m4', 'ri_m5', 'ri_m6', 'ri_m7', 'ri_m8', ...Array.from({ length: 40 }, (_, n) => 'r' + (n + 1))), DW, true); lastGrp = 'r'; }
       else if ((cc === 1 || cc === 3 || cc % 5 === 0) && LINES['c_' + dk] && one('c', pick(...['c_' + dk, 'c_' + dk + '2'].filter(k => LINES[k])))) { /* said: what killed you, on the 1st and 3rd death by it and every 5th after */ }
       else { comment(pick(...Array.from({ length: 40 }, (_, n) => 'r' + (n + 1))), DW, true); lastGrp = 'r'; }
     }
@@ -3534,12 +3534,12 @@
   // first screen, the towers and the boss always show whole, so every trap there stays in view. It looks ahead the way you run,
   // eases out a little at speed, and is sprung (critically damped), not lerped. Vertically it holds the floor you jumped from
   // (no bobbing on every jump) and only follows when you leave the middle of the screen or fall below that floor.
-  const CLOSE_Z = 1.25, PHONE_Z = 1.12; // v2.59: phones ~8% further out (user)
+  const CLOSE_Z = 1.25, PHONE_Z = 1.04; // v2.59: phones ~8% further out (user); v2.61: another ~7% (user)
   const sprung = (x, v, to, w, dt) => { v += (-w * w * (x - to) - 2 * w * v) * dt; return [x + v * dt, v]; };
   function camFollow(dt) {
     const lv = L || {}, hx = p.x + p.w / 2, ow = A && A.ownW && A.ownW < LW ? A.ownW : 0, sealed = !!(ow && lv.long && !lv.long.walk), first = !!(ow && hx < ow);
     const x0 = sealed && !first ? ow : 0, x1 = sealed && first ? ow : LW; // behind a door the sealed first screen is out of view, and before it the second part is
-    let zw = state === 'title' || lv.tower || (li >= 0 && lv.outro === 'end') || first || camMode !== 'close' || x1 - x0 <= W + 2 * T ? 1 : phoneUI() ? CLOSE_Z * 0.92 : CLOSE_Z;
+    let zw = state === 'title' || lv.tower || (li >= 0 && lv.outro === 'end') || first || camMode !== 'close' || x1 - x0 <= W + 2 * T ? 1 : phoneUI() ? CLOSE_Z * 0.86 : CLOSE_Z;
     if (zw < PHONE_Z && camMode === 'close' && state === 'play' && phoneUI() && !lv.tower && !hazards.some(h => h.type === 'boss')) zw = PHONE_Z; // a phone shows the stage at half size: zoom in so the hero and the props read; the camera follows and looks ahead
     if (zw > 1 && state === 'play') zw = Math.max(1, zw - 0.15 * clamp((Math.abs(p.vx) - 380) / 400, 0, 1) - 0.1 * clamp((Math.abs(p.vy) - 1100) / 800, 0, 1)); // fast: see further
     const span = VX1() - VX0(); // wider than 16:9 (most phones): zoom in until the level fills the whole screen, so no sky beside it ever shows: the screen is the edge
@@ -5818,49 +5818,49 @@
       rr(ctx, w.x - w.w / 2 + (0 - (w.x - w.w / 2)) * u, w.y - w.h / 2 + (0 - (w.y - w.h / 2)) * u, w.w + (W - w.w) * u, w.h + (H - w.h) * u, 16 * (1 - u)); ctx.stroke(); ctx.restore();
     }
     { // logo: drops in with a little overshoot
-      const ly = phoneUI() ? 212 : 250, u = clamp((tin - 0.12) / 0.55, 0, 1), back = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2), y = tin < 1 ? -160 + (ly + 160) * back : ly;
-      ctx.save(); ctx.globalAlpha = Math.min(1, u * 3); drawLogo(W / 2, y, phoneUI() ? 0.74 : 1); ctx.restore();
+      const ly = phoneUI() ? 222 : 250, u = clamp((tin - 0.12) / 0.55, 0, 1), back = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2), y = tin < 1 ? -160 + (ly + 160) * back : ly;
+      ctx.save(); ctx.globalAlpha = Math.min(1, u * 3); drawLogo(W / 2, y, phoneUI() ? 0.82 : 1); ctx.restore();
     }
     const uiA = clamp((tin - 0.45) / 0.45, 0, 1);
     ctx.save(); ctx.globalAlpha = uiA;
     const pulse = 1 + Math.sin(clock * 3) * 0.025; // the dare
     const PH = phoneUI(); // phone layout for the rest of the title
-    ctx.save(); ctx.translate(W / 2, PH ? 344 : 422); ctx.scale(pulse, pulse); ctx.font = `400 40px ${DISPLAY}`; const dare = DARES[(deaths + new Date().getDate()) % DARES.length]; ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillText(dare[0], 2, 3); ctx.fillStyle = '#f2c400'; ctx.fillText(dare[0], 0, 0); ctx.restore(); // a different dare each day, and after each death
+    ctx.save(); ctx.translate(W / 2, PH ? 368 : 422); ctx.scale(pulse, pulse); ctx.font = `400 40px ${DISPLAY}`; const dare = DARES[(deaths + new Date().getDate()) % DARES.length]; ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillText(dare[0], 2, 3); ctx.fillStyle = '#f2c400'; ctx.fillText(dare[0], 0, 0); ctx.restore(); // a different dare each day, and after each death
     ctx.font = `italic 600 20px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.72)';
     if (!PH) ctx.fillText(dare[1], W / 2, 460);
     ctx.restore();
     { // the hero: picked up from the opening, lands on their spot with a squash
-      const u = sm(clamp(tin / 0.8, 0, 1)), from = titleIn && introHero ? introHero : null, tx = W / 2 + (PH ? 400 : 330), ty = (PH ? 300 : 492) + Math.sin(clock * 3) * 3;
+      const u = sm(clamp(tin / 0.8, 0, 1)), from = titleIn && introHero ? introHero : null, tx = W / 2 + (PH ? 420 : 330), ty = (PH ? 318 : 492) + Math.sin(clock * 3) * 3;
       const hx = from && tin < 1 ? from.x + (tx - from.x) * u : tx, hy = from && tin < 1 ? from.y + (ty - from.y) * u - Math.sin(u * Math.PI) * 120 : ty, sc = from && tin < 1 ? from.s + (1.7 - from.s) * u : 1.7;
       const land = tin > 0.8 && tin < 1 ? Math.sin((tin - 0.8) / 0.2 * Math.PI) * 0.12 : 0;
-      ctx.fillStyle = `rgba(0,0,0,${0.3 * u || 0.3})`; ctx.beginPath(); ctx.ellipse(tx, PH ? 320 : 512, 26, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(0,0,0,${0.3 * u || 0.3})`; ctx.beginPath(); ctx.ellipse(tx, PH ? 338 : 512, 26, 5, 0, 0, Math.PI * 2); ctx.fill();
       ctx.save(); ctx.translate(hx, hy); ctx.scale(1 + land, 1 - land); drawPlayer(0, 0, sc, 0, SKINS[skin], 'idle'); ctx.restore();
-      if (tin > 0.78 && tin < 0.84 && !drawTitle.landed) { drawTitle.landed = 1; burst(tx, PH ? 320 : 512, 14, ['#f4f1ea', '#f2c400']); shake = Math.max(shake, 0.25); sfx.land && sfx.land(); }
+      if (tin > 0.78 && tin < 0.84 && !drawTitle.landed) { drawTitle.landed = 1; burst(tx, PH ? 338 : 512, 14, ['#f4f1ea', '#f2c400']); shake = Math.max(shake, 0.25); sfx.land && sfx.land(); }
       if (tin < 0.5) drawTitle.landed = 0;
     }
     ctx.save(); ctx.globalAlpha = uiA;
-    const py = PH ? 392 : 530, phh = PH ? 64 : 56;
-    button(PH ? W / 2 - 400 : W / 2 - 250, py, PH ? 400 : 290, phh, `PLAY  ·  WORLD ${selWorld + 1}`, () => anyPress(), true);
+    const py = PH ? 420 : 530, phh = PH ? 58 : 56;
+    button(PH ? W / 2 - 360 : W / 2 - 250, py, PH ? 360 : 290, phh, `PLAY  ·  WORLD ${selWorld + 1}`, () => anyPress(), true);
     const dayN = window.DAILY ? window.DAILY.dayNumber() : 0, dailyBest = store.get('daily' + dayN, null);
-    button(PH ? W / 2 + 250 : W / 2 + 260, py, PH ? 150 : 130, phh, unlocked > 1 ? 'CHAOS ∞' : '∞ 🔒', () => { if (unlocked > 1) { unlockAudio(); startEndless(); } else toast('Clear World 1 to unlock CHAOS ∞.'); }, false);
-    button(PH ? W / 2 + 10 : W / 2 + 50, py, PH ? 230 : 200, phh, (dailyBest === null ? `DAILY #${dayN}` : `DAILY ✓ ${dailyBest}☠`) + (dailyStreak() > 1 ? ` 🔥${dailyStreak()}` : ''), () => { if (window.DAILY) { unlockAudio(); claimDaily(); loadCustom(window.DAILY.today(), 'daily'); } }, false);
-    const cw = PH ? 176 : 150, gap = 10, x0 = W / 2 - (WORLDS.length * cw + (WORLDS.length - 1) * gap) / 2;
+    button(PH ? W / 2 + 225 : W / 2 + 260, py, PH ? 135 : 130, phh, unlocked > 1 ? 'CHAOS ∞' : '∞ 🔒', () => { if (unlocked > 1) { unlockAudio(); startEndless(); } else toast('Clear World 1 to unlock CHAOS ∞.'); }, false);
+    button(PH ? W / 2 + 9 : W / 2 + 50, py, PH ? 207 : 200, phh, (dailyBest === null ? `DAILY #${dayN}` : `DAILY ✓ ${dailyBest}☠`) + (dailyStreak() > 1 ? ` 🔥${dailyStreak()}` : ''), () => { if (window.DAILY) { unlockAudio(); claimDaily(); loadCustom(window.DAILY.today(), 'daily'); } }, false);
+    const cw = PH ? 158 : 150, gap = 10, x0 = W / 2 - (WORLDS.length * cw + (WORLDS.length - 1) * gap) / 2;
     WORLDS.forEach((w, i) => {
       const open = i < unlocked, x = x0 + i * (cw + gap);
-      button(x, PH ? 476 : 596, cw, PH ? 48 : 40, open ? `${i + 1} · ${w.name}` : `${i + 1} · 🔒`, () => { if (open) { selWorld = i; saveMeta(); } else toast(`Locked. Clear world ${i} first.`); }, open && i === selWorld);
+      button(x, PH ? 498 : 596, cw, PH ? 44 : 40, open ? `${i + 1} · ${w.name}` : `${i + 1} · 🔒`, () => { if (open) { selWorld = i; saveMeta(); } else toast(`Locked. Clear world ${i} first.`); }, open && i === selWorld);
     });
-    { const th = PH ? 48 : 40, row = [['⚙ SETTINGS', PH ? 160 : 156, () => { setupBack = true; state = 'setup'; stateT = 0; unlockAudio(); }], [cheat.pick ? '🔧 ANY LEVEL' : 'PRACTICE', PH ? 150 : 150, () => { state = 'practice'; stateT = 0; unlockAudio(); }]];
-      row.push(['📣 SHARE', PH ? 150 : 130, () => { unlockAudio(); shareText("I'm playing a game where the narrator lies about every floor, door and button. Bet you die before level 3 💀"); }]); // v2.59: tell a friend, from the title
-      if (window.ONLINE) row.push(['🏆 LEADERBOARD', PH ? 204 : 200, () => { unlockAudio(); try { ONLINE.open('total'); } catch (e) { toast('the leaderboard is offline. try again in a bit.'); } }], [ONLINE.name ? `👤 ${String(ONLINE.name).slice(0, 12)}` : '👤 ACCOUNT', PH ? 186 : 180, () => { unlockAudio(); try { ONLINE.open('account'); } catch (e) { toast('accounts are offline. try again in a bit.'); } }]);
+    { const th = PH ? 44 : 40, row = [['⚙ SETTINGS', PH ? 144 : 156, () => { setupBack = true; state = 'setup'; stateT = 0; unlockAudio(); }], [cheat.pick ? '🔧 ANY LEVEL' : 'PRACTICE', PH ? 135 : 150, () => { state = 'practice'; stateT = 0; unlockAudio(); }]];
+      row.push(['📣 SHARE', PH ? 135 : 130, () => { unlockAudio(); shareText("I'm playing a game where the narrator lies about every floor, door and button. Bet you die before level 3 💀"); }]); // v2.59: tell a friend, from the title
+      if (window.ONLINE) row.push(['🏆 LEADERBOARD', PH ? 184 : 200, () => { unlockAudio(); try { ONLINE.open('total'); } catch (e) { toast('the leaderboard is offline. try again in a bit.'); } }], [ONLINE.name ? `👤 ${String(ONLINE.name).slice(0, 12)}` : '👤 ACCOUNT', PH ? 168 : 180, () => { unlockAudio(); try { ONLINE.open('account'); } catch (e) { toast('accounts are offline. try again in a bit.'); } }]);
       let bx = 24; for (const [label, w, fn] of row) { button(bx, PH ? 12 : 18, w, th, label, fn, false); bx += w + 10; } }
-    const by = PH ? 568 : 648, bh = PH ? 52 : 40, bx = PH ? -45 : 0, bk = PH ? 1.08 : 1; // phone: taller plates, a touch wider
-    button(W / 2 - 460 * bk + bx, by, 110 * bk + (PH ? 20 : 0), bh, 'GUIDE', () => { state = 'guide'; stateT = 0; guidePage = 0; unlockAudio(); }, false);
-    button(W / 2 - 340 * bk + bx + (PH ? 20 : 0), by, 180 * bk, bh, 'SHOP', () => { state = 'shop'; stateT = 0; unlockAudio(); }, false);
-    button(W / 2 - 148 * bk + bx + (PH ? 20 : 0), by, 200 * bk + (PH ? 10 : 0), bh, 'CREATE A LEVEL', () => { if (window.__editor) { state = 'editor'; stateT = 0; unlockAudio(); window.__editor.open(ED); } }, false);
-    button(W / 2 + 64 * bk + bx + (PH ? 40 : 0), by, 190 * bk + (PH ? 10 : 0), bh, "FRIEND'S CODE", () => { if (window.__editor) window.__editor.askCode(ED); }, false);
-    button(W / 2 + 266 * bk + bx + (PH ? 60 : 0), by, 194 * bk + (PH ? 10 : 0), bh, `🏆 TROPHIES ${achSet().size}/${ACH.length}`, () => { state = 'trophies'; stateT = 0; unlockAudio(); }, false);
-    ctx.font = `600 ${PH ? 24 : 17}px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.6)'; ctx.textAlign = 'center';
-    if (PH) ctx.translate(0, -26); textSk(`AURA ${aura}  ·  streak ${streak}/7  ·  best W${worldOf(Math.max(0, best - 1)) + 1}-${subOf(Math.max(0, best - 1)) + 1}  ·  ☠ ${deaths}`, W / 2, 705);
+    const by = PH ? 584 : 648, bh = PH ? 47 : 40, bx = PH ? -40 : 0, bk = PH ? 0.97 : 1, pe = PH ? 0.9 : 0; // phone: taller plates (v2.61: ~10% smaller, lower)
+    button(W / 2 - 460 * bk + bx, by, 110 * bk + 20 * pe, bh, 'GUIDE', () => { state = 'guide'; stateT = 0; guidePage = 0; unlockAudio(); }, false);
+    button(W / 2 - 340 * bk + bx + 20 * pe, by, 180 * bk, bh, 'SHOP', () => { state = 'shop'; stateT = 0; unlockAudio(); }, false);
+    button(W / 2 - 148 * bk + bx + 20 * pe, by, 200 * bk + 10 * pe, bh, 'CREATE A LEVEL', () => { if (window.__editor) { state = 'editor'; stateT = 0; unlockAudio(); window.__editor.open(ED); } }, false);
+    button(W / 2 + 64 * bk + bx + 40 * pe, by, 190 * bk + 10 * pe, bh, "FRIEND'S CODE", () => { if (window.__editor) window.__editor.askCode(ED); }, false);
+    button(W / 2 + 266 * bk + bx + 60 * pe, by, 194 * bk + 10 * pe, bh, `🏆 TROPHIES ${achSet().size}/${ACH.length}`, () => { state = 'trophies'; stateT = 0; unlockAudio(); }, false);
+    ctx.font = `600 ${PH ? 22 : 17}px ${FONT}`; ctx.fillStyle = 'rgba(244,236,255,0.6)'; ctx.textAlign = 'center';
+    if (PH) ctx.translate(0, -14); textSk(`AURA ${aura}  ·  streak ${streak}/7  ·  best W${worldOf(Math.max(0, best - 1)) + 1}-${subOf(Math.max(0, best - 1)) + 1}  ·  ☠ ${deaths}`, W / 2, 705);
     if (!touchMode) { ctx.textAlign = 'right'; ctx.font = `600 14px ${FONT}`; ctx.fillText('← → move · SPACE jump (hold = higher) · striped walls = wall jump', W - 30, 20); }
     ctx.restore();
   }

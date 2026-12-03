@@ -75,11 +75,27 @@ async function googleUser(credential, aud = GOOGLE_ID) {
 // ---------- email sign-in ----------
 // The code goes out through Resend (resend.com). Env: RESEND_API_KEY; MAIL_FROM optional (a sender on a domain verified in Resend).
 const mailOn = () => !!(process.env.RESEND_API_KEY || '').trim();
+// the email: tables + inline styles (what Gmail, Outlook and Apple Mail all render), the game's night palette, the code big enough to read at a glance
+const mailHtml = code => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Your Trust Issues code</title></head>
+<body style="margin:0;padding:0;background:#0e0a1c">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${code} is your code. It works for 10 minutes. Unlike him, it is real.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0e0a1c"><tr><td align="center" style="padding:32px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#1c1530;border:3px solid #15161c;border-radius:18px">
+<tr><td align="center" style="padding:30px 28px 6px"><img src="https://playtrustissues.com/img/mark.png" width="84" height="84" alt="" style="display:block;border:0;border-radius:50%"></td></tr>
+<tr><td align="center" style="padding:10px 28px 0;font:700 13px/1.2 Arial,Helvetica,sans-serif;letter-spacing:3px;color:#f2c400;text-transform:uppercase">Trust Issues</td></tr>
+<tr><td align="center" style="padding:8px 28px 0;font:800 28px/1.15 Impact,'Arial Narrow Bold',Arial,sans-serif;letter-spacing:1px;color:#f4f1ea;text-transform:uppercase">Your sign-in code</td></tr>
+<tr><td align="center" style="padding:22px 28px 6px"><div style="display:inline-block;padding:16px 22px;background:#120d22;border:2px dashed #f2c400;border-radius:12px;font:800 40px/1 'Courier New',Courier,monospace;letter-spacing:12px;color:#f2c400">${code}</div></td></tr>
+<tr><td align="center" style="padding:14px 32px 0;font:16px/1.5 Arial,Helvetica,sans-serif;color:#bdb5cf">Type it in the game. It works for <b style="color:#f4f1ea">10 minutes</b>, once.</td></tr>
+<tr><td align="center" style="padding:20px 32px 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding:12px 16px;background:#2e2547;border-radius:12px;font:italic 15px/1.45 Arial,Helvetica,sans-serif;color:#f4f1ea">&ldquo;This is the one thing in the game you can actually trust. Enjoy it. It won't last.&rdquo;<br><span style="font:700 12px Arial,Helvetica,sans-serif;font-style:normal;color:#f2c400;letter-spacing:1px">&mdash; THE NARRATOR</span></td></tr></table></td></tr>
+<tr><td align="center" style="padding:22px 32px 30px;font:13px/1.5 Arial,Helvetica,sans-serif;color:#8d85a3">Didn't ask for this? Ignore it. Nobody gets in without the code.</td></tr>
+</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px"><tr><td align="center" style="padding:16px 14px;font:12px/1.5 Arial,Helvetica,sans-serif;color:#6f6889"><a href="https://playtrustissues.com" style="color:#bdb5cf;text-decoration:underline">playtrustissues.com</a> &middot; a free troll platformer &middot; <a href="https://playtrustissues.com/privacy/" style="color:#6f6889">privacy</a></td></tr></table>
+</td></tr></table></body></html>`;
 async function sendMail(to, code) {
   if (!mailOn()) throw fail(503, 'email sign-in is not set up yet');
   const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY.trim(), 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: process.env.MAIL_FROM || 'Trust Issues <login@playtrustissues.com>', to: [to], subject: code + ' is your Trust Issues code',
-      text: 'Your sign-in code: ' + code + '\n\nIt works for 10 minutes. This is the one thing in the game you can trust.\nIf you did not ask for it, ignore this email.\n\nTrust Issues · https://playtrustissues.com' }) });
+    body: JSON.stringify({ from: process.env.MAIL_FROM || 'Trust Issues <login@playtrustissues.com>', to: [to], subject: code + ' is your Trust Issues code', html: mailHtml(code),
+      text: 'Your Trust Issues sign-in code: ' + code + '\n\nType it in the game. It works for 10 minutes, once.\n"This is the one thing in the game you can actually trust. Enjoy it. It won\'t last." (the narrator)\n\nDidn\'t ask for this? Ignore it. Nobody gets in without the code.\n\nhttps://playtrustissues.com' }) });
   if (!r.ok) { console.error('mail ' + r.status); throw fail(502, 'could not send the email. try again.'); }
 }
 
@@ -100,5 +116,5 @@ const route = fn => async (req, res) => {
   try { await fn(req, res); } catch (e) { send(res, e.status || 500, { ok: false, error: e.status ? e.message : 'server error' }); if (!e.status) console.error(e.message); }
 };
 
-module.exports = { GOOGLE_ID, nameProblem, fold, hash, newToken, newOtp, cleanEmail, emailHash, mailOn, sendMail, sameHash, worldProblem, dailyProblem, versionOk, deathsAccepted, dayStr,
+module.exports = { GOOGLE_ID, mailHtml, nameProblem, fold, hash, newToken, newOtp, cleanEmail, emailHash, mailOn, sendMail, sameHash, worldProblem, dailyProblem, versionOk, deathsAccepted, dayStr,
   FLOOR_MS, DAILY_FLOOR_MS, DEATHS_PER_MIN, ORIGINS, send, fail, ip, route, googleUser };

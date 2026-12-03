@@ -3,7 +3,7 @@
 // and nothing in here throws into the game loop. Server side: web/api (player.js, score.js, board.js); see web/ONLINE.md.
 (function (root) {
   'use strict';
-  const VERSION = '2.60'; // the game version sent with scores; test/online.test.js fails when it drifts from android versionName
+  const VERSION = '2.61'; // the game version sent with scores; test/online.test.js fails when it drifts from android versionName
   const KEY = 'trustissues_online'; // not 'ti_': the SAVE_VER wipe in index.html clears ti_* keys and must not sign anyone out
   const MAX_QUEUE = 40, DEATH_BATCH = 120, DEATH_WAIT = 30e3, RETRY = 60e3;
   const loc = root.location || {}, cap = root.Capacitor;
@@ -144,15 +144,18 @@
       const r = await call('/player', { action: 'claim', token: st.token, name }); if (!r.ok) return why(r);
       st.name = r.name; save(); flush(); saveSoon(); view.gate = false; render();
     });
-    let t = null, n = 0;
-    const say = (cls, txt) => { note.className = cls; note.textContent = txt; };
+    let t = null, n = 0; const seen = new Map(); // name (lower case) -> the server's answer: typing back to a name you tried answers at once
+    const say = (cls, txt, ok) => { note.className = cls; note.textContent = txt; btn.disabled = !ok; };
+    const show = (v, r) => say(r.free ? 'ok' : 'err', r.free ? '✓ ' + v + ' is yours if you want it' : '✗ ' + r.why, r.free);
     inp.addEventListener('input', () => {
-      clearTimeout(t); const v = inp.value.trim(), my = ++n;
-      if (!/^[A-Za-z0-9_]{3,16}$/.test(v)) return say(v ? 'err' : 'dim', v ? '3-16 letters, numbers or _' : '');
-      say('dim', 'checking…');
-      t = setTimeout(async () => { const r = await call('/player', { action: 'check', name: v }); if (my !== n) return; if (!r.ok) return say('dim', ''); say(r.free ? 'ok' : 'err', r.free ? '✓ ' + v + ' is yours if you want it' : '✗ ' + r.why); }, 350);
-    });
-    return [el('h3', { textContent: 'Pick your username' }), note, inp, btn, err];
+      clearTimeout(t); const v = inp.value.trim(), key = v.toLowerCase(), my = ++n;
+      if (!v) return say('dim', '3-16 letters, numbers or _.', false);
+      if (/[^A-Za-z0-9_]/.test(v)) return say('err', 'only letters, numbers and _', false);
+      if (v.length < 3) return say('dim', (3 - v.length) + ' more…', false);
+      if (seen.has(key)) return show(v, seen.get(key));
+      say('dim', 'checking ' + v + '…', true); // still claimable while it checks: the server has the final word
+      t = setTimeout(async () => { const r = await call('/player', { action: 'check', name: v }); if (r.ok) seen.set(key, r); if (my !== n) return; if (!r.ok) return say('dim', '', true); show(v, r); }, 220);
+    });    return [el('h3', { textContent: 'Pick your username' }), note, inp, btn, err];
   }
 
   // ---------- overlay ----------
