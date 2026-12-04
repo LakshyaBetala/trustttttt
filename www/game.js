@@ -871,15 +871,42 @@
     if (um && st && walking) { const f = Math.floor((clock - sc.t0) / 1.67 * 14) % 14; ctx.drawImage(st, f * fw, 0, fw, st.naturalHeight, hx0 - UNC_H * fw / st.naturalHeight / 2, 410 + p.h / 2 - UNC_H, UNC_H * fw / st.naturalHeight, UNC_H); }
     else if (um) drawUnc(um, hx0, hy0 + p.h / 2); else drawPlayer(hx0, hy0, 2.3, 0, SKINS[skin], walking ? 'walk' : 'idle');
   }
-  function drawGameFeed(sc, a) { // after the capture the stream shows gameplay: the hero, inside the game
+  function drawGameFeed(sc, a) { // after the capture the stream shows gameplay: World 1's rooftops, unc drops in as a stick figure, and the stage acts out what the narrator says
     ctx.save(); ctx.globalAlpha = a;
-    const bg = ctx.createLinearGradient(0, 64, 0, 656); bg.addColorStop(0, '#141a2c'); bg.addColorStop(1, '#0a0b12'); ctx.fillStyle = bg; ctx.fillRect(VX0(), VY0(), MAIN_W - VX0(), VY1() - VY0());
-    for (let x = Math.floor(VX0() / 40) * 40; x < MAIN_W; x += 40) for (let y = 440; y < Math.max(680, VY1()); y += 40) { ctx.fillStyle = (x / 40 + y / 40) % 2 ? '#3a3f4a' : '#343944'; ctx.fillRect(x, y, 40, 40); ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.strokeRect(x + 0.5, y + 0.5, 39, 39); }
-    ctx.fillStyle = '#5a606b'; ctx.fillRect(VX0(), 440, MAIN_W - VX0(), 3);
+    const X0 = VX0(), Y0 = VY0(), Y1 = Math.max(H, VY1()), FY = 440, i = sc.i, lt = sc.t || 0, AW = MAIN_W - X0;
+    if (bgLayer) { const k2 = Math.max(AW / W, (Y1 - Y0) / H); ctx.drawImage(bgLayer, X0 + (AW - W * k2) / 2, Y0 + (Y1 - Y0 - H * k2) / 2, W * k2, H * k2); if (bgNear) ctx.drawImage(bgNear, 0, 0, bgNear.width / 2, bgNear.height, X0, FY - bgNear.height / kb * 0.62, AW, bgNear.height / kb); }
+    else { const bg = ctx.createLinearGradient(0, 64, 0, 656); bg.addColorStop(0, '#141a2c'); bg.addColorStop(1, '#0a0b12'); ctx.fillStyle = bg; ctx.fillRect(X0, Y0, AW, Y1 - Y0); }
+    const gp = groundPaint(ctx); ctx.fillStyle = gp || '#343944'; ctx.fillRect(X0, FY, AW, Y1 - FY); // the game's own roof tiles
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(X0, FY, AW, 6); ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(X0, FY, AW, 2);
     if (spikeSprite) for (let q = 0; q < 2; q++) ctx.drawImage(spikeSprite, 520 + q * 40, 400, 40, 40);
-    const px = 760, py = 420; ctx.fillStyle = '#ffd76a'; rr(ctx, px - 15, py - 52, 30, 52, 4); ctx.fill(); ctx.font = `800 9px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd76a'; ctx.fillText('EXIT?', px, py - 60);
-    const re = clamp((clock - sc.cap - 1.6) / 0.35, 0, 1), sc2 = 1.6 * EASE_OUT(re);
-    introHero = { x: 300, y: 418, s: Math.max(0.05, sc2) }; if (sc2 > 0.05) drawPlayer(300, 418, sc2, 0, SKINS[skin], 'idle');
+    // the exit: a lit door, its sign not sure of itself
+    const px = 780; ctx.fillStyle = 'rgba(255,215,106,0.16)'; ctx.beginPath(); ctx.ellipse(px, FY - 30, 70, 50, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2a2233'; rr(ctx, px - 22, FY - 66, 44, 66, 5); ctx.fill(); ctx.fillStyle = '#ffd76a'; rr(ctx, px - 16, FY - 60, 32, 60, 4); ctx.fill(); ctx.fillStyle = '#c79f00'; ctx.beginPath(); ctx.arc(px + 9, FY - 30, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = `800 11px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = Math.sin(clock * 5) > -0.6 ? '#ffd76a' : 'rgba(255,215,106,0.3)'; ctx.fillText('EXIT?', px, FY - 78);
+    // "this game is fair. no cap.": a spike answers him
+    if (i >= 16) { const u = i === 16 ? EASE_OUT(clamp((lt - 0.5) / 0.16, 0, 1)) : 1; if (i === 16 && u > 0 && !sc.spk) { sc.spk = 1; sfx.shink(); } if (spikeSprite && u > 0) { ctx.save(); ctx.beginPath(); ctx.rect(360, FY - 44, 44, 44); ctx.clip(); ctx.drawImage(spikeSprite, 362, FY - 40 * u, 40, 40); ctx.restore(); } }
+    // unc falls out of the sky into the level: a man went into the beam, a stick figure lands
+    const dt0 = clock - sc.cap - 1.5, fu = clamp(dt0 / 0.5, 0, 1), hy = dt0 < 0 ? -200 : -70 + (418 + 70) * fu * fu;
+    if (fu >= 1 && !sc.landed) { sc.landed = 1; burst(300, FY, 16, ['#f4f1ea', '#9aa0aa', '#f2c400']); sfx.land(); if (!REDUCE) shake = Math.max(shake, 0.3); }
+    const sq = fu >= 1 ? Math.max(0, 0.18 - (dt0 - 0.5)) / 0.18 * 0.22 : 0, look = i === 12 && lt > 0.6 && lt < 3.4 ? (Math.floor(lt * 2.2) % 2 ? -1 : 1) : 1;
+    introHero = { x: 300, y: hy, s: 1.6 };
+    if (dt0 > 0) { ctx.save(); ctx.translate(300, hy); ctx.scale(look * (1 + sq), 1 - sq); if (i === 12 && !REDUCE) ctx.rotate(Math.sin(clock * 30) * 0.03); drawPlayer(0, 0, 1.6, 0, SKINS[skin], 'idle'); ctx.restore(); }
+    if (i === 12 && lt > 0.4) { ctx.font = `400 ${44 + Math.sin(clock * 8) * 3}px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd76a'; ctx.fillText('?!', 336, 316); }
+    // "last time someone said trust me i bought crypto. at the top."
+    if (i === 14) { const u = EASE_OUT(clamp((lt - 0.8) / 0.35, 0, 1)), x0 = 380, y0 = 268, w = 170, h = 92; ctx.save(); ctx.globalAlpha = a * u; ctx.translate(0, (1 - u) * 16);
+      rr(ctx, x0, y0, w, h, 10); ctx.fillStyle = 'rgba(10,10,16,0.82)'; ctx.fill(); ctx.strokeStyle = '#e0312f'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = '#ff6a6a'; ctx.fillText('UNC COIN  −94%', x0 + 10, y0 + 16);
+      const pts = [0.2, 0.05, 0.12, 0.45, 0.4, 0.7, 0.66, 0.95], prog = clamp((lt - 0.9) / 1.2, 0, 1) * (pts.length - 1); ctx.strokeStyle = '#e0312f'; ctx.lineWidth = 3; ctx.beginPath();
+      for (let q = 0; q <= prog; q++) { const xx = x0 + 12 + q * (w - 24) / (pts.length - 1), yy = y0 + 28 + pts[q] * (h - 40); q ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); ctx.restore(); }
+    // "five worlds" and "clear all 5": the five worlds fly in, the first one lit
+    if (i === 13 || i === 22) for (let n = 0; n < 5; n++) {
+      const u = EASE_OUT(clamp((lt - 0.3 - n * 0.12) / 0.45, 0, 1)); if (u <= 0) continue; const cw = 140, ch = 74, x = 64 + n * (cw + 12), y = 252 + (1 - u) * 40, im = painted('sky_w' + (n + 1));
+      ctx.save(); ctx.globalAlpha = a * u; rr(ctx, x, y, cw, ch, 9); ctx.save(); ctx.clip();
+      if (im && im.complete && im.naturalWidth) { const k3 = Math.max(cw / im.naturalWidth, ch / im.naturalHeight); ctx.drawImage(im, x + (cw - im.naturalWidth * k3) / 2, y + (ch - im.naturalHeight * k3) / 2, im.naturalWidth * k3, im.naturalHeight * k3); } else { ctx.fillStyle = '#2e2547'; ctx.fillRect(x, y, cw, ch); }
+      ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(x, y + ch - 24, cw, 24); ctx.restore();
+      rr(ctx, x, y, cw, ch, 9); ctx.lineWidth = 3; ctx.strokeStyle = n === 0 ? '#f2c400' : '#15161c'; ctx.stroke();
+      ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#f4f1ea'; ctx.fillText(`${n + 1} · ${WORLDS[n].name}`, x + cw / 2, y + ch - 12); ctx.restore();
+    }
     ctx.fillStyle = 'rgba(255,255,255,0.03)'; for (let y = 64; y < 656; y += 4) ctx.fillRect(0, y, MAIN_W, 1); // capture-card scanlines
     ctx.restore(); introWin = { x: MAIN_W / 2, y: 360, w: MAIN_W, h: 592 };
   }
