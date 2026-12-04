@@ -40,10 +40,22 @@ for (const e of [1, 2, 3, 4]) {
   if (!r.won) bad.push(`size 0: pressing both buttons is a dead end (stopped at ${r.last})`);
 }
 { // a built level and its code: every length round-trips, a typo is refused, and levels made from codes can be beaten
-  for (const n of [1, 5, 8, 9, 16]) { const list = GA.CAT.slice(GA.CAT.length - n), code = GA.encode(list, n % 5), d = GA.decode(code);
-    assert(code.length === (n > 8 ? 20 : 10) && d && d.e === n % 5 && JSON.stringify(d.list) === JSON.stringify(list), `a level of ${n} traps does not survive its own code (${code})`); }
+  const many = n => Array.from({ length: n }, (_, k) => GA.CAT.filter(q => q[0] !== 'fakedoor')[(k * 7) % (GA.CAT.length - 1)]);
+  for (const n of [1, 5, 8, 9, 16, 17, 33, 40, GA.MAXRUN]) { const list = n <= 36 ? GA.CAT.slice(GA.CAT.length - Math.min(n, 36)) : many(n), code = GA.encode(list, n % 5), d = GA.decode(code);
+    assert(code.length === 10 * Math.ceil(n / 8) && d && d.e === n % 5 && JSON.stringify(d.list) === JSON.stringify(list), `a level of ${n} traps does not survive its own code (${code})`); }
+  assert.strictEqual(GA.decode(GA.encode(many(GA.MAXRUN), 0) + '0000000000'), null, 'a code longer than the biggest level is accepted');
   const code = GA.encode(GA.CAT.slice(0, 5), 4); assert.strictEqual(GA.decode(code.slice(0, 9) + (code[9] === '0' ? '1' : '0')), null, 'a mistyped code is accepted');
   assert(GA.decode(code.toLowerCase().slice(0, 5) + '-' + code.slice(5)), 'a code typed in lower case with a dash is refused');
+  { const L = GA.fromCode(GA.encode(many(40), 2)), r = play(L, L.bot, 600); if (!r.won) bad.push(`a 40-trap run made from its code is not solved (stopped at ${r.last})`); }
+  { // the tile creator's long levels: eight screens joined the way its + button joins them, and two exits (either one ends it)
+    const C = globalThis.CUSTOM; let rows = C.blank(); while (rows[0].length + 30 <= C.MAXW) { const b = C.blank(); rows = rows.map((r, y) => r.slice(0, -1) + b[y].slice(1)); }
+    assert.strictEqual(rows[0].length, C.MAXW);
+    const put = (x, y, c) => { rows[y] = rows[y].slice(0, x) + c + rows[y].slice(x + 1); }; put(2, 12, 'P'); put(C.MAXW - 3, 12, 'O'); put(120, 12, '^');
+    const back = C.decode(C.encode({ title: 'long', rows })); assert(back && back.rows.join('') === rows.join(''), 'an eight-screen level does not survive its own code');
+    assert(!C.validate(rows.map(r => r + '#')).ok && !C.decode(C.encode({ rows: rows.map(r => r.slice(1)) }).replace(/.$/, '')), 'a level wider than eight screens is accepted');
+    const L = C.compile({ title: 'long', rows }), r = play(L, naive(L), 120); if (!r.won) bad.push(`an eight-screen tile level is not walkable to its far door (stopped at ${r.last})`);
+    put(60, 12, 'O'); const L2 = C.compile({ title: 'two', rows }), r2 = play(L2, naive(L2), 60); if (!r2.won || parseFloat(r2.secs) > 20) bad.push(`the nearer of two exits does not end the level (${r2.last}, ${r2.secs}s)`);
+  }
   for (const cut of [[0, 8], [8, 16], [16, 24], [18, 34]]) { const L = GA.fromCode(GA.encode(GA.CAT.slice(cut[0], cut[1]), cut[0] % 5)), r = play(L, L.bot, 150); if (!r.won) bad.push(`the level made from traps ${cut[0]} to ${cut[1]} of the catalogue is not solved (stopped at ${r.last})`); }
   // Chaos: a world level with a second part behind its door (one from each world), its own bot then the run's solver
   { let g = 0; for (const [w, world] of W.entries()) { const sub = 1, l = world.levels[sub], c = GA.chaosDoor(l, 4242, 6, w); assert(c && c.chaosExt, 'Chaos cannot give level 2 of a world a second part'); globalThis.__tiBot = (globalThis.BOTS[world.num || w + 1] || [])[sub]; ti.load(Object.assign({}, c, { variants: undefined }, (c.variants || [])[0] || {}), 'title'); const d0 = ti.deaths; let k = 0; while (k++ < 120 * 120 && ti.state === 'play') ti.step(1); globalThis.__tiBot = null; if (!(ti.state === 'win' && ti.deaths === d0)) bad.push('Chaos two-part room from W' + (w + 1) + '-2 is not solved'); g += world.levels.length; } }

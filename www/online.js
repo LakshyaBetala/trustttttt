@@ -3,7 +3,7 @@
 // and nothing in here throws into the game loop. Server side: web/api (player.js, score.js, board.js); see web/ONLINE.md.
 (function (root) {
   'use strict';
-  const VERSION = '2.62'; // the game version sent with scores; test/online.test.js fails when it drifts from android versionName
+  const VERSION = '2.63'; // the game version sent with scores; test/online.test.js fails when it drifts from android versionName
   const KEY = 'trustissues_online'; // not 'ti_': the SAVE_VER wipe in index.html clears ti_* keys and must not sign anyone out
   const MAX_QUEUE = 40, DEATH_BATCH = 120, DEATH_WAIT = 30e3, RETRY = 60e3;
   const loc = root.location || {}, cap = root.Capacitor;
@@ -88,7 +88,7 @@
 
   // ---------- sign-in: Google, or a code by email ----------
   let cfgP = null, gsiP = null;
-  const cfg = () => cfgP || (cfgP = call('/config').then(r => r || {}, () => ({})));
+  const cfg = () => cfgP || (cfgP = call('/config').then(r => { if (!r || r.status !== 200) cfgP = null; return r || {}; }, () => { cfgP = null; return {}; })); // a failed fetch is not kept: the next open asks again
   const googleId = () => cfg().then(r => r.google || ''), mailOn = () => cfg().then(r => !!r.email);
   const gsi = () => gsiP || (gsiP = new Promise((ok, no) => { if (root.google && root.google.accounts) return ok(); const t = document.createElement('script'); t.src = 'https://accounts.google.com/gsi/client'; t.async = true; t.onload = ok; t.onerror = () => { gsiP = null; no(new Error('google')); }; document.head.appendChild(t); }));
   async function signedIn(r) { // the server's answer to { action: 'google' } or { action: 'verify' }
@@ -99,7 +99,7 @@
   function googleButton(err) { // web: Google's own button; the app: a button that finishes sign-in on the site, then comes back
     const box = el('div', { style: 'min-height:46px;margin:6px 0' });
     googleId().then(async id => {
-      if (!id) { box.remove(); return; }
+      if (!id) { box.textContent = ''; err.textContent = "can't reach the server. check your internet, then open this again."; return; } // offline: say so, never show an empty screen
       if (cap) {
         box.append(el('button', { className: 'go', textContent: 'CONTINUE WITH GOOGLE', on: { click: async () => { if (!(await ensure())) { err.textContent = "you're offline. try again with internet."; return; } st.linking = true; save(); root.open(SITE + '/link/#' + encodeURIComponent(st.token), '_blank'); err.textContent = 'finish in the browser, then come back here.'; } } }));
         return;
@@ -231,12 +231,12 @@
     return [...inputs, btn, err];
   }
   const why = r => (r.status === 0 ? "you're offline. try again with internet." : r.error || 'something broke. try again.');
-  function welcome() { // first run, after the opening story: one tap to keep progress safe, or play as a guest
+  function welcome() { // first run, before anything else (the story waits under it): one tap to keep progress safe, or play as a guest
     if (!same('welcome')) return;
     const err = el('p', { className: 'err', role: 'alert' });
     render(bodyOf(el('p', { textContent: 'Sign in so your worlds, aura, skins and purchases follow you to any phone or browser, and your name goes on the leaderboards.' }),
-      googleButton(err), err, emailBox(),
-      el('div', { className: 'tio-row', style: 'padding:6px 0 0' }, el('button', { textContent: 'PLAY AS GUEST', on: { click: close } })),
+      el('div', { className: 'tio-row', style: 'padding:0;align-items:center;flex-wrap:wrap' }, googleButton(err), el('button', { textContent: 'PLAY AS GUEST', on: { click: close } })), // guest beside Google: visible without scrolling on a phone
+      err, emailBox(),
       el('p', { className: 'dim', textContent: 'Guest progress stays on this device only. You can sign in any time from ACCOUNT on the title screen.' })));
   }
   function account() {

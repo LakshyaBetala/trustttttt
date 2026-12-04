@@ -2,7 +2,7 @@
 // Shared by the editor (browser) and the headless harness (node).
 (function (root) {
   'use strict';
-  const COLS = 32, ROWS = 18;
+  const COLS = 32, ROWS = 18, MAXW = 32 + 30 * 7; // one screen is 32 wide; a longer level adds screens of 30 (up to eight)
 
   // The prop catalogue. `k` is the grid code. kind: tile (solid/physics), thing (visible object), zone (invisible trigger).
   const PROPS = [
@@ -22,7 +22,7 @@
     { k: 'v', name: 'Ceiling spikes', kind: 'thing', hint: 'Hang from the block above.' },
     { k: '!', name: 'Hidden spikes', kind: 'zone', hint: 'Invisible until you get close. Rude.' },
     { k: 'P', name: 'Start', kind: 'thing', hint: 'Where the player spawns. Exactly one.' },
-    { k: 'O', name: 'Portal', kind: 'thing', hint: 'The real exit.' },
+    { k: 'O', name: 'Portal', kind: 'thing', hint: 'The real exit. Place two for two endings: either one wins.' },
     { k: 'o', name: 'Fake portal', kind: 'thing', hint: 'Looks real. Kills.' },
     { k: 'r', name: 'Troll portal', kind: 'thing', hint: 'Plays the win jingle, then the real portal appears at the marker.' },
     { k: 'R', name: 'Portal marker', kind: 'zone', hint: 'Where the real portal appears after the troll portal.' },
@@ -68,7 +68,8 @@
   // Returns {ok, errors} — structural sanity before testing or sharing.
   function validate(rows) {
     const errors = [];
-    if (!Array.isArray(rows) || rows.length !== ROWS || rows.some(r => typeof r !== 'string' || r.length !== COLS)) return { ok: false, errors: ['bad grid'] };
+    const w = Array.isArray(rows) && typeof rows[0] === 'string' ? rows[0].length : 0;
+    if (w < COLS || w > MAXW || rows.length !== ROWS || rows.some(r => typeof r !== 'string' || r.length !== w)) return { ok: false, errors: ['bad grid'] };
     let P = 0, O = 0, r = 0, R = 0;
     for (const row of rows) for (const c of row) { if (!BY_KEY[c] && c !== '.') return { ok: false, errors: [`unknown prop ${c}`] }; if (c === 'P') P++; if (c === 'O') O++; if (c === 'r') r++; if (c === 'R') R++; }
     if (P !== 1) errors.push('Place exactly one Start.');
@@ -129,8 +130,8 @@
       const m = String(code).match(/TI1\.[A-Za-z0-9_-]+/), s = m ? m[0] : ''; // accepts the code pasted inside a share message
       if (!s) return null;
       const o = JSON.parse(b64.dec(s.slice(4))), flat = unrle(o.m);
-      if (flat.length !== COLS * ROWS) return null;
-      const rows = []; for (let y = 0; y < ROWS; y++) rows.push(flat.slice(y * COLS, (y + 1) * COLS));
+      const w = flat.length / ROWS; if (w !== (w | 0) || w < COLS || w > MAXW) return null;
+      const rows = []; for (let y = 0; y < ROWS; y++) rows.push(flat.slice(y * w, (y + 1) * w));
       const custom = { v: 1, title: String(o.t || '').slice(0, 24), say: String(o.s || '').slice(0, 80), rows };
       return validate(rows).ok ? custom : null;
     } catch (e) { return null; }
@@ -138,6 +139,6 @@
   // Fingerprint of the playable content: SHARE is only allowed when the creator beat exactly this grid.
   const hashRows = rows => { let h = 2166136261; for (const ch of rows.join('')) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
 
-  root.CUSTOM = { PROPS, BY_KEY, COLS, ROWS, blank, validate, compile, encode, decode, hashRows };
+  root.CUSTOM = { PROPS, BY_KEY, COLS, ROWS, MAXW, blank, validate, compile, encode, decode, hashRows };
   if (typeof module !== 'undefined') module.exports = root.CUSTOM;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -11,6 +11,7 @@
   const HOLD = 0.35, TEST_BTN = { x: GX + 752, y: 12, w: 110, h: 44 }; // HOLD: long-press (or hover) time before a prop explainer shows
   let rows = store.get('draft', null) || C.blank(), title = store.get('draftTitle', 'My trap') || 'My trap';
   let verifiedHash = store.get('verified', ''), sel = '#', painting = false, lastCell = -1, api = null, overlay = null, hoverCell = -1;
+  let vx = 0, vxS = 0, carry = null, pend = null, lastWX = 0, lastWY = 0, touchy = false, liveAt = 0; // vx: first column in view (long levels scroll); carry: a prop being dragged
   let combo = null, armed = false, ghost = -1, flashT = -9, press = null, pressT = 0, hoverIt = null, hoverT = 0, cardIt = null, cardT = 0, tour = -1, tourT = 0, review = null, mx = -1, my = -1, mMoved = false;
   const flashR = [0, 0, 0, 0], undo = [], snapshot = () => { undo.push(rows.slice()); if (undo.length > 30) undo.shift(); };
   let tplIdx = -1;
@@ -80,11 +81,11 @@
 
   const save = () => { store.set('draft', rows); store.set('draftTitle', title); store.set('verified', verifiedHash); };
   const isVerified = () => verifiedHash && verifiedHash === C.hashRows(rows);
-  const cell = (x, y) => rows[y][x];
-  const setCell = (x, y, c) => { if (x <= 0 || x >= C.COLS - 1 || y < 0 || y >= C.ROWS) return; const r = rows[y].split(''); if (r[x] === c) return; r[x] = c; rows[y] = r.join(''); verifiedHash = ''; };
+  const cell = (x, y) => rows[y][x], cols = () => rows[0].length, maxV = () => cols() - C.COLS;
+  const setCell = (x, y, c) => { if (x <= 0 || x >= cols() - 1 || y < 0 || y >= C.ROWS) return; const r = rows[y].split(''); if (r[x] === c) return; r[x] = c; rows[y] = r.join(''); verifiedHash = ''; };
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), easeOut = x => 1 - (1 - x) * (1 - x) * (1 - x);
   const inside = (r, x, y, m) => x >= r.x - m && x <= r.x + r.w + m && y >= r.y - m && y <= r.y + r.h + m;
-  const inGrid = (x, y) => x > 0 && x < C.COLS - 1 && y >= 0 && y < C.ROWS - 1; // stamps never touch the side walls or the bottom row
+  const inGrid = (x, y) => x > 0 && x < cols() - 1 && y >= 0 && y < C.ROWS - 1; // stamps never touch the side walls or the bottom row
 
   // Palette icons and combo chips are laid out once; the same hit objects are pushed every frame.
   const PAL = [], LABELS = [], CHIPS = [], ERASER = { name: 'Eraser', hint: 'Tap a prop to remove it. Tapping a placed prop with the same tool also removes it.' };
@@ -105,6 +106,8 @@
   if (root.addEventListener) {
     root.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; mMoved = true; });
     root.addEventListener('mouseout', e => { if (!e.relatedTarget) { mx = -1; mMoved = true; } });
+    root.addEventListener('touchstart', () => { touchy = true; }, { passive: true }); root.addEventListener('mousedown', () => { touchy = false; });
+    root.addEventListener('wheel', e => { if (mode !== 'tile' || Date.now() - liveAt > 300) return; vx = clamp(vx + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) / CELL, 0, maxV()); }, { passive: true }); // a long level scrolls with the wheel or trackpad
   }
 
   // One drawing routine for palette icons, the preview and grid cells. t animates the preview.
@@ -139,12 +142,12 @@
   // Footprint guides so multi-tile props read at a glance: mover path, saw patrol, ball swing, cannon line, marker link.
   function guides(ctx) {
     ctx.save(); ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
-    for (let y = 0; y < C.ROWS; y++) for (let x = 1; x < C.COLS - 1; x++) {
+    for (let y = 0; y < C.ROWS; y++) for (let x = 1; x < cols() - 1; x++) {
       const c = cell(x, y), cx = x * CELL, cy = y * CELL;
       if (c === 'M') { ctx.strokeStyle = 'rgba(242,196,0,0.6)'; ctx.strokeRect(cx, cy + 14 * GS, CELL * 3, 10 * GS); ctx.strokeRect(cx + CELL * 5, cy + 14 * GS, CELL * 3, 10 * GS); ctx.beginPath(); ctx.moveTo(cx + CELL * 3, cy + CELL / 2); ctx.lineTo(cx + CELL * 5, cy + CELL / 2); ctx.stroke(); }
       else if (c === 'W') { ctx.strokeStyle = 'rgba(201,206,214,0.6)'; ctx.beginPath(); ctx.moveTo(cx + CELL / 2, cy + CELL / 2); ctx.lineTo(cx + CELL * 4.5, cy + CELL / 2); ctx.stroke(); ctx.beginPath(); ctx.arc(cx + CELL * 4.5, cy + CELL / 2, 16 * GS, 0, Math.PI * 2); ctx.stroke(); }
       else if (c === 'B') { ctx.strokeStyle = 'rgba(201,206,214,0.5)'; ctx.beginPath(); ctx.arc(cx + CELL / 2, cy + CELL / 2, 160 * GS, 0.45, Math.PI - 0.45); ctx.stroke(); }
-      else if (c === '>' || c === '<') { ctx.strokeStyle = 'rgba(255,107,157,0.6)'; ctx.beginPath(); ctx.moveTo(cx + CELL / 2, cy + CELL / 2); ctx.lineTo(c === '>' ? CELL * (C.COLS - 1) : CELL, cy + CELL / 2); ctx.stroke(); }
+      else if (c === '>' || c === '<') { ctx.strokeStyle = 'rgba(255,107,157,0.6)'; ctx.beginPath(); ctx.moveTo(cx + CELL / 2, cy + CELL / 2); ctx.lineTo(c === '>' ? CELL * (cols() - 1) : CELL, cy + CELL / 2); ctx.stroke(); }
     }
     ctx.restore();
   }
@@ -170,13 +173,14 @@
   }
   // START is the player's skin, drawn by game.js on the main canvas, so it stays live; everything else is baked.
   function paintGrid(g) {
-    const sky = g.createLinearGradient(0, 0, 0, GH); sky.addColorStop(0, '#1e2736'); sky.addColorStop(1, '#4a3f4a'); g.fillStyle = sky; g.fillRect(0, 0, GW, GH);
-    for (let y = 0; y < C.ROWS; y++) for (let x = 0; x < C.COLS; x++) { const c = rows[y][x]; if (c !== '.' && c !== 'P') glyph(g, c, x * CELL, y * CELL, GS); }
+    const FW = cols() * CELL, sky = g.createLinearGradient(0, 0, 0, GH); sky.addColorStop(0, '#1e2736'); sky.addColorStop(1, '#4a3f4a'); g.fillStyle = sky; g.fillRect(0, 0, FW, GH);
+    for (let y = 0; y < C.ROWS; y++) for (let x = 0; x < cols(); x++) { const c = rows[y][x]; if (c !== '.' && c !== 'P') glyph(g, c, x * CELL, y * CELL, GS); }
     guides(g);
     g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = 1; g.beginPath();
-    for (let x = 0; x <= C.COLS; x++) { g.moveTo(x * CELL, 0); g.lineTo(x * CELL, GH); }
-    for (let y = 0; y <= C.ROWS; y++) { g.moveTo(0, y * CELL); g.lineTo(GW, y * CELL); }
+    for (let x = 0; x <= cols(); x++) { g.moveTo(x * CELL, 0); g.lineTo(x * CELL, GH); }
+    for (let y = 0; y <= C.ROWS; y++) { g.moveTo(0, y * CELL); g.lineTo(FW, y * CELL); }
     g.stroke();
+    g.fillStyle = 'rgba(242,196,0,0.5)'; for (let x = 31; x < cols() - 1; x += 30) g.fillRect(x * CELL - 1, 0, 2, GH); // where each screen starts
   }
   function paintPalette(g) { for (const it of PAL) { api.rr(g, it.x - PX, it.y - PALY, it.w, it.h, 8); g.fillStyle = 'rgba(255,255,255,0.05)'; g.fill(); if (it.k !== '.' && it.k !== 'P') glyph(g, it.k, it.x - PX + 6, it.y - PALY + 6, 0.9); } }
   function paintChips(g) { for (const it of CHIPS) { api.rr(g, it.x - GX, 0, it.w, it.h, 8); g.fillStyle = 'rgba(255,255,255,0.05)'; g.fill(); drawCombo(g, it.cb, it.x - GX + 4, 4, 44, 44, 0, false); } }
@@ -193,7 +197,7 @@
   }
   // The stamp as it will land: clipped cells are left out, '.' shows as a hole.
   function drawGhost(ctx, cb, at) {
-    const ox = at % C.COLS - cb.ax, oy = ((at / C.COLS) | 0) - cb.ay;
+    const ox = at % cols() - cb.ax, oy = ((at / cols()) | 0) - cb.ay;
     ctx.save(); ctx.globalAlpha = 0.72;
     for (let j = 0; j < cb.h; j++) for (let i = 0; i < cb.w; i++) {
       const c = cb.rows[j][i], x = ox + i, y = oy + j;
@@ -214,7 +218,7 @@
   function spot(step) {
     const d = step === 1 ? -1 : 1;
     for (let x = step === 0 ? 2 : step === 1 ? C.COLS - 3 : C.COLS >> 1; x > 0 && x < C.COLS - 1; x += d)
-      for (let y = 1; y < C.ROWS - 1; y++) if (rows[y][x] === '.' && '#HCFT]['.includes(rows[y + 1][x])) return y * C.COLS + x;
+      for (let y = 1; y < C.ROWS - 1; y++) if (rows[y][x] === '.' && '#HCFT]['.includes(rows[y + 1][x])) return y * cols() + x; // the tour lives on the first screen
     return -1;
   }
 
@@ -224,15 +228,30 @@
     if (mMoved) hover(W, H, t);
     ctx.fillStyle = '#1b1e25'; ctx.fillRect(0, 0, W, H);
     // grid: the baked layer, then the live bits (START, tour target, stamp ghost or hover cell, stamp flash)
-    ctx.save(); ctx.translate(GX, GY);
-    ctx.drawImage(layer('grid', ctx, GW, GH, gv, paintGrid), 0, 0, GW, GH);
+    // long levels: the view eases to vx; a drag held near either edge of the grid scrolls it
+    liveAt = Date.now();
+    if ((carry || painting || armed) && lastWY >= GY && lastWY < GY + GH) { if (lastWX < GX + CELL * 1.5) vx -= 0.3; else if (lastWX > GX + GW - CELL * 1.5) vx += 0.3; }
+    vx = clamp(vx, 0, maxV()); vxS += (vx - vxS) * 0.25; if (Math.abs(vx - vxS) < 0.01 || carry || painting || armed) vxS = vx;
+    ctx.save(); ctx.beginPath(); ctx.rect(GX, GY, GW, GH); ctx.clip(); ctx.translate(GX - vxS * CELL, GY);
+    ctx.drawImage(layer('grid', ctx, cols() * CELL, GH, gv, paintGrid), 0, 0, cols() * CELL, GH);
     for (let y = 0; y < C.ROWS; y++) { const x = rows[y].indexOf('P'); if (x >= 0) glyph(ctx, 'P', x * CELL, y * CELL, GS); }
     const tc = tour >= 0 && tour < 3 ? spot(tour) : -1;
-    if (tc >= 0) { const x = tc % C.COLS * CELL, y = ((tc / C.COLS) | 0) * CELL; ctx.globalAlpha = 0.22 + 0.14 * Math.sin(t * 6); ctx.fillStyle = '#f2c400'; ctx.fillRect(x, y, CELL, CELL); ctx.globalAlpha = 1; ping(ctx, x, y, CELL, CELL, t, 4); }
-    if (combo && ghost >= 0) drawGhost(ctx, combo, ghost);
-    else if (hoverCell >= 0) { const hx = hoverCell % C.COLS, hy = Math.floor(hoverCell / C.COLS); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.strokeRect(hx * CELL, hy * CELL, CELL, CELL); }
+    if (tc >= 0) { const x = tc % cols() * CELL, y = ((tc / cols()) | 0) * CELL; ctx.globalAlpha = 0.22 + 0.14 * Math.sin(t * 6); ctx.fillStyle = '#f2c400'; ctx.fillRect(x, y, CELL, CELL); ctx.globalAlpha = 1; ping(ctx, x, y, CELL, CELL, t, 4); }
+    if (carry && hoverCell >= 0) { const x = hoverCell % cols() * CELL, y = ((hoverCell / cols()) | 0) * CELL; ctx.fillStyle = 'rgba(242,196,0,0.28)'; ctx.fillRect(x, y, CELL, CELL); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.setLineDash(DASH); ctx.strokeRect(x, y, CELL, CELL); ctx.setLineDash([]); }
+    else if (combo && ghost >= 0) drawGhost(ctx, combo, ghost);
+    else if (hoverCell >= 0) { const hx = hoverCell % cols(), hy = Math.floor(hoverCell / cols()); ctx.strokeStyle = '#f2c400'; ctx.lineWidth = 2; ctx.strokeRect(hx * CELL, hy * CELL, CELL, CELL); }
     if (t - flashT < 0.3) { ctx.globalAlpha = (0.3 - (t - flashT)) * 1.5; ctx.fillStyle = '#fff'; ctx.fillRect(flashR[0] * CELL, flashR[1] * CELL, flashR[2] * CELL, flashR[3] * CELL); ctx.globalAlpha = 1; }
     ctx.restore();
+    // the length: arrows at the edges, + adds a screen at the end, − takes the last one off
+    const V = maxV(), mid = GY + GH / 2 - 32, screens = 1 + V / 30;
+    if (vx > 0.5) ed.button(GX - 20, mid, 46, 64, '◀', () => { vx = Math.max(0, Math.round(vx) - 16); }, false);
+    if (vx < V - 0.5) ed.button(GX + GW - 26, mid, 46, 64, '▶', () => { vx = Math.min(V, Math.round(vx) + 16); }, false);
+    else { if (cols() + 30 <= C.MAXW) ed.button(GX + GW - 26, mid - (V > 0 ? 36 : 0), 46, 64, '+', addScreen, true); if (V > 0) ed.button(GX + GW - 26, mid + 36, 46, 64, '−', dropScreen, false); }
+    if (V > 0) { const n = Math.min(screens, 1 + Math.round(vxS / 30)), txt = `SCREEN ${n} OF ${screens}`; ctx.font = `800 12px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ed.rr(ctx, GX + GW / 2 - 64, GY + 6, 128, 22, 11); ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fill(); ctx.fillStyle = '#f2c400'; ctx.fillText(txt, GX + GW / 2, GY + 17); }
+    if (carry) { // the prop in your hand, just above the finger on touch so you can see where it lands
+      const ly = touchy ? lastWY - LIFT : lastWY; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6; glyph(ctx, carry.k, lastWX - 22, ly - 22, 1.1, t); ctx.restore();
+      if (hoverCell < 0) { ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = carry.from ? '#ff8a5b' : '#f4f1ea'; ctx.fillText(carry.from ? 'let go here to throw it away' : 'drop it on the grid', lastWX, ly + 34); }
+    }
     // top bar
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = `800 20px ${FONT}`; ctx.fillStyle = '#f4f1ea';
     ctx.fillText(title, GX + 112, 30);
@@ -243,7 +262,7 @@
     ed.button(GX + 556, 12, 90, 44, 'UNDO', () => { if (undo.length) { rows = undo.pop(); verifiedHash = ''; save(); } }, false);
     ed.button(GX + 654, 12, 90, 44, 'CLEAR', () => { snapshot(); rows = C.blank(); verifiedHash = ''; save(); }, false);
     ed.button(GX + 752 + 118 + 136, 12, 118, 44, 'SURPRISE', () => {
-      const floor = []; for (let y = 1; y < C.ROWS - 1; y++) for (let x = 2; x < C.COLS - 2; x++) if (rows[y][x] === '.' && '#CF]['.includes(rows[y + 1][x])) floor.push([x, y]);
+      const floor = []; for (let y = 1; y < C.ROWS - 1; y++) for (let x = 2; x < cols() - 2; x++) if (rows[y][x] === '.' && '#CF]['.includes(rows[y + 1][x])) floor.push([x, y]);
       if (floor.length < 3) { ed.toast('Draw some floor first.'); return; }
       snapshot(); const pool = 'LAKGIZDQUsanhf!iN';
       for (let i = 0; i < 3; i++) { const [x, y] = floor.splice(Math.floor(Math.random() * floor.length), 1)[0], k = pool[Math.floor(Math.random() * pool.length)]; rows[y] = rows[y].slice(0, x) + k + rows[y].slice(x + 1); }
@@ -290,7 +309,7 @@
       ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(GX, GB, GW, 60);
       ctx.textAlign = 'left'; ctx.font = `700 14px ${FONT}`; ctx.fillStyle = statOk ? '#7bc043' : '#ff8a5b'; ctx.fillText(statText, GX + 12, GB + 20);
       ctx.font = `600 13px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.6)';
-      ctx.fillText('Players die to anything you place, so keep one honest route. You must beat it yourself before SHARE unlocks. Friends who clear it get +5 aura.', GX + 12, GB + 42);
+      ctx.fillText('Drag props onto the grid, or drag placed ones to move them. + on the right makes it longer. Two exits = two endings. Beat it to unlock SHARE.', GX + 12, GB + 42);
     }
     if (tour >= 0) { // point at the tool until it is picked, then at the TEST button
       const k = TOUR[tour].keys;
@@ -365,38 +384,60 @@
     const s = Math.min(innerWidth / W, innerHeight / H), wx = mx < 0 ? -1 : (mx - (innerWidth - W * s) / 2) / s, wy = (my - (innerHeight - H * s) / 2) / s;
     let it = null; for (let i = 0; i < ITEMS.length; i++) if (inside(ITEMS[i], wx, wy, 0)) it = ITEMS[i];
     if (it !== hoverIt) { hoverIt = it; hoverT = t; }
-    if (painting || armed) return;
-    const gx = Math.floor((wx - GX) / CELL), gy = Math.floor((wy - GY) / CELL), on = !review && gx >= 0 && gx < C.COLS && gy >= 0 && gy < C.ROWS;
-    hoverCell = on ? gy * C.COLS + gx : -1; ghost = combo && on ? hoverCell : -1;
+    if (painting || armed || carry || pend) return;
+    const gx = Math.floor((wx - GX) / CELL + vxS), gy = Math.floor((wy - GY) / CELL), on = !review && wx >= GX && wx < GX + GW && gx < cols() && gy >= 0 && gy < C.ROWS;
+    hoverCell = on ? gy * cols() + gx : -1; ghost = combo && on ? hoverCell : -1;
   }
 
+  const MOVABLE = /[^.#HCFT[\]]/, LIFT = 56; // things, doors and zones can be picked up and moved (ground is painted); LIFT: on touch the carried prop rides above the finger
   function pointer(type, wx, wy) {
     if (mode === 'run') return pointerRun(type, wx, wy); // the trap run: drag the preview, tap a trap
-    if (press && (type === 'up' || !inside(press, wx, wy, 14))) press = null;
-    if (type === 'up') { if (combo && armed && ghost >= 0) drop(ghost); armed = painting = false; ghost = lastCell = -1; return; }
-    const gx = Math.floor((wx - GX) / CELL), gy = Math.floor((wy - GY) / CELL);
-    if (gx < 0 || gx >= C.COLS || gy < 0 || gy >= C.ROWS) { if (type === 'down') painting = false; hoverCell = ghost = -1; return; }
-    hoverCell = gy * C.COLS + gx;
+    if (type !== 'up') { lastWX = wx; lastWY = wy; }
+    if (press && (type === 'up' || !inside(press, wx, wy, 14))) { if (type === 'move' && press.k && press.k !== '.') { snapshot(); carry = { k: press.k }; } press = null; } // dragged off its palette icon: it's in your hand
+    if (type === 'up') {
+      if (carry) land(); else if (pend) put(pend.x, pend.y, true);
+      if (combo && armed && ghost >= 0) drop(ghost);
+      if (painting || pend) save();
+      armed = painting = false; pend = null; ghost = lastCell = -1; return;
+    }
+    const ly = carry && touchy ? wy - LIFT : wy, gx = Math.floor((wx - GX) / CELL + vxS), gy = Math.floor((ly - GY) / CELL);
+    if (wx < GX || wx >= GX + GW || gx >= cols() || gy < 0 || gy >= C.ROWS) { if (type === 'down') painting = false; hoverCell = ghost = -1; return; }
+    hoverCell = gy * cols() + gx;
+    if (carry) return; // it lands where you let go
     // combos: the ghost follows the finger (also a drag that started on the chip) and the stamp lands on release
     if (combo) { ghost = hoverCell; if (type === 'down') armed = true; return; }
+    if (pend) { if (gx !== pend.x || gy !== pend.y) { carry = { k: pend.c, from: 1 }; setCell(pend.x, pend.y, '.'); pend = null; } return; } // the finger left the prop: it's moving
+    if (type === 'down' && sel !== '.' && MOVABLE.test(cell(gx, gy))) { snapshot(); pend = { x: gx, y: gy, c: cell(gx, gy) }; return; } // a placed prop: a tap is a tap, a drag picks it up
     if (type === 'down') { painting = true; snapshot(); }
     if (!painting) return;
-    const key = gy * C.COLS + gx;
+    const key = gy * cols() + gx;
     if (key === lastCell) return;
     lastCell = key;
-    const single = 'PORrMBW<>'.includes(sel);
-    if (single && type === 'move') return;
-    // tap a placed prop with the same tool to remove it; otherwise place (Start is unique)
-    if (type === 'down' && sel !== '.' && cell(gx, gy) === sel) { setCell(gx, gy, '.'); if (api) api.sfx.pop(); return; }
+    if ('PORrMBW<>'.includes(sel) && type === 'move') return;
+    put(gx, gy, type === 'down');
+  }
+  // one placement: tapping a prop with its own tool takes it out; START is unique
+  function put(gx, gy, tap) {
+    if (tap && sel !== '.' && cell(gx, gy) === sel) { setCell(gx, gy, '.'); if (api) api.sfx.pop(); return; }
     if (sel === 'P') for (let y = 0; y < C.ROWS; y++) rows[y] = rows[y].replace(/P/g, '.');
     setCell(gx, gy, sel);
     if (tour >= 0) tourDid(sel);
     if (api) api.sfx.tick();
   }
+  // let go of a carried prop: on the grid it lands; anywhere else a picked-up prop is thrown away and a new one never happened
+  function land() {
+    const c = carry, x = hoverCell < 0 ? -1 : hoverCell % cols(), y = hoverCell < 0 ? -1 : (hoverCell / cols()) | 0; carry = null;
+    if (x <= 0 || x >= cols() - 1) { if (c.from) { save(); api.toast('thrown away.'); api.sfx.pop(); } else undo.pop(); return; }
+    if (c.k === 'P') for (let j = 0; j < C.ROWS; j++) rows[j] = rows[j].replace(/P/g, '.');
+    setCell(x, y, c.k); save();
+    flashR[0] = x; flashR[1] = y; flashR[2] = flashR[3] = 1; flashT = api.clock; api.sfx.pop(); if (tour >= 0) tourDid(c.k);
+  }
+  function addScreen() { if (cols() + 30 > C.MAXW) return; snapshot(); const b = C.blank(); rows = rows.map((r, y) => r.slice(0, -1) + b[y].slice(1)); verifiedHash = ''; save(); vx = maxV(); api.sfx.pop(); api.toast(`screen ${1 + maxV() / 30} added. the run goes on.`); }
+  function dropScreen() { if (cols() <= C.COLS) return; snapshot(); rows = rows.map(r => r.slice(0, -31) + '#'); verifiedHash = ''; save(); vx = maxV(); api.toast('last screen removed. UNDO brings it back.'); }
   function drop(at) {
-    const cb = combo, gx = at % C.COLS, gy = (at / C.COLS) | 0, x0 = gx - cb.ax, y0 = gy - cb.ay;
+    const cb = combo, gx = at % cols(), gy = (at / cols()) | 0, x0 = gx - cb.ax, y0 = gy - cb.ay;
     snapshot(); stampRows(rows, cb, gx, gy); verifiedHash = ''; save(); // one undo step per stamp
-    flashR[0] = Math.max(0, x0); flashR[1] = Math.max(0, y0); flashR[2] = Math.min(C.COLS, x0 + cb.w) - flashR[0]; flashR[3] = Math.min(C.ROWS, y0 + cb.h) - flashR[1]; flashT = api.clock;
+    flashR[0] = Math.max(0, x0); flashR[1] = Math.max(0, y0); flashR[2] = Math.min(cols(), x0 + cb.w) - flashR[0]; flashR[3] = Math.min(C.ROWS, y0 + cb.h) - flashR[1]; flashT = api.clock;
     api.sfx.pop(); if (tour >= 0) tourDid(cb.keys);
   }
   // Clipped to the grid and never on the border. START stays unique: a combo with its own START moves it there, others never cover it.
@@ -481,7 +522,7 @@
   // ---- the quick builder: a level is a row of traps. The level itself is drawn live above the palette, exactly as the game will build
   //      it: drag it (or tap the strip under it) to go front and back, tap a trap's number to move it or take it out ----
   let mode = 'run', runList = store.get('runDraft', []), runE = store.get('runEnd', 0) | 0, runVerified = store.get('runVerified', ''), runTip = -1;
-  let view = 0, viewS = 0, drag = null, selN = -1, part = 1, focusN = -1, built = null, builtKey = '', runCols = 0, runVis = 1;
+  let carryRun = null, view = 0, viewS = 0, drag = null, selN = -1, part = 1, focusN = -1, built = null, builtKey = '', runCols = 0, runVis = 1;
   const PV = { x: 24, y: 70, w: 1232, h: 270 }, TS = 15, STRIP = { x: 24, y: 348, w: 1232, h: 22 }, SOLID = '#HCFKT[]';
   const TILE_COL = { '#': '#4b4a68', H: '#5b5870', C: '#6d6a85', F: '#6a4a3a', K: '#8a8f98', T: '#4b4a68', '[': '#2b2a3a', ']': '#2b2a3a' };
   const saveRun = () => { store.set('runDraft', runList); store.set('runEnd', runE); };
@@ -492,11 +533,46 @@
     for (const q of built.parts) if (q.n < runList.length && tx >= q.x0 - 1.5 && tx <= q.x0 + q.w + 1.5) { const d = Math.abs(tx - (q.x0 + q.w / 2)); if (d < bd) { bd = d; best = q; } }
     selN = best ? (selN === best.n ? -1 : best.n) : -1; if (best) runTip = root.GAUNTLET.CAT.findIndex(c => c[0] === runList[best.n][0] && c[1] === runList[best.n][1]); if (api) api.sfx.tick();
   }
+  // where a trap let go of at wx lands in the list (skip: the one being moved), and the nearest trap to a tap
+  const ahead = skip => built ? built.parts.filter(q => q.n < runList.length && q.n !== skip).sort((a, b) => a.x0 - b.x0) : [];
+  const slotAt = (wx, skip) => { const tx = viewS + (wx - PV.x) / TS; return ahead(skip).filter(q => q.x0 + q.w / 2 < tx).length; };
+  function nearTrap(wx) { const tx = viewS + (wx - PV.x) / TS; let best = null, bd = 1e9; for (const q of ahead(-1)) if (tx >= q.x0 - 1.5 && tx <= q.x0 + q.w + 1.5) { const d = Math.abs(tx - (q.x0 + q.w / 2)); if (d < bd) { bd = d; best = q; } } return best; }
+  // one way in for a new trap: tapped (into the part you're looking at) or dropped at a spot
+  function addRun(q, at) {
+    const GA = root.GAUNTLET;
+    if (runList.length >= GA.MAXRUN) { api.toast(`${GA.MAXRUN} traps. that's the limit. touch grass.`); return false; }
+    if (q[0] === 'fakedoor' && runList.some(c => c[0] === 'fakedoor')) { api.toast('one fake door a level.'); return false; }
+    const d = runList.findIndex(door), i = at !== undefined ? at : d >= 0 && part === 0 ? d : runList.length;
+    runList.splice(i, 0, q); focusN = at !== undefined ? -1 : i; selN = -1; saveRun(); api.sfx.pop(); return true;
+  }
   function pointerRun(type, wx, wy) {
-    if (type === 'down') { if (inside(PV, wx, wy, 0)) drag = { kind: 'pv', x0: wx, v0: view, moved: false }; else if (inside(STRIP, wx, wy, 6)) { drag = { kind: 'strip' }; stripTo(wx); } return; }
+    if (type !== 'up') { lastWX = wx; lastWY = wy; }
+    if (carryRun) { // a trap card on its way from the buttons: a tap adds it, a drag drops it where you let go
+      if (type === 'move' && !inside(carryRun, wx, wy, 10)) carryRun.moved = true;
+      if (type === 'up') { const c = carryRun, q = root.GAUNTLET.CAT[c.n]; carryRun = null; if (!c.moved) addRun(q); else if (inside(PV, lastWX, lastWY, 0)) addRun(q, slotAt(lastWX, -1)); }
+      return;
+    }
+    if (type === 'down') {
+      if (inside(PV, wx, wy, 0)) { const q = wy < PV.y + 72 && nearTrap(wx); drag = q ? { kind: 'trap', n: q.n, x0: wx, y0: wy, moved: false } : { kind: 'pv', x0: wx, v0: view, moved: false }; } // the numbers row: grab a trap
+      else if (inside(STRIP, wx, wy, 6)) { drag = { kind: 'strip' }; stripTo(wx); }
+      return;
+    }
     if (!drag) return;
-    if (type === 'move') { if (drag.kind === 'strip') stripTo(wx); else { const d = wx - drag.x0; if (Math.abs(d) > 6) drag.moved = true; if (drag.moved) { view = clamp(drag.v0 - d / TS, 0, Math.max(0, runCols - runVis)); viewS = view; } } return; }
-    if (type === 'up') { if (drag.kind === 'pv' && !drag.moved) tapPreview(drag.x0); drag = null; }
+    if (type === 'move') {
+      if (drag.kind === 'strip') stripTo(wx);
+      else if (drag.kind === 'trap') { if (Math.abs(wx - drag.x0) > 8 || Math.abs(wy - drag.y0) > 8) drag.moved = true; }
+      else { const d = wx - drag.x0; if (Math.abs(d) > 6) drag.moved = true; if (drag.moved) { view = clamp(drag.v0 - d / TS, 0, Math.max(0, runCols - runVis)); viewS = view; } }
+      return;
+    }
+    if (type === 'up') {
+      const g = drag; drag = null;
+      if (g.kind === 'strip') return;
+      if (!g.moved) { tapPreview(g.x0); return; }
+      if (g.kind !== 'trap') return;
+      if (inside(PV, lastWX, lastWY, 0)) { const i = slotAt(lastWX, g.n), q = runList.splice(g.n, 1)[0]; runList.splice(i, 0, q); }
+      else { runList.splice(g.n, 1); api.toast('trap binned.'); }
+      selN = -1; saveRun(); api.sfx.pop();
+    }
   }
   // the level as the game will build it: ground with its painted lip, spikes, every prop where it stands, START, the door, the traps numbered
   function drawPreview(ed, ctx, t) {
@@ -561,8 +637,8 @@
     runCols = built ? built.map[0].length : 0; runVis = PV.w / TS; const maxV = Math.max(0, runCols - runVis);
     if (focusN >= 0 && built) { const q = built.parts.find(q => q.n === focusN); if (q) view = clamp(q.x0 + q.w / 2 - runVis / 2, 0, maxV); focusN = -1; }
     view = clamp(view, 0, maxV); viewS += (view - viewS) * 0.22; if (Math.abs(view - viewS) < 0.02 || drag) viewS = view;
-    const add = q => { if (runList.length >= GA.MAXRUN) { ed.toast(`${GA.MAXRUN} traps is the limit. take one out.`); return false; } if (q[0] === 'fakedoor' && runList.some(c => c[0] === 'fakedoor')) { ed.toast('one fake door a level.'); return false; }
-      const d = runList.findIndex(door), i = parts && part === 0 && d >= 0 ? d : runList.length; runList.splice(i, 0, q); focusN = i; selN = -1; saveRun(); return true; }; // into the part you are looking at
+    const held = carryRun && carryRun.moved ? GA.NAMES[carryRun.n] : drag && drag.kind === 'trap' && drag.moved && runList[drag.n] ? GA.NAMES[at(runList[drag.n])] : null, over = inside(PV, lastWX, lastWY, 0);
+    if (held && over) { if (lastWX < PV.x + 70) view -= 0.5; else if (lastWX > PV.x + PV.w - 70) view += 0.5; view = clamp(view, 0, maxV); viewS = view; } // held near an edge: the level scrolls
     ctx.fillStyle = '#1b1e25'; ctx.fillRect(0, 0, W, H); ctx.textBaseline = 'middle';
     // one top bar for both ways of making a level
     ed.button(24, 12, 104, 44, '← BACK', () => ed.exit(), false);
@@ -576,6 +652,11 @@
       if (ed.share) ed.share(text, 'Copied. Send it.'); else showOverlay('share', code);
     }, ok);
     drawPreview(ed, ctx, t);
+    if (held) { // where it will land, and the trap in your hand
+      if (over && built) { const skip = drag ? drag.n : -1, ps = ahead(skip), i = slotAt(lastWX, skip), last = ps[ps.length - 1], X = c => PV.x + (c - viewS) * TS;
+        const lx = clamp(i < ps.length ? X(ps[i].x0) - 1.5 * TS : last ? X(last.x0 + last.w) + 1.5 * TS : PV.x + 60, PV.x + 8, PV.x + PV.w - 8);
+        ctx.fillStyle = '#f2c400'; ctx.fillRect(lx - 2, PV.y + 8, 4, PV.h - 16); ctx.beginPath(); ctx.moveTo(lx - 9, PV.y + 8); ctx.lineTo(lx + 9, PV.y + 8); ctx.lineTo(lx, PV.y + 20); ctx.fill(); }
+    }
     if (selN >= 0 && built) { // the selected trap: move it earlier or later, or take it out
       const q = built.parts.find(q => q.n === selN); if (q) { const cx = clamp(PV.x + (q.x0 + q.w / 2 - viewS) * TS, PV.x + 120, PV.x + PV.w - 120), y = PV.y + PV.h - 52;
         ed.button(cx - 112, y, 48, 40, '◀', () => { if (selN > 0) { [runList[selN - 1], runList[selN]] = [runList[selN], runList[selN - 1]]; selN--; focusN = selN; saveRun(); } }, false);
@@ -592,11 +673,15 @@
     ed.button(W - 144, cy, 120, 40, 'CLEAR', () => { runList = []; selN = -1; view = viewS = 0; saveRun(); }, false);
     // every trap, seven to a row: the harmless ones first (a level needs some, or nobody trusts anything), then the killers. Tap to add
     const kills = n => GA.LETHAL.some(c => c[0] === GA.CAT[n][0] && c[1] === GA.CAT[n][1]), order = [...GA.NAMES.keys()].filter(n => !kills(n)).concat([...GA.NAMES.keys()].filter(kills)), safe = order.findIndex(kills), bw = (1232 - 6 * 8) / 7;
-    order.forEach((n, k) => { const x = 24 + (k % 7) * (bw + 8), y = 432 + Math.floor(k / 7) * 46; ed.button(x, y, bw, 40, (k < safe ? '' : '☠ ') + GA.NAMES[n], () => { runTip = n; if (add(GA.CAT[n])) ed.sfx.pop(); }, false); });
+    order.forEach((n, k) => { const x = 24 + (k % 7) * (bw + 8), y = 432 + Math.floor(k / 7) * 46; ed.button(x, y, bw, 40, (k < safe ? '' : '☠ ') + GA.NAMES[n], () => { runTip = n; carryRun = { n, x, y, w: bw, h: 40, moved: false }; }, false); }); // added on release: a tap adds it, a drag drops it into the level
     ctx.textAlign = 'center'; ctx.font = `italic 600 19px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.85)';
-    ctx.fillText(runTip >= 0 ? `${GA.NAMES[runTip]}: ${GA.TIPS[runTip]}` : parts ? `new traps go into PART ${part + 1}. drag the level to look around. tap a number to move or remove that trap.` : 'tap a trap to add it. drag the level to look around. tap a number to move or remove that trap.', W / 2, 678);
+    ctx.fillText(runTip >= 0 ? `${GA.NAMES[runTip]}: ${GA.TIPS[runTip]}` : parts ? `tapped traps go into PART ${part + 1}. or drag one to any spot. grab a number to move it, drop it off to bin it.` : 'drag a trap into the level (or tap it: it goes on the end). grab a number to move it. drop it off the level to bin it.', W / 2, 678);
     ctx.font = `600 14px ${FONT}`; ctx.fillStyle = ok ? '#7bc043' : 'rgba(244,241,234,0.5)';
-    ctx.fillText(`${runList.length}/${GA.MAXRUN} traps · ${Math.round(runCols)} m long${code ? ` · CODE ${shown}` : ''} · ${ok ? '✓ beaten · ready to share' : code ? 'beat it once to share it' : 'the code is the whole level'}`, W / 2, 706);
+    ctx.fillText(`${runList.length} trap${runList.length === 1 ? '' : 's'} · ${Math.round(runCols)} m long${code ? ` · CODE ${shown}` : ''} · ${ok ? '✓ beaten · ready to share' : code ? 'beat it once to share it' : 'the code is the whole level'}`, W / 2, 706);
+    if (held) { // the trap in your hand, over everything
+      const bin = !over && drag, w = Math.max(150, held.length * 9 + 40); ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 12; ed.rr(ctx, lastWX - w / 2, lastWY - (touchy ? 70 : 44), w, 36, 18); ctx.fillStyle = bin ? '#e0312f' : over ? '#f2c400' : '#3d4350'; ctx.fill(); ctx.restore();
+      ctx.font = `800 15px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = bin ? '#fff' : over ? '#15161c' : '#f4f1ea'; ctx.fillText(bin ? '✕ ' + held : held, lastWX, lastWY - (touchy ? 52 : 26));
+    }
   }
   let promoCb = null;
   root.__editor = { draw, pointer, key, verified, open: ed => { api = ed; mode = 'run'; sel = '#'; combo = null; if (!store.get('edTour', 0)) tourGo(0); }, askCode: ed => { api = ed; showOverlay('code'); }, askPromo: (ed, cb) => { api = ed; promoCb = cb; showOverlay('promo'); },

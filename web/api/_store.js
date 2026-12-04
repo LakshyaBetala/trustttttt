@@ -7,17 +7,17 @@
 const crypto = require('crypto');
 
 const P = {
-  aura_120: { inr: 29, usd: 0.99, type: 'consumable' },
-  aura_550: { inr: 119, usd: 3.99, type: 'consumable' },
-  aura_1500: { inr: 299, usd: 9.99, type: 'consumable' },
-  aura_5000: { inr: 899, usd: 24.99, type: 'consumable' },
-  starter_pack: { inr: 29, usd: 0.99, type: 'non-consumable' },
-  deal_rizz: { inr: 49, usd: 1.49, type: 'non-consumable' },
-  deal_ghost: { inr: 79, usd: 1.99, type: 'non-consumable' },
-  deal_goat: { inr: 99, usd: 2.99, type: 'non-consumable' },
-  deal_menace: { inr: 169, usd: 4.99, type: 'non-consumable' },
-  deal_aura: { inr: 49, usd: 1.49, type: 'consumable' },
-  no_ads: { inr: 129, usd: 2.99, type: 'non-consumable' },
+  aura_120: { inr: 35, usd: 1.19, type: 'consumable' },
+  aura_550: { inr: 145, usd: 4.79, type: 'consumable' },
+  aura_1500: { inr: 359, usd: 11.99, type: 'consumable' },
+  aura_5000: { inr: 1079, usd: 29.99, type: 'consumable' },
+  starter_pack: { inr: 35, usd: 1.19, type: 'non-consumable' },
+  deal_rizz: { inr: 59, usd: 1.79, type: 'non-consumable' },
+  deal_ghost: { inr: 95, usd: 2.39, type: 'non-consumable' },
+  deal_goat: { inr: 119, usd: 3.59, type: 'non-consumable' },
+  deal_menace: { inr: 199, usd: 5.99, type: 'non-consumable' },
+  deal_aura: { inr: 59, usd: 1.79, type: 'consumable' },
+  no_ads: { inr: 155, usd: 3.59, type: 'non-consumable' },
 };
 
 const env = () => ({ key: (process.env.RAZORPAY_KEY_ID || '').trim(), secret: (process.env.RAZORPAY_KEY_SECRET || '').trim(), intl: process.env.RAZORPAY_INTERNATIONAL === 'on' });

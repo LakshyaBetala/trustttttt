@@ -851,20 +851,20 @@
     'a pad that drops you on the spikes. jump the pad.', 'a wall with a pad through it: this is how you make a level in parts.', 'looks like the exit. it is not.', 'hangs, shakes, falls where you would have been.', 'the floor cracks, then goes. jump from the last tile.',
     'one spike becomes three, toward you. jump early.', 'a spike wall with a low window: walk.', 'a spike wall with a high window: jump.', 'a spike wall from behind: jump when it arrives.', 'honest stones. land, jump, land, jump.', 'the far stone slides away as you jump: jump late.', 'three fire vents fire in a wave: go the moment the first goes dark.', 'hop the messages. the deleted one is gone when you land.'];
   const ENDS = ['Plain door', 'It runs once', 'It is behind you', 'It blows up', 'Hold the button'];
-  const A32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', MAXRUN = 16, N = n => BigInt(n);
+  const A32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', MAXRUN = 64, N = n => BigInt(n); // 64 traps is about twenty screens of run: the code is then 80 characters, so share the link
   const idx = q => CAT.findIndex(c => c[0] === q[0] && c[1] === q[1]);
   const digits = v => { let sum = 0n; for (let t = v; t > 0n; t /= 32n) sum += t % 32n; return sum % 8n; }; // three bits that catch a typo
-  // Ten characters for up to eight traps, twenty for up to sixteen: the traps (base 36), how many, which door, the check.
+  // Ten characters per eight traps (10 for up to 8, 20 for up to 16, ...): the traps (base 36), how many, which door, the check.
   function encode(list, e) {
-    const long = list.length > 8; let v = 0n; for (let k = list.length - 1; k >= 0; k--) v = v * 36n + N(idx(list[k]));
-    v = (v * (long ? 17n : 9n) + N(list.length)) * 5n + N(e); v = v * 8n + digits(v);
-    let out = ''; for (let k = 0; k < (long ? 20 : 10); k++) { out = A32[Number(v % 32n)] + out; v /= 32n; } return out;
+    const m = Math.max(1, Math.ceil(list.length / 8)); let v = 0n; for (let k = list.length - 1; k >= 0; k--) v = v * 36n + N(idx(list[k]));
+    v = (v * N(8 * m + 1) + N(list.length)) * 5n + N(e); v = v * 8n + digits(v);
+    let out = ''; for (let k = 0; k < 10 * m; k++) { out = A32[Number(v % 32n)] + out; v /= 32n; } return out;
   }
   function decode(code) {
-    const c = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V'); if (c.length !== 10 && c.length !== 20) return null;
-    const long = c.length === 20; let v = 0n; for (const ch of c) { const d = A32.indexOf(ch); if (d < 0) return null; v = v * 32n + N(d); }
+    const c = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V'), m = c.length / 10; if (!c.length || m !== (m | 0) || m > MAXRUN / 8) return null;
+    let v = 0n; for (const ch of c) { const d = A32.indexOf(ch); if (d < 0) return null; v = v * 32n + N(d); }
     const chk = v % 8n; v /= 8n; if (digits(v) !== chk) return null;
-    const e = Number(v % 5n); v /= 5n; const n = Number(v % (long ? 17n : 9n)); v /= long ? 17n : 9n; if (n < 1 || n > (long ? 16 : 8) || (long && n < 9)) return null;
+    const e = Number(v % 5n); v /= 5n; const n = Number(v % N(8 * m + 1)); v /= N(8 * m + 1); if (n < 8 * m - 7 || n > 8 * m) return null;
     const list = []; for (let k = 0; k < n; k++) { const q = CAT[Number(v % 36n)]; if (!q) return null; list.push(q); v /= 36n; }
     return v === 0n && list.filter(q => q[0] === 'fakedoor').length < 2 ? { list, e } : null;
   }

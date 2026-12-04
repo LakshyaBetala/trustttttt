@@ -53,6 +53,9 @@ assert.ok(fs.readFileSync(path.join(__dirname, '..', 'www', 'index.html'), 'utf8
   assert.deepStrictEqual([r.statusCode, r.headers['Access-Control-Allow-Origin'], r.body.error], [429, undefined, 'slow down']);
   r = res(); await O.route(async () => { throw new Error('db password in here'); })({ method: 'GET', headers: {} }, r);
   assert.deepStrictEqual([r.statusCode, r.body.error], [500, 'server error']); // internals never leak
+  // the app's WebView reads /config to show its sign-in buttons: it needs CORS like every other endpoint (missing before v2.63)
+  r = res(); await require(path.join(__dirname, '..', 'web', 'api', 'config'))({ method: 'GET', headers: { origin: 'https://localhost' } }, r);
+  assert.deepStrictEqual([r.statusCode, r.headers['Access-Control-Allow-Origin'], typeof r.body.google, typeof r.body.email], [200, 'https://localhost', 'string', 'boolean']);
 
   // client: a sandboxed window with fake storage, timers and fetch
   function client({ storage = new Map(), throwing = false, protocol = 'https:', host = 'playtrustissues.com' } = {}) {

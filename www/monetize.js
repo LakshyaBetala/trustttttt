@@ -16,19 +16,19 @@
   // aura price instead (game.js grantSku), so nothing is ever bought twice for nothing.
   const SKUS = {
     // everyday aura packs: bigger = more aura per rupee, in every country (PRICING.md checks). The offers are measured against the Vault.
-    aura_120: { aura: 120, type: 'consumable', fallback: '₹29' },
-    aura_550: { aura: 550, type: 'consumable', fallback: '₹119' },
-    aura_1500: { aura: 1500, type: 'consumable', fallback: '₹299' },
-    aura_5000: { aura: 5000, type: 'consumable', fallback: '₹899' },
+    aura_120: { aura: 120, type: 'consumable', fallback: '₹35' },
+    aura_550: { aura: 550, type: 'consumable', fallback: '₹145' },
+    aura_1500: { aura: 1500, type: 'consumable', fallback: '₹359' },
+    aura_5000: { aura: 5000, type: 'consumable', fallback: '₹1079' },
     // offers (game.js drawPacks): a perk skin + aura far under the Vault's rate. Starter: 48 h after World 1. Skin offers: the daily
     // deal, a world cleared, or 3 restarts in a world; one time each. The aura deal: once a day.
-    starter_pack: { aura: 500, type: 'non-consumable', fallback: '₹29', skins: ['grass'] },
-    deal_rizz: { aura: 500, type: 'non-consumable', fallback: '₹49', skins: ['rizz'], deal: true },
-    deal_ghost: { aura: 750, type: 'non-consumable', fallback: '₹79', skins: ['ghost'], deal: true },
-    deal_goat: { aura: 1000, type: 'non-consumable', fallback: '₹99', skins: ['goat'], deal: true },
-    deal_menace: { aura: 2000, type: 'non-consumable', fallback: '₹169', skins: ['menace'], deal: true },
-    deal_aura: { aura: 600, type: 'consumable', fallback: '₹49', deal: true },
-    no_ads: { aura: 200, type: 'non-consumable', fallback: '₹129', adsFree: true, lives: 3 }, // no break ads, the 3 saves a run need no ad, and 3 extra lives in the bank
+    starter_pack: { aura: 500, type: 'non-consumable', fallback: '₹35', skins: ['grass'] },
+    deal_rizz: { aura: 500, type: 'non-consumable', fallback: '₹59', skins: ['rizz'], deal: true },
+    deal_ghost: { aura: 750, type: 'non-consumable', fallback: '₹95', skins: ['ghost'], deal: true },
+    deal_goat: { aura: 1000, type: 'non-consumable', fallback: '₹119', skins: ['goat'], deal: true },
+    deal_menace: { aura: 2000, type: 'non-consumable', fallback: '₹199', skins: ['menace'], deal: true },
+    deal_aura: { aura: 600, type: 'consumable', fallback: '₹59', deal: true },
+    no_ads: { aura: 200, type: 'non-consumable', fallback: '₹155', adsFree: true, lives: 3 }, // no break ads, the 3 saves a run need no ad, and 3 extra lives in the bank
     // retired in v2.34: no longer shown in the shop, kept so a purchase made before still restores and pays
     aura_starter: { aura: 690, type: 'consumable', fallback: '₹29', legacy: true },
     aura_670: { aura: 670, type: 'consumable', fallback: '₹67', legacy: true },
