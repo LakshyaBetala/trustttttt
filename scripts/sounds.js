@@ -56,6 +56,11 @@ const LIST = {
   s_scratch: fx(0.7, 'Vinyl record scratch, abrupt comedic stop'),
   s_ooh: fx(1.5, 'Small live crowd reacting "ohhhh" in sympathy and disbelief at a near miss'),
   s_cheer: fx(2.0, 'Small crowd erupting in cheering and applause, excited whoops, short'),
+  // v2.64: India roast stings (one in two India deaths)
+  s_tabla: fx(0.9, 'Comedic tabla rimshot, two quick tabla hits then a bright cymbal splash, like a joke punchline, dry studio, no music after'),
+  s_boom: fx(1.2, 'One deep cinematic bass boom hit with a short reverb tail, dramatic comedy reaction sound, nothing else'),
+  s_shankh: fx(1.4, 'A single dramatic conch shell horn blast, short and loud, overly serious comedic reaction, outdoors'),
+  s_sadtune: fx(1.6, 'A short sad descending shehnai phrase of three notes, comically mournful, like a failure sting, solo instrument'),
   s_crt: fx(1.0, 'Old CRT television powering off, high-pitched whine collapsing into a soft static pop'),
 };
 // the narrator's gameplay lines, read from game.js LINES: [bubble, performance] per language -> en_<key>, hi_<key>
