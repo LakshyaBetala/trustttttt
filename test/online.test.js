@@ -101,3 +101,13 @@ assert.ok(fs.readFileSync(path.join(__dirname, '..', 'www', 'index.html'), 'utf8
   const j = client({ storage: new Map([['trustissues_online', '{"worlds":"nope","deaths":-4']]) }); j.ON.death(); assert.strictEqual(j.ON.deaths, 1);
   console.log('ok: online names, secrets, anti-cheat floors and caps, CORS, and the offline queue');
 })().catch(e => { console.error(e); process.exit(1); });
+
+// v2.65: the AURA board's total = aura + the price of each owned skin, from the cloud save; junk and cheats are capped or ignored
+{
+  const { auraOf } = require('../web/api/player.js'), s = k => JSON.stringify({ v: 1, keys: k }), assert = require('assert');
+  assert.strictEqual(auraOf(s({ ti_aura: '120', ti_owned: '["classic","rizz","goat","rizz","fake"]' })), 1620);
+  assert.strictEqual(auraOf(s({ ti_aura: '-40' })), 0);
+  assert.strictEqual(auraOf('junk'), null);
+  assert.strictEqual(auraOf(s({ ti_aura: '99999999' })), 1e6);
+  console.log('ok: aura board totals');
+}

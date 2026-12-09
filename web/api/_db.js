@@ -43,6 +43,8 @@ const SCHEMA = [
   // v2.61: email sign-in (a hash of the address, never the address) and its one-time codes
   `alter table players add column if not exists email_hash text`,
   `create unique index if not exists players_email on players (email_hash)`,
+  // v2.65: total aura (aura + what the owned skins cost), worked out from the cloud save, for the AURA board
+  `alter table players add column if not exists aura_total integer`,
   `create table if not exists otps (email_hash text primary key, code_hash text not null, at timestamptz not null default now(), tries integer not null default 0)`,
 ];
 

@@ -279,50 +279,67 @@
   // English packs with their own slang: [bubble, performance] per key. A key that is missing uses the LINES words in that pack's voice.
   const PACKS = {
     hi: { // Hinglish / Hindi lines that replace the plain ones in LINES (memes, and wording that read as a translation): [roman bubble, Devanagari performance]
-      // v2.60: the Hindi half of the death roasts and memes (the rest are in PACKS.in)
+      // Death roasts and memes, Hinglish half (the rest are in PACKS.in). The picker is in die(), "India: every death roasted":
+      // ri_<kind>N fits every trap of that death kind (DEATH_KIND); ri_<reason>N names the trap itself (lava, cam, fake, ...);
+      // ri_mN is a meme (any death, no death count, no "same trap"); ri_repN only when the same trap got him 3+ times running.
       ri_impale3: ["acupressure free mein ho gaya. aura minus hazaar.", "[deadpan] Acupressure free में हो गया. Aura minus हज़ार."],
-      ri_slice3: ["aadha idhar, aadha udhar. baaki unc kidhar?", "[confused] आधा इधर, आधा उधर. बाकी अंक किधर?"],
-      ri_bonk3: ["thappad ki goonj suni? ball ne maara hai.", "[dramatic] थप्पड़ की गूँज सुनी? Ball ने मारा है."],
-      ri_zap3: ["laser ko high-five diya. laser ne accept kar liya.", "[amused] Laser को high-five दिया. Laser ने accept कर लिया."],
-      ri_ice3: ["upar waale ne bheja hai. seedha sar pe.", "[dry] ऊपर वाले ने भेजा है. सीधा सर पे."],
-      ri_flat3: ["unc ab 2D character hai. upgrade mubarak ho.", "[mock proud] अंक अब 2D character है. Upgrade मुबारक हो."],
-      ri_fall3: ["sharma ji ka beta ye gap pehli baar mein kood gaya tha.", "[smug] शर्मा जी का बेटा ये gap पहली बार में कूद गया था."],
-      ri_melt3: ["garmi bahut hai, unc. AC chala leta.", "[deadpan] गर्मी बहुत है, अंक. AC चला लेता."],
-      ri_glitch3: ["matrix ne bhi bola: bas kar pagle, rulayega kya.", "[fake crying] Matrix ने भी बोला: बस कर पगले, रुलाएगा क्या."],
-      ri_blast3: ["udd gaya. ISRO waale call kar rahe hain, unc.", "[impressed] उड़ गया. ISRO वाले call कर रहे हैं, अंक."],
-      ri_m6: ["itni baar mara ki LIC waale bhi mana kar rahe hain.", "[deadpan] इतनी बार मरा कि LIC वाले भी मना कर रहे हैं."],
-      ri_m7: ["mummy ko pata chala toh chappal udegi. game ke andar.", "[warning] मम्मी को पता चला तो चप्पल उड़ेगी. Game के अंदर."],
-      ri_m8: ["naam: unc. kaam: marna. hobby: phir se marna.", "[newsreader] नाम: अंक. काम: मरना. Hobby: फिर से मरना."],
-      // v2.64: crazier roasts (ri_<kind>4-5, memes ri_m9-14) and the "same trap again" combo (ri_rep), Hinglish voice
-      ri_impale4: ["spikes pe baith ke meditation? guruji, ye wala yoga nahi hai.", "[deadpan] Spikes पे बैठ के meditation? गुरुजी, ये वाला yoga नहीं है."],
+      ri_impale4: ["landing ke liye poora floor tha. unc ne spikes choose kiye.", "[baffled] Landing के लिए पूरा floor था. अंक ने spikes choose किए."],
       ri_impale5: ["itne kaante toh mere ex ki baaton mein bhi nahi the.", "[sighs] इतने काँटे तो मेरे ex की बातों में भी नहीं थे."],
+      ri_slice3: ["aadha idhar, aadha udhar. baaki unc kidhar?", "[confused] आधा इधर, आधा उधर. बाकी अंक किधर?"],
       ri_slice4: ["saw ne aise kaata jaise mummy pocket money kaatti hai.", "[amused] Saw ने ऐसे काटा जैसे मम्मी pocket money काटती है."],
       ri_slice5: ["salad ban gaya unc. bas nimbu nichodna baaki hai.", "[chef voice] Salad बन गया अंक. बस निम्बू निचोड़ना बाकी है."],
+      ri_bonk3: ["thappad ki goonj suni? ball ne maara hai.", "[dramatic] थप्पड़ की गूँज सुनी? Ball ने मारा है."],
       ri_bonk4: ["itna zor ka bonk, dimaag 2G pe chala gaya.", "[wincing] इतना ज़ोर का bonk, दिमाग 2G पे चला गया."],
-      ri_bonk5: ["sir pe laga, par andar kuch tha hi nahi. no damage.", "[deadpan] सिर पे लगा, पर अंदर कुछ था ही नहीं. No damage."],
-      ri_zap4: ["unc ab phone charge kar sakta hai. ungli daalo, ho jayega.", "[amused] अंक अब phone charge कर सकता है. उंगली डालो, हो जाएगा."],
-      ri_zap5: ["laser dekha, attitude dikhaya, aur light chali gayi.", "[dramatic] Laser देखा, attitude दिखाया, और light चली गई."],
-      ri_ice4: ["icicle gira, aur unc ka career bhi. dono neeche.", "[deadpan] Icicle गिरा, और अंक का career भी. दोनों नीचे."],
+      ri_bonk5: ["ball sar pe lagi. echo aaya. andar khaali tha.", "[deadpan] Ball सर पे लगी. Echo आया. अंदर खाली था."],
+      ri_bounce2: ["football ne header maara. unc pe.", "[commentator] Football ने header मारा. अंक पे."],
+      ri_zap3: ["beam ko high-five diya. beam ne accept kar liya.", "[amused] Beam को high-five दिया. Beam ने accept कर लिया."],
+      ri_zap4: ["unc ko current laga. phir bhi current affairs mein zero.", "[deadpan] अंक को current लगा. फिर भी current affairs में zero."],
+      ri_zap5: ["beam dekha, attitude dikhaya, aur light chali gayi.", "[dramatic] Beam देखा, attitude दिखाया, और light चली गई."],
+      ri_cam2: ["CCTV mein aa gaya. ab poora society group dekhega.", "[gossipy] CCTV में आ गया. अब पूरा society group देखेगा."],
+      ri_ice3: ["upar dekhna bhi syllabus mein tha, unc.", "[teacher voice] ऊपर देखना भी syllabus में था, अंक."],
+      ri_ice4: ["icicle hil raha tha. unc ne socha hawa hai. hawa nahi thi.", "[deadpan] Icicle हिल रहा था. अंक ने सोचा हवा है. हवा नहीं थी."],
       ri_ice5: ["kulfi ban gaya bhai. bas ek stick ki kami hai.", "[sing-song] कुल्फ़ी बन गया भाई. बस एक stick की कमी है."],
+      ri_flat3: ["unc ab 2D character hai. upgrade mubarak ho.", "[mock proud] अंक अब 2D character है. Upgrade मुबारक हो."],
       ri_flat4: ["aloo paratha. bina aloo ke. sirf paratha.", "[chef voice] आलू पराठा. बिना आलू के. सिर्फ़ पराठा."],
       ri_flat5: ["chapta ho gaya. ab darwaze ke neeche se nikal sakta hai.", "[impressed] चपटा हो गया. अब दरवाज़े के नीचे से निकल सकता है."],
-      ri_fall4: ["gaddha bhi soch raha hai, ye kaun aa gaya.", "[confused] गड्ढा भी सोच रहा है, ये कौन आ गया."],
+      ri_block2: ["ad gira aur unc gaya. premium le leta, unc.", "[deadpan] Ad गिरा और अंक गया. Premium ले लेता, अंक."],
+      ri_notif2: ["notification se mar gaya. family group ka good morning tha kya?", "[curious] Notification से मर गया. Family group का good morning था क्या?"],
+      ri_bubble2: ["baaton se maar diya. taano ka physical version.", "[proud] बातों से मार दिया. तानों का physical version."],
+      ri_crusher2: ["chhat neeche aayi, unc wahin khada raha. lift ka wait tha kya?", "[baffled] छत नीचे आई, अंक वहीं खड़ा रहा. Lift का wait था क्या?"],
+      ri_fall3: ["sharma ji ka beta ye gap pehli baar mein kood gaya tha.", "[smug] शर्मा जी का बेटा ये gap पहली बार में कूद गया था."],
+      ri_fall4: ["gap bada tha, jump chhota. itna maths toh aata hoga, unc.", "[teacher voice] Gap बड़ा था, jump छोटा. इतना maths तो आता होगा, अंक."],
       ri_fall5: ["neeche gaya jaise sensex monday ko jaata hai.", "[newsreader] नीचे गया जैसे sensex monday को जाता है."],
-      ri_melt4: ["hot tub nahi tha, unc. hot tha. tub nahi.", "[deadpan] Hot tub नहीं था, अंक. Hot था. Tub नहीं."],
+      ri_melt3: ["unc pighal gaya. koi pocha laao.", "[deadpan] अंक पिघल गया. कोई पोछा लाओ."],
+      ri_melt4: ["solid andar gaya, liquid bacha. science project complete.", "[proud] Solid अंदर गया, liquid बचा. Science project complete."],
       ri_melt5: ["do minute noodles se bhi jaldi pak gaya.", "[amused] दो minute noodles से भी जल्दी पक गया."],
-      ri_glitch4: ["fake tha. tujhe pata tha. phir bhi gaya. bilkul tere crush ki tarah.", "[dramatic] Fake था. तुझे पता था. फिर भी गया. बिलकुल तेरे crush की तरह."],
+      ri_lava2: ["hot tub nahi tha, unc. hot tha. tub nahi.", "[deadpan] Hot tub नहीं था, अंक. Hot था. Tub नहीं."],
+      ri_riser2: ["acid dheere aa raha tha. unc usse bhi dheere tha.", "[deadpan] Acid धीरे आ रहा था. अंक उससे भी धीरे था."],
+      ri_fire2: ["dhuaan pehle utha tha, unc. warning thi, decoration nahi.", "[sighs] धुआँ पहले उठा था, अंक. Warning थी, decoration नहीं."],
+      ri_glitch3: ["matrix ne bhi bola: bas kar pagle, rulayega kya.", "[fake crying] Matrix ने भी बोला: बस कर पगले, रुलाएगा क्या."],
+      ri_glitch4: ["unc glitch ho gaya. customer care bol raha hai: restart karo.", "[call centre voice] अंक glitch हो गया. Customer care बोल रहा है: restart करो."],
       ri_glitch5: ["itna easy scam? OTP bhi nahi maangna pada.", "[deadpan] इतना easy scam? OTP भी नहीं माँगना पड़ा."],
+      ri_fake2: ["fake tha. tujhe pata tha. phir bhi gaya. bilkul tere crush ki tarah.", "[dramatic] Fake था. तुझे पता था. फिर भी गया. बिलकुल तेरे crush की तरह."],
+      ri_fake3: ["game ka naam hi Trust Issues hai, unc. NAAM hi.", "[exasperated] Game का नाम ही Trust Issues है, अंक. नाम ही."],
+      ri_echo2: ["apni hi parchhai se haar gaya. past wala unc better khel raha tha.", "[deadpan] अपनी ही परछाईं से हार गया. Past वाला अंक better खेल रहा था."],
+      ri_boss2: ["mujhse ladega? main toh bas bol raha tha. tu mar gaya.", "[smug] मुझसे लड़ेगा? मैं तो बस बोल रहा था. तू मर गया."],
+      ri_blast3: ["udd gaya. ISRO waale call kar rahe hain, unc.", "[impressed] उड़ गया. ISRO वाले call कर रहे हैं, अंक."],
       ri_blast4: ["boom. unc ab officially pataakha hai. sutli bomb edition.", "[hyped] Boom. अंक अब officially पटाखा है. सुतली बम edition."],
-      ri_blast5: ["cannon ne free delivery di. seedha upar.", "[amused] Cannon ने free delivery दी. सीधा ऊपर."],
-      ri_m9: ["sharma ji ke bete ne ye level ek baar mein kiya. aur tu?", "[smug] शर्मा जी के बेटे ने ये level एक बार में किया. और तू?"],
-      ri_m10: ["mummy bol rahi hai phone rakh do. sach mein, rakh do.", "[gentle] मम्मी बोल रही है phone रख दो. सच में, रख दो."],
+      ri_blast5: ["free home delivery. parcel unc khud tha.", "[delivery guy] Free home delivery. Parcel अंक ख़ुद था."],
+      ri_m6: ["bigg boss chahte hain ki unc phir try kare. aur phir mare.", "[announcer voice] Bigg Boss चाहते हैं कि अंक फिर try करे. [pause] और फिर मरे."],
+      ri_m7: ["mummy ki chappal ka aim tere jump se better hai, unc.", "[deadpan] मम्मी की चप्पल का aim तेरे jump से better है, अंक."],
+      ri_m8: ["naam: unc. kaam: marna. hobby: phir se marna.", "[newsreader] नाम: अंक. काम: मरना. Hobby: फिर से मरना."],
+      ri_m9: ["kalesh b/w unc and the level. level jeet gaya. obviously.", "[gossipy] कलेश between अंक and the level. Level जीत गया. Obviously."],
+      ri_m10: ["apna time aayega, unc. bas aaj nahi.", "[rapping] अपना time आएगा, अंक. [deadpan] बस आज नहीं."],
       ri_m11: ["relatives puchenge beta kya karte ho. bolna: marta hoon. full time.", "[deadpan] Relatives पूछेंगे बेटा क्या करते हो. बोलना: मरता हूँ. Full time."],
-      ri_m12: ["bhai tu controller pakad raha hai ya chai ka glass?", "[outraged] भाई तू controller पकड़ रहा है या चाय का glass?"],
-      ri_m13: ["itna loss toh mere crypto mein bhi nahi hua.", "[sighs] इतना loss तो मेरे crypto में भी नहीं हुआ."],
-      ri_m14: ["ye gameplay dekh ke mere wifi ne khud disconnect kar liya.", "[disgusted] ये gameplay देख के मेरे wifi ने खुद disconnect कर लिया."],
+      ri_m12: ["bhai kya kar raha hai tu? genuinely. kya kar raha hai?", "[baffled] भाई क्या कर रहा है तू? Genuinely. क्या कर रहा है?"],
+      ri_m13: ["moye moye. unc ke saath phir moye moye ho gaya.", "[sing-song] मोये मोये. अंक के साथ फिर मोये मोये हो गया."],
+      ri_m14: ["ab tera kya hoga, unc? wahi jo har baar hota hai.", "[villain voice] अब तेरा क्या होगा, अंक? [deadpan] वही जो हर बार होता है."],
+      ri_m21: ["'kya karun, mar jaun?' unc, tu already mar gaya.", "[dramatic] क्या करूँ, मर जाऊँ? [deadpan] अंक, तू already मर गया."],
+      ri_m24: ["bahut hard, bahut hard. level bahut hard. unc bahut soft.", "[rapping] बहुत hard, बहुत hard. Level बहुत hard. [deadpan] अंक बहुत soft."],
       ri_rep1: ["phir se? same cheez se? unc, ye relationship toxic hai.", "[exasperated] फिर से? Same चीज़ से? अंक, ये relationship toxic है."],
-      ri_rep2: ["teesri baar. ye trap tujhe rent pe de doon kya?", "[deadpan] तीसरी बार. ये trap तुझे rent पे दे दूँ क्या?"],
-      ri_rep3: ["same galti, same jagah. consistency ho toh aisi.", "[slow clap] Same ग़लती, same जगह. Consistency हो तो ऐसी."],
+      ri_rep2: ["phir wahi trap. unc, isko EMI pe le le ab.", "[deadpan] फिर वही trap. अंक, इसको EMI पे ले ले अब."],
+      ri_rep3: ["same trap, same galti. consistency ho toh aisi.", "[slow clap] Same trap, same ग़लती. Consistency हो तो ऐसी."],
+      ri_rep7: ["ye trap ab tujhe naam se bulata hai, unc.", "[deadpan] ये trap अब तुझे नाम से बुलाता है, अंक."],
       idle: ["itna sannata kyun hai bhai? unc, zinda hai?", "[concerned] इतना सन्नाटा क्यों है भाई? अंक, ज़िंदा है?"],
       k_fall2: ["gravity ne yaad kiya tha.", "[deadpan] Gravity ने याद किया था."],
       k_great3: ["das minute ki mehnat. paani mein.", "[mock sympathy] दस मिनट की मेहनत. पानी में."],
@@ -430,62 +447,79 @@
       ft3: ['three clean. who is giving you tuition?', 'Three clean. Who is giving you tuition?'],
       wc2: ['world done. i am telling my mummy about this.', 'World done. I am telling my mummy about this.'],
       close: ['so close. so cooked. once more, bhai.', '[laughing] So close. So cooked. Once more, bhai.'],
-      // v2.60: what killed you, roasted every time (ri_<death kind>), and the meme bag (ri_m)
+      // Death roasts and memes, Indian English half (the Hinglish half and the key rules are in PACKS.hi)
       ri_impale1: ["spikes ko chair samjha kya? aayein?", "[baffled] Spikes को chair समझा क्या? आयें?"],
       ri_impale2: ["unc found the one thing in the room with more points than him.", "[deadpan] Unc found the one thing in the room with more points than him."],
-      ri_slice1: ["the saw was a chill guy. it did NOT chill.", "[amused] The saw was a chill guy. It did NOT chill."],
+      ri_impale6: ["unc said 'i'm built different.' the spikes said 'prove it.'", "[smug] Unc said, I'm built different. The spikes said, prove it."],
+      ri_impale7: ["the spikes haven't moved since launch day. unc still found them.", "[deadpan] The spikes haven't moved since launch day. Unc still found them."],
+      ri_slice1: ["the saw spins in a circle. a CIRCLE. unc still mistimed it.", "[baffled] The saw spins in a circle. A circle. Unc still mistimed it."],
       ri_slice2: ["half unc, half unc. buy one get one free.", "[sales voice] Half unc, half unc. Buy one, get one free."],
+      ri_slice6: ["unc tried to go through the saw. the saw went through unc.", "[deadpan] Unc tried to go through the saw. The saw went through unc."],
+      ri_slice7: ["unc came in whole. leaving as a combo meal.", "[amused] Unc came in whole. Leaving as a combo meal."],
       ri_bonk1: ["bonked so hard his CIBIL score dropped.", "[wincing] Bonked so hard his CIBIL score dropped."],
-      ri_bonk2: ["wrecking ball ki entry dekho. just looking like a wow.", "[impressed] Wrecking ball की entry देखो. Just looking like a wow."],
-      ri_zap1: ["red laser. red flag. unc ignored both. classic.", "[sighs] Red laser. Red flag. Unc ignored both. Classic."],
+      ri_bonk2: ["ball ki entry dekho. just looking like a wow.", "[impressed] Ball की entry देखो. Just looking like a wow."],
+      ri_bonk6: ["that bonk was so loud, aunty from next door wants details.", "[gossipy] That bonk was so loud, aunty from next door wants details."],
+      ri_bonk7: ["a ball. a literal ball. unc lost a 1v1 to a toy.", "[baffled] A ball. A literal ball. Unc lost a one-v-one to a toy."],
+      ri_bounce1: ["the football came down. unc stood right under it. why.", "[baffled] The football came down. Unc stood right under it. Why."],
+      ri_zap1: ["red beam. red flag. unc ignored both. classic.", "[sighs] Red beam. Red flag. Unc ignored both. Classic."],
       ri_zap2: ["bijli ka bill unc ne bhar diya. personally.", "[deadpan] बिजली का bill unc ने भर दिया. Personally."],
+      ri_zap6: ["power cut in the whole colony. thank you, unc.", "[sarcastic] Power cut in the whole colony. Thank you, unc."],
+      ri_zap7: ["unc walked into the beam for vibes. vibes: electric. unc: gone.", "[amused] Unc walked into the beam for vibes. Vibes, electric. Unc, gone."],
+      ri_cam1: ["the camera saw unc. unc never saw the camera. ratio.", "[smug] The camera saw unc. Unc never saw the camera. Ratio."],
       ri_ice1: ["icicle se out. thanda thanda, cool cool. 🥶", "[sing-song] Icicle से out. ठंडा ठंडा, cool cool."],
       ri_ice2: ["first time in his life he looked up. too late.", "[deadpan] First time in his life he looked up. Too late."],
-      ri_flat1: ["flattened. ek dum crispy papad.", "[amused] Flattened. एक दम crispy पापड़."],
-      ri_flat2: ["pressure toh life mein pehle se tha. ab physical bhi ho gaya.", "[sighs] Pressure तो life में पहले से था. अब physical भी हो गया."],
-      ri_fall1: ["jumped into the pit like it was a job offer.", "[deadpan] Jumped into the pit like it was a job offer."],
-      ri_fall2: ["neeche kya hai dekhne gaya tha. pata chal gaya?", "[curious] नीचे क्या है देखने गया था. पता चल गया?"],
-      ri_melt1: ["lava ko jacuzzi samjha. tandoori unc ready.", "[amused] Lava को jacuzzi समझा. तंदूरी unc ready."],
-      ri_melt2: ["it's giving... chicken tikka.", "[sniffs] It's giving... chicken tikka."],
-      ri_glitch1: ["beaten by a fake. ye sab doglapan hai.", "[outraged] Beaten by a fake. ये सब दोगलापन है."],
-      ri_glitch2: ["rasode mein kaun tha? tu tha, unc. tu hi tha.", "[dramatic] रसोड़े में कौन था? तू था, unc. तू ही था."],
-      ri_blast1: ["cannon ne diwali early mana li. unc was the rocket.", "[amused] Cannon ने दिवाली early मना ली. Unc was the rocket."],
-      ri_blast2: ["paisa hi paisa hoga? nahi. dhuaan hi dhuaan.", "[deadpan] पैसा ही पैसा होगा? नहीं. धुआँ ही धुआँ."],
-      ri_m1: ["aura farming? unc is farming aura debt.", "[deadpan] Aura farming? Unc is farming aura debt."],
-      ri_m2: ["padhai likhai mein dhyan do, unc. jump tumse na ho payega.", "[gentle] पढ़ाई लिखाई में ध्यान दो, unc. Jump तुमसे ना हो पाएगा."],
-      ri_m3: ["kya scene hai? scene ye hai ki tu mar gaya.", "[casual] क्या scene है? Scene ये है कि तू मर गया."],
-      ri_m4: ["chat, unc is a chill guy. very chill about dying.", "[amused] Chat, unc is a chill guy. Very chill about dying."],
-      ri_m5: ["bhupendra jogi cleared this. first try.", "[smug] भूपेंद्र जोगी cleared this. First try."],
-      // v2.64: crazier roasts, Indian English voice (ri_<kind>6-7, memes ri_m15-20, combo ri_rep4-6)
-      ri_impale6: ["unc said 'i'm built different.' the spikes said 'prove it.'", "[smug] Unc said, I'm built different. The spikes said, prove it."],
-      ri_impale7: ["pointy things: one. unc: zero. the scoreboard is crying.", "[sports commentator] Pointy things, one. Unc, zero. The scoreboard is crying."],
-      ri_slice6: ["sliced cleaner than my dad slices my screen time.", "[deadpan] Sliced cleaner than my dad slices my screen time."],
-      ri_slice7: ["unc came in whole. leaving as a combo meal.", "[amused] Unc came in whole. Leaving as a combo meal."],
-      ri_bonk6: ["that bonk was so loud, aunty from next door wants details.", "[gossipy] That bonk was so loud, aunty from next door wants details."],
-      ri_bonk7: ["hit by the ball and by reality. same time. efficient.", "[deadpan] Hit by the ball and by reality. Same time. Efficient."],
-      ri_zap6: ["power cut in the whole colony. thank you, unc.", "[sarcastic] Power cut in the whole colony. Thank you, unc."],
-      ri_zap7: ["unc touched the laser for vibes. vibes: electric. unc: gone.", "[amused] Unc touched the laser for vibes. Vibes, electric. Unc, gone."],
       ri_ice6: ["chilled to perfection. sharbat unc, serve cold.", "[waiter voice] Chilled to perfection. Sharbat unc, serve cold."],
       ri_ice7: ["even the icicle was cooler than him. literally.", "[deadpan] Even the icicle was cooler than him. Literally."],
+      ri_flat1: ["flattened. ek dum crispy papad.", "[amused] Flattened. एक दम crispy पापड़."],
+      ri_flat2: ["pressure toh life mein pehle se tha. ab physical bhi ho gaya.", "[sighs] Pressure तो life में पहले से था. अब physical भी हो गया."],
       ri_flat6: ["pressed like a school uniform the night before exams.", "[amused] Pressed like a school uniform the night before exams."],
-      ri_flat7: ["unc is now 2D. finally, a flat with no rent.", "[deadpan] Unc is now 2D. Finally, a flat with no rent."],
+      ri_flat7: ["flattened so hard he's a bookmark now. finally, unc in a book.", "[amused] Flattened so hard he's a bookmark now. Finally, unc in a book."],
+      ri_block1: ["crushed by an ad. unc couldn't even find the skip button.", "[deadpan] Crushed by an ad. Unc couldn't even find the skip button."],
+      ri_notif1: ["run over by a notification. the family group strikes again.", "[sighs] Run over by a notification. The family group strikes again."],
+      ri_bubble1: ["crushed by my words. literally. i'm so proud of me.", "[proud] Crushed by my words. Literally. I'm so proud of me."],
+      ri_crusher1: ["the ceiling came down slowly. unc waited for it like a bus.", "[deadpan] The ceiling came down slowly. Unc waited for it like a bus."],
+      ri_fall1: ["jumped into the pit like it was a job offer.", "[deadpan] Jumped into the pit like it was a job offer."],
+      ri_fall2: ["neeche kya hai dekhne gaya tha. pata chal gaya?", "[curious] नीचे क्या है देखने गया था. पता चल गया?"],
       ri_fall6: ["fell for the pit faster than he falls for every 'hi' text.", "[laughing] Fell for the pit faster than he falls for every hi text."],
       ri_fall7: ["gravity: undefeated. unc: undefeated at losing.", "[sports commentator] Gravity, undefeated. Unc, undefeated at losing."],
-      ri_melt6: ["unc asked for extra spicy. the lava delivered.", "[amused] Unc asked for extra spicy. The lava delivered."],
+      ri_melt1: ["unc is a puddle now. mind the floor, chat.", "[deadpan] Unc is a puddle now. Mind the floor, chat."],
+      ri_melt2: ["melted faster than my motivation on a monday.", "[sighs] Melted faster than my motivation on a Monday."],
+      ri_melt6: ["unc asked for extra spicy. the level delivered.", "[amused] Unc asked for extra spicy. The level delivered."],
       ri_melt7: ["unc is a candle now. light him for the next guy.", "[solemn] Unc is a candle now. Light him for the next guy."],
-      ri_glitch6: ["trusted a fake. sir, this is why your whatsapp forwards are like that.", "[sighs] Trusted a fake. Sir, this is why your WhatsApp forwards are like that."],
-      ri_glitch7: ["the fake block had more commitment than unc.", "[deadpan] The fake block had more commitment than unc."],
+      ri_lava1: ["lava ko jacuzzi samjha. tandoori unc ready.", "[amused] Lava को jacuzzi समझा. तंदूरी unc ready."],
+      ri_lava3: ["it's giving... chicken tikka.", "[sniffs] It's giving... chicken tikka."],
+      ri_riser1: ["the acid rose at walking speed. unc lost to walking speed.", "[deadpan] The acid rose at walking speed. Unc lost to walking speed."],
+      ri_fire1: ["the smoke was the warning. unc took it as ambience.", "[sighs] The smoke was the warning. Unc took it as ambience."],
+      ri_glitch1: ["game ne hi game kar diya. ye sab doglapan hai.", "[outraged] Game ने ही game कर दिया. ये सब दोगलापन है."],
+      ri_glitch2: ["rasode mein kaun tha? tu tha, unc. tu hi tha.", "[dramatic] रसोड़े में कौन था? तू था, unc. तू ही था."],
+      ri_glitch6: ["unc got deleted. no recycle bin. no ctrl+z.", "[deadpan] Unc got deleted. No recycle bin. No control Z."],
+      ri_glitch7: ["unc got patched out of the game. bug fixed.", "[cheerful] Unc got patched out of the game. Bug fixed."],
+      ri_fake1: ["trusted a fake door. same energy as forwarding every whatsapp.", "[sighs] Trusted a fake door. Same energy as forwarding every WhatsApp."],
+      ri_echo1: ["killed by his own replay. unc is his own worst teammate.", "[deadpan] Killed by his own replay. Unc is his own worst teammate."],
+      ri_boss1: ["you lost to the narrator. the guy who just talks. think about it.", "[smug] You lost to the narrator. The guy who just talks. Think about it."],
+      ri_blast1: ["unc heard the boom and thought a new song dropped.", "[deadpan] Unc heard the boom and thought a new song dropped."],
+      ri_blast2: ["paisa hi paisa hoga? nahi. dhuaan hi dhuaan.", "[deadpan] पैसा ही पैसा होगा? नहीं. धुआँ ही धुआँ."],
       ri_blast6: ["unc launched before his startup did.", "[amused] Unc launched before his startup did."],
       ri_blast7: ["blasted so high he saw his future. spoiler: it's also this.", "[deadpan] Blasted so high he saw his future. Spoiler, it's also this."],
-      ri_m15: ["chat, put respect on his name. wait, there's nothing to put it on.", "[deadpan] Chat, put respect on his name. Wait, there's nothing to put it on."],
-      ri_m16: ["unc's reflexes are on airplane mode.", "[deadpan] Unc's reflexes are on airplane mode."],
-      ri_m17: ["that wasn't a death. that was a TED talk on what not to do.", "[presenter voice] That wasn't a death. That was a TED talk on what not to do."],
-      ri_m18: ["unc's game plan: hope. that's it. that's the plan.", "[slowly] Unc's game plan, hope. That's it. That's the plan."],
-      ri_m19: ["the narrator would like to apologise. no he wouldn't.", "[fake sincere] The narrator would like to apologise. [laughs] No he wouldn't."],
-      ri_m20: ["breaking news: local unc loses to a level. again. more at never.", "[newsreader] Breaking news. Local unc loses to a level. Again. More at never."],
+      ri_cannon1: ["the cannon took two seconds to reload. unc used them to stand there.", "[deadpan] The cannon took two seconds to reload. Unc used them to stand there."],
+      ri_m1: ["aura farming? unc is farming aura debt.", "[deadpan] Aura farming? Unc is farming aura debt."],
+      ri_m2: ["padhai likhai mein dhyan do, unc. jump tumse na ho payega.", "[gentle] पढ़ाई लिखाई में ध्यान दो, unc. Jump तुमसे ना हो पाएगा."],
+      ri_m3: ["lock kiya jaaye? ...aapka jawab galat hai, unc.", "[game show host] Lock किया जाए? [pause] आपका जवाब ग़लत है, unc."],
+      ri_m4: ["chat, unc is a chill guy. very chill about dying.", "[amused] Chat, unc is a chill guy. Very chill about dying."],
+      ri_m5: ["unc flower nahi, fire hai? nahi bhai. flower hi hai. murjhaya hua.", "[swagger] Unc flower नहीं, fire है? [deadpan] नहीं भाई. Flower ही है. मुरझाया हुआ."],
+      ri_m15: ["how's the josh, unc? ...low, sir. very low.", "[army shout] How's the josh, unc? [weak] Low, sir. Very low."],
+      ri_m16: ["that wasn't a death. that was EMOTIONAL DAMAGE.", "[deadpan] That wasn't a death. [yelling] That was emotional damage!"],
+      ri_m17: ["very demure. very mindful. very dead.", "[soft, sweet] Very demure. Very mindful. [deadpan] Very dead."],
+      ri_m18: ["POV: unc says 'bas ek last try.' every single time.", "[narrating] POV: unc says, bas ek last try. Every single time."],
+      ri_m19: ["nobody: ... unc: speedruns the respawn screen.", "[deadpan] Nobody. [pause] Unc: speedruns the respawn screen."],
+      ri_m20: ["breaking news: local unc loses to a level. more at never.", "[newsreader] Breaking news. Local unc loses to a level. More at never."],
+      ri_m22: ["shark tank verdict on this gameplay: i'm out.", "[investor voice] Verdict on this gameplay? [pause] I'm out."],
+      ri_m23: ["violence, violence, violence. unc avoids it. it doesn't avoid unc.", "[gravelly] Violence, violence, violence. Unc avoids it. [beat] It doesn't avoid unc."],
+      ri_m25: ["mogambo khush hua. bahut khush.", "[villain laugh] Mogambo खुश हुआ. बहुत खुश."],
       ri_rep4: ["same trap again. at this point it's a subscription.", "[deadpan] Same trap again. At this point it's a subscription."],
       ri_rep5: ["it's not a trap anymore. it's your home address.", "[amused] It's not a trap anymore. It's your home address."],
       ri_rep6: ["unc and this trap are dating now. chat, we ship it.", "[gossipy] Unc and this trap are dating now. Chat, we ship it."],
+      ri_rep8: ["fool me once, shame on you. fool me again... unc, it's you.", "[slowly] Fool me once, shame on you. Fool me again... unc, it's you."],
     },
   };
   // The story in Hinglish and Hindi, line for line with SCENES: [Hinglish bubble (roman), the same line in Devanagari for the voice and
@@ -3440,7 +3474,7 @@
   // Deaths fit what killed you: a saw cuts you in half, spikes pin you, a laser turns you to ash, lava melts you, an icicle
   // shatters you, a cannon blows you back, a falling block flattens you, the boss glitches you out. Everything is a few gibs
   // and pooled-size particle bursts (no per-frame allocation after the hit).
-  const DEATH_KIND = { bounce: 'bonk', notif: 'flat', fire: 'melt', echo: 'glitch', saw: 'slice', ball: 'bonk', spikes: 'impale', laser: 'zap', cam: 'zap', lava: 'melt', riser: 'melt', drop: 'ice', cannon: 'blast', pit: 'fall', block: 'flat', crusher: 'flat', bubble: 'flat', boss: 'glitch', fake: 'glitch' };
+  const DEATH_KIND = { bounce: 'bonk', notif: 'flat', fire: 'melt', echo: 'glitch', saw: 'slice', ball: 'bonk', spikes: 'impale', laser: 'zap', cam: 'zap', lava: 'melt', riser: 'melt', drop: 'ice', cannon: 'blast', pit: 'fall', block: 'flat', crusher: 'flat', bubble: 'flat', flat: 'flat', bomb: 'blast', boss: 'glitch', fake: 'glitch' }; // flat: the giant chaser and the slam
   function deathAnim(reason) {
     const kind = DEATH_KIND[reason] || 'gib', sk = SKINS[skin], cx = p.x + p.w / 2, cy = p.y + p.h / 2, foot = p.y + p.h, cols = sk.gibCols || ['#c0392b', '#8a8f98', sk.head];
     const gib = (x, y, vx, vy, len, o) => { const g = { x, y, vx, vy, r: Math.random() * 6, vr: (Math.random() - 0.5) * 20, len, life: 1.4 }; if (o) Object.assign(g, o); gibs.push(g); };
@@ -3515,7 +3549,8 @@
     say(line, ft > 0 && skin !== 'menace'); narr.hidden = false; narr.restoreAt = clock + 2.0;
     { // one voiced comment at most, the most specific first (comment rules, above comment())
       const cx = p.x + p.w / 2, cy = p.y + p.h / 2, same = lastDie && lastDie.li === li && Math.hypot(lastDie.x - cx, lastDie.y - cy) < 56, door = portals.some(q => !q.fake && !q.dead && Math.hypot(q.x - cx, q.y - cy) < 190);
-      lastDie = { li, x: cx, y: cy }; runStreak = 0; const wn = li >= 0 ? (sessDeaths[worldOf(li)] = (sessDeaths[worldOf(li)] || 0) + 1) : levelDeaths; dieTimes.push(clock); if (dieTimes.length > 3) dieTimes.shift(); const crash = dieTimes.length === 3 && clock - dieTimes[0] < 12;
+      lastDie = { li, x: cx, y: cy }; runStreak = 0; killRun = killPrev === li + ':' + reason ? killRun + 1 : 1; killPrev = li + ':' + reason; // the same trap on the same level, counted on every death (a win resets it)
+const wn = li >= 0 ? (sessDeaths[worldOf(li)] = (sessDeaths[worldOf(li)] || 0) + 1) : levelDeaths; dieTimes.push(clock); if (dieTimes.length > 3) dieTimes.shift(); const crash = dieTimes.length === 3 && clock - dieTimes[0] < 12;
       // He roasts every death, in words, 0.45 s after it; the restart screen waits for him to finish (update, state 'dead'). The most
       // specific line first; a kind of line never comes twice running (two "same spot" lines in a row is a loop), and the fallback
       // is a bag of 24 roasts. Nothing if he is still mid-line from before.
@@ -3527,11 +3562,13 @@
       else if (clock - trollAt < 6 && one('troll', pick('troll', 'troll2'), 'troll' + li)) { /* said */ }
       else if (crash && one('crash', 'crash', 'crash' + (li >= 0 ? worldOf(li) : ''))) { /* said: once per world */ }
       else if (one('canon', 'canon', 'canon')) { /* said */ }
-      else if (lang === 'in') { // India: every death roasted. Same killer 3+ times running = a combo roast; else what killed you (7 in 10) or a meme. pick() is a no-repeat bag
-        const ri = Object.keys(PACKS.in).concat(Object.keys(PACKS.hi)).filter(k => k.startsWith('ri_')), own = ri.filter(k => k.startsWith('ri_' + dk)).concat(['c_' + dk, 'c_' + dk + '2'].filter(k => LINES[k]));
-        killRun = killPrev === dk ? killRun + 1 : 1; killPrev = dk;
-        const k = killRun >= 3 && killRun % 2 ? pick(...ri.filter(k => k.startsWith('ri_rep'))) : Math.random() < 0.7 && own.length > 2 ? pick(...own) : pick(...ri.filter(k => /^ri_m[0-9]/.test(k)));
-        if (k) comment(k, DW, true); lastGrp = 'r'; if (Math.random() < 0.5) sample(pick('s_tabla', 's_boom', 's_shankh', 's_sadtune', 's_scratch'), 0.22, 1, 0.12); } // India: every death is roasted, for what killed you (7 in 10) or with a meme
+      else if (lang === 'in') { // India: every death roasted. The same trap 3, 5, 7.. times running = a combo line; else a roast of what killed you or a meme. pick() is a no-repeat bag
+        const ri = Object.keys(PACKS.in).concat(Object.keys(PACKS.hi)).filter(k => k.startsWith('ri_')), of = x => ri.filter(k => k.replace(/\d+$/, '') === 'ri_' + x);
+        const own = (reason !== dk ? of(reason) : []).concat(of(dk)); // the trap's own lines first (pick() keys its bag on the first key), then the ones for how he died
+        // an absurd death (a notification, words, an ad, his own replay, a giant chappal) is half memes; a trap he could see coming is roasted 8 in 10, and always on the second in a row
+        const roast = own.length && (killRun === 2 || Math.random() < (['notif', 'bubble', 'block', 'echo', 'flat'].includes(reason) ? 0.5 : 0.8));
+        const k = killRun >= 3 && killRun % 2 ? pick(...of('rep')) : roast ? pick(...own) : pick(...of('m'));
+        if (k) comment(k, DW, true); lastGrp = 'r'; if (Math.random() < 0.5) sample(pick('s_tabla', 's_boom', 's_shankh', 's_sadtune', 's_scratch'), 0.22, 1, 0.12); }
       else if (same && one('same', pick('same', 'same2', 'same3'))) { /* said */ }
       else if (door && one('far', pick('far', 'far2'))) { /* said */ }
       else if (wn > 1 && clock - attemptStart < 1.5 && one('fast', pick('fast', 'fast2'))) { /* said */ }
@@ -3549,7 +3586,7 @@
     chatEvent('win');
     state = 'win'; stateT = 0; winQ = q; winFrom = { x: p.x + p.w / 2, y: p.y + p.h / 2 }; mood('shock', 2);
     if (li >= 0) { // commentary on how it went
-      runStreak++;
+      runStreak++; killPrev = '';
       if (L.tower) { /* the world-clear line is his reaction to the climb (worldClear) */ }
       else if (runStreak === 3) comment(pick('ft3', 'st1', 'st2'), 0.5, true); // three levels in one go, and five: every time, never the same line twice running
       else if (runStreak === 5) comment(pick('ft5', 'st3', 'st4'), 0.5, true);

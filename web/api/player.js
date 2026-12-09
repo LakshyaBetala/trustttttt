@@ -11,6 +11,16 @@
 //   save   { token, data }       -> { ok }                         the game's save (a JSON string, ≤200 kB)
 //   load   { token }             -> { ok, save, saveAt }
 'use strict';
+// Total aura = the aura balance + the shop price of every skin owned (game.js SKINS). shortcut: trusts the client's save, capped;
+// move to server-side aura if the AURA board ever gets cheated.
+const SKIN_AURA = { classic: 0, npc: 20, ohio: 50, sigma: 100, delulu: 200, grass: 300, rizz: 500, ghost: 750, goat: 1000, menace: 2000 };
+function auraOf(data) {
+  try {
+    const k = JSON.parse(data).keys || {}, aura = Math.max(0, Math.min(1e6, JSON.parse(k.ti_aura || '0') | 0));
+    const owned = [...new Set([].concat(JSON.parse(k.ti_owned || '[]')))].filter(s => typeof s === 'string' && s in SKIN_AURA);
+    return aura + owned.reduce((n, s) => n + SKIN_AURA[s], 0);
+  } catch (e) { return null; }
+}
 const O = require('./_online'), D = require('./_db'), S = require('./_store');
 
 const WINDOW = 3600, NEW_PER_IP = 30; // per hour
@@ -94,7 +104,7 @@ const actions = {
     const p = await who(b.token);
     if (typeof b.data !== 'string' || b.data.length > 200000) throw O.fail(400, 'save');
     if (await D.bump('save:' + p.id, 60) > 6) throw O.fail(429, 'slow down');
-    await D.sql('update players set save_data = $2, save_at = now() where id = $1', [p.id, b.data]);
+    await D.sql('update players set save_data = $2, save_at = now(), aura_total = $3 where id = $1', [p.id, b.data, auraOf(b.data)]);
     return { ok: true };
   },
   async load(b) {
@@ -118,3 +128,4 @@ module.exports = O.route(async (req, res) => {
   O.send(res, 200, await actions[act](b, req));
 });
 module.exports.actions = actions;
+module.exports.auraOf = auraOf;
