@@ -23,7 +23,7 @@ if (!plain) { // portals: no links to our own site (Poki and CrazyGames reject g
   fs.writeFileSync(gj, g.replace(host, "const LINK_HOST = ''; // portal build: share codes, not links"));
 }
 if (plain) { // a level link on an Android phone: open the app if it is installed, otherwise go to its store page (the link works again after the install)
-  const page = fs.readFileSync(html, 'utf8'), hook = `<script>(function () { var c = new URLSearchParams(location.search).get('c'); if (!c || !/Android/i.test(navigator.userAgent) || /[?&]web=1/.test(location.search)) return; location.replace('intent://play?c=' + encodeURIComponent(c) + '#Intent;scheme=trustissues;package=com.trustissues.app;S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=com.trustissues.app') + ';end'); })();</script>`;
+  const page = fs.readFileSync(html, 'utf8'), hook = `<script>(function () { var c = new URLSearchParams(location.search).get('c'); if (!c || !/Android/i.test(navigator.userAgent) || /[?&]web=1/.test(location.search)) return; location.replace('intent://play?c=' + encodeURIComponent(c) + '#Intent;scheme=trustissues;package=com.playtrustissues.game;S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=com.playtrustissues.game') + ';end'); })();</script>`;
   if (!page.includes('<canvas id="c"')) throw new Error('canvas tag not found in www/index.html');
   fs.writeFileSync(html, page.replace('<canvas id="c"', hook + '\n  <canvas id="c"'));
 }

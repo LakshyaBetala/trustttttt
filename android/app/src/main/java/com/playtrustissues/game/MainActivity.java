@@ -1,4 +1,4 @@
-package com.trustissues.app;
+package com.playtrustissues.game;
 
 import android.os.Build;
 import android.os.Bundle;

@@ -2,8 +2,8 @@
 <resources>
     <string name="app_name">Trust Issues</string>
     <string name="title_activity_main">Trust Issues</string>
-    <string name="package_name">com.trustissues.app</string>
-    <string name="custom_url_scheme">com.trustissues.app</string>
+    <string name="package_name">com.playtrustissues.game</string>
+    <string name="custom_url_scheme">com.playtrustissues.game</string>
     <!-- OWNER: paste your real AdMob APP ID here before release (AdMob > Apps > App settings). This is Google's sample ID. -->
     <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
 </resources>

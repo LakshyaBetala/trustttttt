@@ -43,7 +43,7 @@ Status as of 10 Dec 2026, v2.65. **[DONE]** = finished and checked. **[YOU]** = 
   - 8 captioned 1920×1080 screenshots, `01_…` to `08_…`, made from real gameplay;
   - the store text is in `STORE_LISTING.md`.
 - **[YOU] Create the app in Play Console.**
-  - I filled in the form: name "Trust Issues: Trust Me Bro", package `com.trustissues.app`, Game, Free.
+  - I filled in the form: name "Trust Issues: Trust Me Bro", package `com.playtrustissues.game`, Game, Free.
   - The final step means accepting Google's Play App Signing terms and the US export declaration. Those are legal agreements in your name, so you click them.
   - Path: Play Console → Create app → tick the 3 declarations → Create app.
 - **[YOU] Upload key.** Android Studio → Build → Generate Signed Bundle → create a new key store.
@@ -89,7 +89,7 @@ Status as of 10 Dec 2026, v2.65. **[DONE]** = finished and checked. **[YOU]** = 
   - an Apple Developer account ($99 a year, your ID).
 - Steps:
   1. `npx cap add ios`, then open it in Xcode.
-  2. Set the bundle ID (com.trustissues.app) and signing.
+  2. Set the bundle ID (com.playtrustissues.game) and signing.
   3. Add StoreKit purchases (cordova-plugin-purchase already supports iOS) and AdMob iOS IDs.
   4. Archive and upload to TestFlight, then submit.
 - Apple also requires "Sign in with Apple" if you offer Google sign-in inside the app.

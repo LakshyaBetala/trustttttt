@@ -100,9 +100,9 @@ Play has a single "in-app product" type. Consumable vs non-consumable is decided
 `trustissues://play?c=TI1.…` already opens the app on Android. To make normal **https** links open the app (and play in the browser when it isn't installed):
 1. Host the web build (`npm run web`, unzip) on a site you control, e.g. Cloudflare Pages or GitHub Pages, so that `https://<host>/play/` serves `index.html`.
 2. Set the host in **two** places: `LINK_HOST` in `www/game.js` and `linkHost` in `android/app/build.gradle`.
-3. Put `https://<host>/.well-known/assetlinks.json` online, containing the **SHA-256 of your Play App Signing key** (Play Console > App integrity) for `com.trustissues.app`:
+3. Put `https://<host>/.well-known/assetlinks.json` online, containing the **SHA-256 of your Play App Signing key** (Play Console > App integrity) for `com.playtrustissues.game`:
 ```json
 [{ "relation": ["delegate_permission/common.handle_all_urls"],
-   "target": { "namespace": "android_app", "package_name": "com.trustissues.app", "sha256_cert_fingerprints": ["<SHA-256 from Play Console>"] } }]
+   "target": { "namespace": "android_app", "package_name": "com.playtrustissues.game", "sha256_cert_fingerprints": ["<SHA-256 from Play Console>"] } }]
 ```
 Until then the share text carries the level code (FRIEND'S CODE on the title screen).

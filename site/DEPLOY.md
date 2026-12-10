@@ -30,5 +30,5 @@ From `game/`: `npm run site`, then inside `dist/site`: `npx vercel deploy --prod
 - **App links from the Play Store build**: `.well-known/assetlinks.json` holds the debug key only (test APKs). Add the
   "App signing key certificate" SHA-256 from Play Console > Setup > App integrity to the same list.
 - **Google Play button**: when the listing is public, swap "Android app coming soon" on the home page for the store link
-  (https://play.google.com/store/apps/details?id=com.trustissues.app).
+  (https://play.google.com/store/apps/details?id=com.playtrustissues.game).
 - **Privacy policy URL** in Play Console and in the AdMob privacy message: https://playtrustissues.com/privacy/

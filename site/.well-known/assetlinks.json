@@ -2,7 +2,7 @@
   "relation": ["delegate_permission/common.handle_all_urls"],
   "target": {
     "namespace": "android_app",
-    "package_name": "com.trustissues.app",
+    "package_name": "com.playtrustissues.game",
     "sha256_cert_fingerprints": [
       "CF:60:7B:F7:17:ED:66:35:A7:AF:12:46:44:15:EC:C1:02:B7:FD:D8:0F:CB:40:FE:DA:B8:36:C3:21:CC:D7:1E"
     ]
