@@ -111,3 +111,12 @@ assert.ok(fs.readFileSync(path.join(__dirname, '..', 'www', 'index.html'), 'utf8
   assert.strictEqual(auraOf(s({ ti_aura: '99999999' })), 1e6);
   console.log('ok: aura board totals');
 }
+
+// v2.66: guests get an automatic name (Unc + 5 digits) that nobody can claim by hand; after linking it can be swapped once
+{
+  const O = require('../web/api/_online.js'), assert = require('assert');
+  assert.strictEqual(O.nameProblem('Unc48213'), 'that name is reserved');
+  assert.strictEqual(O.nameProblem('unc00001'), 'that name is reserved');
+  assert.strictEqual(O.nameProblem('Uncle_Bob'), null);
+  console.log('ok: guest names reserved');
+}

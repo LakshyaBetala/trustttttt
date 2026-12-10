@@ -24,6 +24,7 @@ function auraOf(data) {
 const O = require('./_online'), D = require('./_db'), S = require('./_store');
 
 const WINDOW = 3600, NEW_PER_IP = 30; // per hour
+const AUTO = /^Unc\d{5}$/, autoName = () => 'Unc' + String(require('crypto').randomInt(10000, 100000));
 const platform = p => (['web', 'android', 'ios'].includes(p) ? p : 'web');
 const ipKey = (k, req) => k + ':' + O.hash(O.ip(req));
 
@@ -76,10 +77,24 @@ const actions = {
     const r = await D.sql('select 1 from players where lower(name) = lower($1)', [b.name]);
     return { ok: true, free: !r.length, why: r.length ? 'that name is taken' : null };
   },
+  async guest(b, req) { // play as guest: a player record plus an automatic name (Unc + 5 digits), like a fresh village in any phone game
+    let p = null; if (b.token) { try { p = await who(b.token); } catch (e) { if (e.status !== 401) throw e; } }
+    let token = b.token;
+    if (!p) {
+      if (await D.bump(ipKey('new', req), WINDOW) > NEW_PER_IP) throw O.fail(429, 'slow down');
+      token = O.newToken(); p = (await D.sql('insert into players (token_hash, platform) values ($1, $2) returning id, name, deaths', [O.hash(token), platform(b.platform)]))[0];
+    }
+    if (p.name) return { ok: true, token, name: p.name, deaths: p.deaths };
+    for (let i = 0; i < 8; i++) { // a clash on the unique name: roll again
+      const name = autoName();
+      try { await D.sql('update players set name = $2 where id = $1 and name is null', [p.id, name]); return { ok: true, token, name, deaths: p.deaths || 0 }; } catch (e) { if (e.code !== '23505') throw e; }
+    }
+    throw O.fail(503, 'try again');
+  },
   async claim(b) {
     const p = await who(b.token);
     if (!p.google_sub && !p.email_hash) throw O.fail(403, 'sign in first');
-    if (p.name) throw O.fail(409, 'you already have a name');
+    if (p.name && !AUTO.test(p.name)) throw O.fail(409, 'you already have a name'); // the automatic guest name can be swapped once, after linking
     const bad = O.nameProblem(b.name); if (bad) throw O.fail(400, bad);
     if (await D.bump('claim:' + p.id, 3600) > 20) throw O.fail(429, 'slow down');
     try { await D.sql('update players set name = $2 where id = $1', [p.id, b.name]); } catch (e) { if (e.code === '23505') throw O.fail(409, 'that name is taken'); throw e; }

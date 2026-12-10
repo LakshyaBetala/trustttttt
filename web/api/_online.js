@@ -16,7 +16,7 @@ const fold = s => s.toLowerCase().replace(/_/g, '').replace(/0/g, 'o').replace(/
 function nameProblem(name) {
   if (typeof name !== 'string' || !/^[A-Za-z0-9_]{3,16}$/.test(name)) return '3-16 letters, numbers or _';
   const low = name.toLowerCase(), f = fold(name);
-  if (RESERVED.has(low) || RESERVED.has(f)) return 'that name is reserved';
+  if (RESERVED.has(low) || RESERVED.has(f) || /^unc\d{5}$/.test(low)) return 'that name is reserved'; // Unc + 5 digits = automatic guest names
   if (BLOCK_IN.some(w => f.includes(w)) || BLOCK_IS.includes(f)) return 'pick a different name';
   return null;
 }
