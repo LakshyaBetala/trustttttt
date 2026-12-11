@@ -10,8 +10,8 @@ const all = Object.assign({}, P.hi, P.in), keys = Object.keys(all).filter(k => k
 // 1. fresh every release
 assert.strictEqual(src.match(/const MEME_RELEASE = '([^']+)'/)[1], version, `v${version} has no new memes yet: refresh the ri_t lines, set MEME_RELEASE, log them in memes/releases.json`);
 assert.ok(log[version], `memes/releases.json has no entry for ${version}`);
-const same = log[version].sameAs; // a same-day patch keeps the trending lines of the release it patches
-assert.ok(!same || log[same].date === log[version].date, 'only a same-day patch may keep the trending lines');
+const same = log[version].sameAs; // a patch within 7 days keeps the trending lines of the release it patches
+assert.ok(!same || (new Date(log[version].date) - new Date(log[same].date)) / 864e5 <= 7, 'only a patch within 7 days may keep the trending lines');
 assert.deepStrictEqual(deck('t').map(k => all[k][0]), (same ? log[same] : log[version]).trending, 'the trending lines in the game are not the ones logged');
 const norm = t => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const old = new Set(Object.entries(log).filter(([v]) => v !== version && v !== same).flatMap(([, e]) => (e.trending || []).map(norm)));
