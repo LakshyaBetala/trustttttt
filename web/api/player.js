@@ -4,7 +4,7 @@
 //   check  { name }              -> { ok, free, why }                 is this username free (and allowed)
 //   claim  { token, name }       -> { ok, name }                      signed-in players only
 //   google { credential, token?, platform } -> { ok, token, name, deaths, google, mail, save }  this device becomes that account's
-//                                  player (an unnamed guest on this device folds into it); a first sign-in links the guest itself
+//                                  player (a guest on this device, unnamed or with the automatic name, folds into it); a first sign-in links the guest itself
 //   email  { email }             -> { ok }                            sends a sign-in code (10 minutes, 5 tries)
 //   verify { email, code, token?, platform } -> same as google
 //   delete { token } | { credential } | { email, code } -> { ok }    hard delete: player and scores; purchases keep the payment row, unlinked
@@ -52,7 +52,8 @@ async function signIn(col, val, b) {
   let token = me ? b.token : O.newToken(); const out = (p, extra) => Object.assign({ ok: true, token, name: p.name, deaths: p.deaths, google: !!p.google_sub, mail: !!p.email_hash, save: p.save_data || null, saveAt: p.save_at || null }, extra);
   if (owner && (!me || owner.id !== me.id)) { // the account already exists: this device signs into it
     await D.sql('update players set token_hash = $2, last_seen = now(), platform = $3 where id = $1', [owner.id, O.hash(token), platform(b.platform)]);
-    if (me && !me.name) { await D.sql('update purchases set player_id = $2 where player_id = $1', [me.id, owner.id]); await D.sql('delete from players where id = $1', [me.id]); } // a nameless guest folds in, its purchases too
+    if (me && (!me.name || (AUTO.test(me.name) && !me.google_sub && !me.email_hash))) { // unnamed, or a guest with the automatic name
+      await D.sql('update purchases set player_id = $2 where player_id = $1', [me.id, owner.id]); await D.sql('delete from players where id = $1', [me.id]); } // a nameless guest folds in, its purchases too
     else if (me) await D.sql('update players set token_hash = $2 where id = $1', [me.id, O.hash(O.newToken())]); // a named guest keeps its record, signed out here
     return out(owner);
   }

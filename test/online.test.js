@@ -120,3 +120,17 @@ assert.ok(fs.readFileSync(path.join(__dirname, '..', 'www', 'index.html'), 'utf8
   assert.strictEqual(O.nameProblem('Uncle_Bob'), null);
   console.log('ok: guest names reserved');
 }
+
+// v2.67: a guest with the automatic name folds into the account it signs into (its purchases move too); a real name never does
+(async () => {
+  const D = require('../web/api/_db.js'), O = require('../web/api/_online.js'), P = require('../web/api/player.js'), assert = require('assert'), keep = [D.sql, D.bump, O.googleUser];
+  const run = async name => {
+    const log = []; D.bump = async () => 1; O.googleUser = async () => ({ sub: 'g1' });
+    D.sql = async q => { log.push(q); return /where token_hash = \$1/.test(q) ? [{ id: 'guest', name, deaths: 1, google_sub: null, email_hash: null }] : /^select id, name/.test(q) ? [{ id: 'owner', name: 'Real', deaths: 5, google_sub: 'g1' }] : []; };
+    await P.actions.google({ credential: 'c', token: 'x'.repeat(40) }, { headers: {}, socket: {} });
+    return [log.some(q => q.startsWith('update purchases')), log.some(q => q.startsWith('delete from players'))];
+  };
+  assert.deepStrictEqual([await run('Unc48213'), await run(null), await run('Harsh')], [[true, true], [true, true], [false, false]]);
+  [D.sql, D.bump, O.googleUser] = keep;
+  console.log('ok: guests fold into the account with their purchases');
+})().catch(e => { console.error(e); process.exit(1); });

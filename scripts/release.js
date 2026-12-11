@@ -21,7 +21,7 @@ try {
   fs.writeFileSync(html, src.replace('window.__TI_RELEASE = false;', 'window.__TI_RELEASE = true;'));
   run('npx cap sync android');
   const android = path.join(__dirname, '..', 'android');
-  run(`"${path.join(android, process.platform === 'win32' ? 'gradlew.bat' : 'gradlew')}" bundleRelease`, android);
+  run(`"${path.join(android, process.platform === 'win32' ? 'gradlew.bat' : 'gradlew')}" bundleRelease assembleRelease`, android); // the AAB for Play, and the same release as an APK for the website (no test codes)
   console.log('release bundle: android/app/build/outputs/bundle/release/app-release.aab (unsigned: sign it with your upload key)');
 } finally {
   fs.writeFileSync(html, src);

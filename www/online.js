@@ -3,7 +3,7 @@
 // and nothing in here throws into the game loop. Server side: web/api (player.js, score.js, board.js); see web/ONLINE.md.
 (function (root) {
   'use strict';
-  const VERSION = '2.66'; // the game version sent with scores; test/online.test.js fails when it drifts from android versionName
+  const VERSION = '2.67'; // the game version sent with scores; test/online.test.js fails when it drifts from android versionName
   const KEY = 'trustissues_online'; // not 'ti_': the SAVE_VER wipe in index.html clears ti_* keys and must not sign anyone out
   const MAX_QUEUE = 40, DEATH_BATCH = 120, DEATH_WAIT = 30e3, RETRY = 60e3;
   const loc = root.location || {}, cap = root.Capacitor;
@@ -13,7 +13,7 @@
   const SITE = 'https://playtrustissues.com'; // the app signs in with Google on the site (Google refuses sign-in inside an app's WebView)
 
   // ---------- state + offline queue ----------
-  const fresh = () => ({ token: null, name: null, total: 0, worlds: [], dailies: [], deaths: 0, google: false, mail: false, asked: false });
+  const fresh = () => ({ token: null, name: null, total: 0, worlds: [], dailies: [], deaths: 0, google: false, mail: false, asked: false, guest: false });
   const authed = () => !!(st.google || st.mail); // signed in with Google or an email code
   let st = fresh();
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') st = Object.assign(fresh(), s); } catch (e) { /* storage blocked or junk: start fresh */ }
@@ -71,9 +71,11 @@
     try { Object.keys(localStorage).filter(k => k.indexOf('ti_') === 0 && !SKIP(k)).forEach(k => localStorage.removeItem(k)); for (const k in o.keys) if (k.indexOf('ti_') === 0 && !SKIP(k)) localStorage.setItem(k, String(o.keys[k])); } catch (e) { return; }
     try { root.location.reload(); } catch (e) { /* tests */ }
   }
+  const AUTO = /^Unc\d{5}$/; // the automatic guest name (server: player.js guest)
+  const clouded = () => authed() || !!(st.name && !AUTO.test(st.name)); // a guest's save stays on the phone, as the first-run card says
   let saveT = null;
-  async function upload() { saveT = null; if (!st.token || !(authed() || st.name)) return; const r = await call('/player', { action: 'save', token: st.token, data: dump() }); if (r.status === 401) { st.token = null; st.name = null; st.google = st.mail = false; save(); } }
-  const saveSoon = () => { if (!st.token || !(authed() || st.name) || saveT) return; saveT = setTimeout(upload, 20e3); };
+  async function upload() { saveT = null; if (!st.token || !clouded()) return; const r = await call('/player', { action: 'save', token: st.token, data: dump() }); if (r.status === 401) { st.token = null; st.name = null; st.google = st.mail = false; save(); } }
+  const saveSoon = () => { if (!st.token || !clouded() || saveT) return; saveT = setTimeout(upload, 20e3); };
   // after a sign-in: which save wins. Nothing here yet: take the cloud one. Progress on both: the player picks.
   function settle(cloud) {
     const c = cloud && parse(cloud), here = localKeys();
@@ -137,15 +139,15 @@
       }), el('button', { textContent: 'USE ANOTHER EMAIL', on: { click: step1 } })); const i = box.querySelector('input'); if (i) i.focus(); };
     step1();
   }
+  async function nameGuest() { // a guest's automatic name (Unc + 5 digits); offline it is tried again at the next launch
+    if (!st.guest || st.name || authed() || !(await ensure())) return;
+    const token = st.token, r = await call('/player', { action: 'guest', token, platform: PLATFORM });
+    if (r.ok && st.token === token && !st.name && !authed()) { st.name = r.name; st.total = r.deaths || st.total; save(); } // signed in meanwhile: that account's name stands
+  }
   function signInChoices(guest) { // exactly three ways in, stacked full width: Google, a code by email, or (first run) play as a guest
     const box = el('div', { className: 'tio-choices' }), err = el('p', { className: 'err', role: 'alert' });
     const mail = el('button', { textContent: '✉  EMAIL ME A CODE', style: 'display:none', on: { click: () => emailFlow(box, show) } });
-    const asGuest = async () => { // a guest gets a name straight away (Unc + 5 digits); linking Google or email later keeps it and the progress
-      gb.disabled = true; gb.textContent = 'MAKING YOUR GUEST…';
-      const r = await call('/player', { action: 'guest', token: st.token || undefined, platform: PLATFORM });
-      if (r.ok) { st.token = r.token; st.name = r.name; st.total = r.deaths || 0; } // offline: play anyway, the name comes next time
-      st.asked = true; save(); close();
-    };
+    const asGuest = () => { st.asked = true; st.guest = true; save(); close(); nameGuest(); }; // straight into the game: the name arrives in the background
     const gb = el('button', { className: 'ghost', textContent: 'PLAY AS GUEST', on: { click: asGuest } });
     const choices = [guest ? gb : null, googleButton(err), mail, err]; // the user's order: guest, Google, email
     const show = () => box.replaceChildren(...choices.filter(Boolean));
@@ -153,7 +155,6 @@
     show();
     return box;
   }
-  const AUTO = /^Unc\d{5}$/; // the automatic guest name (server: player.js guest)
   function namePicker(change) { // after sign-in: a username, checked as you type (change: swapping the automatic guest name)
     const note = el('p', { className: 'dim', textContent: '3-16 letters, numbers or _. Your name on the leaderboards and the Hall of Shame.' });
     const [inp, btn, err] = form([['username', 16]], 'CLAIM NAME', 'go', async ([name]) => {
@@ -303,10 +304,10 @@
     get deaths() { return st.total + st.deaths; }, // lifetime deaths as far as this device knows
     isOpen: () => !!ov,
     ready: safe(() => { // call once at boot: refreshes the name (and notices a sign-out elsewhere), then sends anything queued offline
-      if (!st.token) return Promise.resolve({ name: null }).then(r => (flush(), r));
+      if (!st.token) return Promise.resolve({ name: null }).then(r => (flush(), nameGuest(), r));
       return call('/player', { action: 'hello', token: st.token, platform: PLATFORM }).then(r => {
         if (r.ok) { if (r.token) st.token = r.token; st.name = r.name; st.total = r.deaths; st.google = !!r.google; st.mail = !!r.mail; save(); }
-        flush(); return { name: st.name };
+        flush(); nameGuest(); return { name: st.name };
       });
     }),
     open: safe(open), close: safe(close),
