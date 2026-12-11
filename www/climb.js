@@ -37,18 +37,18 @@
   const free = (f, skip) => !skip.some(h => Math.abs(h.y - f.row) < 2 * RISE); // not on, or next to, a floor that already has a prop
   const sweeps = (rng, t, k) => choose(rng, t, t.floors.filter(f => f.i > 3), k).map(f => ({ type: 'sweep', x0: f.x0 + 0.6, x1: f.x1 - 0.6, y: f.row, speed: 1.2 + rng() * 0.6, phase: rng() * 6 }));
   // pistons wait at the far end of a floor (where you are headed) and punch out towards you: only where there is solid floor to wait on, just out of reach
-  const pistons = (rng, t, k, skip) => choose(rng, t, t.floors.filter(f => f.i > 3 && f.wait && free(f, skip)), k).map(f => { const far = f.dir > 0 ? f.x1 - 0.6 : f.x0 + 0.6; return { type: 'sweep', pop: true, x0: far, x1: far - f.dir * 1.3, y: f.row }; });
+  const pistons = (rng, t, k, skip) => choose(rng, t, t.floors.filter(f => f.i > 3 && f.wait && free(f, skip)), k).map(f => { const far = f.dir > 0 ? f.x1 - 0.6 : f.x0 + 0.6; return { type: 'sweep', pop: true, big: true, x0: far, x1: far - f.dir * 2.1, y: f.row }; }); // a full block on a spring: it covers the ledge, so you bait it and wait
   // rollers come down the bridge at you and drop out where it meets your ledge: the ledge you land on is always clear, and it is
   // always a solid one (the ball arrives right where you take off, so you must be able to stand and time it)
   const rollers = (rng, t, k, skip) => choose(rng, t, t.floors.filter(f => f.i > 5 && f.wait && free(f, skip)), k).map(f => ({ type: 'roll', lethal: false, x0: f.dir > 0 ? f.b1 - 0.5 : f.b0 + 0.5, x1: f.dir > 0 ? f.b0 + 0.4 : f.b1 - 0.4, y: f.row, speed: 2.4 + rng() * 0.8, gap: 1.1 + rng() * 0.5, phase: rng() * 2 }));
   const drafts = (t, k) => t.gaps.filter(g => g.centre && g.i > t.steps.length / 2 && !t.steps[g.i - 1].crumble).sort((a, b) => b.i - a.i).slice(0, k).map((g, j) => ({ type: 'fan', drop: 1, x: g.g0, w: g.g1 - g.g0 + 1, y: g.row + 1, h: 7, on: 1.5, off: 1.7, phase: j * 0.9 }));
   const props = (ns, np, nr, nd) => (rng, t) => { const a = sweeps(rng, t, ns), b = pistons(rng, t, np, a); return [...a, ...b, ...rollers(rng, t, nr, [...a, ...b]), ...drafts(t, nd)]; };
   const WORLD = [ // each tower adds to the last: taller, shakier, more that pushes back. The door lie flips so no rule you learn survives.
-    { name: 'SUMMIT · 105 m', steps: 35, say: 'one last thing before i let this world go. up.', crumble: i => i % 7 === 5, props: props(5, 2, 2, 1) }, // meet the sweeper (and a drum that only shoves)
-    { lie: 'easy', name: 'SUMMIT · 171 m', steps: 57, say: 'taller. the bars push. and that block on the spring is not asleep.', crumble: i => i % 4 === 3, props: props(7, 5, 4, 2) }, // meet the piston, and the fake door
-    { lie: 'hard', name: 'SUMMIT · 201 m', steps: 67, say: 'a third of these ledges are lying to you. climb.', crumble: i => i % 3 === 1, props: props(9, 6, 5, 3) }, // both, on shakier ground
-    { lie: 'easy', name: 'SUMMIT · 261 m', steps: 87, say: 'two hundred metres. half of it breaks. the rest pushes back. good luck, unc.', crumble: i => i % 2 === 1, props: props(11, 8, 6, 3) }, // meet the roller
-    { lie: 'easy', name: 'NO SIGNAL · 276 m', steps: 92, say: '', absent: true, crumble: i => i % 3 !== 0, props: props(12, 9, 8, 4) }, // World 5: everything, and nobody talking
+    { name: 'SUMMIT · 105 m', steps: 35, say: 'one last thing before i let this world go. up.', crumble: i => i % 7 === 5, props: props(5, 3, 3, 1) }, // meet the sweeper (and a drum that only shoves)
+    { lie: 'easy', name: 'SUMMIT · 171 m', steps: 57, say: 'taller. the bars push. and that block on the spring is not asleep.', crumble: i => i % 4 === 3, props: props(7, 6, 5, 2) }, // meet the piston, and the fake door
+    { lie: 'hard', name: 'SUMMIT · 201 m', steps: 67, say: 'a third of these ledges are lying to you. climb.', crumble: i => i % 3 === 1, props: props(9, 7, 6, 3) }, // both, on shakier ground
+    { lie: 'easy', name: 'SUMMIT · 261 m', steps: 87, say: 'two hundred metres. half of it breaks. the rest pushes back. good luck, unc.', crumble: i => i % 2 === 1, props: props(11, 9, 7, 3) }, // meet the roller
+    { lie: 'easy', name: 'NO SIGNAL · 276 m', steps: 92, say: '', absent: true, crumble: i => i % 3 !== 0, props: props(12, 10, 9, 4) }, // World 5: everything, and nobody talking
   ];
   // 3 tiles wide on the first two flights (a 2-tile gap), alternating on the next two, 2 tiles wide from there up (a 3-tile gap)
   // The ledge that ends each flight (against the wall, where you turn round) is always a solid 3-tile landing: turning on a

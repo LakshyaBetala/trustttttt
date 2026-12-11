@@ -7,8 +7,8 @@ android {
         applicationId "com.playtrustissues.game"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 78
-        versionName "2.69"
+        versionCode 79
+        versionName "2.70"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // level links: set to the host serving the web build (same as LINK_HOST in www/game.js); .invalid never verifies
         manifestPlaceholders = [linkHost: "playtrustissues.com"]

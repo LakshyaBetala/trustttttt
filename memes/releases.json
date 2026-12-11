@@ -199,5 +199,18 @@
     "date": "2026-12-11",
     "sameAs": "2.68",
     "note": "same-day patch: memes 3 of every 4 deaths, idle and gap meme decks, Hera Pheri/classics, troll music at death"
+  },
+  "2.70": {
+    "date": "2026-12-11",
+    "sameAs": "2.68",
+    "note": "same-day patch: calmer pacing, personal roasts and Joker rank, trust advice at doors and buttons, jump gaslight, classics re-voiced in their famous delivery",
+    "usuk": [
+      "chat, is this real? he died to THAT?",
+      "that jump was chopped. fully chopped.",
+      "even a clanker would've made that jump.",
+      "he's him? no. he is not him.",
+      "only in Ohio do people die like that.",
+      "unc status: confirmed. aura: missing."
+    ]
   }
 }

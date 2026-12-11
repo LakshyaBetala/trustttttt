@@ -70,6 +70,7 @@ const LIST = {
   mu_villain: fx(3, 'Old Bollywood villain entry music: dramatic brass stab and evil organ sting, comedic, instrumental, ends clean'),
   mu_phonk: fx(3, 'Short phonk drop: hard cowbell melody and distorted 808 bass, meme edit style, instrumental, ends clean'),
   mu_piano: fx(3, 'Dramatic sad piano chord then a slow comedic descending run, soap opera tragedy, ends clean'),
+  mu_joker: fx(3, 'Circus clown fanfare: honking clown horn, kazoo and a cymbal crash, mocking, comedic, short, ends clean'),
   mu_wait: fx(3, 'Elevator waiting music, cheesy bossa nova jingle, short loop phrase, comedic, ends clean'),
   s_crt: fx(1.0, 'Old CRT television powering off, high-pitched whine collapsing into a soft static pop'),
 };

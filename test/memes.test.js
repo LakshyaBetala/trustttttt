@@ -14,7 +14,7 @@ const same = log[version].sameAs; // a same-day patch keeps the trending lines o
 assert.ok(!same || log[same].date === log[version].date, 'only a same-day patch may keep the trending lines');
 assert.deepStrictEqual(deck('t').map(k => all[k][0]), (same ? log[same] : log[version]).trending, 'the trending lines in the game are not the ones logged');
 const norm = t => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const old = new Set(Object.entries(log).filter(([v]) => v !== version && v !== same).flatMap(([, e]) => e.trending.map(norm)));
+const old = new Set(Object.entries(log).filter(([v]) => v !== version && v !== same).flatMap(([, e]) => (e.trending || []).map(norm)));
 for (const k of deck('t')) assert.ok(!old.has(norm(all[k][0])), k + ' was already used as a trending meme');
 const rank = (same ? log[same] : log[version]).ranked; assert.strictEqual(rank.length, deck('t').length, 'score every trending meme'); for (const r of rank) { assert.ok(r.spread >= 2, r.meme + ' is not famous across India (spread under 2)'); assert.ok(r.fit >= 2, r.meme + ' is forced (fit under 2)'); assert.ok(r.score === r.spread + r.fresh + r.catchy + r.fit && r.score >= 9, r.meme + ' scores ' + r.score + ', needs 9 of 12'); }
 const usuk = log[version].usuk || [], said = new Set(Object.values(obj('LINES')).map(l => l[0])), before = new Set(Object.entries(log).filter(([v]) => v !== version).flatMap(([, e]) => (e.usuk || []).map(norm)));
