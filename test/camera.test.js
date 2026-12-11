@@ -1,5 +1,5 @@
-// The two views: each renders a run level frame by frame without throwing, SIDE (close) zooms in once the run starts (and only
-// then), FIRST PERSON never zooms the side view, the view never leaves the level; and the one-time soft reset of view settings.
+// One view, the side: it renders a run level frame by frame without throwing, zooms in once the run starts (and only then), and never
+// leaves the level. A save that still says 3rd person opens in the side view.
 // Run: node test/camera.test.js
 'use strict';
 const assert = require('assert');
@@ -18,14 +18,11 @@ for (const cam of ['close', 'third']) {
   globalThis.__tiBot = null;
   assert.strictEqual(errs, 0, `${cam}: ${errs} frames threw`);
   assert.ok(Math.abs(firstZ - 1) < 1e-6, `${cam}: the level's own first screen shows whole (zoom ${firstZ})`);
-  if (cam === 'close') assert.ok(maxZ > 1.2, `close: the run zooms in (max ${maxZ.toFixed(3)})`);
-  else assert.ok(maxZ < 1 + 1e-6, `${cam}: the side view never zooms (max ${maxZ})`);
+  assert.ok(maxZ > 1.2, `close: the run zooms in (max ${maxZ.toFixed(3)})`);
 }
 { // a save from the test builds (first person, 120 fps) comes back to the defaults once, and a later pick sticks
   const st = new Map([['ti_cam', JSON.stringify('first')], ['ti_saver', JSON.stringify('max')]]);
   require('./load.js')({ storage: st });
   assert.ok(st.get('ti_cam') === JSON.stringify('close') && st.get('ti_saver') === JSON.stringify('auto') && st.get('ti_viewVer') === '1', 'soft reset: ' + JSON.stringify([...st]));
-  st.set('ti_cam', JSON.stringify('third')); const { ti } = require('./load.js')({ storage: st }); ti.start(ti.startOf(1) + 2); ti.step(1); ti.render();
-  assert.strictEqual(st.get('ti_cam'), JSON.stringify('third'), 'after the reset a chosen view stays chosen');
 }
-console.log('ok: views (side zooms only on the run, 3rd person) render a run level and stay inside it; view settings soft-reset once');
+console.log('ok: views (side only, old 3rd-person saves included) render a run level and stay inside it; view settings soft-reset once');

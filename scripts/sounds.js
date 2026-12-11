@@ -97,8 +97,10 @@ const post = async (url, body) => {
   return Buffer.from(await r.arrayBuffer());
 };
 (async () => {
-  if (!KEY) throw new Error('ELEVENLABS_API_KEY is not set: run with node --env-file=.env');
+  const inI = process.argv.indexOf('--in'), IN = inI > 0 ? process.argv.splice(inI, 2)[1] : ''; // --in <folder>: finish takes recorded elsewhere (the ElevenLabs connector), named <clip>.mp3; nothing is bought
+  if (!KEY && !IN && process.argv[2] !== '--dry' && process.argv[2] !== '--todo') throw new Error('ELEVENLABS_API_KEY is not set: run with node --env-file=.env');
   if (process.argv[2] === '--json') { console.log(JSON.stringify(Object.fromEntries(Object.entries(LIST).filter(([, it]) => it.voice).map(([n, it]) => [n, it.text])))); return; } // the script, for scripts/hear.js
+  if (process.argv[2] === '--todo') { console.log(JSON.stringify(Object.entries(LIST).filter(([n]) => !fs.existsSync(path.join(OUT, n + '.ogg'))).map(([clip, it]) => ({ clip, ...it })), null, 1)); return; } // the missing clips, with voice id, model and words, for the connector
   if (process.argv[2] === '--dry') { let n = 0, c = 0; for (const [name, it] of Object.entries(LIST)) if (!fs.existsSync(path.join(OUT, name + '.ogg'))) { n++; c += it.voice ? it.text.length : it.sec * 40; if (it.voice) console.log(name.padEnd(12), it.text); } console.log(`${n} to make, about ${Math.round(c)} credits`); return; }
   if (process.argv[2] === '--board') { // soundboard.html: every clip with a play button, for listening checks
     const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;'), rows = Object.entries(LIST).filter(([n]) => fs.existsSync(path.join(OUT, n + '.ogg')))
@@ -110,8 +112,9 @@ const post = async (url, body) => {
   for (const [name, it] of Object.entries(LIST)) {
     const out = path.join(OUT, name + '.ogg');
     if (only.length ? !only.includes(name) : fs.existsSync(out)) continue;
+    if (IN && !fs.existsSync(path.join(IN, name + '.mp3'))) continue;
     try {
-      const raw = it.voice
+      const raw = IN ? fs.readFileSync(path.join(IN, name + '.mp3')) : it.voice
         ? await post(`https://api.elevenlabs.io/v1/text-to-speech/${it.voice}?output_format=mp3_44100_128`, { text: it.text, model_id: it.model || 'eleven_v4', ...(it.lively ? { voice_settings: { stability: 0.4 } } : {}) }) // lively: a looser, more acted read
         : await post('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128', { text: it.text, duration_seconds: it.sec, prompt_influence: 0.55, model_id: 'eleven_text_to_sound_v3' });
       spent += it.voice ? it.text.length : Math.round(it.sec * 40);

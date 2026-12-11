@@ -173,7 +173,7 @@
     wc2: ['world done. my mom is going to hear about this.', 'World done. My mom is going to hear about this.', 'world khatam. mummy ko bataunga ye.', 'World ख़त्म. मम्मी को बताऊँगा ये.'],
     run: ['RUN, UNC. RUN.', '[shouting] Run, unc. RUN!', 'BHAAG UNC. BHAAG.', '[shouting] भाग unc. भाग!'],
     ko: ['no. NO. my stream— chat do NOT clip this.', '[panicking] No. NO! My stream! Chat, do NOT clip this!', 'nahi. NAHI. meri stream— chat, clip MAT karna.', '[panicking] नहीं. नहीं! मेरी stream! Chat, clip मत करना!'],
-    close: ['so close. so cooked. run it back.', '[laughing] So close. So cooked. Run it back.', 'itna paas. itna cooked. phir se.', '[laughing] इतना पास. इतना cooked. फिर से.'],
+    close: ['ahhh. almost. almost.', '[painful groan] Ahhh... almost... [groaning louder] almost!', 'itna paas. itna cooked. phir se.', '[laughing] इतना पास. इतना cooked. फिर से.'],
     // memes, each tied to a moment: death six then seven, the first death of a session, three deaths in twelve seconds, idling
     n6: ["six. chat, do NOT say seven.", "[warning] Six. Chat, do NOT say seven.", "chhe. chat, ab saat mat bolna.", "[चेतावनी] छह. चैट, अब सात मत बोलना."],
     canon: ['first death. canon event. i cannot interfere.', '[solemn] First death. Canon event. I cannot interfere.', 'pehli death. canon event. main beech mein nahi aa sakta.', '[solemn] पहली death. Canon event. मैं बीच में नहीं आ सकता.'],
@@ -183,11 +183,11 @@
     r2: ['he is so cooked. well done. literally.', '[amused] He is so cooked. Well done. Literally.', 'ye toh poora cooked hai. well done. sach mein.', '[amused] ये तो पूरा cooked है. Well done. सच में.'],
     r3: ["unc is so washed he's dry clean only now.", "[amused] Unc is so washed... he's dry clean only now.", "unc itna washed hai ki ab sirf dry clean hota hai.", "[मज़े से] अंकल इतना वॉश्ड है कि अब सिर्फ़ ड्राई क्लीन होता है."],
     r4: ['you thought that would work? delulu.', '[amused] You thought that would work? Delulu.', 'laga tha ho jayega? delulu.', '[amused] लगा था हो जाएगा? Delulu.'],
-    r5: ["i'm not glazing, but that was your best death yet.", "[mock sincere] I'm not glazing, but that was your best death yet.", 'glaze nahi kar raha, par ye teri best death thi.', '[mock sincere] Glaze नहीं कर रहा, पर ये तेरी best death थी.'],
+    r5: ["chat, is he cooked? yes. next.", "[streamer voice] Chat, is he cooked? [deadpan] Yes. Next.", "glaze nahi kar raha, par ye teri best death thi.", "[mock sincere] Glaze नहीं कर रहा, पर ये तेरी best death थी."],
     r7: ["that was a choice. a wrong one. but a choice.", "[slowly] That was a choice. A wrong one. But a choice.", "ye ek choice thi. galat thi. par choice thi.", "[धीरे से] ये एक चॉइस थी. ग़लत थी. पर चॉइस थी."],
     r8: ['noted. clipped. posted.', '[brisk] Noted. Clipped. Posted.', 'note kiya. clip kiya. post bhi kar diya.', '[brisk] Note किया. Clip किया. Post भी कर दिया.'],
     r9: ["this is the tutorial level. and you're losing to it.", "[gently] This is the tutorial level... And you're losing to it.", "tutorial level hai bhai. aur tu haar raha hai.", "[प्यार से] ट्यूटोरियल लेवल है भाई... और तू हार रहा है."],
-    r10: ["unc. buddy. my guy. spikes are pointy. we've talked about this.", "[tired] Unc. Buddy. My guy. Spikes are pointy. We've talked about this.", "unc. bhai. mere bhai. spikes nukeele hote hain. baat ho chuki hai.", "[थका हुआ] अंकल. भाई. मेरे भाई. स्पाइक्स नुकीले होते हैं. बात हो चुकी है."],
+    r10: ["unc. spikes are pointy.", "[tired] Unc. [deadpan] Spikes are pointy.", "unc. bhai. mere bhai. spikes nukeele hote hain. baat ho chuki hai.", "[थका हुआ] अंकल. भाई. मेरे भाई. स्पाइक्स नुकीले होते हैं. बात हो चुकी है."],
     r11: ["the trap didn't even try. it was on its lunch break.", "[chuckles] The trap didn't even try. It was on its lunch break.", "trap ne mehnat bhi nahi ki. wo lunch break pe tha.", "[हँसते हुए] ट्रैप ने मेहनत भी नहीं की. वो लंच ब्रेक पे था."],
     r12: ['chat, be nice. he is thirty-one.', '[mock gentle] Chat, be nice. He is thirty-one.', 'chat, pyaar se. ikattees ka hai ye.', '[mock gentle] चैट, प्यार से. इकत्तीस का है ये.'],
     st1: ["okay. okay. he's cooking.", '[impressed] Okay. Okay. He is cooking.', 'okay. okay. ye toh cook kar raha hai.', '[impressed] Okay. Okay. ये तो cook कर रहा है.'],
@@ -202,26 +202,26 @@
     r18: ["certified unc moment. someone check his blood pressure.", "[laughing] Certified unc moment. Someone check his blood pressure.", "certified unc moment. koi iska BP check karo.", "[हँसते हुए] सर्टिफ़ाइड अंकल मोमेंट. कोई इसका बी-पी चेक करो."],
     r19: ['screenshot that. frame it. cry.', '[brisk] Screenshot that. Frame it. Cry.', 'screenshot le. frame kara. phir ro.', '[brisk] Screenshot ले. Frame करा. फिर रो.'],
     r20: ['a loading screen plays better.', '[dry] A loading screen plays better.', 'loading screen tujhse accha khelti hai.', '[dry] Loading screen तुझसे अच्छा खेलती है.'],
-    r21: ['bold strategy. wrong, but bold.', '[mock impressed] Bold strategy. Wrong, but bold.', 'bold strategy thi. galat thi, par bold.', '[mock impressed] Bold strategy थी. ग़लत थी, पर bold.'],
+    r21: ["six, seven... brain cells. total.", "[counting] Six, seven... [deadpan] brain cells. Total.", "bold strategy thi. galat thi, par bold.", "[mock impressed] Bold strategy थी. ग़लत थी, पर bold."],
     r22: ['thirty-one years of experience. used none.', '[mock impressed] Thirty-one years of experience. Used none.', 'ikattees saal ka experience. ek bhi kaam nahi aaya.', '[mock impressed] इकत्तीस साल का experience. एक भी काम नहीं आया.'],
     r23: ["that's not a death. that's a donation.", "[amused] That's not a death. That's a donation.", 'ye death nahi thi. ye daan tha.', '[amused] ये death नहीं थी. ये दान था.'],
-    r25: ["rate that jump? six... seven. 🤷", "[shrugs, sing-song] Rate that jump? Six... seven.", "jump ko rating? six... seven. moye moye.", "[sing-song] Jump को rating? Six... seven. मोये मोये."],
+    r25: ["GTA 6 loaded faster than your brain.", "[dry] GTA six loaded faster than your brain.", "jump ko rating? six... seven. moye moye.", "[sing-song] Jump को rating? Six... seven. मोये मोये."],
     r26: ["mogged. by a floor tile.", "[deadpan] Mogged. By a floor tile.", "floor tile ne mog kar diya. gajab bezzati hai.", "[deadpan] Floor tile ने mog कर दिया. गज़ब बेइज़्ज़ती है."],
-    r27: ["emotional damage. 💀", "[shouting] Emotional damage!", "emotional damage. bas kar pagle, rulayega kya. 💀", "[fake crying] Emotional damage. बस कर पगले, रुलाएगा क्या."],
-    r28: ["he's in his flop era.", "[mock sad] He's in his flop era.", "bhai ka flop era chal raha hai. picture abhi baaki hai.", "[mock sad] भाई का flop era चल रहा है. पिक्चर अभी बाकी है."],
+    r27: ["absolute cinema. terrible gameplay.", "[in awe] Absolute cinema. [deadpan] Terrible gameplay.", "emotional damage. bas kar pagle, rulayega kya. 💀", "[fake crying] Emotional damage. बस कर पगले, रुलाएगा क्या."],
+    r28: ["the trap was ragebait. you bit.", "[amused] The trap was ragebait. You bit.", "bhai ka flop era chal raha hai. picture abhi baaki hai.", "[mock sad] भाई का flop era चल रहा है. पिक्चर अभी बाकी है."],
     r29: ["you died so fast the respawn button got whiplash.", "[wheezing laugh] You died so fast the respawn button got whiplash.", "itni jaldi mara ki respawn button ki gardan mud gayi.", "[हँसी रोकते हुए] इतनी जल्दी मरा कि रिस्पॉन बटन की गर्दन मुड़ गई."],
     r30: ["you paid the trap no mind. it paid you back.", "[sing-song] You paid the trap no mind. It paid you back.", "trap ko ignore kiya. trap ne byaaj samet lauta diya.", "[sing-song] Trap को ignore किया. Trap ने ब्याज समेत लौटा दिया."],
-    r31: ["lowkey the trap's best work. highkey your worst.", "[amused] Lowkey the trap's best work. Highkey your worst.", "ye dukh kaahe khatam nahi hota hai be.", "[exasperated] ये दुख काहे ख़तम नहीं होता है बे."],
+    r31: ["low cortisol. lower IQ.", "[very relaxed] Low cortisol. [deadpan] Lower IQ.", "ye dukh kaahe khatam nahi hota hai be.", "[exasperated] ये दुख काहे ख़तम नहीं होता है बे."],
     r32: ["main character energy. side character skills.", "[dry] Main character energy. Side character skills.", "main character wali energy. extra wali skills.", "[dry] Main character वाली energy. Extra वाली skills."],
     r33: ["that death lives rent free in my head now.", "[delighted] That death lives rent free in my head now.", "rasode mein kaun tha? tu tha. aur tu hi mara.", "[dramatic] रसोड़े में कौन था? तू था. और तू ही मरा."],
     r34: ["npc behaviour. walked straight into it.", "[flat] NPC behaviour. Walked straight into it.", "NPC wali harkat. seedha ghus gaya.", "[flat] NPC वाली हरकत. सीधा घुस गया."],
-    r35: ["just a chill guy. who died. again.", "[chill] Just a chill guy. Who died. Again.", "bas ek chill guy. jo phir se mar gaya.", "[chill] बस एक chill guy. जो फिर से मर गया."],
+    r35: ["even the lonely penguin had a plan.", "[documentary narrator, disappointed] Even the lonely penguin had a plan.", "bas ek chill guy. jo phir se mar gaya.", "[chill] बस एक chill guy. जो फिर से मर गया."],
     r36: ["respawn speedrun. any percent. world record pace.", "[sports commentator] Respawn speedrun. Any percent. World record pace.", "respawn ka speedrun. ek number. world record.", "[sports commentator] Respawn का speedrun. एक नंबर. World record."],
     r37: ["you locked in so hard you forgot to jump.", "[deadpan] You locked in so hard... you forgot to jump.", "itna lock in hua ki jump karna hi bhool gaya.", "[deadpan] इतना लॉक इन हुआ कि जंप करना ही भूल गया."],
     r38: ["ate. left no crumbs. the trap, i mean.", "[amused] Ate. Left no crumbs. The trap, I mean.", "trap ne khaya. ek crumb nahi chhoda.", "[amused] Trap ने खाया. एक crumb नहीं छोड़ा."],
-    r39: ["peak brainrot gameplay. i love it here.", "[delighted] Peak brainrot gameplay. I love it here.", "ekdum brainrot gameplay. mujhe toh swaad aa gaya.", "[delighted] एकदम brainrot gameplay. मुझे तो स्वाद आ गया."],
+    r39: ["what's up, brother? oh. dead again.", "[loud, cheerful] What's up, brother? [deadpan] Oh. Dead again.", "ekdum brainrot gameplay. mujhe toh swaad aa gaya.", "[delighted] एकदम brainrot gameplay. मुझे तो स्वाद आ गया."],
     r40: ["your controller is pressing charges.", "[deadpan] Your controller is pressing charges.", "tera phone tujhpe FIR karne wala hai.", "[deadpan] तेरा phone तुझपे FIR करने वाला है."],
-    r24: ["that's an L. a big one. the whole alphabet is embarrassed.", "[sighs] That's an L. A big one. The whole alphabet is embarrassed.", "L. bada wala L. poori ABCD sharminda hai.", "[आह भरते हुए] एल. बड़ा वाला एल. पूरी ए-बी-सी-डी शर्मिंदा है."],
+    r24: ["massive L. no refunds.", "[streamer voice] Massive L! [deadpan] No refunds.", "L. bada wala L. poori ABCD sharminda hai.", "[आह भरते हुए] एल. बड़ा वाला एल. पूरी ए-बी-सी-डी शर्मिंदा है."],
     idle: ['you good, unc? blink twice.', '[concerned] You good, unc? Blink twice.', 'theek hai unc? do baar palak jhapka.', '[concerned] ठीक है अंक? दो बार पलक झपका.'],
     farm: ['stop aura farming and move.', '[deadpan] Stop aura farming and move.', 'aura farming band kar. chal aage.', '[deadpan] Aura farming बंद कर. चल आगे.'],
     l1: ["chat, he's locked in. place your bets on how long.", "[whispers] Chat, he's locked in. Place your bets on how long.", "chat, ye lock in hai. bet lagao kitni der tikega.", "[फुसफुसाते हुए] चैट, ये लॉक इन है. बेट लगाओ कितनी देर टिकेगा."],
@@ -279,66 +279,94 @@
   // English packs with their own slang: [bubble, performance] per key. A key that is missing uses the LINES words in that pack's voice.
   const PACKS = {
     hi: { // Hinglish / Hindi lines that replace the plain ones in LINES (memes, and wording that read as a translation): [roman bubble, Devanagari performance]
-      // Death roasts and memes, Hinglish half (the rest are in PACKS.in). The picker is in die(), "India: every death roasted":
+      // Death roasts and memes, Hinglish half (the rest are in PACKS.in). The order they play in is fixed: memeLine(), above die().
+      ri_t4: ["six seven? haan, wahi teri IQ hai.", "[excited] Six seven? [deadpan] हाँ, वही तेरी IQ है."],
+      ri_t5: ["krrish ka gaana sunega? udna toh aaya nahi.", "[kind uncle] कृष का गाना सुनेगा? [deadpan] उड़ना तो आया नहीं."],
+      ri_t6: ["tumhe lagta hai you have the rizz? sirf RIP.", "[sweet aunty, sarcastic] तुम्हें लगता है you have the rizz? [deadpan] सिर्फ़ RIP."],
+      ri_t16: ["baccha hai tu mera. nalayak wala.", "[fatherly, warm] बच्चा है तू मेरा. [deadpan] नालायक वाला."],
+      ri_t7: ["GTA 6 aa gaya. unc ki skill nahi aayi.", "[excited] GTA six आ गया! [deadpan] अंक की skill नहीं आई."],
+      ri_t8: ["clock it. fake tha. sirf unc ko nahi pata.", "[smug] Clock it. Fake था. [deadpan] सिर्फ़ अंक को नहीं पता."],
+      ri_t9: ["iPhone ko kidney chahiye. is jump ko dimaag.", "[deadpan] iPhone को kidney चाहिए. इस jump को दिमाग."],
+      ri_t12: ["it's done, bro. uninstall kar de.", "[calm, sincere] It's done, bro. [deadpan] Uninstall कर दे."],
+      ri_t13: ["jaldi thi na? ab 'late' unc ho gaya.", "[mock sympathy] जल्दी थी ना? [deadpan] अब late अंक हो गया."],
+      ri_m2: ["padhai likhai karo, unc. tumse na ho payega.", "[gentle] पढ़ाई लिखाई करो, अंक. [deadpan] तुमसे ना हो पाएगा."],
+      ri_m3: ["lock kiya jaaye? galat jawab, unc.", "[game show host] Lock किया जाए? [deadpan] ग़लत जवाब, अंक."],
+      ri_m7: ["mummy ki chappal ka aim tujhse better hai.", "[amused] मम्मी की चप्पल का aim तुझसे better है."],
+      ri_m14: ["ab tera kya hoga, unc? wahi. maut.", "[villain voice] अब तेरा क्या होगा, अंक? [deadpan] वही. मौत."],
+      ri_m26: ["jo dar gaya, wo mar gaya. tu dono hai.", "[villain voice] जो डर गया, वो मर गया. [deadpan] तू दोनों है."],
+      ri_m28: ["mere paas mic hai. tere paas? death counter.", "[dramatic] मेरे पास mic है. तेरे पास? [deadpan] Death counter."],
+      ri_m29: ["bade bade levels mein chhoti chhoti maut.", "[romantic] बड़े बड़े levels में, छोटी छोटी मौत."],
+      ri_m30: ["picture abhi baaki hai. tu nahi.", "[dramatic] Picture अभी बाकी है! [deadpan] तू नहीं."],
+      ri_m31: ["jal lijiye. jal toh gaye hi ho.", "[very sweet] जल लीजिए. [deadpan] जल तो गए ही हो."],
+      ri_m32: ["control, unc, control! ...nahi hua.", "[panicked] कंट्रोल, अंक, कंट्रोल! [sighs] नहीं हुआ."],
+      ri_m34: ["utha le re baba! ...utha liya.", "[wailing] उठा ले रे बाबा! [surprised] उठा लिया."],
+      ri_m36: ["tareekh pe tareekh? yahan maut pe maut.", "[shouting in court] तारीख़ पे तारीख़! [deadpan] यहाँ मौत पे मौत."],
+      ri_m37: ["trap se darr nahi lagta. unc se lagta hai.", "[filmy heroine] Trap से डर नहीं लगता. [deadpan] अंक से लगता है."],
+      ri_m39: ["kuch toh gadbad hai. unc khel raha hai.", "[detective] कुछ तो गड़बड़ है. [deadpan] अंक खेल रहा है."],
+      ri_m41: ["kaam sabka. maar sirf unc ki.", "[amused] काम सबका. [deadpan] मार सिर्फ़ अंक की."],
+      ri_m50: ["dekh raha hai Binod? phir mar gaya.", "[village gossip] देख रहा है, बिनोद? फिर मर गया."],
+      ri_m51: ["jaldi mar. kal subah Panvel nikalna hai.", "[impatient] जल्दी मर! कल सुबह पनवेल निकलना है."],
+      ri_m52: ["kaun hai ye unc? kahan se aata hai?", "[baffled, dramatic] कौन है ये अंक? कहाँ से आता है?"],
+      ri_m53: ["tension nahi lene ka. sirf marne ka.", "[tapori] Tension नहीं लेने का. [deadpan] सिर्फ़ मरने का."],
+      ri_m54: ["abhi mazaa aayega na, bhidu.", "[tapori, grinning] अभी मज़ा आएगा ना, भिडू!"],
+      ri_m55: ["mehenga phone. sasta gamer.", "[dry] महँगा phone. [deadpan] सस्ता gamer."],
+      ri_m56: ["jor jor se mar ke sabko skill bata de.", "[shouting] ज़ोर ज़ोर से मर के सबको skill बता दे!"],
+      ri_impale4: ["poora floor tha. unc ne spikes choose kiye.", "[deadpan] पूरा floor था. अंक ने spikes choose किए."],
+      ri_impale5: ["itne kaante toh ex ki baaton mein nahi the.", "[wincing] इतने काँटे तो ex की बातों में नहीं थे."],
+      ri_slice5: ["salad ban gaya unc. nimbu daalo.", "[chef voice] Salad बन गया अंक. निम्बू डालो."],
+      ri_slice8: ["ye haath mujhe de de! ...le liya.", "[villain voice] ये हाथ मुझे दे दे! [deadpan] ले लिया."],
+      ri_bonk4: ["itna zor ka bonk, dimaag 2G pe.", "[amused] इतना ज़ोर का bonk, दिमाग 2G पे."],
+      ri_zap3: ["laser ko high-five diya. haath gaya.", "[amused] Laser को high five दिया. [deadpan] हाथ गया."],
+      ri_zap4: ["current laga. current affairs phir bhi zero.", "[amused] Current लगा. Current affairs फिर भी zero."],
+      ri_zap5: ["attitude dikhaya, light chali gayi.", "[dramatic] Attitude दिखाया. [deadpan] Light चली गई."],
+      ri_zap8: ["current lene ka nahi, dene ka, unc.", "[tapori] Current लेने का नहीं, देने का, अंक."],
+      ri_cam3: ["don ko pakadna namumkin. unc ko? easy.", "[suave] Don को पकड़ना नामुमकिन. [deadpan] अंक को? Easy."],
+      ri_ice4: ["icicle hila. unc ne socha hawa hai.", "[deadpan] Icicle हिला. अंक ने सोचा हवा है."],
+      ri_ice5: ["kulfi ban gaya. bas stick ki kami hai.", "[amused] कुल्फ़ी बन गया. बस stick की कमी है."],
+      ri_flat5: ["chapta ho gaya. ab courier kar do.", "[amused] चपटा हो गया. अब courier कर दो."],
+      ri_block2: ["ad gira, unc gaya. premium le leta.", "[sighs] Ad गिरा, अंक गया. Premium ले लेता."],
+      ri_notif2: ["good morning message ne maar diya.", "[baffled] Good morning message ने मार दिया."],
+      ri_crusher2: ["lift ka wait tha kya, unc?", "[baffled] Lift का wait था क्या, अंक?"],
+      ri_fall3: ["sharma ji ka beta ye gap kood gaya tha.", "[disappointed dad] शर्मा जी का बेटा ये gap कूद गया था."],
+      ri_fall4: ["gap bada, jump chhota. maths weak hai?", "[teacher] Gap बड़ा, jump छोटा. Maths weak है?"],
+      ri_fall8: ["jee le apni zindagi! ...arre neeche nahi!", "[emotional] जी ले अपनी ज़िंदगी! [shocked] अरे नीचे नहीं!"],
+      ri_melt4: ["science project complete. unc: liquid.", "[proud student] Science project complete. [deadpan] अंक, liquid."],
+      ri_lava4: ["darr ke aage jeet hai. aur lava bhi.", "[motivational] डर के आगे जीत है! [deadpan] और लावा भी."],
+      ri_riser2: ["acid slow tha. unc usse bhi slow.", "[deadpan] Acid slow था. अंक उससे भी slow."],
+      ri_fire2: ["dhuaan warning tha, decoration nahi.", "[scolding] धुआँ warning था, decoration नहीं."],
+      ri_glitch3: ["bas kar pagle, rulayega kya.", "[crying laughing] बस कर पगले, रुलाएगा क्या."],
+      ri_fake2: ["fake tha. tere crush ki tarah.", "[dramatic] Fake था. [deadpan] तेरे crush की तरह."],
+      ri_fake4: ["daya, darwaza mat todo. fake hai.", "[detective] दया, दरवाज़ा मत तोड़ो. Fake है."],
+      ri_echo2: ["past wala unc better khel raha tha.", "[deadpan] Past वाला अंक better खेल रहा था."],
+      ri_echo3: ["mera past aayega! ...aa gaya.", "[crying mother] मेरा past आएगा! [deadpan] आ गया."],
+      ri_boss2: ["main toh bas bol raha tha. tu mar gaya.", "[innocent] मैं तो बस बोल रहा था. तू मर गया."],
+      ri_boss3: ["rishte mein main tera baap lagta hoon.", "[deep filmy voice] रिश्ते में, मैं तेरा बाप लगता हूँ."],
+      ri_blast4: ["unc ab officially sutli bomb hai.", "[news anchor] अंक अब officially सुतली बम है."],
+      ri_rep1: ["phir se? ye relationship toxic hai.", "[exasperated] फिर से? ये relationship toxic है."],
+      ri_rep3: ["consistency ho toh aisi.", "[slow clap] Consistency हो तो ऐसी."],
+      ri_rep9: ["ek baar galti. teesri baar? unc.", "[wise] एक बार ग़लती. तीसरी बार? [deadpan] अंक."],
+      // ri_tN = TRENDING: every release replaces all of them (test/memes.test.js fails until they are new; how: the meme-refresh skill).
       // ri_<kind>N fits every trap of that death kind (DEATH_KIND); ri_<reason>N names the trap itself (lava, cam, fake, ...);
       // ri_mN is a meme (any death, no death count, no "same trap"); ri_repN only when the same trap got him 3+ times running.
-      ri_impale3: ["acupressure free mein ho gaya. aura minus hazaar.", "[deadpan] Acupressure free में हो गया. Aura minus हज़ार."],
-      ri_impale4: ["landing ke liye poora floor tha. unc ne spikes choose kiye.", "[baffled] Landing के लिए पूरा floor था. अंक ने spikes choose किए."],
-      ri_impale5: ["itne kaante toh mere ex ki baaton mein bhi nahi the.", "[sighs] इतने काँटे तो मेरे ex की बातों में भी नहीं थे."],
+      ri_m27: ["kitne trap the? ek, sardaar. sirf ek.", "[villain voice] कितने trap थे? [scared whisper] एक, सरदार. सिर्फ़ एक."],
+      ri_crusher3: ["jaldi wahan se hato! jaldi... chhodo. ho gaya.", "[panicked shouting] जल्दी वहाँ से हटो! जल्दी! [deadpan] छोड़ो. हो गया."],
+      ri_ice8: ["thand rakh, unc. ...itni bhi nahi.", "[calm] ठंड रख, अंक. [surprised] इतनी भी नहीं."],
       ri_slice3: ["aadha idhar, aadha udhar. baaki unc kidhar?", "[confused] आधा इधर, आधा उधर. बाकी अंक किधर?"],
-      ri_slice4: ["saw ne aise kaata jaise mummy pocket money kaatti hai.", "[amused] Saw ने ऐसे काटा जैसे मम्मी pocket money काटती है."],
-      ri_slice5: ["salad ban gaya unc. bas nimbu nichodna baaki hai.", "[chef voice] Salad बन गया अंक. बस निम्बू निचोड़ना बाकी है."],
       ri_bonk3: ["thappad ki goonj suni? ball ne maara hai.", "[dramatic] थप्पड़ की गूँज सुनी? Ball ने मारा है."],
-      ri_bonk4: ["itna zor ka bonk, dimaag 2G pe chala gaya.", "[wincing] इतना ज़ोर का bonk, दिमाग 2G पे चला गया."],
-      ri_bonk5: ["ball sar pe lagi. echo aaya. andar khaali tha.", "[deadpan] Ball सर पे लगी. Echo आया. अंदर खाली था."],
-      ri_bounce2: ["football ne header maara. unc pe.", "[commentator] Football ने header मारा. अंक पे."],
-      ri_zap3: ["beam ko high-five diya. beam ne accept kar liya.", "[amused] Beam को high-five दिया. Beam ने accept कर लिया."],
-      ri_zap4: ["unc ko current laga. phir bhi current affairs mein zero.", "[deadpan] अंक को current लगा. फिर भी current affairs में zero."],
-      ri_zap5: ["beam dekha, attitude dikhaya, aur light chali gayi.", "[dramatic] Beam देखा, attitude दिखाया, और light चली गई."],
       ri_cam2: ["CCTV mein aa gaya. ab poora society group dekhega.", "[gossipy] CCTV में आ गया. अब पूरा society group देखेगा."],
       ri_ice3: ["upar dekhna bhi syllabus mein tha, unc.", "[teacher voice] ऊपर देखना भी syllabus में था, अंक."],
-      ri_ice4: ["icicle hil raha tha. unc ne socha hawa hai. hawa nahi thi.", "[deadpan] Icicle हिल रहा था. अंक ने सोचा हवा है. हवा नहीं थी."],
-      ri_ice5: ["kulfi ban gaya bhai. bas ek stick ki kami hai.", "[sing-song] कुल्फ़ी बन गया भाई. बस एक stick की कमी है."],
       ri_flat3: ["unc ab 2D character hai. upgrade mubarak ho.", "[mock proud] अंक अब 2D character है. Upgrade मुबारक हो."],
       ri_flat4: ["aloo paratha. bina aloo ke. sirf paratha.", "[chef voice] आलू पराठा. बिना आलू के. सिर्फ़ पराठा."],
-      ri_flat5: ["chapta ho gaya. ab darwaze ke neeche se nikal sakta hai.", "[impressed] चपटा हो गया. अब दरवाज़े के नीचे से निकल सकता है."],
-      ri_block2: ["ad gira aur unc gaya. premium le leta, unc.", "[deadpan] Ad गिरा और अंक गया. Premium ले लेता, अंक."],
-      ri_notif2: ["notification se mar gaya. family group ka good morning tha kya?", "[curious] Notification से मर गया. Family group का good morning था क्या?"],
       ri_bubble2: ["baaton se maar diya. taano ka physical version.", "[proud] बातों से मार दिया. तानों का physical version."],
-      ri_crusher2: ["chhat neeche aayi, unc wahin khada raha. lift ka wait tha kya?", "[baffled] छत नीचे आई, अंक वहीं खड़ा रहा. Lift का wait था क्या?"],
-      ri_fall3: ["sharma ji ka beta ye gap pehli baar mein kood gaya tha.", "[smug] शर्मा जी का बेटा ये gap पहली बार में कूद गया था."],
-      ri_fall4: ["gap bada tha, jump chhota. itna maths toh aata hoga, unc.", "[teacher voice] Gap बड़ा था, jump छोटा. इतना maths तो आता होगा, अंक."],
       ri_fall5: ["neeche gaya jaise sensex monday ko jaata hai.", "[newsreader] नीचे गया जैसे sensex monday को जाता है."],
       ri_melt3: ["unc pighal gaya. koi pocha laao.", "[deadpan] अंक पिघल गया. कोई पोछा लाओ."],
-      ri_melt4: ["solid andar gaya, liquid bacha. science project complete.", "[proud] Solid अंदर गया, liquid बचा. Science project complete."],
       ri_melt5: ["do minute noodles se bhi jaldi pak gaya.", "[amused] दो minute noodles से भी जल्दी पक गया."],
       ri_lava2: ["hot tub nahi tha, unc. hot tha. tub nahi.", "[deadpan] Hot tub नहीं था, अंक. Hot था. Tub नहीं."],
-      ri_riser2: ["acid dheere aa raha tha. unc usse bhi dheere tha.", "[deadpan] Acid धीरे आ रहा था. अंक उससे भी धीरे था."],
-      ri_fire2: ["dhuaan pehle utha tha, unc. warning thi, decoration nahi.", "[sighs] धुआँ पहले उठा था, अंक. Warning थी, decoration नहीं."],
-      ri_glitch3: ["matrix ne bhi bola: bas kar pagle, rulayega kya.", "[fake crying] Matrix ने भी बोला: बस कर पगले, रुलाएगा क्या."],
-      ri_glitch4: ["unc glitch ho gaya. customer care bol raha hai: restart karo.", "[call centre voice] अंक glitch हो गया. Customer care बोल रहा है: restart करो."],
       ri_glitch5: ["itna easy scam? OTP bhi nahi maangna pada.", "[deadpan] इतना easy scam? OTP भी नहीं माँगना पड़ा."],
-      ri_fake2: ["fake tha. tujhe pata tha. phir bhi gaya. bilkul tere crush ki tarah.", "[dramatic] Fake था. तुझे पता था. फिर भी गया. बिलकुल तेरे crush की तरह."],
       ri_fake3: ["game ka naam hi Trust Issues hai, unc. NAAM hi.", "[exasperated] Game का नाम ही Trust Issues है, अंक. नाम ही."],
-      ri_echo2: ["apni hi parchhai se haar gaya. past wala unc better khel raha tha.", "[deadpan] अपनी ही परछाईं से हार गया. Past वाला अंक better खेल रहा था."],
-      ri_boss2: ["mujhse ladega? main toh bas bol raha tha. tu mar gaya.", "[smug] मुझसे लड़ेगा? मैं तो बस बोल रहा था. तू मर गया."],
       ri_blast3: ["udd gaya. ISRO waale call kar rahe hain, unc.", "[impressed] उड़ गया. ISRO वाले call कर रहे हैं, अंक."],
-      ri_blast4: ["boom. unc ab officially pataakha hai. sutli bomb edition.", "[hyped] Boom. अंक अब officially पटाखा है. सुतली बम edition."],
       ri_blast5: ["free home delivery. parcel unc khud tha.", "[delivery guy] Free home delivery. Parcel अंक ख़ुद था."],
-      ri_m6: ["bigg boss chahte hain ki unc phir try kare. aur phir mare.", "[announcer voice] Bigg Boss चाहते हैं कि अंक फिर try करे. [pause] और फिर मरे."],
-      ri_m7: ["mummy ki chappal ka aim tere jump se better hai, unc.", "[deadpan] मम्मी की चप्पल का aim तेरे jump से better है, अंक."],
-      ri_m8: ["naam: unc. kaam: marna. hobby: phir se marna.", "[newsreader] नाम: अंक. काम: मरना. Hobby: फिर से मरना."],
-      ri_m9: ["kalesh b/w unc and the level. level jeet gaya. obviously.", "[gossipy] कलेश between अंक and the level. Level जीत गया. Obviously."],
-      ri_m10: ["apna time aayega, unc. bas aaj nahi.", "[rapping] अपना time आएगा, अंक. [deadpan] बस आज नहीं."],
-      ri_m11: ["relatives puchenge beta kya karte ho. bolna: marta hoon. full time.", "[deadpan] Relatives पूछेंगे बेटा क्या करते हो. बोलना: मरता हूँ. Full time."],
-      ri_m12: ["bhai kya kar raha hai tu? genuinely. kya kar raha hai?", "[baffled] भाई क्या कर रहा है तू? Genuinely. क्या कर रहा है?"],
-      ri_m13: ["moye moye. unc ke saath phir moye moye ho gaya.", "[sing-song] मोये मोये. अंक के साथ फिर मोये मोये हो गया."],
-      ri_m14: ["ab tera kya hoga, unc? wahi jo har baar hota hai.", "[villain voice] अब तेरा क्या होगा, अंक? [deadpan] वही जो हर बार होता है."],
-      ri_m21: ["'kya karun, mar jaun?' unc, tu already mar gaya.", "[dramatic] क्या करूँ, मर जाऊँ? [deadpan] अंक, तू already मर गया."],
-      ri_m24: ["bahut hard, bahut hard. level bahut hard. unc bahut soft.", "[rapping] बहुत hard, बहुत hard. Level बहुत hard. [deadpan] अंक बहुत soft."],
-      ri_rep1: ["phir se? same cheez se? unc, ye relationship toxic hai.", "[exasperated] फिर से? Same चीज़ से? अंक, ये relationship toxic है."],
       ri_rep2: ["phir wahi trap. unc, isko EMI pe le le ab.", "[deadpan] फिर वही trap. अंक, इसको EMI पे ले ले अब."],
-      ri_rep3: ["same trap, same galti. consistency ho toh aisi.", "[slow clap] Same trap, same ग़लती. Consistency हो तो ऐसी."],
       ri_rep7: ["ye trap ab tujhe naam se bulata hai, unc.", "[deadpan] ये trap अब तुझे नाम से बुलाता है, अंक."],
       idle: ["itna sannata kyun hai bhai? unc, zinda hai?", "[concerned] इतना सन्नाटा क्यों है भाई? अंक, ज़िंदा है?"],
       k_fall2: ["gravity ne yaad kiya tha.", "[deadpan] Gravity ने याद किया था."],
@@ -368,7 +396,6 @@
       r13: ['skill issue. diagnosed, mate.', '[deadpan] Skill issue. Diagnosed, mate.'],
       r18: ["certified unc moment, that. someone check his blood pressure.", "[deadpan] Certified unc moment, that. Someone check his blood pressure."],
       r7: ["that was a choice, bruv. a wrong one. but a choice.", "[flat] That was a choice, bruv. A wrong one. But a choice."],
-      r10: ["unc. mate. the spikes are pointy. we've been over this.", "[sighs] Unc. Mate. The spikes are pointy. We've been over this."],
       r12: ["chat, be nice. he's thirty-one, bless him.", "[mock gentle] Chat, be nice. He's thirty-one, bless him."],
       st1: ["go on then. he's cooking.", "[impressed] Go on then. He's cooking."],
       c_slice: ['the saw was right there, bruv. spinning. loudly. 💀', '[dry chuckle] The saw was right there, bruv. Spinning. Loudly.'],
@@ -380,7 +407,7 @@
       c_flat: ['flattened. he is a pancake now. tragic.', '[amused] Flattened. He is a pancake now. Tragic.'],
       n3: ["three. right. it's a pattern now.", "Three. Right. It's a pattern now."],
       r1: ["that jump was so bad the floor said sorry. proper polite floor.", "[deadpan] That jump was so bad the floor said sorry. Proper polite floor."],
-      r4: ["you thought that would work? don't get gassed.", "[amused] You thought that would work? Don't get gassed."],
+      r4: ["you thought that'd work? have a day off, mate.", "[deadpan] You thought that'd work? Have a day off, mate."],
       n12: ["twelve. here's a hint, mate: skill issue.", "[deadpan] Twelve. Here's a hint, mate: skill issue."],
       n25: ['twenty-five. uninstalling is also a shout.', '[gently] Twenty-five. Uninstalling is also a shout.'],
       same: ["same spot. it didn't move. you did. allow it.", "[dry chuckle] Same spot. It didn't move. You did. Allow it."],
@@ -390,13 +417,10 @@
       ft3: ["three clean. who's coaching you, bruv?", "Three clean. Who's coaching you, bruv?"],
       ft5: ["five in a row. chat, i'm a bit shook.", "[nervous] Five in a row. Chat, I'm a bit shook."],
       wc2: ['world done. my mum is going to hear about this.', 'World done. My mum is going to hear about this.'],
-      r25: ["rate that jump? six... seven. bare generous, that.", "[sing-song] Rate that jump? Six... seven. Bare generous, that."],
       r26: ["mogged, bruv. by a floor tile. peak.", "[deadpan] Mogged, bruv. By a floor tile. Peak."],
       r29: ["you died so fast the respawn button's got whiplash, mate.", "[wheezing laugh] You died so fast the respawn button's got whiplash, mate."],
-      r31: ["lowkey bare embarrassing, that.", "[wincing] Lowkey bare embarrassing, that."],
       r33: ["that one's living rent free, innit.", "[delighted] That one's living rent free, innit."],
       r34: ["npc behaviour. absolute shambles.", "[flat] NPC behaviour. Absolute shambles."],
-      r35: ["just a chill guy. who's proper cooked, mate.", "[chill] Just a chill guy. Who's proper cooked, mate."],
       r37: ["locked in so hard you forgot to jump, bruv.", "[deadpan] Locked in so hard you forgot to jump, bruv."],
       r40: ["your controller's ringing a solicitor.", "[deadpan] Your controller's ringing a solicitor."],
       l2: ["unc's moving like it's a monday on the tube.", "[amused] Unc's moving like it's a Monday on the tube."],
@@ -404,7 +428,17 @@
       l6: ["he thinks he's him. he's not him, mate.", "[deadpan] He thinks he's him. He's not him, mate."],
       l10: ["he's cooking. kitchen's on fire, mind.", "[amused] He's cooking. Kitchen's on fire, mind."],
       l12: ["someone tell him. ...nah, allow it.", "[giggling] Someone tell him. ...Nah, allow it."],
-      close: ['so close. so cooked. run it back, bruv.', '[laughing] So close. So cooked. Run it back, bruv.'],
+      close: ['ahhh. almost, bruv. almost.', '[painful groan] Ahhh... almost, bruv... [groaning louder] almost!'],
+      r5: ["chat, is he cooked? burnt, mate.", "[streamer voice] Chat, is he cooked? [deadpan] Burnt, mate."],
+      r10: ["mate. spikes are pointy.", "[sighs] Mate. [deadpan] Spikes are pointy."],
+      r21: ["six, seven... brain cells. combined.", "[counting] Six, seven... [deadpan] brain cells. Combined."],
+      r24: ["massive L, bruv. no refunds.", "[streamer voice] Massive L, bruv! [deadpan] No refunds."],
+      r25: ["GTA 6 came out before your talent did.", "[dry] GTA six came out before your talent did."],
+      r27: ["absolute cinema. rubbish gameplay.", "[posh critic] Absolute cinema. [deadpan] Rubbish gameplay."],
+      r28: ["that was ragebait, bruv. you bit.", "[amused] That was ragebait, bruv. You bit."],
+      r31: ["low cortisol. lower IQ, mate.", "[very relaxed] Low cortisol. [deadpan] Lower IQ, mate."],
+      r35: ["even the lonely penguin had a plan, mate.", "[documentary narrator, disappointed] Even the lonely penguin had a plan, mate."],
+      r39: ["you alright, brother? nope. dead.", "[cheerful] You alright, brother? [deadpan] Nope. Dead."],
     },
     in: {
       idle: ["itna sannata kyun hai bhai? unc, you alive?", "[concerned] इतना सन्नाटा क्यों है भाई? Unc, you alive?"],
@@ -448,78 +482,65 @@
       wc2: ['world done. i am telling my mummy about this.', 'World done. I am telling my mummy about this.'],
       close: ['so close. so cooked. once more, bhai.', '[laughing] So close. So cooked. Once more, bhai.'],
       // Death roasts and memes, Indian English half (the Hinglish half and the key rules are in PACKS.hi)
+      ri_t1: ["stop being salty, beta. you're already fried.", "[sweet aunty] Stop being salty, beta. [deadpan] You're already fried."],
+      ri_t2: ["no hitting bro. no kicking bro. just dying, bro.", "[sweet aunty, proud of her slang] No hitting bro! No kicking bro! [deadpan] Just dying, bro."],
+      ri_t3: ["the tiger escaped. unc? never.", "[newsreader] The tiger escaped. [deadpan] Unc? Never."],
+      ri_t10: ["aura overdose. time of death: now.", "[concerned aunty] Aura overdose! [deadpan doctor] Time of death? Now."],
+      ri_t11: ["even the lonely penguin had a plan.", "[documentary narrator, disappointed] Even the lonely penguin had a plan."],
+      ri_t14: ["money follows my brother. death follows unc.", "[confident] Money follows my brother. [deadpan] Death follows unc."],
+      ri_t15: ["low cortisol. lower IQ.", "[very relaxed] Low cortisol. [deadpan] Lower IQ."],
+      ri_m46: ["the trap was ragebait. unc bit.", "[amused] The trap was ragebait. Unc bit."],
+      ri_impale6: ["'built different,' said unc. spikes disagreed.", "[smug] Built different, said unc. [deadpan] Spikes disagreed."],
+      ri_impale7: ["the spikes never moved. unc found them.", "[deadpan] The spikes never moved. Unc found them."],
+      ri_slice6: ["unc went through the saw. in parts.", "[deadpan] Unc went through the saw. In parts."],
+      ri_bonk6: ["that bonk was so loud, aunty wants details.", "[gossipy] That bonk was so loud, aunty wants details."],
+      ri_bonk7: ["unc lost a 1v1 to a ball.", "[baffled] Unc lost a one v one... to a ball."],
+      ri_bounce1: ["football came. unc became the goalpost.", "[deadpan] Football came. Unc became the goalpost."],
+      ri_zap1: ["red beam. red flag. unc loves both.", "[dry] Red beam. Red flag. Unc loves both."],
+      ri_cam1: ["the camera saw unc. ratio.", "[smug] The camera saw unc. Ratio."],
+      ri_flat7: ["flat enough to be a bookmark.", "[deadpan] Flat enough to be a bookmark."],
+      ri_block1: ["crushed by an ad. couldn't even skip.", "[deadpan] Crushed by an ad. Couldn't even skip."],
+      ri_notif1: ["the family group strikes again.", "[sighs] The family group strikes again."],
+      ri_bubble1: ["crushed by my words. so proud of me.", "[proud] Crushed by my words. So proud of me."],
+      ri_crusher1: ["unc waited for the ceiling like a bus.", "[deadpan] Unc waited for the ceiling like a bus."],
+      ri_fall6: ["unc falls for anything. even gaps.", "[laughing] Unc falls for anything. Even gaps."],
+      ri_fall7: ["gravity one. unc zero.", "[sports commentator] Gravity one. Unc zero."],
+      ri_melt7: ["unc is a candle now. happy birthday.", "[deadpan] Unc is a candle now. Happy birthday."],
+      ri_riser1: ["unc lost a race to slow acid.", "[deadpan] Unc lost a race to slow acid."],
+      ri_fire1: ["the smoke was the warning, unc.", "[sighs] The smoke was the warning, unc."],
+      ri_glitch6: ["unc got deleted. no ctrl+z.", "[deadpan] Unc got deleted. No control Z."],
+      ri_fake1: ["fake door, real fool. whatsapp uncle.", "[smug] Fake door, real fool. [deadpan] WhatsApp uncle."],
+      ri_echo1: ["killed by his own replay. worst teammate.", "[deadpan] Killed by his own replay. Worst teammate."],
+      ri_boss1: ["you lost to a guy who just talks.", "[smug] You lost to a guy who just talks."],
+      ri_cannon1: ["the cannon gave you two seconds. TWO.", "[baffled] The cannon gave you two seconds. Two!"],
+      ri_rep4: ["at this point it's a subscription.", "[deadpan] At this point, it's a subscription."],
+      ri_rep6: ["unc and this trap are dating now.", "[gossipy] Unc and this trap are dating now."],
+      ri_m44: ["'nah, i'd win.' ...he did not win.", "[cocky] Nah, I'd win. [deadpan] He did not win."],
+      ri_m45: ["that death? absolute cinema.", "[in awe] That death? Absolute cinema."],
       ri_impale1: ["spikes ko chair samjha kya? aayein?", "[baffled] Spikes को chair समझा क्या? आयें?"],
-      ri_impale2: ["unc found the one thing in the room with more points than him.", "[deadpan] Unc found the one thing in the room with more points than him."],
-      ri_impale6: ["unc said 'i'm built different.' the spikes said 'prove it.'", "[smug] Unc said, I'm built different. The spikes said, prove it."],
-      ri_impale7: ["the spikes haven't moved since launch day. unc still found them.", "[deadpan] The spikes haven't moved since launch day. Unc still found them."],
-      ri_slice1: ["the saw spins in a circle. a CIRCLE. unc still mistimed it.", "[baffled] The saw spins in a circle. A circle. Unc still mistimed it."],
       ri_slice2: ["half unc, half unc. buy one get one free.", "[sales voice] Half unc, half unc. Buy one, get one free."],
-      ri_slice6: ["unc tried to go through the saw. the saw went through unc.", "[deadpan] Unc tried to go through the saw. The saw went through unc."],
       ri_slice7: ["unc came in whole. leaving as a combo meal.", "[amused] Unc came in whole. Leaving as a combo meal."],
       ri_bonk1: ["bonked so hard his CIBIL score dropped.", "[wincing] Bonked so hard his CIBIL score dropped."],
       ri_bonk2: ["ball ki entry dekho. just looking like a wow.", "[impressed] Ball की entry देखो. Just looking like a wow."],
-      ri_bonk6: ["that bonk was so loud, aunty from next door wants details.", "[gossipy] That bonk was so loud, aunty from next door wants details."],
-      ri_bonk7: ["a ball. a literal ball. unc lost a 1v1 to a toy.", "[baffled] A ball. A literal ball. Unc lost a one-v-one to a toy."],
-      ri_bounce1: ["the football came down. unc stood right under it. why.", "[baffled] The football came down. Unc stood right under it. Why."],
-      ri_zap1: ["red beam. red flag. unc ignored both. classic.", "[sighs] Red beam. Red flag. Unc ignored both. Classic."],
       ri_zap2: ["bijli ka bill unc ne bhar diya. personally.", "[deadpan] बिजली का bill unc ने भर दिया. Personally."],
       ri_zap6: ["power cut in the whole colony. thank you, unc.", "[sarcastic] Power cut in the whole colony. Thank you, unc."],
-      ri_zap7: ["unc walked into the beam for vibes. vibes: electric. unc: gone.", "[amused] Unc walked into the beam for vibes. Vibes, electric. Unc, gone."],
-      ri_cam1: ["the camera saw unc. unc never saw the camera. ratio.", "[smug] The camera saw unc. Unc never saw the camera. Ratio."],
-      ri_ice1: ["icicle se out. thanda thanda, cool cool. 🥶", "[sing-song] Icicle से out. ठंडा ठंडा, cool cool."],
       ri_ice2: ["first time in his life he looked up. too late.", "[deadpan] First time in his life he looked up. Too late."],
       ri_ice6: ["chilled to perfection. sharbat unc, serve cold.", "[waiter voice] Chilled to perfection. Sharbat unc, serve cold."],
-      ri_ice7: ["even the icicle was cooler than him. literally.", "[deadpan] Even the icicle was cooler than him. Literally."],
       ri_flat1: ["flattened. ek dum crispy papad.", "[amused] Flattened. एक दम crispy पापड़."],
-      ri_flat2: ["pressure toh life mein pehle se tha. ab physical bhi ho gaya.", "[sighs] Pressure तो life में पहले से था. अब physical भी हो गया."],
-      ri_flat6: ["pressed like a school uniform the night before exams.", "[amused] Pressed like a school uniform the night before exams."],
-      ri_flat7: ["flattened so hard he's a bookmark now. finally, unc in a book.", "[amused] Flattened so hard he's a bookmark now. Finally, unc in a book."],
-      ri_block1: ["crushed by an ad. unc couldn't even find the skip button.", "[deadpan] Crushed by an ad. Unc couldn't even find the skip button."],
-      ri_notif1: ["run over by a notification. the family group strikes again.", "[sighs] Run over by a notification. The family group strikes again."],
-      ri_bubble1: ["crushed by my words. literally. i'm so proud of me.", "[proud] Crushed by my words. Literally. I'm so proud of me."],
-      ri_crusher1: ["the ceiling came down slowly. unc waited for it like a bus.", "[deadpan] The ceiling came down slowly. Unc waited for it like a bus."],
+      ri_flat6: ["ironed like a school uniform.", "[amused] Ironed like a school uniform."],
       ri_fall1: ["jumped into the pit like it was a job offer.", "[deadpan] Jumped into the pit like it was a job offer."],
       ri_fall2: ["neeche kya hai dekhne gaya tha. pata chal gaya?", "[curious] नीचे क्या है देखने गया था. पता चल गया?"],
-      ri_fall6: ["fell for the pit faster than he falls for every 'hi' text.", "[laughing] Fell for the pit faster than he falls for every hi text."],
-      ri_fall7: ["gravity: undefeated. unc: undefeated at losing.", "[sports commentator] Gravity, undefeated. Unc, undefeated at losing."],
       ri_melt1: ["unc is a puddle now. mind the floor, chat.", "[deadpan] Unc is a puddle now. Mind the floor, chat."],
-      ri_melt2: ["melted faster than my motivation on a monday.", "[sighs] Melted faster than my motivation on a Monday."],
       ri_melt6: ["unc asked for extra spicy. the level delivered.", "[amused] Unc asked for extra spicy. The level delivered."],
-      ri_melt7: ["unc is a candle now. light him for the next guy.", "[solemn] Unc is a candle now. Light him for the next guy."],
       ri_lava1: ["lava ko jacuzzi samjha. tandoori unc ready.", "[amused] Lava को jacuzzi समझा. तंदूरी unc ready."],
-      ri_lava3: ["it's giving... chicken tikka.", "[sniffs] It's giving... chicken tikka."],
-      ri_riser1: ["the acid rose at walking speed. unc lost to walking speed.", "[deadpan] The acid rose at walking speed. Unc lost to walking speed."],
-      ri_fire1: ["the smoke was the warning. unc took it as ambience.", "[sighs] The smoke was the warning. Unc took it as ambience."],
       ri_glitch1: ["game ne hi game kar diya. ye sab doglapan hai.", "[outraged] Game ने ही game कर दिया. ये सब दोगलापन है."],
       ri_glitch2: ["rasode mein kaun tha? tu tha, unc. tu hi tha.", "[dramatic] रसोड़े में कौन था? तू था, unc. तू ही था."],
-      ri_glitch6: ["unc got deleted. no recycle bin. no ctrl+z.", "[deadpan] Unc got deleted. No recycle bin. No control Z."],
       ri_glitch7: ["unc got patched out of the game. bug fixed.", "[cheerful] Unc got patched out of the game. Bug fixed."],
-      ri_fake1: ["trusted a fake door. same energy as forwarding every whatsapp.", "[sighs] Trusted a fake door. Same energy as forwarding every WhatsApp."],
-      ri_echo1: ["killed by his own replay. unc is his own worst teammate.", "[deadpan] Killed by his own replay. Unc is his own worst teammate."],
-      ri_boss1: ["you lost to the narrator. the guy who just talks. think about it.", "[smug] You lost to the narrator. The guy who just talks. Think about it."],
       ri_blast1: ["unc heard the boom and thought a new song dropped.", "[deadpan] Unc heard the boom and thought a new song dropped."],
-      ri_blast2: ["paisa hi paisa hoga? nahi. dhuaan hi dhuaan.", "[deadpan] पैसा ही पैसा होगा? नहीं. धुआँ ही धुआँ."],
       ri_blast6: ["unc launched before his startup did.", "[amused] Unc launched before his startup did."],
-      ri_blast7: ["blasted so high he saw his future. spoiler: it's also this.", "[deadpan] Blasted so high he saw his future. Spoiler, it's also this."],
-      ri_cannon1: ["the cannon took two seconds to reload. unc used them to stand there.", "[deadpan] The cannon took two seconds to reload. Unc used them to stand there."],
-      ri_m1: ["aura farming? unc is farming aura debt.", "[deadpan] Aura farming? Unc is farming aura debt."],
-      ri_m2: ["padhai likhai mein dhyan do, unc. jump tumse na ho payega.", "[gentle] पढ़ाई लिखाई में ध्यान दो, unc. Jump तुमसे ना हो पाएगा."],
-      ri_m3: ["lock kiya jaaye? ...aapka jawab galat hai, unc.", "[game show host] Lock किया जाए? [pause] आपका जवाब ग़लत है, unc."],
-      ri_m4: ["chat, unc is a chill guy. very chill about dying.", "[amused] Chat, unc is a chill guy. Very chill about dying."],
-      ri_m5: ["unc flower nahi, fire hai? nahi bhai. flower hi hai. murjhaya hua.", "[swagger] Unc flower नहीं, fire है? [deadpan] नहीं भाई. Flower ही है. मुरझाया हुआ."],
       ri_m15: ["how's the josh, unc? ...low, sir. very low.", "[army shout] How's the josh, unc? [weak] Low, sir. Very low."],
-      ri_m16: ["that wasn't a death. that was EMOTIONAL DAMAGE.", "[deadpan] That wasn't a death. [yelling] That was emotional damage!"],
-      ri_m17: ["very demure. very mindful. very dead.", "[soft, sweet] Very demure. Very mindful. [deadpan] Very dead."],
-      ri_m18: ["POV: unc says 'bas ek last try.' every single time.", "[narrating] POV: unc says, bas ek last try. Every single time."],
-      ri_m19: ["nobody: ... unc: speedruns the respawn screen.", "[deadpan] Nobody. [pause] Unc: speedruns the respawn screen."],
-      ri_m20: ["breaking news: local unc loses to a level. more at never.", "[newsreader] Breaking news. Local unc loses to a level. More at never."],
-      ri_m22: ["shark tank verdict on this gameplay: i'm out.", "[investor voice] Verdict on this gameplay? [pause] I'm out."],
-      ri_m23: ["violence, violence, violence. unc avoids it. it doesn't avoid unc.", "[gravelly] Violence, violence, violence. Unc avoids it. [beat] It doesn't avoid unc."],
       ri_m25: ["mogambo khush hua. bahut khush.", "[villain laugh] Mogambo खुश हुआ. बहुत खुश."],
-      ri_rep4: ["same trap again. at this point it's a subscription.", "[deadpan] Same trap again. At this point it's a subscription."],
       ri_rep5: ["it's not a trap anymore. it's your home address.", "[amused] It's not a trap anymore. It's your home address."],
-      ri_rep6: ["unc and this trap are dating now. chat, we ship it.", "[gossipy] Unc and this trap are dating now. Chat, we ship it."],
-      ri_rep8: ["fool me once, shame on you. fool me again... unc, it's you.", "[slowly] Fool me once, shame on you. Fool me again... unc, it's you."],
     },
   };
   // The story in Hinglish and Hindi, line for line with SCENES: [Hinglish bubble (roman), the same line in Devanagari for the voice and
@@ -1416,6 +1437,33 @@
     if (narrGone || window.__tiBot || (!must && clock - talkAt < 8)) return false;
     say(lastLine = tx(k), true); narr.hidden = false; narr.restoreAt = clock + when + 2.6; speak(vk(k), when, must); talkAt = clock; return true;
   }
+  // India's death lines play in a FIXED order, the same for every player (no dice): meme, roast, classic, roast, and round again.
+  //   the same trap 3, 5, 7.. times running -> a combo line (ri_rep); turn 1 of 4 -> a trending meme (ri_t), turn 3 -> a classic (ri_m);
+  //   turns 2 and 4 -> a roast of what killed him: the trap's own lines first (ri_lava..), then its kind's (ri_melt..).
+  // Which one: the least-played line that fits this death; a line made for this kind of death (MEME_FIT) goes before a general one; then the
+  // lowest number. The counts are saved. A line counts only when it was really said, so a death while he is still talking skips nothing.
+  // A new release starts its trending memes fresh.
+  const MEME_RELEASE = '2.68'; // must equal the game version: test/memes.test.js
+  const MEME_FIT = { // where each meme plays: only on these kinds of death (DEATH_KIND). Not listed = it works on any death
+    ri_t1: ['melt', 'zap', 'blast'], // "already fried"
+    ri_t2: ['bonk', 'flat'], // "no hitting, no kicking"
+    ri_t3: ['impale', 'slice', 'blast'], // the tiger that got away
+    ri_t5: ['fall'], // Krrish, who can fly
+    ri_t8: ['glitch'], // "fake tha"
+    ri_m3: ['glitch', 'fall'], ri_m7: ['bonk', 'flat', 'fall'], ri_m31: ['melt'], ri_m32: ['fall', 'slice', 'bonk'], ri_m34: ['blast', 'flat', 'fall'], ri_m41: ['bonk', 'flat', 'slice', 'blast'],
+  };
+  let memeAt = null;
+  function memeLine(reason, kind, run) {
+    if (!memeAt) { memeAt = store.get('memeAt', null); if (!memeAt || typeof memeAt !== 'object' || !memeAt.n) memeAt = { n: {} }; if (memeAt.v !== MEME_RELEASE) { memeAt.v = MEME_RELEASE; memeAt.turn = 0; for (const k in memeAt.n) if (/^ri_t\d/.test(k)) delete memeAt.n[k]; } }
+    const num = k => +k.match(/\d+$/)[0], of = x => Object.keys(PACKS.hi).concat(Object.keys(PACKS.in)).filter(k => k.replace(/\d+$/, '') === 'ri_' + x).sort((x1, x2) => num(x1) - num(x2));
+    const own = (reason && reason !== kind ? of(reason) : []).concat(of(kind)), turn = (memeAt.turn | 0) % 4, combo = run >= 3 && run % 2 === 1;
+    const deck = combo ? 'rep' : turn === 0 ? 't' : turn === 2 || !own.length ? 'm' : 'own', heard = k => memeAt.n[k] | 0, fits = k => (MEME_FIT[k] ? 0 : 1);
+    const k = (deck === 'own' ? own : of(deck)).filter(k => !MEME_FIT[k] || MEME_FIT[k].includes(kind)).map((k, i) => ({ k, i })).sort((x, y) => heard(x.k) - heard(y.k) || fits(x.k) - fits(y.k) || x.i - y.i).map(x => x.k)[0];
+    if (!k || !comment(k, 0.45, true)) return false;
+    memeAt.n[k] = heard(k) + 1; if (!combo) memeAt.turn = (turn + 1) % 4; store.set('memeAt', memeAt);
+    const sting = deck === 't' ? 's_tabla' : deck === 'm' ? 's_boom' : deck === 'rep' ? 's_sadtune' : ''; if (sting) sample(sting, 0.22, 1, 0.12); // a hit before the punchline; a roast comes in clean
+    return true;
+  }
   const firstTime = (id, k, when, must) => !saidOnce.has(id) && comment(k, when, must) && !!saidOnce.add(id);
   let lastSound = 0; // performance.now() of the last sound: a silent menu lets the audio stream sleep (big battery win on Android)
   const wakeAudio = () => { lastSound = performance.now(); if (ac.state === 'suspended' && !held && sndMode !== 'off' && document.visibilityState === 'visible' && !(typeof OfflineAudioContext !== 'undefined' && ac instanceof OfflineAudioContext)) ac.resume(); }; // never resume an offline render mid-callback (renderSfx)
@@ -2153,7 +2201,6 @@
     };
     { // the one you change most first
       const rows = [
-        ['VIEW', CAM_SUB[camMode], camMode !== 'close', () => setCam(NEXT_VIEW[camMode]), VIEW_NAME[camMode]],
         ['SOUND', null, sndMode !== 'off', () => setSnd({ all: 'novoice', novoice: 'off', off: 'all' }[sndMode]), SND[sndMode]],
         ['NARRATOR', null, true, () => { const o = Object.keys(LANGS); setLang(o[(o.indexOf(lang) + 1) % o.length]); }, LANGS[lang] || LANGS.en],
         ['STREAM CHAT', null, chatOn, () => { chatOn = !chatOn; store.set('chatOn', chatOn); }],
@@ -2164,8 +2211,7 @@
     }
     ctx.textAlign = 'center';
   }
-  const CAM_SUB = { close: 'zooms in where the level scrolls', third: 'behind him, looking down the track', first: 'through his eyes' }, VIEW_NAME = { close: 'SIDE', third: '3RD PERSON' }, NEXT_VIEW = { close: 'third', third: 'close' }, FPS_CHIP = { auto: 'AUTO', on: '30', 60: '60', max: '120' };
-  function setCam(v) { camMode = VIEW_NAME[v] ? v : 'close'; store.set('cam', camMode); }
+  const FPS_CHIP = { auto: 'AUTO', on: '30', 60: '60', max: '120' };
   function setFps(v) { saverMode = FPS_CHIP[v] ? v : 'auto'; store.set('saver', saverMode); resize(); }
   const fpsSub = () => (saverOn() ? '30 fps · longer battery' : saverMode === 'max' ? 'as smooth as your screen' : saverMode === '60' ? '60 fps' : 'smooth · 30 at 20% battery') + (!saverOn() && fdEma < 40 ? ` · ${Math.round(1000 / fdEma)} fps` : '');
   let lastWorldGain = 0, wcSpark = true;
@@ -2238,7 +2284,6 @@
     const rows = [
       ['NARRATOR', [['US', lang === 'en', () => setLang('en')], ['UK', lang === 'uk', () => setLang('uk')], ['INDIA', lang === 'in', () => setLang('in')]]],
       ['SOUND', [['ALL', sndMode === 'all', () => setSnd('all')], ['NO VOICE', sndMode === 'novoice', () => setSnd('novoice')], ['OFF', sndMode === 'off', () => setSnd('off')]]],
-      ['VIEW', [['SIDE', camMode === 'close', () => setCam('close')], ['3RD', camMode === 'third', () => setCam('third')]]],
     ];
     if (setupBack) rows.push(
       ['STREAM CHAT', [['ON', !!chatOn, () => { chatOn = true; store.set('chatOn', true); }], ['OFF', !chatOn, () => { chatOn = false; store.set('chatOn', false); }]]],
@@ -2681,7 +2726,7 @@
     if (i >= 0 && !endless && i + 1 > best) { best = i + 1; saveMeta(); }
     if (challenge && i === challenge.li) { cardText = { big: `THIS LEVEL COOKED THEM ${challenge.d}×`, small: 'your turn. deaths are free. bragging is not.' }; cardT = 0; }
     narrGone = !!L.absent; // W5-14: the narrator is gone. No lines, no roasts, a dead feed.
-    resetAttempt(); if (narrGone) say('[ the narrator is no longer here ]', true); else if (!(quick && talking())) say(A.say); // on a quick restart he is still roasting you: he does not talk over himself
+    resetAttempt(); if (narrGone) say('[ the narrator is no longer here ]', true); else if (!(quick && (talking() || narr.restoreAt > clock))) say(A.say); // on a quick restart he is still roasting you: he does not talk over himself
     if (i >= 0 && skin === 'menace' && !window.__tiBot) { const w = subOf(i) === 0 && !wasRewind ? [MENACE_HI[hash(playerSeed, i, 3) % MENACE_HI.length]] : []; w.forEach((t, k) => G.later(2.8 + k * 3.2, () => { say(t); narr.restoreAt = clock + 3.2; mood('shock', 1); })); } // Menace: a panicked hello; he is too scared to give tips (the stream chat snitches instead)
     // after the reset (which clears timers): announce the skin's perk at the top of every world run
     if (i >= 0 && !endless && subOf(i) === 0 && !wasRewind && store.get('supporter', false) && !window.__tiBot) G.later(4.2, () => { say(['shout-out to our SUPPORTER. legend. still gonna end you tho.', 'supporter in the building. chat be nice. i will not.', 'a SUPPORTER. ok. thank you. this changes nothing. (it changes a little)'][worldOf(i) % 3]); narr.restoreAt = clock + 3.5; });
@@ -3558,21 +3603,16 @@ const wn = li >= 0 ? (sessDeaths[worldOf(li)] = (sessDeaths[worldOf(li)] || 0) +
       if (soClose) sample('s_ooh', 0.3, 1, 0.2);
       if ((trapLine && lang !== 'in') || ft || skin === 'menace' || talking()) { /* he has just named the trap that got you, or he is scared (his own lines stand), or still talking */ }
       else if (soClose && one('close', 'close', 'close')) { /* said, once a session */ }
+      else if (lang === 'in' && wn !== 15 && wn % 25) { if (memeLine(reason, dk, killRun)) lastGrp = 'r'; } // India: every death roasted, in a fixed order; only the screen flip (15) and round numbers (25, 50..) come first
       else if (LINES['n' + wn] && one('n', 'n' + wn, 'n' + wn)) { if (wn === 15) G.later(1.2, () => { flipT = 4; sfx.flip(); }); } // said: each count line once per session (at fifteen he really does flip the screen)
       else if (clock - trollAt < 6 && one('troll', pick('troll', 'troll2'), 'troll' + li)) { /* said */ }
       else if (crash && one('crash', 'crash', 'crash' + (li >= 0 ? worldOf(li) : ''))) { /* said: once per world */ }
       else if (one('canon', 'canon', 'canon')) { /* said */ }
-      else if (lang === 'in') { // India: every death roasted. The same trap 3, 5, 7.. times running = a combo line; else a roast of what killed you or a meme. pick() is a no-repeat bag
-        const ri = Object.keys(PACKS.in).concat(Object.keys(PACKS.hi)).filter(k => k.startsWith('ri_')), of = x => ri.filter(k => k.replace(/\d+$/, '') === 'ri_' + x);
-        const own = (reason !== dk ? of(reason) : []).concat(of(dk)); // the trap's own lines first (pick() keys its bag on the first key), then the ones for how he died
-        // an absurd death (a notification, words, an ad, his own replay, a giant chappal) is half memes; a trap he could see coming is roasted 8 in 10, and always on the second in a row
-        const roast = own.length && (killRun === 2 || Math.random() < (['notif', 'bubble', 'block', 'echo', 'flat'].includes(reason) ? 0.5 : 0.8));
-        const k = killRun >= 3 && killRun % 2 ? pick(...of('rep')) : roast ? pick(...own) : pick(...of('m'));
-        if (k) comment(k, DW, true); lastGrp = 'r'; if (Math.random() < 0.5) sample(pick('s_tabla', 's_boom', 's_shankh', 's_sadtune', 's_scratch'), 0.22, 1, 0.12); }
       else if (same && one('same', pick('same', 'same2', 'same3'))) { /* said */ }
       else if (door && one('far', pick('far', 'far2'))) { /* said */ }
       else if (wn > 1 && clock - attemptStart < 1.5 && one('fast', pick('fast', 'fast2'))) { /* said */ }
       else if ((cc === 1 || cc === 3 || cc % 5 === 0) && LINES['c_' + dk] && one('c', pick(...['c_' + dk, 'c_' + dk + '2'].filter(k => LINES[k])))) { /* said: what killed you, on the 1st and 3rd death by it and every 5th after */ }
+      else if (lang === 'in') { if (memeLine(reason, dk, killRun)) lastGrp = 'r'; }
       else { comment(pick(...Array.from({ length: 40 }, (_, n) => 'r' + (n + 1))), DW, true); lastGrp = 'r'; }
     }
     chatEvent('death', reason);
@@ -5825,12 +5865,6 @@ const wn = li >= 0 ? (sessDeaths[worldOf(li)] = (sessDeaths[worldOf(li)] || 0) +
     rr(ctx, 96, 30, hw, 36, 8); ctx.fillStyle = 'rgba(20,22,28,0.6)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.stroke();
     ctx.textAlign = 'left'; ctx.font = `400 26px ${DISPLAY}`; ctx.fillStyle = '#f4f1ea'; ctx.fillText(label, 108, 49); let px = 108 + ctx.measureText(label).width + 14;
     ctx.font = `800 13px ${FONT}`; for (const [t, col] of parts2) { ctx.fillStyle = col; textSk(t, px, 49 + (t === 'CHAOS' ? Math.sin(clock * 12) * 1.5 : 0)); px += ctx.measureText(t).width + 18; }
-    if (state === 'play' && !(L && L.tower)) { // the view switch: an eye, lit while you look through his
-      const bx = 96 + hw + 10, fp = camMode !== 'close'; hudR = bx + (fp ? 84 : 52); rr(ctx, bx, 30, 40, 36, 8); ctx.fillStyle = fp ? 'rgba(242,196,0,0.9)' : 'rgba(20,22,28,0.6)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.stroke();
-      ctx.strokeStyle = fp ? '#14120a' : 'rgba(244,241,234,0.85)'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(bx + 8, 48); ctx.quadraticCurveTo(bx + 20, 36, bx + 32, 48); ctx.quadraticCurveTo(bx + 20, 60, bx + 8, 48); ctx.stroke();
-      ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(bx + 20, 48, 4, 0, Math.PI * 2); ctx.fill();
-      hits.push({ x: bx - 4, y: 22, w: 48, h: 52, fn: () => { setCam(NEXT_VIEW[camMode]); sfx.tick(); } }); if (fp) { ctx.font = `800 11px ${FONT}`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(244,241,234,0.7)'; ctx.fillText(camMode === 'third' ? '3RD' : '1ST', bx + 46, 49); }
-    }
     ctx.font = `800 22px ${FONT}`;
     // perk chip under the level label: what your skin is doing for you right now
     if (state === 'play' && li >= 0 && SKINS[skin].perk) {
@@ -6175,7 +6209,6 @@ const wn = li >= 0 ? (sessDeaths[worldOf(li)] = (sessDeaths[worldOf(li)] || 0) +
     if (state === 'crash') { if (e.code === 'Enter' || a === 'j') crashTo(crash.ph < 2 ? 2 : 3); return; }
     if (e.code === 'KeyC' && (state === 'play' || state === 'win') && CLIP.moment && rt() - CLIP.moment.t < 5.5) { openClip(); return; }
     if (state === 'play' && e.code === 'Escape') { pause(); return; }
-    if (e.code === 'KeyV' && (state === 'play' || state === 'pause')) { setCam(NEXT_VIEW[camMode]); sfx.tick(); return; } // V: side ⇄ 3rd person
     if (state === 'title' && !(e.code === 'Enter' || a === 'j')) return;
     if (state === 'continue') { if (stateT > (li >= 0 && sponsorSave() ? 1.3 : 0.4) && (e.code === 'Escape' || e.code === 'KeyR' || e.code === 'Enter' || a === 'j')) { if (li < 0 && e.code === 'Escape') leaveCustom(); else if (li < 0) resetAttempt(); else restartRun(); } return; }
     if (anyPress()) return;
@@ -6468,7 +6501,7 @@ const wn = li >= 0 ? (sessDeaths[worldOf(li)] = (sessDeaths[worldOf(li)] || 0) +
   // ---------- main loop ----------
   saverMode = store.get('saver', 'auto'); if (saverMode === 'off') saverMode = 'max'; if (!FPS_CHIP[saverMode]) saverMode = 'auto'; // 'off' was v2.30's always-smooth
   if (store.get('viewVer', 0) < 1) { store.set('viewVer', 1); store.set('cam', 'close'); saverMode = 'auto'; store.set('saver', saverMode); } // soft reset: camera and frame-rate picks from the test builds go back to the defaults, once
-  camMode = store.get('cam', 'close') === 'third' ? 'third' : 'close'; resScale = 1; try { localStorage.removeItem('ti_resScale'); } catch (e) { /* storage off: every session starts sharp, and the low scale v2.35 saved is dropped */ } resize(); watchBattery(); // 1st person is retired: side and 3rd person only
+  camMode = 'close'; resScale = 1; try { localStorage.removeItem('ti_resScale'); } catch (e) { /* storage off: every session starts sharp, and the low scale v2.35 saved is dropped */ } resize(); watchBattery(); // 1st person is retired: side and 3rd person only
   // boot cover (index.html): stays until the fonts are in (max 2.5 s) so the title never flashes in a fallback font
   (() => {
     const boot = document.getElementById && document.getElementById('boot'); if (!boot || !boot.querySelector) return; // real page only (the headless tests have a stub DOM)
