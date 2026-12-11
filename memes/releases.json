@@ -217,5 +217,10 @@
   "date": "2026-12-12",
   "sameAs": "2.68",
   "note": "v2.71: sarcastic tone everywhere (no anger), 14 game comparisons (Candy Crash, Pogo, Temple Rum...) and 4 AFK lines, every language"
+ },
+ "2.72": {
+  "date": "2026-12-12",
+  "sameAs": "2.68",
+  "note": "v2.72: local phone reminders in the narrator voice (notify.js), no new memes"
  }
 }

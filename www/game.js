@@ -1648,7 +1648,7 @@
   // Which one: the least-played line that fits this death; a line made for this kind of death (MEME_FIT) goes before a general one; then the
   // lowest number. The counts are saved. A line counts only when it was really said, so a death while he is still talking skips nothing.
   // A new release starts its trending memes fresh.
-  const MEME_RELEASE = '2.71'; // must equal the game version: test/memes.test.js
+  const MEME_RELEASE = '2.72'; // must equal the game version: test/memes.test.js
   const MEME_FIT = { // where each meme plays: only on these kinds of death (DEATH_KIND). Not listed = it works on any death
     ri_t1: ['melt', 'zap', 'blast'], // "already fried"
     ri_t2: ['bonk', 'flat'], // "no hitting, no kicking"
@@ -1680,7 +1680,7 @@
   // The personal lines (g_*): they beat any meme, cut off what he was saying, and each is said once per world per session.
   const OUTS = Array.from({ length: 14 }, (_, i) => 'out' + (i + 1)), AFKS = ['afk1', 'afk2', 'afk3', 'afk4'];
   const nag = (k, when = 0.45, id = k) => { if (narrGone || window.__tiBot || saidOnce.has(id)) return false; if (talking()) { try { voiceSrc.stop(); } catch (e) { /* over */ } voiceEnd = 0; } chatter = false; if (!comment('g_' + k, when, true)) return false; saidOnce.add(id); return true; };
-  const quitDare = () => { const w = li >= 0 ? worldOf(li) : -1; if (w < 0 || endless || (sessDeaths[w] || 0) < 8 || narrGone || window.__tiBot) return; const k = ['g_quit1', 'g_quit2'].find(x => !saidOnce.has(x)); if (!k) return; saidOnce.add(k); toast(tx(k)); voice(vk(k), 0.6, 0.15, true); }; // leaving after a bad run: he dares you to
+  const quitDare = () => { const w = li >= 0 ? worldOf(li) : -1; if (w < 0 || endless || (sessDeaths[w] || 0) < 8 || narrGone || window.__tiBot) return; const k = ['g_quit1', 'g_quit2'].find(x => !saidOnce.has(x)); if (!k) return; saidOnce.add(k); toast(tx(k)); voice(vk(k), 0.6, 0.15, true); if (window.NOTIFY && store.get('nAsked', false)) G.later(2, () => NOTIFY.ask()); }; // leaving after a bad run: he dares you to
   // TILT: what a player about to quit looks like, read from how they play. A death spiral (6 in 90 s), dying within 2 s of the
   // start (raging, not playing), dying earlier on a level than before (getting worse), 6+ deaths on one level or 20+ in a world.
   // Score 3 or more and he goes for it: once every 75 s at most, each line once per world. Standing still after a death and
@@ -2473,6 +2473,7 @@
     if (w + 2 > unlocked) unlocked = Math.min(WORLDS.length, w + 2);
     const firstW = !cleared.includes('w' + w), gainW = (firstW ? WORLD_AURA : RECLEAR_AURA) + (chaos ? 10 : 0); lastWorldGain = gainW; wcSpark = false; chaos = false;
     if (firstW) cleared.push('w' + w);
+    if (window.NOTIFY && NOTIFY.on && !store.get('nAsked', false)) { store.set('nAsked', true); G.later(2.6, () => { toast(lang === 'in' ? 'notifications on kar. taaki yaad dila sakun tu kitna bura hai. 🔔' : lang === 'uk' ? "turn on notifications, mate. so I can remind you how bad you are. 🔔" : 'turn on notifications. so I can remind you how bad you are. 🔔'); G.later(1.4, () => NOTIFY.ask()); }); } // asked once here, once more at a quit dare
     if (w === 0) unlock('world1'); if (w === 2) unlock('world3'); if (runDeaths === 0) unlock('deathless_world'); if (chaos) unlock('chaos');
     if (WORLDS.every((_, k) => cleared.includes('w' + k))) unlock('all_worlds');
     if (WORLDS.every((_, k) => cleared.includes('w' + k)) && !store.get('allBonus', false)) { store.set('allBonus', true); aura += ALL_WORLDS_AURA; G.later(2.2, () => floatText(`+${ALL_WORLDS_AURA} AURA · ALL WORLDS`, '#f2c400')); }
@@ -6785,7 +6786,8 @@ const wn = li >= 0 ? (sessDeaths[worldOf(li)] = (sessDeaths[worldOf(li)] || 0) +
   claimDaily();
   if (window.ONLINE) try { ONLINE.ready(); } catch (e) { /* offline play never waits on the server */ }
   if (MONEY()) { MONEY().onGrant = grantSku; MONEY().init({ release: RELEASE }).catch(() => {}); } // consent first, then ads and the store
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { claimDaily(); if (hidden) { hidden = false; last = performance.now(); acc = 0; requestAnimationFrame(frame); } try { if (ac && ac.state === 'suspended' && !held && sndMode !== 'off') ac.resume(); } catch (e) {} } else { hidden = true; if (state === 'play') pause(); try { if (ac) ac.suspend(); } catch (e) {} } }); // backgrounded: no frames, no audio thread
+  const planPokes = () => { if (!window.NOTIFY || !NOTIFY.on) return; const k = WORLDS.findIndex((_, i) => !cleared.includes('w' + i)), w = k < 0 ? WORLDS.length - 1 : k, wd = wDeaths[w] || 0; NOTIFY.plan({ lang: lang === 'in' ? 'in' : lang === 'uk' ? 'uk' : 'en', w: w + 1, wd, d: deaths, left: WORLDS.filter((_, i) => !cleared.includes('w' + i)).length, cleared: cleared.some(c => /^w\d/.test(c)), joker: wd > 40 || Object.values(store.get('grades', {})).includes('J'), allDone: k < 0 }); }; // the phone's reminders (notify.js)
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { claimDaily(); if (window.NOTIFY) NOTIFY.clear(); if (hidden) { hidden = false; last = performance.now(); acc = 0; requestAnimationFrame(frame); } try { if (ac && ac.state === 'suspended' && !held && sndMode !== 'off') ac.resume(); } catch (e) {} } else { hidden = true; planPokes(); if (state === 'play') pause(); try { if (ac) ac.suspend(); } catch (e) {} } }); // backgrounded: no frames, no audio thread
   let last = performance.now(), acc = 0, renderAlpha = 1, slowT = 0, hitStop = 0; // slowT: GOAT halo save slow-mo; hitStop: the freeze frame on a death
   let hidden = false, lastRaf = performance.now(), rafEma = 16.7;
   function frame(now) {
