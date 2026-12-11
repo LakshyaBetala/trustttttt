@@ -154,7 +154,7 @@
     g_hu2: ["that was the easy level. genuinely. the easiest.", "[sincere] That was the easy level. Genuinely. The easiest.", "ye easy level tha. bacche pehli baar mein karte.", "[condescending, slow] ये easy level था. [mocking] बच्चे पहली बार में करते."],
     g_hu3: ["ninety-nine percent of people do this first try.", "[casual, fake sincere] Ninety-nine percent of people do this first try.", "99% log pehli baar mein karte hain. tu 1% hai.", "[condescending] निन्यानवे percent लोग पहली बार में करते हैं. [mocking laugh] तू वो एक percent है."],
     g_hu4: ["ten deaths in one world. the next one ends you.", "[mock concern] Ten deaths in one world. [whispers] The next one ends you.", "dus maut ek world mein. agla tujhe kha jayega.", "[mocking, sing-song] दस मौत एक world में. [savage, slow] अगला world तुझे खा जाएगा."],
-    g_hu5: ["twenty-five deaths. congrats, Joker.", "[game show host, grand] Twenty-five deaths! Congrats, Joker!", "pachees maut. badhai ho, aaj se tu Joker hai.", "[slow mocking applause, grand] पच्चीस मौत! बधाई हो... आज से तू Joker है!"],
+    g_hu5: ["forty deaths. congrats. you're the Joker now.", "[mocking applause] Forty deaths! Congrats. You're the Joker now.", "chaalis paar. badhai ho, ab tu Joker hai.", "[mocking applause, quick] चालीस पार! बधाई हो, अब तू Joker है!"],
     g_hu6: ["bro, just stop. delete it. go to sleep.", "[gentle, caring] Bro, just stop. Delete it. Go to sleep.", "bhai rehne de. ye game tere liye nahi bana.", "[mock pity, savage] भाई रहने दे. ये game तेरे लिए नहीं बना."],
     g_hu7: ["uninstall is in settings. just saying.", "[innocent, casual] Uninstall is in settings. Just saying.", "uninstall settings mein hai. kaam aayega.", "[innocent, mocking] Uninstall settings में है. [laughs] काम आएगा."],
     g_hu8: ["there was no trap there. you fell on your own.", "[calm, certain] There was no trap there. You fell on your own.", "wahan trap tha hi nahi. tu khud kooda. khud.", "[mocking, laughing] वहाँ trap था ही नहीं. तू ख़ुद कूदा. [savage] ख़ुद."],
@@ -339,7 +339,7 @@
       g_hu2: ["ye easy level tha. bacche pehli baar mein karte.", "[condescending, slow] ये easy level था. [mocking] बच्चे पहली बार में करते."],
       g_hu3: ["99% log pehli baar mein karte hain. tu 1% hai.", "[condescending, quick] निन्यानवे percent पहली बार में करते हैं. [mocking] तू एक percent है."],
       g_hu4: ["dus maut ek world mein. agla tujhe kha jayega.", "[mocking, quick] दस मौत एक world में. [savage] अगला तुझे खा जाएगा."],
-      g_hu5: ["pachees maut. badhai ho, aaj se tu Joker hai.", "[mocking applause, quick] पच्चीस मौत! बधाई हो, आज से तू Joker है!"],
+      g_hu5: ["chaalis paar. badhai ho, ab tu Joker hai.", "[mocking applause, quick] चालीस पार! बधाई हो, अब तू Joker है!"],
       g_hu6: ["bhai rehne de. ye game tere liye nahi bana.", "[mock pity, savage] भाई रहने दे. ये game तेरे लिए नहीं बना."],
       g_hu7: ["uninstall settings mein hai. kaam aayega.", "[innocent, mocking] Uninstall settings में है. [laughs] काम आएगा."],
       g_hu8: ["wahan trap tha hi nahi. tu khud kooda. khud.", "[mocking, laughing] वहाँ trap था ही नहीं. तू ख़ुद कूदा. [savage] ख़ुद."],
@@ -516,7 +516,7 @@
       g_hu2: ["that was the easy one. honestly. the easiest.", "[sincere] That was the easy one. Honestly. The easiest."],
       g_hu3: ["ninety-nine percent of people do this first go.", "[casual, fake sincere] Ninety-nine percent of people do this first go."],
       g_hu4: ["ten deaths in one world. the next one'll end you.", "[mock concern] Ten deaths in one world. [whispers] The next one'll end you."],
-      g_hu5: ["twenty-five deaths. you're the Joker now, mate.", "[game show host, grand] Twenty-five deaths! You're the Joker now, mate!"],
+      g_hu5: ["forty deaths. congrats, mate. you're the Joker.", "[mocking applause] Forty deaths! Congrats, mate. You're the Joker."],
       g_hu6: ["just stop, mate. delete it. go to bed.", "[gentle, caring] Just stop, mate. Delete it. Go to bed."],
       g_hu7: ["uninstall's in settings. just saying.", "[innocent, casual] Uninstall's in settings. Just saying."],
       g_hu8: ["there was no trap there. you just fell, mate.", "[calm, certain] There was no trap there. You just fell, mate."],
@@ -1749,9 +1749,9 @@
   // W5's last level: dying within a few tiles of the real exit gets the slow-mo, the zoom, the stamp and a crying narrator
   let soClose = null, menHide = 0, trollAt = -9;
   // World grades: deaths in a world since you last cleared it
-  const wDeaths = store.get('wd', []), gradeOf = (d, n) => (d <= Math.ceil(n / 2) ? 'S' : d <= n * 2 ? 'A' : d <= n * 5 ? 'B' : 'C');
-  const GRADE_LINE = { S: 'S TIER · the traps filed a complaint', A: 'A · lowkey cracked', B: 'B · mid, but it cleared', C: 'C · you passed. the floor did not.' };
-  const GRADE_COL = { S: '#ffd76a', A: '#9be36b', B: '#3ef2ff', C: '#ff8a5b' };
+  const wDeaths = store.get('wd', []), gradeOf = d => (d <= 10 ? 'S' : d <= 20 ? 'A' : d <= 30 ? 'B' : d <= 40 ? 'C' : 'J'); // the owner's scale: deaths in the world since it was last cleared; over 40 is the Joker
+  const GRADE_LINE = { S: 'S TIER · the traps filed a complaint', A: 'A · lowkey cracked', B: 'B · mid, but it cleared', C: 'C · you passed. the floor did not.', J: 'J · JOKER. the whole chat is laughing.' };
+  const GRADE_COL = { S: '#ffd76a', A: '#9be36b', B: '#3ef2ff', C: '#ff8a5b', J: '#c58bff' };
   let lastGrade = null;
 
   // ---------- stream chat during levels ----------
@@ -2411,7 +2411,7 @@
     }
     const w = worldOf(li);
     if (window.ONLINE && !cheat.god && !cheat.level && !cheat.worlds) try { ONLINE.worldClear({ world: w + 1, deaths: wDeaths[w] || 0, ms: Date.now() - runStartMs }); } catch (e) { /* optional */ }
-    { const d = wDeaths[w] || 0, g = gradeOf(d, sizeOf(w)), best = store.get('grades', {}); lastGrade = { g, d, best: best[w] }; if (!best[w] || 'SABC'.indexOf(g) < 'SABC'.indexOf(best[w])) { best[w] = g; store.set('grades', best); } wDeaths[w] = 0; store.set('wd', wDeaths); }
+    { const d = wDeaths[w] || 0, g = gradeOf(d), best = store.get('grades', {}); lastGrade = { g, d, best: best[w] }; if (!best[w] || 'SABCJ'.indexOf(g) < 'SABCJ'.indexOf(best[w])) { best[w] = g; store.set('grades', best); } wDeaths[w] = 0; store.set('wd', wDeaths); }
     wcDoubled = false; if (w < PROG.length) offerUp(PROG[w], `WORLD ${w + 1} CLEARED`); if (w === 0 && !store.get('w1At', 0)) store.set('w1At', Date.now());
     state = 'worldclear'; stateT = 0; fade = 0; if (!fin) { sample('s_airhorn', 0.15, 1, 0.25); voice(vk(L.tower ? 'k_top' : pick('wc1', 'wc2')), 0.4, 1.7, true); } /* softer than his usual 0.6: the clear screen is quiet and these clips run hot (the user found it too loud) */ // the stream celebrates, then he admits it (after a tower: "he actually did it")
     if (cheat.worlds && w + 2 > cheat.worlds) cheat.worlds = Math.min(WORLDS.length, w + 2); // a world cleared while every world is open still counts afterwards
@@ -2970,7 +2970,7 @@
     if (levelDeaths >= 15 && levelDeaths % 5 === 0) flipT = 2;
     if (levelDeaths === 20) G.later(0.3, () => G.card('SKILL ISSUE DETECTED', 'easier mode: no.'));
     advise(); nearSaid = false; gapSaid = false;
-    if (jokerAt && li >= 0) { jokerAt = 0; G.later(0.6, () => { G.card('🃏 RANK: JOKER', lang === 'in' ? 'ek world, pachees maut. legend.' : 'one world, twenty-five deaths. legend.'); G.confetti(p.x / T, p.y / T - 2); }); }
+    if (jokerAt && li >= 0) { jokerAt = 0; G.later(0.6, () => { G.card('🃏 RANK: J · JOKER', lang === 'in' ? 'chaalis maut paar. S, A, B, C: sab gaye.' : 'forty deaths. S, A, B, C: all gone.'); G.confetti(p.x / T, p.y / T - 2); }); }
   }
 
   // ---------- physics ----------
@@ -3790,8 +3790,8 @@ const wn = li >= 0 ? (sessDeaths[worldOf(li)] = (sessDeaths[worldOf(li)] || 0) +
       let mine = false; // a personal roast: the count on this level, the count in this world, the door he lied about
       if (li >= 0 && !endless && !practice && skin !== 'menace' && !soClose) {
         const tilt = tilted(ld, wn, clock - attemptStart < 2, p.x);
-        if (tilt >= 3 && wn !== 25 && tiltLine()) mine = true;
-        else if (wn === 25 && !jokers.has(wk)) { jokers.add(wk); jokerAt = 1; sample('mu_joker', 0.45, 1, 0.1); chatSay(['JOKER 🃏', '🃏🃏🃏', 'HONK HONK 🤡', 'rank J unlocked 💀'], 1.2); mine = ours('hu5'); }
+        if (tilt >= 3 && (wDeaths[wk] || 0) !== 41 && tiltLine()) mine = true;
+        else if ((wDeaths[wk] || 0) === 41 && !jokers.has(wk)) { jokers.add(wk); jokerAt = 1; sample('mu_joker', 0.45, 1, 0.1); chatSay(['JOKER 🃏', '🃏🃏🃏', 'HONK HONK 🤡', 'rank J unlocked 💀'], 1.2); mine = ours('hu5'); }
         else if (advice && advice.li === li && reason === 'fake') mine = nag(advice.truth ? 'adv4' : 'adv3', DW, 'fk' + li + ':' + ld);
         else if (!quiet) { /* the count roasts wait their turn too: the Joker, a tilt and a door he lied about do not */ }
         else if (wn === 10) mine = ours('hu4'); else if (wn === 40) mine = ours('hu6'); else if (wn === 60 || wn === 100) mine = ours('hu7', 'hu7' + wn);
@@ -4875,7 +4875,7 @@ const wn = li >= 0 ? (sessDeaths[worldOf(li)] = (sessDeaths[worldOf(li)] || 0) +
       ctx.font = `400 64px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(lastGrade.g, 0, 4);
       ctx.restore();
       ctx.save(); ctx.globalAlpha = gt; ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = col; ctx.fillText(GRADE_LINE[lastGrade.g], gx, gy + 60);
-      if (lastGrade.best && lastGrade.best !== lastGrade.g) { ctx.font = `700 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.55)'; ctx.fillText(`best: ${'SABC'.indexOf(lastGrade.best) < 'SABC'.indexOf(lastGrade.g) ? lastGrade.best : lastGrade.g}`, gx, gy + 78); }
+      if (lastGrade.best && lastGrade.best !== lastGrade.g) { ctx.font = `700 12px ${FONT}`; ctx.fillStyle = 'rgba(244,241,234,0.55)'; ctx.fillText(`best: ${'SABCJ'.indexOf(lastGrade.best) < 'SABCJ'.indexOf(lastGrade.g) ? lastGrade.best : lastGrade.g}`, gx, gy + 78); }
       ctx.restore();
     }
     if (SKINS[skin].perks && li >= 0 && stateT > 0.9) { ctx.font = `800 15px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = SKINS[skin].tierCol; ctx.fillText(`${SKINS[skin].name.toUpperCase()} PERK SAVED YOU ${perkSaves} TIME${perkSaves === 1 ? '' : 'S'} THIS RUN`, W / 2, 548); }
