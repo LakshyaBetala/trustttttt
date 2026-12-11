@@ -280,6 +280,31 @@
   const PACKS = {
     hi: { // Hinglish / Hindi lines that replace the plain ones in LINES (memes, and wording that read as a translation): [roman bubble, Devanagari performance]
       // Death roasts and memes, Hinglish half (the rest are in PACKS.in). The order they play in is fixed: memeLine(), above die().
+      ri_idle1: ["utha le re baba. isko, mujhe nahi.", "[desperate, looking up] उठा ले रे बाबा! [pointing] इसको, मुझे नहीं."],
+      ri_idle2: ["kumbhkaran ki aulad, uth ja!", "[shouting, angry landlord] कुंभकरण की औलाद, उठ जा!"],
+      ri_idle3: ["hello, Kabira speaking. unc zinda hai?", "[deep kidnapper on the phone] Hello, कबीरा speaking. [whispers] अंक ज़िंदा है?"],
+      ri_idle4: ["dedh sau rupiya doonga. bas hil ja.", "[desperate, bargaining] डेढ़ सौ रुपिया दूँगा. बस हिल जा."],
+      ri_idle5: ["screenshot hai kya? hil toh sahi.", "[baffled] Screenshot है क्या? हिल तो सही!"],
+      ri_idle6: ["soch raha hai? dimaag kahan se aaya?", "[amused] सोच रहा है? [deadpan] दिमाग कहाँ से आया?"],
+      ri_idle7: ["wifi gaya ya himmat?", "[teasing] Wifi गया, या हिम्मत?"],
+      ri_idle8: ["chai peene gaya kya? mere liye bhi la.", "[casual] चाय पीने गया क्या? मेरे लिए भी ला."],
+      ri_gap1: ["chappar phaad ke deta hai. trap bhi.", "[wise, slow] देने वाला, छप्पर फाड़ के देता है. [deadpan] Trap भी."],
+      ri_gap2: ["ye narrator ka style hai, re baba!", "[proud, shouting] ये narrator का style है, रे बाबा!"],
+      ri_gap3: ["paisa hi paisa hoga! pehle zinda toh reh.", "[greedy, excited] पैसा ही पैसा होगा! [deadpan] पहले ज़िंदा तो रह."],
+      ri_gap4: ["abhi mazaa aayega na, bhidu.", "[tapori, grinning] अभी मज़ा आएगा ना, भिडू!"],
+      ri_gap5: ["all is well. ...jhooth bola maine.", "[soothing] All is well. [whispers, giggling] झूठ बोला मैंने."],
+      ri_gap6: ["zindagi chhoti hai, babumoshai. teri toh bahut.", "[dramatic] ज़िंदगी छोटी है, बाबूमोशाय. [deadpan] तेरी तो बहुत."],
+      ri_gap7: ["bhai ka confidence dekho. skill mat dekho.", "[hyping up] भाई का confidence देखो! [deadpan] Skill मत देखो."],
+      ri_gap8: ["selfie le le re. aakhri hai.", "[cheerful] Selfie ले ले रे! [deadpan] आख़िरी है."],
+      ri_gap9: ["sab moh maya hai. aage wala gap nahi.", "[calm holy man] सब मोह माया है. [deadpan] आगे वाला gap नहीं."],
+      ri_gap10: ["kya gunda banega re tu? jump toh seekh.", "[villain, laughing] क्या गुंडा बनेगा रे तू? Jump तो सीख!"],
+      ri_m57: ["ye toh shuru hote hi khatam ho gaya.", "[disappointed] अरे, ये तो शुरू होते ही ख़त्म हो गया."],
+      ri_m58: ["dhoti phaad ke rumaal bana diya.", "[angry old man, shouting] धोती फाड़ के रुमाल बना दिया!"],
+      ri_m59: ["pachees din mein maut double!", "[scammy sales voice] पच्चीस दिन में, मौत double!"],
+      ri_m60: ["chin tapak dum dum.", "[cartoon villain, gleeful] चिन टपाक डम डम!"],
+      ri_m61: ["unc ka toh moye moye ho gaya.", "[mock sad, sighing] अंक का तो मोये मोये हो गया."],
+      ri_m62: ["pushpa, I hate tears. aur tujhe bhi.", "[old film hero, tender] Pushpa, I hate tears. [deadpan] और तुझे भी."],
+      ri_m63: ["apna time aayega. tera respawn.", "[rapper, hyped] अपना time आएगा! [deadpan] तेरा respawn."],
       ri_t4: ["six seven? haan, wahi teri IQ hai.", "[excited] Six seven? [deadpan] हाँ, वही तेरी IQ है."],
       ri_t5: ["krrish ka gaana sunega? udna toh aaya nahi.", "[kind uncle] कृष का गाना सुनेगा? [deadpan] उड़ना तो आया नहीं."],
       ri_t6: ["tumhe lagta hai you have the rizz? sirf RIP.", "[sweet aunty, sarcastic] तुम्हें लगता है you have the rizz? [deadpan] सिर्फ़ RIP."],
@@ -301,14 +326,12 @@
       ri_m32: ["control, unc, control! ...nahi hua.", "[panicked] कंट्रोल, अंक, कंट्रोल! [sighs] नहीं हुआ."],
       ri_m34: ["utha le re baba! ...utha liya.", "[wailing] उठा ले रे बाबा! [surprised] उठा लिया."],
       ri_m36: ["tareekh pe tareekh? yahan maut pe maut.", "[shouting in court] तारीख़ पे तारीख़! [deadpan] यहाँ मौत पे मौत."],
-      ri_m37: ["trap se darr nahi lagta. unc se lagta hai.", "[filmy heroine] Trap से डर नहीं लगता. [deadpan] अंक से लगता है."],
       ri_m39: ["kuch toh gadbad hai. unc khel raha hai.", "[detective] कुछ तो गड़बड़ है. [deadpan] अंक खेल रहा है."],
       ri_m41: ["kaam sabka. maar sirf unc ki.", "[amused] काम सबका. [deadpan] मार सिर्फ़ अंक की."],
       ri_m50: ["dekh raha hai Binod? phir mar gaya.", "[village gossip] देख रहा है, बिनोद? फिर मर गया."],
       ri_m51: ["jaldi mar. kal subah Panvel nikalna hai.", "[impatient] जल्दी मर! कल सुबह पनवेल निकलना है."],
       ri_m52: ["kaun hai ye unc? kahan se aata hai?", "[baffled, dramatic] कौन है ये अंक? कहाँ से आता है?"],
       ri_m53: ["tension nahi lene ka. sirf marne ka.", "[tapori] Tension नहीं लेने का. [deadpan] सिर्फ़ मरने का."],
-      ri_m54: ["abhi mazaa aayega na, bhidu.", "[tapori, grinning] अभी मज़ा आएगा ना, भिडू!"],
       ri_m55: ["mehenga phone. sasta gamer.", "[dry] महँगा phone. [deadpan] सस्ता gamer."],
       ri_m56: ["jor jor se mar ke sabko skill bata de.", "[shouting] ज़ोर ज़ोर से मर के सबको skill बता दे!"],
       ri_impale4: ["poora floor tha. unc ne spikes choose kiye.", "[deadpan] पूरा floor था. अंक ने spikes choose किए."],
@@ -482,6 +505,10 @@
       wc2: ['world done. i am telling my mummy about this.', 'World done. I am telling my mummy about this.'],
       close: ['so close. so cooked. once more, bhai.', '[laughing] So close. So cooked. Once more, bhai.'],
       // Death roasts and memes, Indian English half (the Hinglish half and the key rules are in PACKS.hi)
+      ri_idle9: ["unc has entered airplane mode.", "[flight attendant] Unc has entered airplane mode."],
+      ri_idle10: ["main character? bro is furniture.", "[deadpan] Main character? Bro is furniture."],
+      ri_gap11: ["he's cooking. call the fire brigade.", "[excited] He's cooking! [deadpan] Call the fire brigade."],
+      ri_gap12: ["aura loading. one percent.", "[robot voice] Aura loading. [deadpan] One percent."],
       ri_t1: ["stop being salty, beta. you're already fried.", "[sweet aunty] Stop being salty, beta. [deadpan] You're already fried."],
       ri_t2: ["no hitting bro. no kicking bro. just dying, bro.", "[sweet aunty, proud of her slang] No hitting bro! No kicking bro! [deadpan] Just dying, bro."],
       ri_t3: ["the tiger escaped. unc? never.", "[newsreader] The tiger escaped. [deadpan] Unc? Never."],
@@ -489,7 +516,6 @@
       ri_t11: ["even the lonely penguin had a plan.", "[documentary narrator, disappointed] Even the lonely penguin had a plan."],
       ri_t14: ["money follows my brother. death follows unc.", "[confident] Money follows my brother. [deadpan] Death follows unc."],
       ri_t15: ["low cortisol. lower IQ.", "[very relaxed] Low cortisol. [deadpan] Lower IQ."],
-      ri_m46: ["the trap was ragebait. unc bit.", "[amused] The trap was ragebait. Unc bit."],
       ri_impale6: ["'built different,' said unc. spikes disagreed.", "[smug] Built different, said unc. [deadpan] Spikes disagreed."],
       ri_impale7: ["the spikes never moved. unc found them.", "[deadpan] The spikes never moved. Unc found them."],
       ri_slice6: ["unc went through the saw. in parts.", "[deadpan] Unc went through the saw. In parts."],
@@ -1371,7 +1397,7 @@
   // Each play picks a random take and nudges the pitch so repeats never sound copy-pasted.
   const SAMPLES = { meow: ['p_meow'], moo: ['p_moo'], beep: ['p_beep'], squeak: ['p_squeak'], fakedeath: ['p_fakedeath'], charge: ['p_charge'], flutter: ['p_flutter'], bonk: ['p_bonk'], boing: ['p_boing'], ding: ['p_ding'], sizzle: ['p_sizzle'], fanfare: ['p_fanfare'], spray: ['p_spray'], ignite: ['p_ignite'], msgpop: ['p_msgpop'], unsend: ['p_unsend'], shadow: ['p_shadow'], lagspike: ['p_lagspike'], drywall: ['p_drywall'], stone: [0, 1, 2, 3, 4].map(n => 'impactMining_00' + n), metal: [0, 1, 2].map(n => 'impactMetal_light_00' + n), metalH: [0, 1, 2].map(n => 'impactMetal_heavy_00' + n), glass: [0, 1, 2].map(n => 'impactGlass_light_00' + n), thud: [0, 1, 2].map(n => 'impactPunch_heavy_00' + n), plate: [0, 1, 2].map(n => 'impactPlate_heavy_00' + n), step: [0, 1, 2, 3, 4].map(n => 'footstep_concrete_00' + n), soft: [0, 1, 2].map(n => 'impactSoft_medium_00' + n),
     // ElevenLabs (scripts/sounds.js): one sound per way to die, the stream's reactions, the narrator (19, streamer), the unc (31)
-    ...Object.fromEntries(['d_slice', 'd_impale', 'd_zap', 'd_melt', 'd_ice', 'd_blast', 'd_fall', 'd_flat', 'd_glitch', 's_airhorn', 's_scratch', 's_ooh', 's_cheer', 's_crt', 's_tabla', 's_boom', 's_shankh', 's_sadtune'].map(n => [n, [n]])),
+    ...Object.fromEntries(['d_slice', 'd_impale', 'd_zap', 'd_melt', 'd_ice', 'd_blast', 'd_fall', 'd_flat', 'd_glitch', 's_airhorn', 's_scratch', 's_ooh', 's_cheer', 's_crt', 's_tabla', 's_boom', 's_shankh', 's_sadtune', 'mu_violin', 'mu_brass', 'mu_edm', 'mu_piano', 'mu_phonk', 'mu_soap', 'mu_shehnai', 'mu_villain', 'mu_wait'].map(n => [n, [n]])),
     n_l: [1, 2, 3, 4, 5].map(n => 'n_l' + n), u_g: [3, 4, 5, 6].map(n => 'u_g' + n), u_l: [1, 2, 3, 4, 5, 6].map(n => 'u_' + n) };
   const sbuf = {}; let samplesAsked = false;
   function loadSamples() {
@@ -1395,7 +1421,7 @@
   function voice(k, vol = 0.55, when = 0, force = false) { // returns the line's length in seconds, 0 if it stays quiet
     const l = sbuf[k]; if (!ac || !l || !l.length || held || window.__tiBot || sndMode !== 'all') return 0;
     wakeAudio(); const t = ac.currentTime + when; if (!force && t < voiceEnd + 1.2) return 0;
-    const buf = l[voiceN++ % l.length], src = ac.createBufferSource(), g = ac.createGain(); src.buffer = buf; g.gain.value = vol; src.connect(g); g.connect(bus()); src.start(t);
+    const buf = l[voiceN++ % l.length], src = ac.createBufferSource(), g = ac.createGain(); src.buffer = buf; g.gain.value = vol; src.connect(g); g.connect(bus()); src.start(t); voiceSrc = src;
     voiceEnd = t + buf.duration; lastVox = { buf, at: rt() + when }; return buf.duration;
   }
   function speak(k, when = 0.9, force = false) { // the narrator says the line that is in his bubble
@@ -1410,14 +1436,15 @@
   // 110 MB of audio in memory). The lines written specially for one pack (the memes) stay in it; the rest split about 60/40.
   const hiKey = k => (PACKS.hi[k] && !PACKS.in[k]) || (!(PACKS.in[k] && !PACKS.hi[k]) && (k.length * 7 + k.charCodeAt(0) + k.charCodeAt(k.length - 1)) % 5 < 3);
   const vx = k => (lang === 'in' && hiKey(k) ? 'hi' : lang), vk = k => vx(k) + '_' + k, sx = () => (lang === 'in' ? 'hi' : lang), tx = k => (vx(k) === 'hi' ? (PACKS.hi[k] ? PACKS.hi[k][0] : LINES[k][2]) : ((PACKS[lang] || {})[k] || LINES[k])[0]); // vx: the pack a line is said in; vk: its clip; sx: the pack the story is told in
-  const fetchClip = n => { if (sbuf[n]) return; sbuf[n] = []; fetch('sfx/' + n + '.ogg').then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(buf => { if (sbuf[n]) sbuf[n].push(buf); }).catch(() => { if (sbuf[n]) sbuf[n].failed = true; /* the bubble and its typing tick still carry the line */ }); };
+  let voiceDec = null; // voices decode at 24 kHz: 350 clips take half the memory
+  const fetchClip = n => { if (sbuf[n]) return; sbuf[n] = []; fetch('sfx/' + n + '.ogg').then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then(b => new Promise((ok, no) => (voiceDec || (voiceDec = typeof OfflineAudioContext === 'undefined' ? ac : new OfflineAudioContext(1, 1, 24000))).decodeAudioData(b, ok, no))).then(buf => { if (sbuf[n]) sbuf[n].push(buf); }).catch(() => { if (sbuf[n]) sbuf[n].failed = true; /* the bubble and its typing tick still carry the line */ }); };
   function loadScene(id) { // one clip per spoken line: the pack's own take where it has one (UK: the narrator; India: both voices), the US take otherwise
     if (!ac || typeof fetch !== 'function') return;
     SCENES[id].forEach((l, k) => { if (l.who !== 'sys') fetchClip(lang === 'uk' && l.who === 'narr' ? `uk_v_${id}_${k}` : lang === 'in' && STORY_HI[id] && STORY_HI[id][k] ? `hi_v_${id}_${k}` : `v_${id}_${k}`); });
   }
   function loadLines() { // only the chosen language's voice is loaded
     if (!ac || typeof fetch !== 'function') return;
-    const names = [...new Set([...Object.keys(LINES), ...(lang === 'in' ? [...Object.keys(PACKS.in), ...Object.keys(PACKS.hi)] : [])])].map(vk), want = new Set(names); // India: + its own pack-only lines (v2.60 roasts)
+    const names = [...new Set([...Object.keys(LINES), ...(lang === 'in' ? [...Object.keys(PACKS.in), ...Object.keys(PACKS.hi)] : [])])].map(vk).sort((x, y) => /_ri_/.test(y) - /_ri_/.test(x)), want = new Set(names); // the memes first // India: + its own pack-only lines (v2.60 roasts)
     for (const k in sbuf) if (/^(en|uk|in|hi)_(?!v_)/.test(k) && !want.has(k)) delete sbuf[k]; // another narrator's lines: about 50 MB decoded
     names.forEach(fetchClip);
   }
@@ -1435,34 +1462,44 @@
   const talking = () => !!ac && sndMode === 'all' && !held && ac.currentTime < voiceEnd; // he is mid-line
   function comment(k, when = 0.9, must = false) {
     if (narrGone || window.__tiBot || (!must && clock - talkAt < 8)) return false;
-    say(lastLine = tx(k), true); narr.hidden = false; narr.restoreAt = clock + when + 2.6; speak(vk(k), when, must); talkAt = clock; return true;
+    chatter = false; say(lastLine = tx(k), true); narr.hidden = false; narr.restoreAt = clock + when + 2.6; speak(vk(k), when, must); talkAt = clock; return true;
   }
-  // India's death lines play in a FIXED order, the same for every player (no dice): meme, roast, classic, roast, and round again.
-  //   the same trap 3, 5, 7.. times running -> a combo line (ri_rep); turn 1 of 4 -> a trending meme (ri_t), turn 3 -> a classic (ri_m);
-  //   turns 2 and 4 -> a roast of what killed him: the trap's own lines first (ri_lava..), then its kind's (ri_melt..).
+  // a few seconds of troll music under a death line, in a fixed order
+  let muAt = 0, chatter = false, voiceSrc = null; // chatter: what he is saying is gap talk, which a death may cut off
+  const TROLL_MUSIC = ['mu_violin', 'mu_brass', 'mu_edm', 'mu_piano', 'mu_phonk'], trollMusic = () => { const l = lang === 'in' ? ['mu_soap', 'mu_brass', 'mu_shehnai', 'mu_edm', 'mu_violin', 'mu_villain', 'mu_phonk', 'mu_piano'] : TROLL_MUSIC; sample(l[muAt++ % l.length], 0.22); };
+  // India's death lines play in a FIXED order, the same for every player (no dice): meme, classic, classic, roast, and round again.
+  //   the same trap 3, 5, 7.. times running -> a combo line (ri_rep); turn 1 of 4 -> a trending meme (ri_t), turns 2 and 3 -> a classic (ri_m);
+  //   turn 4 -> a roast of what killed him: the trap's own lines first (ri_lava..), then its kind's (ri_melt..).
   // Which one: the least-played line that fits this death; a line made for this kind of death (MEME_FIT) goes before a general one; then the
   // lowest number. The counts are saved. A line counts only when it was really said, so a death while he is still talking skips nothing.
   // A new release starts its trending memes fresh.
-  const MEME_RELEASE = '2.68'; // must equal the game version: test/memes.test.js
+  const MEME_RELEASE = '2.69'; // must equal the game version: test/memes.test.js
   const MEME_FIT = { // where each meme plays: only on these kinds of death (DEATH_KIND). Not listed = it works on any death
     ri_t1: ['melt', 'zap', 'blast'], // "already fried"
     ri_t2: ['bonk', 'flat'], // "no hitting, no kicking"
     ri_t3: ['impale', 'slice', 'blast'], // the tiger that got away
     ri_t5: ['fall'], // Krrish, who can fly
     ri_t8: ['glitch'], // "fake tha"
-    ri_m3: ['glitch', 'fall'], ri_m7: ['bonk', 'flat', 'fall'], ri_m31: ['melt'], ri_m32: ['fall', 'slice', 'bonk'], ri_m34: ['blast', 'flat', 'fall'], ri_m41: ['bonk', 'flat', 'slice', 'blast'],
+    ri_m3: ['glitch', 'fall'], ri_m58: ['slice'], ri_m7: ['bonk', 'flat', 'fall'], ri_m31: ['melt'], ri_m32: ['fall', 'slice', 'bonk'], ri_m34: ['blast', 'flat', 'fall'], ri_m41: ['bonk', 'flat', 'slice', 'blast'],
   };
   let memeAt = null;
   function memeLine(reason, kind, run) {
     if (!memeAt) { memeAt = store.get('memeAt', null); if (!memeAt || typeof memeAt !== 'object' || !memeAt.n) memeAt = { n: {} }; if (memeAt.v !== MEME_RELEASE) { memeAt.v = MEME_RELEASE; memeAt.turn = 0; for (const k in memeAt.n) if (/^ri_t\d/.test(k)) delete memeAt.n[k]; } }
     const num = k => +k.match(/\d+$/)[0], of = x => Object.keys(PACKS.hi).concat(Object.keys(PACKS.in)).filter(k => k.replace(/\d+$/, '') === 'ri_' + x).sort((x1, x2) => num(x1) - num(x2));
     const own = (reason && reason !== kind ? of(reason) : []).concat(of(kind)), turn = (memeAt.turn | 0) % 4, combo = run >= 3 && run % 2 === 1;
-    const deck = combo ? 'rep' : turn === 0 ? 't' : turn === 2 || !own.length ? 'm' : 'own', heard = k => memeAt.n[k] | 0, fits = k => (MEME_FIT[k] ? 0 : 1);
+    const deck = combo ? 'rep' : turn === 0 ? 't' : turn < 3 || !own.length ? 'm' : 'own', heard = k => memeAt.n[k] | 0, fits = k => (MEME_FIT[k] ? 0 : 1);
     const k = (deck === 'own' ? own : of(deck)).filter(k => !MEME_FIT[k] || MEME_FIT[k].includes(kind)).map((k, i) => ({ k, i })).sort((x, y) => heard(x.k) - heard(y.k) || fits(x.k) - fits(y.k) || x.i - y.i).map(x => x.k)[0];
     if (!k || !comment(k, 0.45, true)) return false;
     memeAt.n[k] = heard(k) + 1; if (!combo) memeAt.turn = (turn + 1) % 4; store.set('memeAt', memeAt);
-    const sting = deck === 't' ? 's_tabla' : deck === 'm' ? 's_boom' : deck === 'rep' ? 's_sadtune' : ''; if (sting) sample(sting, 0.22, 1, 0.12); // a hit before the punchline; a roast comes in clean
+    trollMusic();
     return true;
+  }
+  // While he is alive: 'idle' (standing still) and 'gap' (nothing said for a while). Same fixed order, least-played first. A death cuts it off.
+  function gapLine(deck) {
+    if (!memeAt) memeAt = store.get('memeAt', null) || { n: {}, v: MEME_RELEASE, turn: 0 };
+    const num = k => +k.match(/\d+$/)[0], heard = k => memeAt.n[k] | 0, k = Object.keys(PACKS.hi).concat(Object.keys(PACKS.in)).filter(x => x.replace(/\d+$/, '') === 'ri_' + deck).sort((x, y) => heard(x) - heard(y) || num(x) - num(y))[0];
+    if (!k || !comment(k, 0.1, true)) return false;
+    memeAt.n[k] = heard(k) + 1; store.set('memeAt', memeAt); chatter = true; return true;
   }
   const firstTime = (id, k, when, must) => !saidOnce.has(id) && comment(k, when, must) && !!saidOnce.add(id);
   let lastSound = 0; // performance.now() of the last sound: a silent menu lets the audio stream sleep (big battery win on Android)
@@ -2927,8 +2964,8 @@
     if (li >= 0 && !window.__tiBot) { // live commentary: standing around, pacing
       idleT = p.onGround && Math.abs(p.vx) < 5 ? idleT + dt : 0;
       if (idleT > 30 && state === 'play' && moved && li >= 0) unlock('afk');
-      if (idleT > 5 && !idleSaid) { idleSaid = true; if (talking() || !comment(pick('idle', 'farm', 'idle2'), 0.1)) { say(['you good?', "the level won't solve itself. move.", "afk? the traps aren't.", 'take your time. the traps are patient.'][deaths % 4]); narr.restoreAt = clock + 3; } }
-      if (state === 'play' && moved && !hazards.some(h => h.type === 'boss') && clock - talkAt > 20 && clock - attemptStart > 4 && !talking()) comment(pick('l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10', 'l11', 'l12'), 0.1);
+      if (idleT > 3 + idleSaid * 8 && !talking() && clock - talkAt > 4) { if (idleSaid === 1) sample('mu_wait', 0.18); idleSaid = +idleSaid + 1; if (lang === 'in' ? !gapLine('idle') : !comment(pick('idle', 'farm', 'idle2'), 0.1)) { say(['you good?', "the level won't solve itself. move.", "afk? the traps aren't.", 'take your time. the traps are patient.'][deaths % 4]); narr.restoreAt = clock + 3; } } // standing still: at 3 s, then every 8
+      if (state === 'play' && moved && !hazards.some(h => h.type === 'boss') && clock - talkAt > (lang === 'in' ? 10 : 15) && clock - attemptStart > 4 && !talking()) { if (lang === 'in') gapLine('gap'); else comment(pick('l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10', 'l11', 'l12'), 0.1); }
       if (p.onGround && Math.abs(p.vx) > 60 && (!flips.length || Math.sign(p.vx) !== flips[flips.length - 1].d)) { flips.push({ d: Math.sign(p.vx), t: clock }); if (flips.length > 8) flips.shift(); }
       if (!paceSaid && flips.length >= 6 && clock - flips[0].t < 5) { paceSaid = true; say(["pacing won't help. it's the other way.", 'left, right, left. the door is still there.'][deaths % 2]); narr.restoreAt = clock + 3; }
     }
@@ -3592,6 +3629,7 @@
     else { let i; do i = Math.floor(Math.random() * TAUNTS.length); while (i === lastTaunt); lastTaunt = i; line = TAUNTS[i]; }
     if (soClose) { line = ['all five worlds for THIS? cry about it. then retry.', 'the final boss is a skill check. you did not pass.', 'so close. so cooked. run it back, unc.', 'imagine getting this far to play like that.', 'i was nervous for a second. i am not anymore.'][deaths % 5]; mood('laugh', 5); }
     say(line, ft > 0 && skin !== 'menace'); narr.hidden = false; narr.restoreAt = clock + 2.0;
+    if (chatter && talking()) { try { voiceSrc.stop(); } catch (e) { /* already over */ } voiceEnd = 0; chatter = false; }
     { // one voiced comment at most, the most specific first (comment rules, above comment())
       const cx = p.x + p.w / 2, cy = p.y + p.h / 2, same = lastDie && lastDie.li === li && Math.hypot(lastDie.x - cx, lastDie.y - cy) < 56, door = portals.some(q => !q.fake && !q.dead && Math.hypot(q.x - cx, q.y - cy) < 190);
       lastDie = { li, x: cx, y: cy }; runStreak = 0; killRun = killPrev === li + ':' + reason ? killRun + 1 : 1; killPrev = li + ':' + reason; // the same trap on the same level, counted on every death (a win resets it)
@@ -3613,7 +3651,7 @@ const wn = li >= 0 ? (sessDeaths[worldOf(li)] = (sessDeaths[worldOf(li)] || 0) +
       else if (wn > 1 && clock - attemptStart < 1.5 && one('fast', pick('fast', 'fast2'))) { /* said */ }
       else if ((cc === 1 || cc === 3 || cc % 5 === 0) && LINES['c_' + dk] && one('c', pick(...['c_' + dk, 'c_' + dk + '2'].filter(k => LINES[k])))) { /* said: what killed you, on the 1st and 3rd death by it and every 5th after */ }
       else if (lang === 'in') { if (memeLine(reason, dk, killRun)) lastGrp = 'r'; }
-      else { comment(pick(...Array.from({ length: 40 }, (_, n) => 'r' + (n + 1))), DW, true); lastGrp = 'r'; }
+      else { comment(pick(...Array.from({ length: 40 }, (_, n) => 'r' + (n + 1))), DW, true); lastGrp = 'r'; trollMusic(); }
     }
     chatEvent('death', reason);
     clipMoment('death', li >= 0 && !challenge ? lockDeaths[li] || 1 : levelDeaths); if (CLIP.moment) CLIP.moment.line = narr.text; if (levelDeaths % 3 === 0) chatSay(['CLIP IT 💀', 'clip that', 'CLIP IT CLIP IT', 'that one is going on tiktok']);

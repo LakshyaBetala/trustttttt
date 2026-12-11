@@ -61,6 +61,16 @@ const LIST = {
   s_boom: fx(1.2, 'One deep cinematic bass boom hit with a short reverb tail, dramatic comedy reaction sound, nothing else'),
   s_shankh: fx(1.4, 'A single dramatic conch shell horn blast, short and loud, overly serious comedic reaction, outdoors'),
   s_sadtune: fx(1.6, 'A short sad descending shehnai phrase of three notes, comically mournful, like a failure sting, solo instrument'),
+  // troll music: a few seconds under a death line (trollMusic in game.js); mu_wait when he stands still
+  mu_soap: fx(3, 'Indian TV serial drama sting: three loud dramatic orchestral hits with a whoosh zoom, over the top, comedic, instrumental, ends clean'),
+  mu_brass: fx(2.5, 'Sad trombone wah wah wah waaah, comedic failure, solo brass, ends clean'),
+  mu_shehnai: fx(3, 'Comically mournful solo shehnai phrase, slow and weepy, over the top, Indian wedding instrument, ends clean'),
+  mu_edm: fx(3, 'EDM build up that drops into a single sad deflated synth fart note, comedic fail, ends clean'),
+  mu_violin: fx(3, 'Tiny sarcastic violin playing a short sad weepy melody, comedic, solo, ends clean'),
+  mu_villain: fx(3, 'Old Bollywood villain entry music: dramatic brass stab and evil organ sting, comedic, instrumental, ends clean'),
+  mu_phonk: fx(3, 'Short phonk drop: hard cowbell melody and distorted 808 bass, meme edit style, instrumental, ends clean'),
+  mu_piano: fx(3, 'Dramatic sad piano chord then a slow comedic descending run, soap opera tragedy, ends clean'),
+  mu_wait: fx(3, 'Elevator waiting music, cheesy bossa nova jingle, short loop phrase, comedic, ends clean'),
   s_crt: fx(1.0, 'Old CRT television powering off, high-pitched whine collapsing into a soft static pop'),
 };
 // the narrator's gameplay lines, read from game.js LINES: [bubble, performance] per language -> en_<key>, hi_<key>
